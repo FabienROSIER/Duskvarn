@@ -11,7 +11,7 @@ test('comparatif Mur paysage court : image, deux légendes et texte intégral da
  const toggle=page.locator('[data-mur-compare="pose-1"]'),panel=page.locator('#mur-compare-pose-1'),figure=panel.locator('figure');
  await toggle.scrollIntoViewIfNeeded();await toggle.tap();await expect(panel).toBeVisible();
  await expect.poll(()=>figure.locator('img').evaluate((im:HTMLImageElement)=>im.complete&&im.naturalWidth===1040&&im.naturalHeight===540)).toBe(true);
- await expect(figure.locator('.mur-compare-names')).toHaveText('Mur IMur II');await expect(figure.locator('figcaption')).toHaveText('Aperçus studio des vrais modèles Blender · pas un ouvrage posé ni une preuve de disponibilité.');
+ await expect(figure.locator('.mur-compare-names')).toHaveText('Mur IMur II');await expect(figure.locator('figcaption')).toHaveText('Aperçus en studio des modèles 3D · pas un ouvrage posé ni une preuve de disponibilité.');
  await figure.scrollIntoViewIfNeeded();
  const result=await figure.evaluate(e=>{
   const list=e.closest('#recipes')!,clip=list.getBoundingClientRect(),box=e.getBoundingClientRect(),caption=e.querySelector('figcaption')!,range=document.createRange();range.selectNodeContents(caption);

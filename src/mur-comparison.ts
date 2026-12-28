@@ -3,7 +3,7 @@ type Building=State['buildings'][number];
 /** Studio reference only, independent of purchase or transport authority. */
 export const murComparisonCopy={
  alt:'Mur I : traverse diagonale simple ; Mur II : renfort en X et ligature centrale.',
- caption:'Aperçus studio des vrais modèles Blender · pas un ouvrage posé ni une preuve de disponibilité.',
+ caption:'Aperçus en studio des modèles 3D · pas un ouvrage posé ni une preuve de disponibilité.',
 };
 export function murComparisonEligible(s:State,b:Building){
  return b.kind==='mur'&&!b.braced&&s.buildings.includes(b);

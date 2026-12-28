@@ -1,3 +1,4 @@
+import {materialQuantity} from './resource-gather.ts';
 import {alpineJournal,alpinePreparation} from './alpine-journal.ts';
 import {renderAlpineChart} from './alpine-chart.ts';
 import {prepareMassifOrdinaryBorrow} from './alpine-borrow-preparation.ts';
@@ -90,10 +91,19 @@ const css=`
 #alpine-resume{max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;}
 #alpine-resume .alpine-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 #alpine-resume .alpine-row span{flex-basis:100%}
+#alpine-resume .alpine-row .legacy-carnet-detail{flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+#alpine-resume .alpine-row .legacy-carnet-detail summary,#alpine-resume .copy-source-detail summary{box-sizing:border-box;min-height:44px;min-width:44px;align-content:center;cursor:pointer}
+#alpine-resume .legacy-carnet-detail summary:focus-visible,#alpine-resume .copy-source-detail summary:focus-visible{outline:2px solid #f6d79e;outline-offset:-2px}
 #alpine-resume input[type=file]{max-width:100%;margin:6px 0;}
 #alpine-file-status{white-space:pre-line;margin:5px 0;color:#e4c793}
 body.alpine-active #intro,body.alpine-active #hud,body.alpine-active .cameras,body.alpine-active .voyage-bar,body.alpine-active .messages,body.alpine-active #tools,body.alpine-active #joystick,body.alpine-active #build-panel,body.alpine-active #survey-panel,body.alpine-active #pause-panel{display:none!important}
 `;
+/** Existing qualified row state only, not a new reader, destination or permission. */
+export function legacyAlpineRowText(kind:'dent'|'massif',id:string,revision:number,linked:boolean,stable:boolean,playable:boolean){
+ const title=kind==='dent'?'Dent Blanche':'Massif';
+ return {label:title+' · '+(linked?'Suite au Massif':!stable?'À préserver':playable?'Prêt à reprendre':'Reprise indisponible'),
+  detail:title+' · '+id+' · '+(linked?'suite au Massif':stable?'rév. '+revision:'à préserver')};
+}
 const make=(tag:string,id?:string)=>{const e=document.createElement(tag);if(id)e.id=id;return e;};
 function button(label:string,action:string){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.alpineAction=action;return b;}
 // Only dedicated enabled overlay command buttons may retain the browser's
@@ -228,8 +238,9 @@ export function createAlpineApp(ports:Ports){
    const needsJ6=!!pendingFile?.type.needsJ6||[...dentRows,...massifRows].some(r=>expeditionNeedsJ6(r.primary)||expeditionNeedsJ6(r.backup));if(needsJ6&&!expeditionCodecOptions(codec).j6LiveLabCodec&&ports.j6Status?.()==='waiting')await ports.requestJ6?.();j6RetryOwed=needsJ6&&!expeditionCodecOptions(codec).j6LiveLabCodec&&ports.j6Status?.()!=='disabled';if(ports.publicRelease&&!panelTouched)panelExpanded=dentRows.length+massifRows.length>0||!!pendingFile;reflectPanel();
    for(const [kind,records] of [['dent',dentRows],['massif',massifRows]] as const)for(const row of records){
     const check=kind==='dent'?await readDentLabCopies(row,codec):await readMassifChantierLabCopies(row,codec),linked=kind==='dent'&&massifRows.some(r=>r.origin==='dent-'+row.id);
-    const line=make('div');line.className='alpine-row';const label=make('span');label.textContent=(kind==='dent'?'Dent Blanche':'Massif')+' · '+row.id+' · '+(linked?'suite au Massif':check.kind==='stable'?'rév. '+row.revision:'à préserver');
-    const b=button('Reprendre','resume-'+selectedRows.length);b.disabled=linked||check.kind!=='stable'||!canonicalAlpineProjection(check.session)||!!check.session.cloches.excursion&&!ports.borrowEnabled;const index=selectedRows.length;selectedRows.push({kind,row});line.append(label,b);if(ports.borrowEnabled)line.append(button(check.kind==='stable'?'Exporter':'Exporter les octets à préserver','export-pair-'+index));children.push(line);
+    const line=make('div');line.className='alpine-row';const label=make('span');
+    const b=button('Reprendre','resume-'+selectedRows.length);b.disabled=linked||check.kind!=='stable'||!canonicalAlpineProjection(check.session)||!!check.session.cloches.excursion&&!ports.borrowEnabled;const index=selectedRows.length;selectedRows.push({kind,row});
+    const text=legacyAlpineRowText(kind,row.id,row.revision,linked,check.kind==='stable',!b.disabled),detail=document.createElement('details'),summary=make('summary');label.textContent=text.label;detail.className='legacy-carnet-detail';summary.textContent='Détails du carnet';detail.append(summary,document.createTextNode(text.detail));line.append(label,detail,b);if(ports.borrowEnabled)line.append(button(check.kind==='stable'?'Exporter':'Exporter les octets à préserver','export-pair-'+index));children.push(line);
    }
    if(!children.length){const p=make('p');p.textContent='Aucun carnet alpin enregistré.';children.push(p);}rows.replaceChildren(...children);
   }catch{rows.textContent='Carnets alpins indisponibles.';}finally{refreshing=false;if(refreshQueued){refreshQueued=false;void refreshRows();}}
@@ -242,7 +253,7 @@ export function createAlpineApp(ports:Ports){
   busy=true;fileInput.disabled=fileConfirm.disabled=true;
   try{
    if(selected.type.needsJ6&&!expeditionCodecOptions(codec).j6LiveLabCodec){if(ports.j6Status?.()==='waiting')await ports.requestJ6?.();if(!expeditionCodecOptions(codec).j6LiveLabCodec){fileNotice('Mezzanine indisponible · fichier conservé, réessaie les modèles puis confirme à nouveau.');return;}}
-   const repo=selected.type.kind==='dent'?dentRepo:massifRepo;const imported=await repo.importCopy(selected.raw,true);fileNotice('Carnet alpin importé · '+imported.id+' · rév. '+imported.revision+'. Les anciens emplacements restent intacts.');pendingFile=null;fileInput.value='';
+   const repo=selected.type.kind==='dent'?dentRepo:massifRepo;await repo.importCopy(selected.raw,true);fileNotice('Carnet alpin importé. Les anciens emplacements restent intacts.');pendingFile=null;fileInput.value='';
   }catch(error){fileNotice('Import refusé · '+(error instanceof Error?error.message:'Paire incohérente ou modèles indisponibles.')+' Aucun carnet existant écrasé.');}
   finally{busy=false;ports.endTitleLock();fileInput.disabled=false;fileConfirm.disabled=!pendingFile;await refreshRows();}
  }
@@ -392,7 +403,7 @@ export function createAlpineApp(ports:Ports){
   if(!campMode||busy||!massif||!controller)return;invalidateCamp();const result=controller.quoteCamp(massif,campMode,x,y,campAngle);
   reticle.style.left=x+'px';reticle.style.top=y+'px';reticle.hidden=false;reticle.dataset.valid=String(result.ok);
   if(!result.ok){showNotice(result.why);return;}campDraft=result.quote;
-  const c0=result.quote.cost,price=[c0.bois?c0.bois+' bois':'',c0.pierre?c0.pierre+' pierre':'',c0.fibre?c0.fibre+' fibres':''].filter(Boolean).join(' · ');
+  const c0=result.quote.cost,price=[c0.bois?materialQuantity('bois',c0.bois):'',c0.pierre?materialQuantity('pierre',c0.pierre):'',c0.fibre?materialQuantity('fibre',c0.fibre):''].filter(Boolean).join(' · ');
   showNotice(result.why+' · '+price+' · confirme Poser ici.');
  }
  async function applyCamp(){
@@ -412,7 +423,7 @@ export function createAlpineApp(ports:Ports){
  function clearHearth(){invalidateHearth();hearthMode=false;}
  function beginHearth(){if(busy||paused||!active()||fieldHearth.hidden||fieldHearth.disabled)return;clearControls();hearthMode=true;hearthAngle=0;invalidateHearth();if(!freshCampFrame()){clearHearth();showNotice('Rendu du rivage indisponible.');return;}showNotice('Foyer · vise le sol, puis confirme.');}
  function aimHearth(x:number,y:number){const rt=runtime();if(!hearthMode||busy||!rt||!host)return;invalidateHearth();const result=host.quoteOrdinaryHearth(rt,x,y,hearthAngle);reticle.style.left=x+'px';reticle.style.top=y+'px';reticle.hidden=false;reticle.dataset.valid=String(result.ok);
-  if(!result.ok){showNotice(result.why);return;}hearthDraft=result.quote;showNotice(result.why+' · '+result.quote.cost.bois+' bois · '+result.quote.cost.pierre+' pierre · confirme Poser ici.');}
+  if(!result.ok){showNotice(result.why);return;}hearthDraft=result.quote;showNotice(result.why+' · '+materialQuantity('bois',result.quote.cost.bois)+' · '+materialQuantity('pierre',result.quote.cost.pierre)+' · confirme Poser ici.');}
  async function applyHearth(){const rt=runtime(),q=hearthDraft;if(!hearthMode||busy||!rt||!q||!host)return;busy=true;clearControls();hearthDraft=null;
   try{const result=dent?dent.ordinaryHearth(q):massif&&controller?controller.ordinaryHearth(massif,q):null;clearHearth();if(!result||!result.applied){freshCampFrame();showNotice(result?.why??'Pose refusée · carnet inchangé.');return;}
    if(!host.draw(rt,0)){showNotice('Foyer posé localement · rendu à rétablir avant sauvegarde.');return;}const saved=dent?await dent.save():!!massif&&!!controller&&await controller.save(massif);if(!saved){showNotice('Foyer posé · sauvegarde à réessayer.');return;}host.draw(rt,0);showNotice('Foyer monté.');

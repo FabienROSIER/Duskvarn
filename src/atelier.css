@@ -66,6 +66,8 @@
 #recipes .camp-card button {width:100%;margin:5px 0;scroll-margin-block:2px}
 #recipes .camp-card button:disabled {border:1px dashed var(--hairline)}
 #recipes .camp-card summary {cursor:pointer;padding:12px 0 6px;color:var(--rust)}
+/* Only the new secondary model disclosure: preserve the existing scroll and other camp controls. */
+#recipes .camp-card details:has(> [data-floor-model-detail]) > summary {box-sizing:border-box;min-width:44px;min-height:44px;align-content:center}
 #recipes details button:enabled {background:#893f28}
 #recipes details button[data-confirm] {background:#a22d1e}
 @media (max-width:640px) {

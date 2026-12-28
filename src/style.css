@@ -565,3 +565,10 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 /* A6: optional native alternative; no modal and no additional pose action. */
 #build-assist-next {min-height:44px;min-width:44px;max-width:100%;padding:4px 8px;white-space:normal}
 #build-assist-next[aria-pressed=true] {border-color:var(--coin);color:var(--coin)}
+
+/* Optional diagnostics stay in the already scrollable builder region. */
+.structure-details{margin:2px 0;color:#fff5d9;overflow-wrap:anywhere}
+.structure-details[hidden]{display:none!important}
+.structure-details summary{box-sizing:border-box;min-height:44px;min-width:44px;display:list-item;align-content:center;padding:4px 6px;border:1px solid #aeb995;border-radius:6px;cursor:pointer}
+.structure-details summary:focus-visible{outline:2px solid #fff3ae;outline-offset:-2px}
+.structure-details p{margin:3px 4px;white-space:pre-line}
