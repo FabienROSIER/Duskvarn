@@ -1,0 +1,45 @@
+name: H6 actual sawmill work face and startup
+on:
+  push:
+    branches: [dot/h6-sawmill-service-exact-a9-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Exact source and diagnostic only
+        run: |
+          git rev-parse HEAD HEAD^ HEAD^^{tree} HEAD:src HEAD:tests
+          test "$(git rev-parse HEAD^)" = 9044eca0a2e5d31e9fb3c2f408c45409216c7df1
+          test "$(git rev-parse HEAD^^{tree})" = 1dee026638bde37bd57ab2a599d33f305df51f94
+          test "$(git rev-parse HEAD:tests/h6-sawmill-service.spec.ts)" = 34d54f1d7499e0cdee4e2681be0b7eaa54658e2f
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' .github/workflows/h6-sawmill-service.yml tests/h6-sawmill-service.spec.ts)"
+          git diff --exit-code HEAD^ HEAD -- src index.html
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npm run typecheck && npm run build
+      - name: Actual mobile H6
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: h6-report.json
+        run: npx playwright test tests/h6-sawmill-service.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - name: Strict actual one-case seal
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('h6-report.json','utf8')),t=[];function walk(s){for(const p of s.specs??[])t.push(...p.tests);for(const q of s.suites??[])walk(q);}for(const s of r.suites)walk(s);if(t.length!==1||t[0].status!=='expected'||t[0].results.length!==1||t[0].results[0].status!=='passed'||r.stats.expected!==1||r.stats.unexpected||r.stats.skipped||r.stats.flaky||r.errors.length)throw Error(JSON.stringify(r.stats));console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h6-sawmill-proof
+          path: |
+            h6-report.json
+            test-results
