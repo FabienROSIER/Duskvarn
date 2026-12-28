@@ -1,5 +1,5 @@
 import {expect,test} from '@playwright/test';
-import {newWorld,stock,serialize,recipes,costs} from '../src/world.ts';
+import {newWorld,stock,serialize,restore,recipes,costs,place,manage,quoteSawmill} from '../src/world.ts';
 for(const viewport of [{width:320,height:480},{width:844,height:390}]){
  test.describe(`${viewport.width}×${viewport.height}`,()=>{
   test.use({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
@@ -86,14 +86,23 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
   test('Potager et Scierie II ont une gravure distincte sans modifier les commandes du camp',async({page},info)=>{
    test.setTimeout(240000);
    const s=newWorld(42),key='duskvarn-v1-1';s.axe=true;
-   s.atelier={...stock(s),planche:6,corde:6};
-   s.bag={bois:8,pierre:6,fibre:4,baies:1};
+   // Native paid placements and improvements establish real pose ids/serial.
+   // End stocks and geometry remain identical to the former icon fixture.
+   s.atelier={...stock(s),planche:10,corde:8};
+   s.bag={bois:26,pierre:16,fibre:12,baies:1};
    const {x,z}=s.player;
-   s.buildings.push(
-    {id:'pose-1',kind:'jardin',x:x+2,z:z+2,a:0},
-    {id:'pose-2',kind:'jardin',x:x+2,z:z-2,a:0,improved:true},
-    {id:'pose-3',kind:'scierie',x:x-2,z:z+2,a:0},
-    {id:'pose-4',kind:'scierie',x:x-2,z:z-2,a:0,improved:true});
+   for(const [kind,dx,dz] of [['jardin',2,2],['jardin',2,-2],['scierie',-2,2],['scierie',-2,-2]] as const)
+    expect(place(s,kind,{x:x+dx,z:z+dz},0).ok).toBe(true);
+   for(const id of ['pose-2','pose-4'])expect(manage(s,id,'improve').ok).toBe(true);
+   expect(s.serial).toBe(4);expect(s.bag).toEqual({bois:8,pierre:6,fibre:4,baies:1});
+   expect(stock(s)).toMatchObject({planche:6,corde:6});
+   expect(s.buildings.map(b=>[b.id,b.kind,!!b.improved])).toEqual([['pose-1','jardin',false],['pose-2','jardin',true],['pose-3','scierie',false],['pose-4','scierie',true]]);
+   const raw=serialize(s),restored=restore(raw)!;expect(serialize(restored)).toBe(raw);
+   // The historical synthetic serial=0 must remain refused by the real quote.
+   const incoherent=structuredClone(restored);incoherent.serial=0;
+   expect(quoteSawmill(incoherent,'pose-3','launch').ok).toBe(false);
+   expect(quoteSawmill(restored,'pose-3','launch').quote).toMatchObject({sawId:'pose-3',duration:45,fromBag:3,fromCrate:0});
+   expect(quoteSawmill(restored,'pose-4','launch').quote).toMatchObject({sawId:'pose-4',duration:22.5,fromBag:3,fromCrate:0});
    await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
    await page.goto('/');await page.locator('#continue').tap();
    await expect(page.locator('#notice')).toBeHidden({timeout:30000});
@@ -104,7 +113,7 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
    await page.getByRole('button',{name:'Camp',exact:true}).tap();
    for(const [label,id,tier,number,seconds] of [
     ['Potager','jardin',false,1,'90 s'],['Potager','jardin2',true,2,'45 s'],
-    ['Scierie','scierie',false,3,'45 s'],['Scierie','scierie2',true,4,'23 s']
+    ['Scierie','scierie',false,3,'45 s'],['Scierie','scierie2',true,4,'22,5 s']
    ] as const){
     const card=page.locator('.camp-card').filter({has:page.locator('strong').filter({hasText:new RegExp('^'+label+(tier?' II':'')+' n° '+number)})});
     const title=card.locator('strong');
@@ -128,6 +137,19 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}]){
     await expect(card.getByRole('button',{name:/Vitesse ×2/})).toHaveCount(tier?0:1);
     await title.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath(id+'.png')});
    }
+   // The II pictogram belongs to a real mounted, usable paid plan, not a
+   // synthetic enabled button: a quote is read-only until explicit confirmation.
+   const read=async()=>restore(await page.evaluate(key=>localStorage.getItem(key)!,key))!;
+   const before=await read(),preview=page.locator('[data-sawmill-preview="pose-4"]');
+   await preview.scrollIntoViewIfNeeded();await expect(preview).toBeEnabled();await preview.tap();
+   const confirm=page.locator('[data-sawmill-confirm="pose-4"]');
+   await expect(confirm).toBeVisible();await expect(confirm).toBeEnabled();
+   await expect(page.locator('[data-sawmill-status="pose-4"]')).toHaveText('3 bois du sac → 3 planches · 22,5 s');
+   expect(serialize(await read())).toBe(serialize(before));
+   await confirm.tap();
+   const paid=await read();expect(paid.bag).toEqual({...before.bag,bois:before.bag.bois-3});
+   expect(paid.buildings.find(b=>b.id==='pose-4')).toMatchObject({improved:true,batch:{job:'sciage'}});
+   expect(paid.buildings.find(b=>b.id==='pose-3')?.batch).toBeUndefined();
   });
  });
 }
