@@ -36,7 +36,7 @@ test('une panne ne laisse pas un meuble invisible puis le bord de l’établi ga
   await page.getByRole('button',{name:'Établi',exact:true}).click();
   await page.locator('[data-recipe=pic]').click();
   await page.getByRole('button',{name:'Camp',exact:true}).click();
-  await page.getByRole('button',{name:/3 bois → 3 planches/}).click();
+  await page.getByRole('button',{name:/3 bois → 3 planches/}).click();await page.locator('[data-sawmill-confirm]').click();
   const worked=await read();
   expect(worked.player.z).toBeCloseTo(blocked.player.z,3);
   expect(worked.atelier.pic).toBe(true);
