@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {act,aideOuvrageGoulet,atSea,boatPose,footActionReady,footInteraction,islandToWorld,manage,newWorld,place,restore,serialize,step,voyageStatus,type State} from '../src/world.ts';
+import {act,fixerClaie,aideOuvrageGoulet,atSea,boatPose,footActionReady,footInteraction,islandToWorld,manage,newWorld,place,restore,serialize,step,voyageStatus,type State} from '../src/world.ts';
 
 type Point={x:number,z:number};
 function fixture(){
@@ -39,22 +39,22 @@ test('Aulnaie : refuser le choix définitif tant que les constructions antérieu
  const f=fixture(),{s,world,west,cordage}=f;
  assert.equal(place(s,'scierie',world(-14.75,32.75),Math.PI/4).ok,true);
  cordage();const before=serialize(s);
- const blocked=footInteraction(s);assert.equal(footActionReady(s,blocked),false);
+ const blocked=footInteraction(s);assert.equal(footActionReady(s,blocked),true,'inspection remains possible even when confirmation is blocked');
  assert.match(blocked.hint,/dégage|passerelle/i);assert.equal(aideOuvrageGoulet(s,blocked)?.hint,blocked.hint);
  assert.equal(serialize(s),before);
- const result=act(s) as {ok:boolean;why:string};
+ assert.equal(act(s),'fixer-claie');assert.equal(serialize(s),before);const result=fixerClaie(s,'ponton');
  assert.equal(result.ok,false);assert.match(result.why,/dégage|passerelle/i);
  assert.equal(s.veillemerPonton,undefined);assert.equal(s.veillemerPassage,undefined);assert.equal(serialize(s),before);
  // The existing digue remains usable. Dismantle only our sawmill, then commit the same choice.
  west();const mill=s.buildings.find(b=>b.kind==='scierie')!;
  assert.equal(manage(s,mill.id,'remove').ok,true);cordage();
  assert.equal(footActionReady(s,footInteraction(s)),true);assert.match(footInteraction(s).hint,/Amarrer/);
- assert.equal((act(s) as {ok:boolean}).ok,true);assert.equal(s.veillemerPonton,true);
+ assert.equal(act(s),'fixer-claie');assert.equal(fixerClaie(s,'ponton').ok,true);assert.equal(s.veillemerPonton,true);
  realDock(f);
 });
 test('Aulnaie : refuser une nouvelle empreinte extérieure au rayon qui ferme le dernier accostage, sans paiement',()=>{
  const f=fixture(),{s,world,west,cordage}=f;
- cordage();assert.equal((act(s) as {ok:boolean}).ok,true);assert.equal(s.veillemerPonton,true);
+ cordage();assert.equal(act(s),'fixer-claie');assert.equal(fixerClaie(s,'ponton').ok,true);assert.equal(s.veillemerPonton,true);
  west();const p=world(-14.75,33),land=world(-15,36.4);
  assert.ok(Math.hypot(p.x-land.x,p.z-land.z)>3.35);
  const before=serialize(s),result=place(s,'mur',p,-Math.PI/4);
@@ -66,10 +66,10 @@ test('Aulnaie : refuser une nouvelle empreinte extérieure au rayon qui ferme le
 test('Aulnaie : la passerelle reste un vrai choix malgré le refus du ponton',()=>{
  const f=fixture(),{s,world,walk,cordage}=f;
  assert.equal(place(s,'scierie',world(-14.75,32.75),Math.PI/4).ok,true);
- cordage();assert.equal((act(s) as {ok:boolean}).ok,false);
+ cordage();assert.equal(act(s),'fixer-claie');assert.equal(fixerClaie(s,'ponton').ok,false);
  walk(world(0,36.4));assert.equal(footInteraction(s).kind,'veillemer');
  assert.equal(footActionReady(s,footInteraction(s)),true);
- assert.match((act(s) as {why:string}).why,/passage sec/);
+ assert.equal(act(s),'fixer-claie');assert.match(fixerClaie(s,'passerelle').why,/passage sec/);
  assert.equal(s.veillemerPassage,true);assert.equal(s.veillemerPonton,undefined);
  assert.equal(serialize(restore(serialize(s))!),serialize(s));
 });
@@ -81,4 +81,14 @@ test('Aulnaie : une ancienne copie déjà amarrée et obstruée reste lisible et
  s.veillemerPonton=true;
  const raw=serialize(s),old=restore(raw);assert.ok(old);
  assert.equal(old.veillemerPonton,true);assert.equal(serialize(old),raw);
+});
+
+test('A5 Aulnaie : obstruction nouvelle entre aperçu et fixation, refus sans mutation',()=>{
+ const f=fixture(),{s,world,west,cordage}=f;
+ cordage();assert.equal(act(s),'fixer-claie');assert.equal(s.veillemerPonton,undefined);
+ // A controlled late physical obstruction copied from an independently paid, decoder-valid world.
+ const twin=fixture();assert.equal(place(twin.s,'scierie',twin.world(-14.75,32.75),Math.PI/4).ok,true);const paid=twin.s.buildings.find(b=>b.kind==='scierie')!;
+ s.buildings.push({...paid,id:'pose-'+(++s.serial)});const raw=serialize(s);assert.ok(restore(raw));
+ assert.equal(fixerClaie(s,'ponton').ok,false);assert.equal(serialize(s),raw);assert.equal(s.veillemerPonton,undefined);assert.equal(s.veillemerPassage,undefined);
+ west();assert.equal(manage(s,s.buildings.find(b=>b.kind==='scierie')!.id,'remove').ok,true);cordage();assert.equal(act(s),'fixer-claie');assert.equal(fixerClaie(s,'ponton').ok,true);
 });

@@ -525,3 +525,36 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 #carnets #alpine-resume.managed-alpine-title button { max-width:100%; margin-top:5px; white-space:normal; }
 #carnets #alpine-resume.managed-alpine-title p { overflow-wrap:anywhere; }
 #carnets.identified-managed-title #carnet-list button { min-height:44px; white-space:normal; }
+
+/* Permanent local choices: same-scale native chart, two distinct options. */
+#finale-dialog {width:min(calc(100vw - 20px),590px)}
+#finale-comparison {margin:0 0 10px}
+#finale-comparison[hidden] {display:none}
+.ouvrage-options,.ouvrage-maps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ouvrage-options button {min-height:44px;font-size:.98rem;white-space:normal}
+.ouvrage-options button[aria-pressed=true] {border:2px solid #e4c58a;color:#fff4d8;background:#41564b}
+.ouvrage-maps figure {margin:6px 0 0;min-width:0}
+.ouvrage-maps figcaption {font-size:.84rem;font-weight:700;color:#243b3d}
+.ouvrage-maps svg {display:block;width:100%;height:clamp(72px,18dvh,145px);background:#263f4c;border-radius:4px}
+.ouvrage-shore {fill:#839487;stroke:#e5dfc2;stroke-width:1.6}
+.ouvrage-contour {fill:none;stroke:#324f4a;stroke-width:.7;opacity:.65}
+.ouvrage-crossing {fill:none;stroke:#f6cb86;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ouvrage-garden {fill:#72bf69;fill-opacity:.6;stroke:#d2f3ac;stroke-width:1.7}
+.ouvrage-mark {stroke:#172d32;stroke-width:1.5}
+.ouvrage-mark.player {fill:#fff4d8}
+.ouvrage-mark.boat {fill:#37d9ed;stroke:#063b51;stroke-width:2.5}
+.ouvrage-mark.berth {fill:#263f4c;stroke:#ffcf77;stroke-width:2.5}
+.ouvrage-mark.landing {fill:#ffd177}
+#finale-comparison p,#finale-model-status {font-size:.88rem;margin:5px 0;line-height:1.3}
+#finale-comparison [data-ouvrage-admission],#finale-model-status {color:#78351b;font-weight:650}
+#finale-fix[disabled] {opacity:.55}
+#finale-dialog .finale-actions {position:sticky;bottom:0;background:#f4e4bc;border-top:1px solid #9a8b61;padding:5px 0;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:7px}
+#finale-dialog .finale-actions:has(#finale-fix[hidden]) {grid-template-columns:1fr}
+#finale-dialog .finale-actions button {min-width:0;padding:7px 8px;line-height:1.2}
+#finale-dialog .finale-actions #finale-back:not(.primary) {color:#243b3d;background:#f3e5b9;border-color:#53675d}
+@media (max-height:620px),(max-width:480px){#finale-dialog {padding:10px 12px}#finale-dialog::before,#finale-dialog::after{display:none}#finale-dialog .overline{margin:0 0 2px}#finale-dialog h2{font-size:1.24rem;margin:0 0 4px}#finale-detail{margin:0 0 6px;font-size:.9rem}.ouvrage-maps svg{height:68px}#finale-comparison p{font-size:.86rem;line-height:1.22;margin:3px 0}.ouvrage-options button{min-height:44px}}
+
+.ouvrage-key {display:flex;flex-wrap:wrap;gap:2px 9px}
+.ouvrage-key span {display:inline-flex;align-items:center;gap:4px}
+.ouvrage-key-symbol {display:inline-block;width:10px;height:10px;flex:none;border-radius:50%;border:1px solid #142b30}
+.ouvrage-key-symbol.player {background:#fff4d8}.ouvrage-key-symbol.boat {background:#37d9ed}.ouvrage-key-symbol.berth {border:2px solid #ffcf77;background:#263f4c}.ouvrage-key-symbol.landing {background:#ffd177}.ouvrage-key-symbol.garden {border-radius:1px;background:#72bf69}

@@ -19,7 +19,7 @@ for(const seed of [42,233])test('Accès et retour de la rive basse de l’Aulnai
  path.reverse().forEach(go);go(world(0,11));
 });
 
-import {act,footInteraction} from '../src/world.ts';
+import {act,footInteraction,fixerClaie} from '../src/world.ts';
 for(const seed of [42,233])test('digue stable, deux destinations exclusives, reprise : '+seed,()=>{
  const s=newWorld(seed);s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};
  const world=(x:number,z:number)=>islandToWorld(seed,'shoal',{x,z});
@@ -71,7 +71,7 @@ for(const seed of [42,233])test('libérer Veillemer laisse un passage indépenda
  }
  assert.equal(walk(-15),false);assert.equal(walk(0),true);
  assert.equal(footInteraction(s).kind,'veillemer');
- assert.match((act(s) as {why:string}).why,/passage sec/);
+ assert.equal(act(s),'fixer-claie');assert.match(fixerClaie(s,'passerelle').why,/passage sec/);
  assert.equal(s.aulnaieDigue,'mare');
  assert.equal(walk(-15),true);
  const raw=serialize(s), resumed=restore(raw);
@@ -87,7 +87,7 @@ for(const seed of [42,233])test('ponton de Veillemer : vrai trajet en eau, accos
  const s=newWorld(seed);s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};
  const world=(x:number,z:number)=>islandToWorld(seed,'shoal',{x,z});
  Object.assign(s.player,world(VEILLEMER_CORDAGE.x,VEILLEMER_CORDAGE.z));
- assert.equal(footInteraction(s).kind,'veillemer-ponton');act(s);assert.equal(s.veillemerPonton,true);
+ assert.equal(footInteraction(s).kind,'veillemer-ponton');assert.equal(act(s),'fixer-claie');assert.ok(fixerClaie(s,'ponton').ok);assert.equal(s.veillemerPonton,true);
  assert.equal(s.veillemerPassage,undefined);
  const normal=s.chart.docks.shoal;
  Object.assign(s.player,normal.land);
