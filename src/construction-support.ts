@@ -11,14 +11,14 @@ const world=(p:Pose,x:number,z:number):P=>{const d=frame(p,-p.a).normal(x,z);ret
 const within=(p:P,x0:number,x1:number,z0:number,z1:number)=>p.x>=x0-EPS&&p.x<=x1+EPS&&p.z>=z0-EPS&&p.z<=z1+EPS;
 const square=(f:SupportBuilding)=>f.kind==='caillebotis'&&f.angleSol===undefined;
 export function floorContains(f:Pose,p:P){const q=frame(f,-f.a).local(p),s=SQUARE_WALK_SURFACE;return within(q,s.minX,s.maxX,s.minZ,s.maxZ);}
-export function floorSurface(f:SupportBuilding,ground:Ground){
+export function floorSurface(f:SupportBuilding,ground:Ground,failed?:(point:P)=>void){
  if(!square(f)||!Number.isFinite(f.x+f.z+f.a))return null;
- const h=ground(f.x,f.z);if(!Number.isFinite(h)||h<.36)return null;
+ const h=ground(f.x,f.z);if(!Number.isFinite(h)||h<.36){failed?.({x:f.x,z:f.z});return null;}
  // 0.1 m grid includes the actual external plank envelope and both shores of its edges.
  const boundX=.749+PLAYER_CLEARANCE,boundZ=.7335+PLAYER_CLEARANCE,n=22;
  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
    const p=world(f,-boundX+2*boundX*i/n,-boundZ+2*boundZ*j/n),y=ground(p.x,p.z);
-   if(!Number.isFinite(y)||y<.36||Math.abs(y-h)>.04+EPS)return null;
+   if(!Number.isFinite(y)||y<.36||Math.abs(y-h)>.04+EPS){failed?.(p);return null;}
  }
  return {level:h+SQUARE_WALK_SURFACE.y};
 }
@@ -44,16 +44,22 @@ export function crateContact(crate:Pose,floor:Pose){
   return {area:contacts.reduce((a,b)=>a+b,0),bands:contacts.filter(v=>v>EPS).length,halves};
  });
 }
-export function supportFor(kind:string,p:Pose,floors:SupportBuilding[],ground:Ground,ids:string[]):{ok:true;ids:string[];level:number}|{ok:false;why:string}{
- if(kind!=='casier'||!Array.isArray(ids)||ids.length!==1||typeof ids[0]!=='string'||!Number.isFinite(p.x+p.z+p.a))return {ok:false,why:'Choisis un seul caillebotis carré pour le casier.'};
+export type SupportFailureDetail={floorId?:string;point?:P;runner?:{index:number;area:number;bands:number;halves:number[];polygon:P[]}};
+export function supportFor(kind:string,p:Pose,floors:SupportBuilding[],ground:Ground,ids:string[],failed?:(detail:SupportFailureDetail)=>void):{ok:true;ids:string[];level:number}|{ok:false;why:string}{
+ const fail=(why:string,detail?:SupportFailureDetail)=>{if(detail)failed?.(detail);return {ok:false as const,why};};
+ if(kind!=='casier'||!Array.isArray(ids)||ids.length!==1||typeof ids[0]!=='string'||!Number.isFinite(p.x+p.z+p.a))return fail('Choisis un seul caillebotis carré pour le casier.');
  const floor=floors.find(f=>f.id===ids[0]);
- if(!floor||!square(floor)||legacyBuildingShore(p)!==legacyBuildingShore(floor))return {ok:false,why:'Appui carré absent sur cette rive.'};
- const surface=floorSurface(floor,ground);if(!surface)return {ok:false,why:'Le plancher porteur exige un sol sec et plat.'};
- if(![-.558,.558].every(x=>[-.37,.40556].every(z=>floorContains(floor,world(p,x,z)))))return {ok:false,why:'Le casier dépasse la surface haute des lattes.'};
+ if(!floor||!square(floor)||legacyBuildingShore(p)!==legacyBuildingShore(floor))return fail('Appui carré absent sur cette rive.',floor?{floorId:floor.id}:undefined);
+ let failedTerrain:P|undefined;
+ const surface=floorSurface(floor,ground,point=>{failedTerrain=point;});if(!surface)return fail('Le plancher porteur exige un sol sec et plat.',{floorId:floor.id,...(failedTerrain?{point:failedTerrain}:{})});
+ for(const x of [-.558,.558])for(const z of [-.37,.40556]){
+  const point=world(p,x,z);if(!floorContains(floor,point))return fail('Le casier dépasse la surface haute des lattes.',{floorId:floor.id,point});
+ }
  // A full runner has 0.103032 m² of contact area; require at least half per
  // runner and at least one actual slat (an angled runner may lie along one slat).
  // The polygon intersections, unlike an AABB, exclude the bevels and slat gaps.
- if(crateContact(p,floor).some(c=>c.area<.0515||c.bands<1||c.halves.some(a=>a<.015)))return {ok:false,why:'Les deux patins doivent porter sur les lattes.'};
+ const contacts=crateContact(p,floor),runner=contacts.findIndex(c=>c.area<.0515||c.bands<1||c.halves.some(a=>a<.015));
+ if(runner>=0)return fail('Les deux patins doivent porter sur les lattes.',{floorId:floor.id,runner:{index:runner,...contacts[runner],polygon:CRATE_RUNNERS[runner].map(q=>world(p,q.x,q.z))}});
  return {ok:true,ids:[floor.id],level:surface.level};
 }
 export function supportDependents(id:string,buildings:SupportBuilding[]){return buildings.filter(b=>b.support?.floors.includes(id)).map(b=>b.id).sort();}

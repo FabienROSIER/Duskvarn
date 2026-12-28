@@ -1,3 +1,4 @@
+import {createConstructionPrimaryClick} from '../src/construction-primary-click.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -28,20 +29,23 @@ const pieces=[
  "$('snap').onclick=","canvas.addEventListener('pointermove'","canvas.addEventListener('pointerup'"
 ].map(find).join('\n');
 const harness=stripTypeScriptTypes(`(function(input){
-const {s,ports,buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue,createDeckSeries,createSeriesPressGuard,createCanonicalTransferLock,clochesSession,slotWriter,emptySlot}=input;
+const {s,ports,buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue,createDeckSeries,createSeriesPressGuard,createConstructionPrimaryClick,createCanonicalTransferLock,clochesSession,slotWriter,emptySlot}=input;
 let mode=null,placement=null,angle=0,watching=null,explicitAlignment=false,useMetalFeet=false,surveying=false;
 const movePreview=createMovePreview(),session=clochesSession(s),buildCatalogue=createConstructionCatalogue(),writer=slotWriter('test-carnet',emptySlot());
 const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});
 const compactPortrait={matches:true},compactJ2Query={matches:true}; // Actual guard still returns false while movingId exists.
 const elements=new Map(),element=()=>{const attrs=new Map();return {hidden:false,dataset:{},focus(){},classList:{add(){}},textContent:'',disabled:false,setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}};
 const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
-const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
+const ordinaryPrimaryClick=createConstructionPrimaryClick();let ordinaryPrimaryPress;
+const clearOrdinaryPrimaryClick=()=>{ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;};
+const clearA6Aid=clearOrdinaryPrimaryClick; // No optional A6 view or trusted desktop press in this old controller fixture.
+ const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
  const deckSeries=createDeckSeries(),seriesPressGuard=createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
 const construction={contains:()=>false,querySelector:()=>element(),hidden:true,dataset:{}},document={activeElement:null};
 const events={},canvas={addEventListener:(name,fn)=>events[name]=fn};
 // Default production build: the identified route is compile-time disabled.
  const borrowedOrdinary=null,alpineTitleLock=false,identifiedAdventureLab=false;${source.match(/^function ordinaryUiBlocked\(ignoreAlpineReservation=false\)\{\n[\s\S]*?^ return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;\}/m)![0]}
-const scene={aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;},setJ3Ghost:()=>{ports.clearedJ3=(ports.clearedJ3??0)+1;}} ,blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
+const scene={setConstructionClues(w,clues){if(w!==s||clues.length!==0)throw Error("unexpected A6 diagnostic in old path");},aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;},setJ3Ghost:()=>{ports.clearedJ3=(ports.clearedJ3??0)+1;}} ,blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
 const lockControls=()=>{},resetFloorMode=()=>{},reflectCatalogue=()=>{},updateAnchorStatus=()=>{},stopBuildTap=()=>{},stopOrbit=()=>{},resetCatalogueNavigation=()=>{},hud=()=>{};
 const highlightBuild=()=>{$('snap').textContent=liaisonActive()?'Lié':'Libre'};
 function renderGhost(){if(movingId)movePreview.show(s,movingId,placement,angle,!!liaisonActive());}
@@ -58,7 +62,7 @@ function setup(){
  const s=g.newWorld(118);Object.assign(s.player,{x:-9,z:14.3});s.bag={bois:50,pierre:50,fibre:50,baies:0};s.atelier={...g.stock(s),bench2:true};
  assert.ok(g.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(g.place(s,'etabli',{x:-7.5,z:15},0).ok);
  s.bag={bois:0,pierre:0,fibre:0,baies:0};const ports:{target:g.P;applied:number;clearedJ2?:number;clearedJ3?:number}={target:{x:-8.6,z:16.55},applied:0};
- const ui=new Function('return '+harness)()({s,ports,buildingMoveEligibility:g.buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue,createDeckSeries,createSeriesPressGuard,createCanonicalTransferLock,clochesSession,slotWriter,emptySlot});
+ const ui=new Function('return '+harness)()({s,ports,buildingMoveEligibility:g.buildingMoveEligibility,furnitureLiaison,toggleLiaison,createMovePreview,createConstructionCatalogue,createDeckSeries,createSeriesPressGuard,createConstructionPrimaryClick,createCanonicalTransferLock,clochesSession,slotWriter,emptySlot});
  return {s,ports,ui};
 }
 test('Le déplacement démarre Libre et une visée terrain native ne réactive jamais Lié sans le bouton',()=>{
