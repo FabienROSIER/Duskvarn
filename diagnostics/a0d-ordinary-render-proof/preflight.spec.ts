@@ -3,6 +3,9 @@ const path='/diagnostics/a0d-massif-travel-cut/fixture.ts',A='11111111-2222-4333
 test('actual ordinary renderer issues only frozen native proof after real returned Massif draw and expires on graph, frame, camera, title, model and lock changes',async({page})=>{
  await page.goto('/diagnostics/a0d-massif-travel-cut/index.html');
  expect(await page.evaluate(()=>isSecureContext&&typeof navigator.locks?.request==='function'&&indexedDB instanceof IDBFactory&&/Chromium|Chrome/.test(navigator.userAgent))).toBe(true);
+ // Real tab activation, never synthetic visibility events. Headless may not
+ // support hidden background tabs; report that limitation rather than fake it.
+ await page.exposeFunction('ordinaryVisibilityProbe',async()=>{const other=await page.context().newPage();try{await other.bringToFront();let hidden=false;try{await page.waitForFunction(()=>document.hidden,undefined,{timeout:1500,polling:50});hidden=true;}catch{}await page.bringToFront();await page.waitForFunction(()=>!document.hidden,undefined,{timeout:1500,polling:50});return hidden;}finally{await other.close();}});
  const result=await page.evaluate(async({path,A})=>{
   const F=await import(path),{stepExpeditionSession}=await import('/src/expedition-session.ts'),{saveIdentifiedExpedition}=await import('/src/adventure-codec.ts');
   const f=await F.fixture(A),first=await f.mount();if(first.kind!=='mounted')throw Error('real Massif mount');let m=first.owner;
@@ -30,10 +33,16 @@ test('actual ordinary renderer issues only frozen native proof after real return
    const model=await port.prepare(binding);if(!model||!port.current(binding,model))throw Error('model precondition');
    // Real scene mesh manipulation is a negative causal test, not a native grant.
    const body:any[]=[];f.host.scene.traverse((o:any)=>{if(o.isSkinnedMesh&&o.visible)body.push(o);});if(!body.length)throw Error('actual visible hero mesh missing');const mesh=body[0],old=mesh.visible;mesh.visible=false;if(port.current(binding,model))throw Error('altered actual hero kept proof');mesh.visible=old;if(port.current(binding,model))throw Error('invalid proof revived');
+   const visibilityProof=await port.prepare(binding);if(!visibilityProof||!port.current(binding,visibilityProof))throw Error('visibility precondition');const visibilityEvents:boolean[]=[];const visibility=()=>visibilityEvents.push(document.hidden);document.addEventListener('visibilitychange',visibility);
+   let realVisibility=false;try{realVisibility=await (window as any).ordinaryVisibilityProbe();}finally{document.removeEventListener('visibilitychange',visibility);}
+   if(realVisibility&&(!visibilityEvents.includes(true)||!visibilityEvents.includes(false)||port.current(binding,visibilityProof)))throw Error('actual background/foreground resurrected receipt without drawing '+JSON.stringify(visibilityEvents));
+   console.log('actual visibility round trip',realVisibility,visibilityEvents);
    const contextProof=await port.prepare(binding);if(!contextProof||!port.current(binding,contextProof))throw Error('context lifecycle precondition');
    const context=f.canvas.getContext('webgl2'),extension=context?.getExtension('WEBGL_lose_context');if(!context||!extension)throw Error('actual WebGL context lifecycle extension unavailable');
    const lost=new Promise<void>(resolve=>f.canvas.addEventListener('webglcontextlost',()=>resolve(),{once:true}));extension.loseContext();await lost;if(!context.isContextLost())throw Error('actual context did not become lost');
-   const restored=new Promise<void>(resolve=>f.canvas.addEventListener('webglcontextrestored',()=>resolve(),{once:true}));extension.restoreContext();await restored;if(context.isContextLost())throw Error('actual context did not restore');
+   // Allow the real lost event dispatch to complete before requesting restore.
+   await new Promise<void>(r=>setTimeout(r,0));
+   const restored=new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('actual context restoration event unavailable')),15000);f.canvas.addEventListener('webglcontextrestored',()=>{clearTimeout(timer);resolve();},{once:true});});extension.restoreContext();await restored;if(context.isContextLost())throw Error('actual context did not restore');
    // Deliberately no draw or current() call while context was lost.
    if(port.current(binding,contextProof))throw Error('actual WebGL loss/restore resurrected old receipt without drawing');
    const final=await port.prepare(binding);if(!final||!port.current(binding,final))throw Error('real fresh context proof');claim.retire();if(port.current(binding,final)||await port.prepare(binding))throw Error('retired claim issued proof');lease.retire();if(!await lease.releaseAfterRetire())throw Error('real lock release');
