@@ -3,7 +3,7 @@
 import {J6,worldPoint,localPoint,sweepLevelVolumes,type Terrain,type Pose,type Volume} from './construction-mezzanine.ts';
 import {groundRouteClearanceTerrain,type RawTerrainPlan,type FoundationMode} from './construction-mezzanine-terrain.ts';
 import {createAutonomousDatum,type AutonomousDatum} from './construction-mezzanine-autonomous.ts';
-import {planAssembly,transitionAssembly,type AssemblyPlan,type Member,type AssemblyOptions} from './construction-mezzanine-assembly.ts';
+import {planAssembly,transitionAssembly,type AssemblyPlan,type Member,type AssemblyOptions,type AssemblyFailureSink} from './construction-mezzanine-assembly.ts';
 export type Cost={bois:number;pierre:number;planche:number;corde:number};
 export type Funds={bag:{bois:number;pierre:number};atelier:{planche:number;corde:number}};
 /** count includes existing paid/free parts, e.g. J2 ramps without serial IDs.
@@ -102,7 +102,7 @@ function pay(s:Funds,c:Cost,direction:'debit'|'refund'){const d=direction==='deb
 function targetCenter(ref:AutonomousDatum,k:Member){const q={D:[0,0],L:[-.36,-6.42],B:[-1.37,-3.82],H:[.65,-3.26]}[k];return worldPoint(ref.pose,q[0],q[1]);}
 function inAffected(p:AssemblyPlan,k:Member,x:number,z:number){const q=localPoint(p.pose,x,z);return p.volumes.some(v=>ownerKind(v.id)===k&&Math.hypot(Math.max(v.bounds.xMin-q.x,0,q.x-v.bounds.xMax),Math.max(v.bounds.zMin-q.z,0,q.z-v.bounds.zMax))<=J6.radius+eps);}
 function groundClear(g:AuthorityGeometry,p:AuthorityPlayer,t:Terrain){const y=t(p.x,p.z);if(!y.dry||!finite(y.y))return false;return g.plans.every(({plan})=>{const q=localPoint(plan.pose,p.x,p.z);return !sweepLevelVolumes(q,q,y.y,y.y,plan.volumes);});}
-function compute(s:AuthorityState,i:AuthorityIntent,c:AuthorityContext):Result<{ticket:AuthorityTicket;state:AuthorityState}>{
+function compute(s:AuthorityState,i:AuthorityIntent,c:AuthorityContext,observe?:AssemblyFailureSink):Result<{ticket:AuthorityTicket;state:AuthorityState}>{
  const current=authorityGeometry(s,c);if(!current.ok)return current;if(!i||!keys(i,i.action==='new'?['action','kind','pose','mode','perimeter']:i.action==='add'?['action','refId','kind','perimeter']:['action','memberId'])||!['new','add','remove'].includes(i.action))return fail('intention invalide');
  const player=s.player;if(player.region!=='home'||player.atSea||!player.bench2||player.occupation!==null||!groundClear({plans:current.plans,units:current.units},player,c.terrain)||!int(s.epoch+1))return fail('joueur indisponible');
  const add=i.action!=='remove';if(add&&(!ORDER.includes(i.kind)||count(s)>=100||!int(s.serial+1)))return fail('cap / famille');
@@ -115,11 +115,11 @@ function compute(s:AuthorityState,i:AuthorityIntent,c:AuthorityContext):Result<{
  if(ref.owner!==player.owner)return fail('propriétaire différent');refId=ref.reference.id;memberId=add?`pose-${s.serial+1}`:member!.id;
  const center=targetCenter(ref.reference,kind);if(Math.hypot(center.x-player.x,center.z-player.z)>(i.action==='new'?9:3.5)+eps)return fail('approche de la pièce');
  const prior=current.plans.find(p=>p.refId===refId)?.plan;let nextPlan:AssemblyPlan|undefined;
- if(add){const o=contextOptions(c,ref);if(!o)return fail('contexte absent');const members=[...ref.members.map(m=>m.kind),kind];const p=planAssembly(ref.reference,members,c.terrain,o);if(!p.ok)return p;nextPlan=p.plan;if(inAffected(nextPlan,kind,player.x,player.z))return fail('quitte le chantier');
-  if(prior){const tr=transitionAssembly(prior,{kind,action:'add'},{x:player.x,z:player.z,surfaceId:'ground'},c.terrain,o);if(!tr.ok)return tr;if(!same(tr.plan,nextPlan))return fail('transition incohérente');}
+ if(add){const o=contextOptions(c,ref);if(!o)return fail('contexte absent');const members=[...ref.members.map(m=>m.kind),kind];const p=planAssembly(ref.reference,members,c.terrain,o,observe);if(!p.ok)return p;nextPlan=p.plan;if(inAffected(nextPlan,kind,player.x,player.z))return fail('quitte le chantier');
+  if(prior){const tr=transitionAssembly(prior,{kind,action:'add'},{x:player.x,z:player.z,surfaceId:'ground'},c.terrain,o,observe);if(!tr.ok)return tr;if(!same(tr.plan,nextPlan))return fail('transition incohérente');}
   const cost=memberPrice(nextPlan,kind);if(!cost)return fail('appuis invalides');member={id:memberId,kind,priceRevision:1,paid:cost,supports:purchasedSupports(nextPlan,kind)};ref.members=ORDER.flatMap(k=>[...ref!.members,member!].filter(m=>m.kind===k));state.serial++;
  }else{
-  if(!prior||inAffected(prior,kind,player.x,player.z))return fail('quitte le chantier');const o=contextOptions(c,ref);if(!o)return fail('contexte absent');const tr=transitionAssembly(prior,{kind,action:'remove'},{x:player.x,z:player.z,surfaceId:'ground'},c.terrain,o);if(!tr.ok)return tr;
+  if(!prior||inAffected(prior,kind,player.x,player.z))return fail('quitte le chantier');const o=contextOptions(c,ref);if(!o)return fail('contexte absent');const tr=transitionAssembly(prior,{kind,action:'remove'},{x:player.x,z:player.z,surfaceId:'ground'},c.terrain,o,observe);if(!tr.ok)return tr;
   ref.members=ref.members.filter(m=>m.id!==memberId);if(kind==='L')ref.perimeter=null;if(!ref.members.length)state.references=state.references.filter(r=>r!==ref);else nextPlan=tr.plan;
  }
  const direction:'debit'|'refund'=add?'debit':'refund',cost=member!.paid,stock=pay(s.stock,cost,direction);if(!stock)return fail('stock insuffisant / plein');
@@ -128,7 +128,7 @@ function compute(s:AuthorityState,i:AuthorityIntent,c:AuthorityContext):Result<{
  const geom=authorityGeometry(state,c);if(!geom.ok)return geom;const geometry=freeze({plans:geom.plans,units:geom.units});if(!groundClear(geometry,player,c.terrain)||!c.guard(freeze(copy(s)),freeze(copy(state)),geometry))return fail('protection / accès');
  const ticket=freeze({epoch:s.epoch,contextRevision:c.revision,intent:copy(i),memberId,refId,cost:copy(cost),direction,before:copy(s),preview:geometry});return {ok:true,ticket,state:freeze(state)};
 }
-export function previewAuthority(s:AuthorityState,i:AuthorityIntent,c:AuthorityContext):Result<{ticket:AuthorityTicket}>{try{const r=compute(s,i,c);return r.ok?{ok:true,ticket:r.ticket}:r;}catch{return fail('contexte de placement indisponible');}}
+export function previewAuthority(s:AuthorityState,i:AuthorityIntent,c:AuthorityContext,observe?:AssemblyFailureSink):Result<{ticket:AuthorityTicket}>{try{const r=compute(s,i,c,observe);return r.ok?{ok:true,ticket:r.ticket}:r;}catch{return fail('contexte de placement indisponible');}}
 /** Commit is a pure return value: future world must atomically replace only the
  * current epoch/head. Re-evaluation and exact quote comparison never trust UI. */
 export function commitAuthority(s:AuthorityState,ticket:AuthorityTicket,c:AuthorityContext):Result<{state:AuthorityState;receipt:AuthorityReceipt}>{

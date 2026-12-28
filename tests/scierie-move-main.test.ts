@@ -22,7 +22,7 @@ const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>
  const deckSeries=input.createDeckSeries(),seriesPressGuard=input.createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
 const document={hidden:false},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;
 let sourceReady=true,requested,drawn;
-const scene={setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:(w,id)=>sourceReady&&w===s,sawmillMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,gesture(){}};
+const scene={setConstructionClues(w,clues){if(w!==s||clues.length!==0)throw Error("unexpected A6 diagnostic in old path");},setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:(w,id)=>sourceReady&&w===s,sawmillMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,gesture(){}};
 // Default production build: the identified route is compile-time disabled.
 const borrowedOrdinary=null,alpineTitleLock=false,identifiedAdventureLab=false;${source.match(/^function ordinaryUiBlocked\(ignoreAlpineReservation=false\)\{\n[\s\S]*?^ return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;\}/m)![0]}
 const blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;

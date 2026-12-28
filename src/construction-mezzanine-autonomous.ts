@@ -1,3 +1,4 @@
+import type {AssemblyFailureSink} from './construction-mezzanine-assembly.ts';
 /** LAB P0b only: true local D/L candidates and real cap volumes. No game records,
  * render meshes, pricing, placement authority or partial B/H construction. */
 import {J6,sweepLevelVolumes,worldPoint,localPoint,type Pose,type Terrain,type Volume,type Bounds,type Surface,type Foot,type Walker} from './construction-mezzanine.ts';
@@ -35,22 +36,23 @@ export function createAutonomousDatum(id:string,pose:Pose,mode:FoundationMode,te
  return {ok:true,reference:freeze({id,pose:{x:pose.x,z:pose.z,a:pose.a},mode,datum:g.y})};
 }
 function validDatum(ref:AutonomousDatum,terrain:Terrain){if(!ref)return false;const r=createAutonomousDatum(ref.id,ref.pose,ref.mode,terrain);return r.ok&&same(r.reference,ref);}
-function derive(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:AutonomousOptions):Result<{raw:Raw}>{
+function derive(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:AutonomousOptions,observe?:AssemblyFailureSink):Result<{raw:Raw}>{
  if(!validDatum(ref,terrain)||kind!=='D'&&kind!=='L')return fail('datum/mode invalide');
  if(kind==='L'&&options.perimeter!=='left'&&options.perimeter!=='right'||kind==='D'&&options.perimeter!==undefined)return fail('choisir le périmètre explicite');
  const obstacles=options.obstacles??[];if(!validObstacles(obstacles))return fail('obstacle invalide');
  const {pose,datum}=ref,feet:Foot[]=[],stacks:FoundationStack[]=[],surfaces:Surface[]=[],volumes:Volume[]=[],portals:UPortal[]=[];
  const volume=(id:string,bounds:Bounds,yMin:number,yMax:number)=>volumes.push({id,bounds,yMin,yMax});
  const rail=(id:string,b:Bounds,y:number)=>volume(id,b,y,y+J6.railHeight);
- const terrainBelow=(b:Bounds,ceiling:number)=>sample(b,(x,z)=>{const q=worldPoint(pose,x,z),g=terrain(q.x,q.z);return dry(g)&&g.y<ceiling-eps&&(!options.permitted||options.permitted(q.x,q.z));},.025);
+ let failedPoint:Point|undefined,failedFoot:string|undefined;
+ const terrainBelow=(b:Bounds,ceiling:number)=>sample(b,(x,z)=>{const q=worldPoint(pose,x,z),g=terrain(q.x,q.z),ok=dry(g)&&g.y<ceiling-eps&&(!options.permitted||options.permitted(q.x,q.z));if(!ok&&observe)failedPoint=q;return ok;},.025);
  let footWhy='';const foot=(id:string,owner:string,x:number,z:number,socketY:number)=>{
-  const r=planFoundationStack({id,owner,pose,x,z,socketY,family:'P28'},terrain,obstacles);if(!r.ok){footWhy=r.why;return false;}const f=r.stack;
+  const r=planFoundationStack({id,owner,pose,x,z,socketY,family:'P28'},terrain,obstacles);if(!r.ok){footWhy=r.why;if(observe){failedFoot=id;failedPoint=worldPoint(pose,x,z);}return false;}const f=r.stack;
   feet.push({id,owner,x,z,bounds:f.bounds,socketY,tipY:f.tipY,embedMin:f.embedMin,embedMax:f.embedMax});stacks.push(f);volumes.push(...f.parts);return true;
  };
  if(kind==='D'){
   const top=datum+J6Wide.height,under=top-J6.deckThickness,b=box(-1.8,1.8,-1.5,1.5);
-  if(!terrainBelow(b,under))return fail('terrain sous dalle / protection');
-  for(const x of [-1.5,1.5])for(const z of [-1.2,1.2])if(!foot('deck-foot:'+x+':'+z,'deck',x,z,under))return fail('appui dalle: '+footWhy);
+  if(!terrainBelow(b,under)){const why='terrain sous dalle / protection';observe?.({cause:'terrain',why,point:failedPoint});return fail(why);}
+  for(const x of [-1.5,1.5])for(const z of [-1.2,1.2])if(!foot('deck-foot:'+x+':'+z,'deck',x,z,under)){const why='appui dalle: '+footWhy;observe?.({cause:'foot',why,point:failedPoint,memberId:failedFoot});return fail(why);}
   surfaces.push({id:'deck',bounds:b,y:top});volume('deck-slab',b,under,top);
   rail('deck-left',box(-1.8,-1.7,-1.5,1.5),top);rail('deck-right',box(1.7,1.8,-1.5,1.5),top);
   rail('deck-front-left',box(-1.7,-.25,-1.5,-1.4),top);rail('deck-front-right',box(1.55,1.7,-1.5,-1.4),top);rail('deck-back',box(-1.7,1.7,1.4,1.5),top);
@@ -58,8 +60,8 @@ function derive(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:Autonom
  }else{
   const y=datum+J6Wide.landingHeight,bottom=y-J6.deckThickness,lb=box(-2.57,-.36,-7.82,-5.42),rb=box(-.36,1.85,-7.82,-5.02),lu=box(-2.47,-.36,-7.72,-5.42),ru=box(-.36,1.75,-7.72,-5.02);
   for(const [id,b,u,x,z0,z1] of [['landing:low',lb,lu,-2.33,-7.58,-5.66],['landing:high',rb,ru,1.61,-7.58,-5.26]] as const){
-   if(!terrainBelow(b,bottom))return fail('terrain palier / protection');surfaces.push({id,bounds:u,y});volume(id+'-slab',b,bottom,y);
-   for(const z of [z0,z1])if(!foot(id+'-foot:'+z,id,x,z,bottom))return fail('appui palier: '+footWhy);
+   if(!terrainBelow(b,bottom)){const why='terrain palier / protection';observe?.({cause:'terrain',why,point:failedPoint});return fail(why);}surfaces.push({id,bounds:u,y});volume(id+'-slab',b,bottom,y);
+   for(const z of [z0,z1])if(!foot(id+'-foot:'+z,id,x,z,bottom)){const why='appui palier: '+footWhy;observe?.({cause:'foot',why,point:failedPoint,memberId:failedFoot});return fail(why);}
   }
   rail('landing-left',box(-2.57,-2.47,-7.72,-5.42),y);rail('landing-right',box(1.75,1.85,-7.72,-5.02),y);rail('landing-back',box(-2.57,1.85,-7.82,-7.72),y);
   rail('landing-low-front',box(-.47,-.36,-5.52,-5.42),y);rail('landing-low-outside-front',box(-2.47,-2.27,-5.52,-5.42),y);rail('landing-high-front',box(-.36,-.25,-5.12,-5.02),y);rail('landing-high-outside-front',box(1.55,1.75,-5.12,-5.02),y);rail('landing-notch-rail',box(-.36,-.26,-5.42,-5.12),y);
@@ -73,8 +75,8 @@ function derive(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:Autonom
 /** LAB assembly input only: real owned D/L geometry with inactive caps.
  * No routes, external obstacle validation or assembled placement authority.
  * A caller must validate all actual volumes after resolved physical joins. */
-export function deriveAutonomousGeometry(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:Pick<AutonomousOptions,'perimeter'|'permitted'>={}){
- return derive(ref,kind,terrain,{perimeter:options.perimeter,permitted:options.permitted});
+export function deriveAutonomousGeometry(ref:AutonomousDatum,kind:'D'|'L',terrain:Terrain,options:Pick<AutonomousOptions,'perimeter'|'permitted'>={},observe?:AssemblyFailureSink){
+ return derive(ref,kind,terrain,{perimeter:options.perimeter,permitted:options.permitted},observe);
 }
 function height(p:Raw,w:Walker,terrain:Terrain){
  if(!finite(w.x,w.z))return undefined;if(w.surfaceId==='ground'){const g=terrain(w.x,w.z);return dry(g)?g.y:undefined;}
