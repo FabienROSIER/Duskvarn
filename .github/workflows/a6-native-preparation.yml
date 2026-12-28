@@ -1,0 +1,35 @@
+name: A6 read-only native evidence on exact A3
+on:
+  push:
+    branches: [dot/a6-native-preparation-28dec]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD^)" = 493d9284f702bcbda88d611c3b2c14fb2ede3fa5
+          test "$(git rev-parse HEAD^^{tree})" = ce6c60d294f8a7091c72560036cf37278fe73f25
+          test "$(git rev-parse HEAD:src)" = 5130f9f493615aa25c52aa884198601b0c392937
+          test "$(git rev-parse HEAD:tests)" = 087dd0c47360e4d3a2322bf49f024a5c55274a78
+          set -o pipefail
+          node --test --test-reporter=tap --experimental-strip-types diagnostics/a6-preparation/native-probe.test.ts | tee a6-native-probe.log
+          grep -Fx '# tests 3' a6-native-probe.log
+          grep -Fx '# pass 3' a6-native-probe.log
+          grep -Fx '# fail 0' a6-native-probe.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a6-native-probe
+          path: a6-native-probe.log
