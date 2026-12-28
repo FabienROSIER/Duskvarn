@@ -1,0 +1,52 @@
+name: A2 exact voyage HUD overlap reproduction
+on:
+  push:
+    branches: [dot/a2-voyage-red-28dec]
+permissions:
+  contents: read
+jobs:
+  native-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - file: passe-reprise-visible
+            grep: "1280×720"
+          - file: passe-retour-inventaire
+            grep: "retour au clavier"
+          - file: repli-cale-passes
+            grep: "premier quai"
+          - file: comparateur-court
+            grep: "quai à 320 × 568"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 8b98277e44ea74a5cf2f6ac581651884205566e8
+          test "$(git rev-parse HEAD:src)" = c320003776d7b8c63ee36dc8a0b046ded46b17a5
+          test "$(git rev-parse HEAD:tests)" = 3c72aa9f4c12edac4f8f6fd873a11ae03674a1c5
+          git diff --exit-code HEAD^ -- src tests index.html public package.json package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          FILE: ${{ matrix.file }}
+          GREP: ${{ matrix.grep }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: voyage-report.json
+        run: npx playwright test "tests/$FILE.spec.ts" --grep "$GREP" --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-voyage-red-${{ matrix.file }}
+          path: |
+            voyage-report.json
+            test-results/
+          if-no-files-found: warn
