@@ -47,6 +47,19 @@ test('real mounted Combe gather, safe ramp repair preview, detached and one-shot
   const calls=f.db.calls.length;assert.equal((await m.repo.reviseMounted(prepared.ticket)).kind,'refused');assert.equal(f.db.calls.length,calls);
  }finally{await first.cancel();}
  assert.equal(m.current(),true);assert.equal(saveIdentifiedExpedition(m.session),before);assert.equal(f.rig.scene.children.length,children);
+ // Actual missing authentic repair panel asset cannot freeze the source forever
+ // or mount a phantom panel. The original safe ramp and exact rows survive.
+ const broken=api.createIdentifiedMassifRepairPreparation(m,{...opts,urls:{...opts.urls,panels:null}}).offer();assert.ok(broken);
+ const failure=await broken.confirm(true);assert.deepEqual(failure,{kind:'refused',reason:'target-assets',sourceFrozen:false});await broken.cancel();
+ assert.ok(m.current());assert.equal(saveIdentifiedExpedition(m.session),before);assert.equal(f.rig.scene.children.length,children);assert.equal(f.rig.witnessCount(),draws);assert.equal(f.db.writes.length,writes);
+ // A real detached native graph change must revoke the issued ticket, not
+ // publish a different repair, and does not dirty the frozen source.
+ const dirty=fresh();try{const p=await dirty.confirm(true);assert.equal(p.kind,'prepared');if(p.kind!=='prepared')return;
+ const view=api.inspectPreparedMassifRepair(p.ticket,p.prepared);assert.ok(view);view.session.cloches.world.bag.bois++;
+ assert.equal(view.current(),false);assert.equal(api.beginMountedMassifRepairRevision(p.ticket,m.repo),null);view.session.cloches.world.bag.bois--;
+ assert.equal(api.inspectMountedMassifRepairRevision(p.ticket),null);
+ }finally{await dirty.cancel();}
+ assert.equal(m.current(),true);assert.equal(saveIdentifiedExpedition(m.session),before);assert.equal(f.rig.scene.children.length,children);assert.equal(f.db.writes.length,writes);
  const second=fresh();try{const p2=await second.confirm(true);assert.equal(p2.kind,'prepared');if(p2.kind!=='prepared')return;
  const wrong=makeIdentifiedMassifRepository(createIdentifiedPairDriver(f.db.factory,'production','massif'));
  assert.equal(api.beginMountedMassifRepairRevision(p2.ticket,wrong),null);assert.equal(api.beginMountedMassifRepairRevision({...p2.ticket},m.repo),null);
