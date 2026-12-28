@@ -102,6 +102,13 @@ import type {makeBlenderHero,HeroFrame} from './heros-blender.ts';
 import {createCanonicalLabReader} from './canonical-lab-assets.ts';
 import type {CanonicalAlpineHost,CanonicalAlpineProjection} from './canonical-alpine-host.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
+import type {OwnerLease,StageClaim} from './adventure-ownership.ts';
+import type {Identity} from './adventure-identity.ts';
+
+/** Renderer observation only; the true Massif owner separately authorizes a borrow/CAS. */
+export type IdentifiedOrdinaryRenderBinding=Readonly<{session:ExpeditionSession;identity:Identity;lease:OwnerLease;claim:StageClaim;writerRef:object}>;
+declare const ordinaryRenderReceipt:unique symbol;
+export type IdentifiedOrdinaryRenderReceipt=Readonly<{[ordinaryRenderReceipt]:true}>;
 import type {createCanonicalAlpineSea} from './canonical-alpine-sea.ts';
 import {mountainRequestedY,fitMountainSilhouette,applyMountainProjection,projectNaufrageBody,pickMountainTerrain,MOUNTAIN_MIN_ACTOR_PX} from './massif-camera-overview.ts';
 import type { State } from './world';
@@ -654,6 +661,9 @@ function sparkMesh(){
 export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolean;j6Lab?:true}={}) {
   const alpineLab=import.meta.env.DEV && import.meta.env.MODE==='alpine-lab' && options.alpineLab===true || import.meta.env.PROD && (import.meta.env.MODE==='production'||import.meta.env.MODE==='alpine-candidate'||import.meta.env.MODE==='duskvarn-union-candidate') && options.alpineLab===true;
   const labReader=alpineLab?createCanonicalLabReader():undefined;
+  let ordinaryProofGeneration=0,ordinaryProofPreparing=false,ordinaryProofDrawing=false;
+  let ordinaryProof:Readonly<{binding:IdentifiedOrdinaryRenderBinding;receipt:IdentifiedOrdinaryRenderReceipt;current():boolean}>|undefined;
+  function invalidateOrdinaryRenderProof(){if(labReader){ordinaryProofGeneration++;ordinaryProof=undefined;}}
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.NeutralToneMapping; renderer.toneMappingExposure=1.07;
@@ -2387,6 +2397,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     alignToGround(s,e.x,e.z,enemyShadow);return modern&&hero?applied:null;
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
+    invalidateOrdinaryRenderProof();
     delete canvas.dataset.canotAmarrage;
     if(alpineShown)clearAlpineDisplay();
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
@@ -2448,9 +2459,10 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
    * the same already framed excursion once, not a new simulation or camera step. */
   function presentMountedPier(s:State){
     const current=!dead&&hasFrame&&clochesFrameOwner===s&&pierState===s&&stateSeed===s.seed&&clochesRender?.seed===s.seed&&canvas.dataset.gesteCloches!==undefined&&canvas.dataset.pontonSeed===String(s.seed)&&canvas.dataset.ponton==='blender';
-    return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>renderer.render(stage,lens),detail=>{canvas.dataset.gouletExcursion=detail;});
+    return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>{invalidateOrdinaryRenderProof();renderer.render(stage,lens);},detail=>{canvas.dataset.gouletExcursion=detail;});
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
+    invalidateOrdinaryRenderProof();
     delete canvas.dataset.canotAmarrage;
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
     if(j6Lab)j6Runtime?.clear();
@@ -2487,7 +2499,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const snap=!init||Math.hypot(focus.x-pose.x,focus.z-pose.z)>11;
     focus.lerp(face.set(pose.x,h+.39,pose.z),snap||reduced?1:1-Math.exp(-dt*9));
     const turn=Math.atan2(Math.sin(pose.a-heading),Math.cos(pose.a-heading));
-    heading+=turn*(ordinaryAlpineDrawing||snap||reduced?1:1-Math.exp(-dt*20));
+    heading+=turn*(ordinaryAlpineDrawing||ordinaryProofDrawing||snap||reduced?1:1-Math.exp(-dt*20));
     azimuth=mix(azimuth,angleTarget,reduced?1:1-Math.exp(-dt*17));
     zoomFactor=mix(zoomFactor,zoomTarget,reduced?1:1-Math.exp(-dt*17));
     if(!fit(zoomFactor*(v.atSea?1.39:1)))return;
@@ -2558,6 +2570,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   };
 
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
+    invalidateOrdinaryRenderProof();
     delete canvas.dataset.canotAmarrage;
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
     if('ordinary'in v){
@@ -2610,10 +2623,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
        campCamera:()=>{const v=labMountainView().snapshot();return v?.mode==='close'?{cameraId:v.cameraId,projection:v.projection,inverse:v.inverse,width:v.width,height:v.height}:null;},
        campHit:(x,y)=>labMountainView().mode()==='close'?labMountainView().pick(x,y):null,
        hero:()=>{const model=heroDisplay.model();return model?loadedHeroes.get(model):undefined;},boat:()=>canotModel,
-       requestModels(retry){void heroDisplay.request(retry);preloadCanot(retry);},modelsFailed:()=>heroDisplay.status()==='indisponible'||!canotModel&&canotAttempted&&!canotLoading&&canvas.dataset.canot==='indisponible',draw:drawAlpine,disposeDisplay:clearAlpineDisplay});
+       requestModels(retry){void heroDisplay.request(retry);preloadCanot(retry);},modelsFailed:()=>heroDisplay.status()==='indisponible'||!canotModel&&canotAttempted&&!canotLoading&&canvas.dataset.canot==='indisponible',draw:drawAlpine,disposeDisplay:()=>{invalidateOrdinaryRenderProof();clearAlpineDisplay();}});
     });
   }
   function draw(s:State,dt:number,presentation?:MotionPose){
+    invalidateOrdinaryRenderProof();
     clearManualDeckFrame();
     sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;benchMoveFrame=undefined;
     if(dead)return;
@@ -2748,7 +2762,83 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     for(const [name,count] of Object.entries(stationCounts)){const key='stationUpgrade'+name,value=count.join('|');if(canvas.dataset[key]!==value)canvas.dataset[key]=value;}
     const stationKey=JSON.stringify(entries);
     if(stationSnapshotOwner!==s||stationKey!==stationMountSnapshot){stationSnapshotOwner=s;stationMountSnapshot=stationKey;queueMicrotask(()=>{if(!dead)canvas.dispatchEvent(new Event('station-mounted-status'));});}
+    return !renderer.getContext().isContextLost()?ordinaryApplied:null;
   }
+  /** One frozen ordinary checkpoint, observed by the actual renderer. This
+   * never acquires an adventure, writes a pair, or grants main input authority.
+   * The matching native owner must separately retire its canonical stage and
+   * freeze all ordinary mutation before prepare, then retain that freeze. */
+  const identifiedOrdinaryCheckpoint=Object.freeze({
+    async prepare(binding:IdentifiedOrdinaryRenderBinding,retry=false):Promise<IdentifiedOrdinaryRenderReceipt|null>{
+      if(!labReader||dead||ordinaryProofPreparing||document.hidden||typeof retry!=='boolean'||!binding||typeof binding!=='object'||!Object.isFrozen(binding))return null;
+      const keys=['session','identity','lease','claim','writerRef'];
+      if(Reflect.ownKeys(binding).length!==keys.length||keys.some(k=>!Object.hasOwn(binding,k)||!('value'in Object.getOwnPropertyDescriptor(binding,k)!)))return null;
+      const startGeneration=ordinaryProofGeneration;ordinaryProofPreparing=true;
+      try{
+        const [{identityOf,sameIdentity},{claimBelongsToLease},{captureFrozenNativeFacts},{presentationNativeAlpineBorrowable},{isCanonicalLabHero},{isCanonicalLabBoat}]=await Promise.all([
+          import('./adventure-codec.ts'),import('./adventure-ownership.ts'),import('./identified-native-facts.ts'),import('./alpine-ordinary-projection.ts'),import('./heros-blender.ts'),import('./canot-blender.ts')]);
+        const {session,identity,lease,claim,writerRef}=binding,native=identityOf(session),world=session.cloches.world;
+        if(!native||native.stage!=='massif'||!sameIdentity(native,identity)||!claimBelongsToLease(claim,lease))return null;
+        const ownerCurrent=()=>!dead&&!document.hidden&&!renderer.getContext().isContextLost()&&!alpineShown&&
+          // The renderer observes absence only; runtime owns real canonical retirement.
+          !stage.children.some(o=>o.name==='alpine-static-stage'||o.name==='alpine-ordinary-owner')&&
+          binding.session===session&&binding.identity===identity&&binding.lease===lease&&binding.claim===claim&&binding.writerRef===writerRef&&
+          identityOf(session)===native&&sameIdentity(native,identity)&&session.cloches.world===world&&!!presentationNativeAlpineBorrowable(session)&&
+          lease.current()&&lease.slot()===null&&claim.matches(native.stageId,session,writerRef);
+        if(ordinaryProofGeneration!==startGeneration||!ownerCurrent())return null;
+        const facts=captureFrozenNativeFacts(session);if(!facts||!facts())return null;
+        invalidateOrdinaryRenderProof();const beforeDraw=ordinaryProofGeneration;
+        const frozen=()=>ordinaryProofGeneration===beforeDraw&&ownerCurrent()&&facts();
+        if(!frozen())return null;
+        // Canonical mount already qualified these two owned base packs. Any
+        // subsequent normal gear purchase uses its own newly prepared proof.
+        await heroDisplay.request(retry);if(!frozen())return null;
+        if(!canotModel){preloadCanot(retry);return null;}
+        const model=heroDisplay.model(),h=model&&loadedHeroes.get(model),boat=canotModel;
+        if(!h||!isCanonicalLabHero(h,labReader)||!isCanonicalLabBoat(boat,labReader))return null;
+        const gear=()=>({armed:!!world.axe,lame:!!world.atelier?.lame,axe2:!!world.atelier?.axe2,equippedPic:!!world.atelier?.pic,pick2:!!world.atelier?.pick2,equippedCape:!!world.atelier?.cape,jacket2:!!world.atelier?.jacket2});
+        const under=(o:T.Object3D,p:T.Object3D)=>{for(let node:T.Object3D|null=o;node;node=node.parent)if(node===p)return true;return false;};
+        const base=()=>heroDisplay.model()===model&&hero===h&&canotModel===boat&&labReader.valid(h.scene,'hero',true)&&labReader.valid(boat.source,'boat',true)&&
+          stage.parent===null&&entity.model.parent===stage&&h.scene.parent===entity.model&&entity.model.children.length===1&&entity.model.children[0]===h.scene&&skiff.group.parent===stage&&
+          (['hull','port','starboard'] as const).every(k=>{const target=canotMeshes[k],part=boat.parts[k];return !!part&&target.geometry===part.geometry&&target.material===part.material&&under(target,skiff.group);});
+        // The actual loaded hero may not yet be selected by animateActors;
+        // only its post-draw receipt requires that exact rendered selection.
+        const proof=await h.prepareOwnedGear(gear(),retry);if(!proof||!frozen()||!h.validGearProof(proof,gear(),true))return null;
+        const v=presentationNativeAlpineBorrowable(session);if(!v)return null;
+        const bodies=labReader.sourceMeshes(h.scene),drawn=new Set<T.Mesh>();if(!bodies.length)return null;
+        const callbacks=bodies.map(mesh=>{const prior=mesh.onAfterRender;const witness:typeof prior=function(r,sc,c,g,mat,group){prior.call(mesh,r,sc,c,g,mat,group);if(ordinaryProofDrawing&&r===renderer&&sc===stage&&c===lens&&g===mesh.geometry&&under(mesh,h.scene))drawn.add(mesh);};return {mesh,prior,witness};});
+        const hull=canotMeshes.hull,oldHull=hull.onAfterRender;let hullDrawn=false;
+        const hullWitness:typeof oldHull=function(r,sc,c,g,mat,group){oldHull.call(hull,r,sc,c,g,mat,group);if(ordinaryProofDrawing&&r===renderer&&sc===stage&&c===lens&&g===hull.geometry)hullDrawn=true;};
+        let frame:HeroFrame|null|undefined;ordinaryProofDrawing=true;
+        try{for(const r of callbacks)r.mesh.onAfterRender=r.witness;hull.onAfterRender=hullWitness;
+          const trip=presentationCloches(session.cloches);
+          frame=trip?drawCloches(world,trip,0,{...trip.player,zone:trip.atSea?'cloches-sea':'cloches'},chalkSite(world.seed),{sites:forgeSites(world.seed),view:forgeView(session.cloches)}):draw(world,0);
+        }finally{ordinaryProofDrawing=false;for(const r of callbacks)if(r.mesh.onAfterRender===r.witness)r.mesh.onAfterRender=r.prior;if(hull.onAfterRender===hullWitness)hull.onAfterRender=oldHull;}
+        const generation=ordinaryProofGeneration;if(generation!==beforeDraw+1||!frame||!drawn.size||v.atSea&&!hullDrawn||renderer.info.render.calls<1||!ownerCurrent()||!facts()||!base()||!h.presentedGear(proof,frame,true))return null;
+        const f=frame,near=(a:number,b:number)=>Number.isFinite(a)&&Math.abs(a-b)<.00001,angleNear=(a:number,b:number)=>Number.isFinite(a)&&Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<.00001;
+        const visible=(o:T.Object3D)=>{for(let n:T.Object3D|null=o;n;n=n.parent)if(!n.visible)return false;return true;};
+        const poseCurrent=()=>{const p=v.player,y=v.height(p.x,p.z),boatExpected=!!session.cloches.excursion||canotDisplayExpected(world),bx=v.atSea?p.x:v.boat.x,bz=v.atSea?p.z:v.boat.z,ba=v.atSea?p.a:v.boat.heading;
+          return near(f.x,p.x)&&near(f.z,p.z)&&near(f.y,y)&&near(entity.model.position.x,p.x)&&near(entity.model.position.z,p.z)&&near(entity.model.position.y,v.atSea?skiff.group.position.y+.1:y+.032)&&angleNear(entity.model.rotation.y,f.heading)&&entity.model.visible&&
+            (v.atSea?f.seat===skiff.group&&angleNear(f.heading,p.a):!f.seat)&&skiff.group.visible===boatExpected&&(!boatExpected||near(skiff.group.position.x,bx)&&near(skiff.group.position.z,bz)&&angleNear(skiff.group.rotation.y,ba))&&
+            [...drawn].every(mesh=>visible(mesh)&&under(mesh,h.scene));};
+        if(!poseCurrent())return null;
+        // Hold exact post-render actor/boat object tree, including bones and
+        // mounted gear, and real camera/viewport. No caller-supplied stamp.
+        const transforms:Readonly<{o:T.Object3D;parent:T.Object3D|null;children:T.Object3D[];values:number[];visible:boolean}>[]=[];
+        const values=(o:T.Object3D)=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray()];
+        for(const root of [entity.model,skiff.group])root.traverse(o=>transforms.push({o,parent:o.parent,children:o.children.slice(),values:values(o),visible:o.visible}));
+        const equal=(a:readonly number[],b:readonly number[])=>a.length===b.length&&a.every((x,i)=>Object.is(x,b[i]));
+        const camera=()=>{const b=canvas.getBoundingClientRect();return [...lens.matrixWorld.elements,...lens.projectionMatrix.elements,b.x,b.y,b.width,b.height,canvas.width,canvas.height];};
+        const cameraState=camera(),context=renderer.getContext();
+        const current=()=>ordinaryProofGeneration===generation&&ownerCurrent()&&facts()&&renderer.getContext()===context&&!context.isContextLost()&&equal(cameraState,camera())&&base()&&poseCurrent()&&h.presentedGear(proof,f,true)&&
+          transforms.every(r=>r.o.parent===r.parent&&r.o.children.length===r.children.length&&r.o.children.every((o,i)=>o===r.children[i])&&r.o.visible===r.visible&&equal(r.values,values(r.o)))&&ownerCurrent()&&facts()&&ordinaryProofGeneration===generation;
+        if(!current())return null;
+        const receipt=Object.freeze({}) as IdentifiedOrdinaryRenderReceipt;ordinaryProof=Object.freeze({binding,receipt,current});return receipt;
+      }catch{return null;}finally{ordinaryProofPreparing=false;}
+    },
+    current(binding:IdentifiedOrdinaryRenderBinding,receipt:unknown){const p=ordinaryProof;if(!p||p.binding!==binding||p.receipt!==receipt)return false;let ok=false;try{ok=p.current()&&ordinaryProof===p;}catch{}if(!ok&&ordinaryProof===p)invalidateOrdinaryRenderProof();return ok;},
+    invalidate:invalidateOrdinaryRenderProof
+  });
   function aim(clientX:number,clientY:number,onFloor=false):Point|null {
     if(!hasFrame||dead||!Number.isFinite(clientX+clientY))return null;
     const b=canvas.getBoundingClientRect();
@@ -2962,7 +3052,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   }
   return {
     loadJ6Lab,j6Controller:()=>j6Runtime,
-    ...(labReader?{labAlpineHost}:{}),...(alpineLab&&labReader?{labMountainView}:{}),
+    ...(labReader?{labAlpineHost,identifiedOrdinaryCheckpoint}:{}),...(alpineLab&&labReader?{labMountainView}:{}),
     requestBenchAssises(retry=false){void benchAssiseAsset.request(retry);},
     benchAssisesReady(s:State,key:string){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssiseFrameKey===key;},
     benchAssisePreviewReady(s:State,p:{x:number;z:number;a:number}){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssisePreviewKey===benchAssisePoseKey(p,constructionGround(s,p.x,p.z))&&ghost?.kind==='etabli'&&ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a;},
@@ -2973,10 +3063,10 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       return ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a&&preview.position.x===p.x&&preview.position.y===y&&preview.position.z===p.z&&preview.rotation.y===p.a&&preview.parent===stage&&f.mesh===atelierGhosts.etabli&&f.mesh.parent===ghosts.etabli&&f.mesh.geometry===f.geometry&&f.mesh.material===previewMat&&f.mesh.visible&&preview.visible&&ghosts.etabli.visible;
     },
     draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
-    turn(delta:number){if(Number.isFinite(delta))angleTarget+=delta;},
-    dragTurn(delta:number){if(Number.isFinite(delta)){azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
+    turn(delta:number){if(Number.isFinite(delta)){invalidateOrdinaryRenderProof();angleTarget+=delta;}},
+    dragTurn(delta:number){if(Number.isFinite(delta)){invalidateOrdinaryRenderProof();azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
-    zoom(delta:number){if(Number.isFinite(delta))zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);},
+    zoom(delta:number){if(Number.isFinite(delta)){invalidateOrdinaryRenderProof();zoomTarget=clamp(zoomTarget*Math.exp(clamp(delta,-2,2)*.145),.42,1.29);}},
     requestFenetre(retry=false){void fenetreAsset.request(retry);},
     requestFenetreII(retry=false){void fenetreIIAsset.request(retry);},stageWindowIIUpgrade,windowIIUpgradeReady,windowIIOwnedReady,clearWindowIIUpgrade,invalidateFenetre,
     presentFenetre(s:State){if(!dead&&groundState===s&&clochesFrameOwner!==s)syncFenetre(s);},
@@ -2991,7 +3081,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan},manualDeck?:object){clearManualDeckFrame();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;benchMoveFrame=undefined;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{}),...(manualDeck?{manualDeck}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
-      if(dead)return;dead=true;labHost?.dispose();clearAlpineDisplay();
+      if(dead)return;invalidateOrdinaryRenderProof();dead=true;labHost?.dispose();clearAlpineDisplay();
       benchAssiseDisplay.clear();benchAssiseAsset.dispose();
       if(j6Lab)j6Runtime?.dispose();
       sawmillMoveWitness.dispose();crateMoveWitness.dispose();
