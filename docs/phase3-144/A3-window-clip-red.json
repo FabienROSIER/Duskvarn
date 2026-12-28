@@ -1,0 +1,319 @@
+{
+  "run": 52309644718,
+  "job": 161776701463,
+  "productBase": "884be381acc785e6a37836441eb1da00cabc318b",
+  "diagnostic": "2c39c3877aa3129d28a1cb037d4f9f8f5c53ab5a",
+  "artifact": 18056326339,
+  "artifactBytes": 43119638,
+  "observations": [
+    {
+      "timestamp": "2026-12-28T13:59:04.3530872Z",
+      "text": "Fermer les volets",
+      "ratio": 0.9914772510528564,
+      "target": {
+        "x": 19.40625,
+        "y": 167.765625,
+        "width": 281.1875,
+        "height": 44,
+        "top": 167.765625,
+        "bottom": 211.765625,
+        "left": 19.40625,
+        "right": 300.59375
+      },
+      "intersection": {
+        "x": 19.40625,
+        "y": 168.140625,
+        "width": 281.1875,
+        "height": 43.625,
+        "top": 168.140625,
+        "bottom": 211.765625,
+        "left": 19.40625,
+        "right": 300.59375
+      },
+      "root": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 480,
+        "top": 0,
+        "bottom": 480,
+        "left": 0,
+        "right": 320
+      },
+      "parents": [
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "cls": "camp-card",
+          "rect": {
+            "x": 19.40625,
+            "y": 109.140625,
+            "width": 281.1875,
+            "height": 149.25,
+            "top": 109.140625,
+            "bottom": 258.390625,
+            "left": 19.40625,
+            "right": 300.59375
+          },
+          "scrollTop": 0,
+          "scrollHeight": 149,
+          "clientHeight": 149,
+          "overflow": "visible",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "6px"
+        },
+        {
+          "tag": "DIV",
+          "id": "recipes",
+          "cls": "",
+          "rect": {
+            "x": 7.40625,
+            "y": 168.140625,
+            "width": 305.1875,
+            "height": 262.890625,
+            "top": 168.140625,
+            "bottom": 431.03125,
+            "left": 7.40625,
+            "right": 312.59375
+          },
+          "scrollTop": 62,
+          "scrollHeight": 341,
+          "clientHeight": 263,
+          "overflow": "auto",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "3px"
+        },
+        {
+          "tag": "DIALOG",
+          "id": "workshop",
+          "cls": "",
+          "rect": {
+            "x": 6.40625,
+            "y": 14.40625,
+            "width": 307.1875,
+            "height": 451.1875,
+            "top": 14.40625,
+            "bottom": 465.59375,
+            "left": 6.40625,
+            "right": 313.59375
+          },
+          "scrollTop": 0,
+          "scrollHeight": 449,
+          "clientHeight": 449,
+          "overflow": "hidden",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "0px"
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "cls": "in-game",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 480,
+            "top": 0,
+            "bottom": 480,
+            "left": 0,
+            "right": 320
+          },
+          "scrollTop": 0,
+          "scrollHeight": 480,
+          "clientHeight": 480,
+          "overflow": "hidden",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "0px"
+        },
+        {
+          "tag": "HTML",
+          "id": "",
+          "cls": "",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 480,
+            "top": 0,
+            "bottom": 480,
+            "left": 0,
+            "right": 320
+          },
+          "scrollTop": 0,
+          "scrollHeight": 480,
+          "clientHeight": 480,
+          "overflow": "hidden",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "0px"
+        }
+      ],
+      "scrollMarginBlock": "0px",
+      "window": {
+        "w": 320,
+        "h": 480,
+        "dpr": 1
+      },
+      "active": ""
+    },
+    {
+      "timestamp": "2026-12-28T13:59:45.4580185Z",
+      "text": "Fermer les volets",
+      "ratio": 0.9914772510528564,
+      "target": {
+        "x": 232,
+        "y": 75.125,
+        "width": 540,
+        "height": 44,
+        "top": 75.125,
+        "bottom": 119.125,
+        "left": 232,
+        "right": 772
+      },
+      "intersection": {
+        "x": 232,
+        "y": 75.5,
+        "width": 540,
+        "height": 43.625,
+        "top": 75.5,
+        "bottom": 119.125,
+        "left": 232,
+        "right": 772
+      },
+      "root": {
+        "x": 0,
+        "y": 0,
+        "width": 844,
+        "height": 390,
+        "top": 0,
+        "bottom": 390,
+        "left": 0,
+        "right": 844
+      },
+      "parents": [
+        {
+          "tag": "ARTICLE",
+          "id": "",
+          "cls": "camp-card",
+          "rect": {
+            "x": 232,
+            "y": 16.5,
+            "width": 540,
+            "height": 151.25,
+            "top": 16.5,
+            "bottom": 167.75,
+            "left": 232,
+            "right": 772
+          },
+          "scrollTop": 0,
+          "scrollHeight": 151,
+          "clientHeight": 151,
+          "overflow": "visible",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "8px"
+        },
+        {
+          "tag": "DIV",
+          "id": "recipes",
+          "cls": "",
+          "rect": {
+            "x": 218,
+            "y": 75.5,
+            "width": 568,
+            "height": 266.4375,
+            "top": 75.5,
+            "bottom": 341.9375,
+            "left": 218,
+            "right": 786
+          },
+          "scrollTop": 59,
+          "scrollHeight": 339,
+          "clientHeight": 266,
+          "overflow": "auto",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "0px"
+        },
+        {
+          "tag": "DIALOG",
+          "id": "workshop",
+          "cls": "",
+          "rect": {
+            "x": 57,
+            "y": 17.5,
+            "width": 730,
+            "height": 355,
+            "top": 17.5,
+            "bottom": 372.5,
+            "left": 57,
+            "right": 787
+          },
+          "scrollTop": 0,
+          "scrollHeight": 353,
+          "clientHeight": 353,
+          "overflow": "hidden",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "0px"
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "cls": "in-game",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 844,
+            "height": 390,
+            "top": 0,
+            "bottom": 390,
+            "left": 0,
+            "right": 844
+          },
+          "scrollTop": 0,
+          "scrollHeight": 390,
+          "clientHeight": 390,
+          "overflow": "hidden",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "0px"
+        },
+        {
+          "tag": "HTML",
+          "id": "",
+          "cls": "",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 844,
+            "height": 390,
+            "top": 0,
+            "bottom": 390,
+            "left": 0,
+            "right": 844
+          },
+          "scrollTop": 0,
+          "scrollHeight": 390,
+          "clientHeight": 390,
+          "overflow": "hidden",
+          "scrollPaddingBlock": "auto",
+          "paddingBlock": "0px"
+        }
+      ],
+      "scrollMarginBlock": "0px",
+      "window": {
+        "w": 844,
+        "h": 390,
+        "dpr": 1
+      },
+      "active": ""
+    }
+  ],
+  "failureLines": [
+    "2026-12-28T13:59:06.4502919Z   ✘  1 tests/construction-window-ii-browser.spec.ts:58:2 › Fenêtre II 320×480 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement (30.3s)",
+    "2026-12-28T13:59:47.3279089Z   ✘  2 tests/construction-window-ii-browser.spec.ts:58:2 › Fenêtre II 844×390 › vrai aperçu II, refus sans débit, amélioration unique, volets réversibles, reprise et remboursement (39.7s)",
+    "2026-12-28T13:59:47.3725436Z     +   \"ratio\": 0.9914772510528564,",
+    "2026-12-28T13:59:47.3734128Z         at hit (/home/runner/work/Duskvarn/Duskvarn/tests/construction-window-ii-browser.spec.ts:35:7)",
+    "2026-12-28T13:59:47.3734706Z         at /home/runner/work/Duskvarn/Duskvarn/tests/construction-window-ii-browser.spec.ts:92:215",
+    "2026-12-28T13:59:47.3743463Z     +   \"ratio\": 0.9914772510528564,",
+    "2026-12-28T13:59:47.3755500Z         at hit (/home/runner/work/Duskvarn/Duskvarn/tests/construction-window-ii-browser.spec.ts:35:7)",
+    "2026-12-28T13:59:47.3756457Z         at /home/runner/work/Duskvarn/Duskvarn/tests/construction-window-ii-browser.spec.ts:92:215",
+    "2026-12-28T13:59:47.3761903Z   2 failed"
+  ]
+}
