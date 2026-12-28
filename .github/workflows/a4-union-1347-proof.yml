@@ -1,0 +1,77 @@
+name: A4 exact combined truthful traces and preserved known north
+on:
+  push:
+    branches: [dot/a4-union-1347-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: standard
+            count: 10
+          - suite: historical
+            count: 3
+          - suite: identified
+            count: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = d20b0c7b37463d0ef88c66c8af331e9954c95ec2
+          test "$(git rev-parse HEAD^:src)" = 7193a9985dbabc848a085ba0109df40ee9904ad8
+          test "$(git rev-parse HEAD:src)" = 7193a9985dbabc848a085ba0109df40ee9904ad8
+          test "$(git rev-parse HEAD^:tests)" = 4eb5a46479657fc047fb57bf4f04e57b7aa2066f
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json ':(exclude)tests/a4-traces.spec.ts'
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 5
+          test "$(git rev-parse HEAD:diagnostics/a4-known-north/fixture.ts)" = 9cebad3c9db160c5303643089ccc3bf9256258c0
+          test "$(git rev-parse HEAD:diagnostics/a4-known-north/known-north.spec.ts)" = c9ecdfef27b026660208d374ed8dfea753d11b06
+          test "$(git rev-parse HEAD:playwright.a4-known-north.config.ts)" = e224dda1c187e730fcf2fad41e8df5fa77575ab0
+          test "$(git rev-parse HEAD:tests/a4-traces.spec.ts)" = 38e5c1c21643be54605a09361ff6c0078812aed8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - if: matrix.suite != 'identified'
+        run: npm run build
+      - if: matrix.suite == 'identified'
+        run: |
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a4-browser-report.json
+        run: |
+          set -e
+          case "$SUITE" in
+            standard) npx playwright test tests/a4-traces.spec.ts tests/fours-atlas-piste.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a4-standard ;;
+            historical) npx playwright test tests/cite-finale.spec.ts tests/l03-map-gestes.spec.ts --grep 'belvédère tactile|observer les toits' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a4-old-observations ;;
+            identified) npx playwright test --config playwright.a4-known-north.config.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a4-known-north ;;
+          esac
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a4-browser-report.json','utf8')), expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected); assert.equal(r.stats.unexpected,0); assert.equal(r.stats.flaky,0); assert.equal(r.stats.skipped,0);
+          const found=[];const walk=s=>{for(const t of s.specs??[])for(const v of t.tests??[]){assert.equal(v.status,'expected');assert.equal(v.expectedStatus,'passed');assert.equal(v.results.length,1);assert.equal(v.results[0].status,'passed');assert.equal(v.results[0].retry,0);found.push(t.file+':'+t.line+':'+t.title+':'+v.projectName);}for(const n of s.suites??[])walk(n);};for(const s of r.suites)walk(s);
+          assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);
+          console.log(JSON.stringify({expected,actual:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a4-union-1347-${{ matrix.suite }}
+          path: |
+            a4-browser-report.json
+            test-results/
+          if-no-files-found: warn
