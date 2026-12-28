@@ -1,6 +1,6 @@
 /** Actual repair-only source preparation. This isolated issuer has no
- * repository dispatcher or writer/cut integration: its private receipt proves
- * a detached native candidate, not an ACK or permission to mount it. */
+ * generic dispatcher: its private receipt proves a detached native candidate;
+ * only the real repair committed ACK may later mint a structural cut. */
 import {inspectMountedIdentifiedMassif,reserveMountedMassifRepairSource,type MountedIdentifiedMassifOwner,type HeldMassifRepairSource} from './adventure-massif-runtime.ts';
 import {previewNativeChantierRepair,repairNativeChantier} from './expedition-massif-camp.ts';
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
@@ -9,7 +9,7 @@ import {parseIdentityEnvelope,encodeIdentityEnvelope,type Identity} from './adve
 import {readNativeMassifChantierSave,saveExpedition} from './expedition-save.ts';
 import {createIdentifiedMassifStaticStage,identifiedMassifStaticReceiptCurrent} from './alpine-static-stage.ts';
 import type {CanonicalCandidateSubject} from './canonical-alpine-host.ts';
-import type {SealedPair,IdentifiedDentRepository,IdentifiedMassifRepository} from './adventure-pair-store.ts';
+import {sameIdentifiedPair,inspectCommittedMassifRevision,consumeCommittedMassifRevision,type CommittedMassifRevisionInspection,type SealedPair,type IdentifiedDentRepository,type IdentifiedMassifRepository} from './adventure-pair-store.ts';
 import type {OwnerLease,StageClaim} from './adventure-ownership.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
@@ -22,7 +22,8 @@ type Options={urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}
 type Outcome=Readonly<{kind:'prepared';command:typeof command;ticket:MassifRepairTicket;prepared:PreparedMassifRepairReceipt;why:string;sourceFrozen:true}>|Readonly<{kind:'refused'|'recovery';reason:string;sourceFrozen:boolean}>;
 type Stage=ReturnType<typeof createIdentifiedMassifStaticStage>;
 type Receipt=NonNullable<Awaited<ReturnType<Stage['prepare']>>>;
-type Attempt={source:HeldMassifRepairSource;cancelled:boolean;invalid:boolean;attempted:boolean;checking:boolean;beginning:boolean;preserveRecovery:boolean;sourceRaw?:string;identity?:Identity;subject?:CanonicalCandidateSubject;raw?:string;facts?:()=>boolean;stage?:Stage;receipt?:Receipt;prepared?:PreparedMassifRepairReceipt;view?:MountedMassifRepairRevisionInspection;cleanup?:Promise<boolean>};
+type CutState={pending:boolean;cancelled:boolean;retiring:boolean};
+type Attempt={source:HeldMassifRepairSource;cutting?:boolean;cutState?:CutState;transferring?:boolean;cancelled:boolean;invalid:boolean;attempted:boolean;checking:boolean;beginning:boolean;preserveRecovery:boolean;sourceRaw?:string;identity?:Identity;subject?:CanonicalCandidateSubject;raw?:string;facts?:()=>boolean;stage?:Stage;receipt?:Receipt;prepared?:PreparedMassifRepairReceipt;view?:MountedMassifRepairRevisionInspection;cleanup?:Promise<boolean>};
 const tickets=new WeakMap<object,Attempt>();
 const ref=(v:unknown):v is object=>!!v&&typeof v==='object';
 const ready=(s:ExpeditionSession)=>{const q=previewNativeChantierRepair(s);return q.ok&&q.cost===3;};
@@ -87,8 +88,48 @@ export function createIdentifiedMassifRepairPreparation(owner:MountedIdentifiedM
  }catch{const thaw=await cleanup(a);if(active===a)active=undefined;return refused(reason,thaw?'refused':'recovery');}};
  job=execute();return job;
  }
- async function cancel(){cancelled=true;const a=selected;if(!a)return;a.cancelled=true;disposeStage(a);if(job)await job;await cleanup(a);if(active===a)active=undefined;}
+ async function cancel(){cancelled=true;const a=selected;if(!a)return;if(a.transferring){if(a.cutState?.pending)a.cutState.cancelled=true;return;}a.cancelled=true;disposeStage(a);if(job)await job;await cleanup(a);if(active===a)active=undefined;}
  return Object.freeze({confirm,cancel});
  }
  return Object.freeze({offer});
+}
+
+/** Private repair-only post-durable bridge. An ordinary physical read or
+ * detached candidate alone is not a committed receipt and cannot cut. */
+type RepairCutContext=Readonly<{owner:MountedIdentifiedMassifOwner;previous:SealedPair;row:SealedPair;historical:SealedPair;identity:Identity;command:typeof command;repo:IdentifiedMassifRepository;dentRepo:IdentifiedDentRepository;lease:OwnerLease;claim:StageClaim;writerRef:object;beforeRetire():boolean;markRetiring():boolean;disposePreview():boolean;abortBeforeRetire():Promise<void>;current():boolean;finish():void}>;
+type RepairCutOutcome=Readonly<{kind:'cut';context:RepairCutContext}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
+function matchesCommitted(v:MountedMassifRepairRevisionInspection,ack:CommittedMassifRevisionInspection|null):ack is Extract<CommittedMassifRevisionInspection,{kind:'local'}>{
+ return !!ack&&ack.kind==='local'&&ack.command===v.command&&ack.command.kind==='repair-chantier'&&ack.repo===v.repo&&ack.owner===v.owner&&ack.sourceSession===v.sourceSession&&ack.session===v.session&&sameIdentity(ack.identity,v.identity)&&sameIdentifiedPair(ack.previous,v.row)&&sameIdentifiedPair(ack.dentSourceRow,v.dentSourceRow)&&ack.unchanged===false&&ack.row.primary===v.raw&&ack.row.revision===v.row.revision+1&&ack.row.backup===v.row.primary&&ack.row.backupSeal.digest===v.row.primarySeal.digest&&ack.row.primarySeal.parent===v.row.primarySeal.digest;
+}
+export async function consumeCommittedMassifRepairPreparation(result:unknown,ticket:unknown,prepared:unknown):Promise<RepairCutOutcome>{
+ const refused=(reason:string):RepairCutOutcome=>Object.freeze({kind:'refused',reason});
+ if(!ref(ticket))return refused('ticket');const a=tickets.get(ticket),v=a?.view;
+ if(!a||!v||a.cutting||a.transferring||a.prepared!==prepared||!a.attempted)return refused('ticket');
+ a.cutting=true;
+ const recover=async(reason:string):Promise<RepairCutOutcome>=>{a.preserveRecovery=true;await cleanup(a);await v.owner.abandon();return Object.freeze({kind:'recovery',reason});};
+ try{
+  const inspected=inspectCommittedMassifRevision(result,ticket,v.repo);
+  if(!matchesCommitted(v,inspected)){
+   if(!candidateCurrent(a,true))return recover('source-authority');
+   a.cutting=false;return refused('receipt');
+  }
+  const uuid=v.identity.adventureId,guard=()=>candidateCurrent(a,true);
+  const verified=await v.claim.run(async live=>{
+   const held=()=>live()&&guard();if(!held())return false;
+   const m=await v.repo.lookup(uuid);if(m.kind!=='stable'||!sameIdentity(m.identity,v.identity)||!sameIdentifiedPair(m.row,inspected.row)||!held())return false;
+   const d=await v.dentRepo.lookup(uuid);if(d.kind!=='stable'||!sameIdentifiedPair(d.row,v.dentSourceRow)||!held())return false;
+   const final=await v.repo.lookup(uuid);return final.kind==='stable'&&sameIdentity(final.identity,v.identity)&&sameIdentifiedPair(final.row,inspected.row)&&held();
+  });
+  if(verified!==true||!guard())return recover('durable-routes');
+  const ack=consumeCommittedMassifRevision(result,ticket,v.repo);
+  if(!matchesCommitted(v,ack)||!sameIdentifiedPair(ack.row,inspected.row))return recover('receipt');
+  const state:CutState={pending:true,cancelled:false,retiring:false};a.cutState=state;a.transferring=true;tickets.delete(ticket);
+  const context:RepairCutContext=Object.freeze({owner:v.owner,previous:v.row,row:ack.row,historical:v.dentSourceRow,identity:v.identity,command:v.command,repo:v.repo,dentRepo:v.dentRepo,lease:v.lease,claim:v.claim,writerRef:v.writerRef,
+   beforeRetire:()=>state.pending&&!state.cancelled&&!state.retiring&&candidateCurrent(a,true),
+   markRetiring:()=>{if(!state.pending||state.cancelled||state.retiring)return false;state.retiring=true;return true;},
+   disposePreview:()=>{if(!state.retiring)return false;disposeStage(a);return !a.preserveRecovery;},
+   abortBeforeRetire:async()=>{if(state.retiring)return;state.cancelled=true;state.pending=false;await recover('source-cut');},
+   current:()=>!state.cancelled,finish:()=>{state.pending=false;}});
+  return Object.freeze({kind:'cut',context});
+ }catch{return recover('source-cut');}
 }
