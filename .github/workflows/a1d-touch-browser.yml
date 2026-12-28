@@ -21,6 +21,11 @@ jobs:
           npm run typecheck
           VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
           npx playwright test --config=playwright.a1d-touch.config.ts --forbid-only --retries=0
+      - name: Strict actual native inventory
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";const r=JSON.parse(fs.readFileSync("a1d-touch-report.json","utf8")),tests=[];function walk(s){for(const p of s.specs??[])tests.push(...p.tests);for(const q of s.suites??[])walk(q);}for(const s of r.suites)walk(s);if(tests.length!==3||tests.some(t=>t.status!=="expected"||t.results.length!==1||t.results[0].status!=="passed")||r.stats.expected!==3||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors.length)throw Error(JSON.stringify(r.stats));
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
