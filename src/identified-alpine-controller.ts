@@ -22,6 +22,7 @@ import {isCanonicalAlpineHost,type CanonicalAlpineHost,canonicalAlpineProjection
 import {expeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {nativeDentPassage,nativeDentDockTarget,presentationNativeDent} from './expedition-dent.ts';
 import {nativeMassifPassage,presentationNativeMassif} from './expedition-massif.ts';
+import {alpineResumeDestination,type ResumeDestination} from './verified-resume-destination.ts';
 import {presentationNativeAlpineOrdinary,presentationNativeAlpineBorrowable} from './alpine-ordinary-projection.ts';
 import type {IdentifiedOrdinaryRenderCheckpoint} from './render.ts';
 import {expeditionCodecOptions,expeditionNeedsJ6,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
@@ -53,10 +54,11 @@ export type IdentifiedAlpinePorts={
 type Phase='idle'|'entering'|'resuming'|'borrowed'|'active'|'saving'|'closing'|'abandoning'|'recovery'|'disposed';
 declare const selectionBrand:unique symbol;
 export type AlpineSelection=Readonly<{[selectionBrand]:true}>;
-export type IdentifiedAlpineEntry=Readonly<{kind:'dent'|'massif'|'catalogue';namespace?:StorageNamespace;label:string;status:'ready'|'preserve'|'linked'|'unavailable';resume?:AlpineSelection;export?:AlpineSelection;preserve?:AlpineSelection;archive?:AlpineSelection;copies?:readonly {token:AlpineSelection;selected:'primary'|'backup'}[];needsJ6?:boolean}>;
+export type IdentifiedAlpineEntry=Readonly<{kind:'dent'|'massif'|'catalogue';namespace?:StorageNamespace;label:string;adventureId?:string;destination?:ResumeDestination;seed?:number;detail?:string;status:'ready'|'preserve'|'linked'|'unavailable';resume?:AlpineSelection;export?:AlpineSelection;preserve?:AlpineSelection;archive?:AlpineSelection;copies?:readonly {token:AlpineSelection;selected:'primary'|'backup'}[];needsJ6?:boolean}>;
 type Stage='dent'|'massif';
 type Owner=MountedIdentifiedDentOwner|MountedIdentifiedMassifOwner;
 const isMassif=(m:Owner):m is MountedIdentifiedMassifOwner=>'interact' in m;
+const nativeResumeDetail=(s:ExpeditionSession)=>{const w=s.cloches.world;return 'Jour '+(Math.floor(w.t/900)+1)+' · Sac : '+w.bag.bois+' bois, '+w.bag.pierre+' '+(w.bag.pierre===1?'pierre':'pierres')+' · '+w.buildings.length+' '+(w.buildings.length===1?'construction':'constructions');};
 type Selection={kind:'stable';stage:Stage;generation:object;row:SealedPair;playable:boolean}|{kind:'preservation';generation:object;namespace:StorageNamespace;stage:'dent'|'massif';raw:string;complete:boolean}|{kind:'archive';generation:object;stage:Stage;id:string;byteLength:number}|{kind:'copy';generation:object;selected:DentCopySelection};
 type Offer={cancel():Promise<void>};
 type Resume=ReturnType<typeof createIdentifiedDentResume>|ReturnType<typeof createIdentifiedMassifResume>;
@@ -82,6 +84,7 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  let catalogueGeneration=Object.freeze({}),entries:readonly IdentifiedAlpineEntry[]=Object.freeze([]);const selections=new WeakMap<object,Selection>();
  function invalidateCatalogue(){catalogueGeneration=Object.freeze({});entries=Object.freeze([]);}
  function alive(e:number){return epoch===e&&phase!=='disposed';}
+ function invalidateTitleCatalogue(){if(phase==='idle'&&!archiving&&!copying)invalidateCatalogue();}
  function snapshot(){return Object.freeze({phase,paused,notice,session:owner?.session??null,row:phase==='recovery'?(recoveryRow??owner?.row??null):(owner?.row??recoveryRow??null),exitReleased,entries});}
  function blocksOrdinary(){return phase!=='idle'&&phase!=='borrowed'||copying;}
  function exactOrdinary(selected:IdentifiedAlpineOrdinary){try{const current=ports.ordinary();return !!current&&current.gate===selected.gate&&sameOrdinary(current.owner,selected.owner)&&isIdentifiedOrdinaryGate(selected.gate)&&claimBelongsToLease(selected.owner.claim,selected.owner.lease)&&selected.owner.claim.current()&&sameOrdinary(selected.gate.host.current(),selected.owner);}catch{return false;}}
@@ -293,9 +296,10 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
        const native=await dentRepo.lookup(parsed.identity.adventureId);if(!current())return entries;
        if(native.kind==='stable'&&sameIdentity(native.identity,parsed.identity)&&sameIdentifiedPair(native.row,selected)){
         const sister=await massifRepo.lookup(native.identity.adventureId);if(!current())return entries;
-        const playable=ms.kind!=='unknown'&&sister.kind==='absent'&&!!presentationNativeDent(native.session);
+        const destination=alpineResumeDestination(native.session);
+        const playable=ms.kind!=='unknown'&&sister.kind==='absent'&&!!presentationNativeDent(native.session)&&destination!==null;
         const status=playable?'ready':sister.kind!=='absent'&&sister.kind!=='unknown'?'linked':'preserve';
-        const token=issued('dent',native.row,playable,g),copies=await copyChoices({kind:'identified',row:native.row},g);if(!current())return entries;entry=Object.freeze({kind:'dent',label:label+(status==='linked'?(sister.kind==='stable'?' · Suite au Massif':' · Suite au Massif à préserver'):status==='preserve'?' · Reprise indisponible':''),status,export:token,...(playable?{resume:token}:{}),...(copies?{copies}:{}),needsJ6});
+        const token=issued('dent',native.row,playable,g),copies=await copyChoices({kind:'identified',row:native.row},g);if(!current())return entries;entry=Object.freeze({kind:'dent',adventureId:native.identity.adventureId,seed:native.session.cloches.world.seed,detail:nativeResumeDetail(native.session),...(destination?{destination}:{}),label:label+(status==='linked'?(sister.kind==='stable'?' · Suite au Massif':' · Suite au Massif à préserver'):status==='preserve'?' · Reprise indisponible':''),status,export:token,...(playable?{resume:token}:{}),...(copies?{copies}:{}),needsJ6});
        }else entry=Object.freeze({kind:'dent',label:label+' · À préserver',status:'preserve',needsJ6});
       }
      }
@@ -311,12 +315,13 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
       const native=await massifRepo.lookup(parsed.identity.adventureId);if(!current())return entries;
       if(native.kind==='stable'&&sameIdentity(native.identity,parsed.identity)&&sameIdentifiedPair(native.row,selected)){
        const parent=await dentRepo.lookup(native.identity.adventureId);if(!current())return entries;
-       let playable=false;
+       let playable=false,parentAttested=false;const destination=alpineResumeDestination(native.session);
        if(ds.kind!=='unknown'&&parent.kind==='stable'&&parent.identity.stage==='dent'&&parent.identity.adventureId===native.identity.adventureId&&native.identity.parent?.relation==='massif'){
         const evidence=await proofOfSealed(parent.row,'primary');if(!current())return entries;
-        playable=sameIdentity(native.identity,{...native.identity,parent:{relation:'massif',adventureId:parent.identity.adventureId,stageId:parent.identity.stageId,evidence}})&&!!canonicalAlpineProjection(native.session);
+        parentAttested=sameIdentity(native.identity,{...native.identity,parent:{relation:'massif',adventureId:parent.identity.adventureId,stageId:parent.identity.stageId,evidence}});
+        playable=parentAttested&&!!canonicalAlpineProjection(native.session)&&destination!==null;
        }
-       const token=issued('massif',native.row,playable,g);entry=Object.freeze({kind:'massif',label:label+(playable?'':' · Reprise indisponible'),status:playable?'ready':'preserve',export:token,...(playable?{resume:token}:{}),needsJ6});
+       const token=issued('massif',native.row,playable,g);entry=Object.freeze({kind:'massif',...(parentAttested?{adventureId:native.identity.adventureId,seed:native.session.cloches.world.seed,...(destination?{destination}:{})}:{}),label:label+(playable?'':' · Reprise indisponible'),status:playable?'ready':'preserve',export:token,...(playable?{resume:token}:{}),needsJ6});
       }else entry=Object.freeze({kind:'massif',label:label+' · À préserver',status:'preserve',needsJ6});
      }
     }}catch{entry=Object.freeze({kind:'massif',label:label+' · À préserver',status:'preserve',needsJ6});}
@@ -449,5 +454,5 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
   if(captured)void captured.owner.lease.releaseAfterRetire().catch(()=>{});
   if(m){void m.abandon().catch(()=>{});void m.lease.releaseAfterRetire().catch(()=>{});}
  }
- return Object.freeze({snapshot,finishBorrowed,returnBorrowed,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,archiveFile,exportArchive,copyDent,retryJ6,needsJ6,step,actionState,act,repair,capeQuote,craftCape,cancelCape,quoteCamp,campQuoteCurrent,cancelCamp,refreshCampCamera,placeCamp,pause,suspend,save,close,abandon,pagehide});
+ return Object.freeze({snapshot,invalidateTitleCatalogue,finishBorrowed,returnBorrowed,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,archiveFile,exportArchive,copyDent,retryJ6,needsJ6,step,actionState,act,repair,capeQuote,craftCape,cancelCape,quoteCamp,campQuoteCurrent,cancelCamp,refreshCampCamera,placeCamp,pause,suspend,save,close,abandon,pagehide});
 }

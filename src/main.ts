@@ -40,6 +40,9 @@ import {emptySlot,slotWriter,InvalidSnapshotError,type SlotBytes} from './carnet
 import {createOrdinaryAdmission,type OrdinaryAdmissionResult} from './adventure-ordinary-admission.ts';
 import {createIdentifiedOrdinaryGate,type IdentifiedOrdinarySubject} from './identified-ordinary-writer.ts';
 import {setupIdentifiedCarnets,readIdentifiedMenu,isCurrentOrdinaryMenuObservation,type OrdinaryMenuRow} from './identified-carnets-accueil.ts';
+import {createIdentifiedTitleUiGate} from './identified-title-ui.ts';
+import {resumeLabels} from './verified-resume-destination.ts';
+import type {AlpineSelection} from './identified-alpine-controller.ts';
 import {readIdentifiedCarnetBytes} from './carnets-accueil.ts';
 import {encodeOrdinaryPreservation} from './adventure-preservation.ts';
 import {createCanonicalTransferLock} from './canonical-transfer-lock.ts';
@@ -382,7 +385,8 @@ type MountedIdentified={subject:IdentifiedOrdinarySubject;gate:ReturnType<typeof
 let identifiedAlpineApp:ReturnType<typeof import('./identified-alpine-app.ts').createIdentifiedAlpineApp>|undefined;
 let identifiedBorrow:BorrowedIdentifiedMassifOwner|null=null,identifiedBorrowSave:Promise<boolean>|null=null;
 let identifiedCtx:MountedIdentified|null=null,identifiedPageInvalid=false,identifiedClosing=false,identifiedRecovery=false,identifiedAbandonArmed=false,identifiedTitleBusy=false;
-let identifiedTitleEpoch=0,identifiedReadEpoch=0,identifiedReadyRow:OrdinaryMenuRow|null=null;
+let identifiedTitleEpoch=0,identifiedReadEpoch=0,identifiedReadyRow:OrdinaryMenuRow|null=null,identifiedReadyAlpine:AlpineSelection|null=null;
+const identifiedTitleUi=createIdentifiedTitleUiGate();
 let identifiedCloseToken:symbol|undefined;
 let alpineApp:ReturnType<typeof import('./alpine-app.ts').createAlpineApp>|undefined,alpineTitleLock=false;
 const alpineBorrowEnabled=alpineReleaseEnabled||import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'||alpineLabEnabled&&new URLSearchParams(location.search).get('ordinary-borrow')==='1';
@@ -440,6 +444,10 @@ const transferInputs=['click','dblclick','pointerdown','pointermove','pointerup'
 const stopNativeTouchActions:(()=>void)[]=[];
 function stopTransferInput(event:Event){
   if(identifiedAdventureLab){
+    // The top-layer title dialog may cancel its own pending alpine admission
+    // even while the actual title lock captures normal input. No game command
+    // or other modal action is forwarded through this narrow branch.
+    if(alpineTitleLock&&identifiedTitleUi.owned('alpine','manager')&&$<HTMLDialogElement>('carnets').open&&(event.type==='cancel'||event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'||event.type==='click'&&event.target instanceof Element&&!!event.target.closest('#close-carnets'))){closeIdentifiedTitleManager();if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();return;}
     if(identifiedAlpineApp?.blocksOrdinary()||alpineTitleLock){identifiedAlpineApp?.input(event);if(event.cancelable&&!identifiedAlpineApp?.nativeCommandDefault(event))event.preventDefault();event.stopImmediatePropagation();return;}
     if(!ordinaryUiBlocked())return;
     if(identifiedRecovery&&!identifiedClosing&&event.target instanceof Element&&event.target.closest('#pause,#return-title,#export'))return;
@@ -621,7 +629,7 @@ function heroEntry(){
   const old=getEntry(),entries=ids.map(id=>getEntry(id)),needsWindowI=entries.some(e=>e?.windowModelBlocked),needsWindowII=entries.some(e=>e?.shuttersModelBlocked),needsWindow=needsWindowI||needsWindowII,failedWindowI=needsWindowI&&canvas.dataset.fenetre==='indisponible',failedWindowII=needsWindowII&&canvas.dataset.fenetreII==='indisponible',windowFailed=failedWindowI||failedWindowII,windowLabel=failedWindowII||!failedWindowI&&needsWindowII?'Mur à fenêtre II':'Mur à fenêtre I',needsAxe=ready&&!!old?.state?.axe&&!old.session?.excursion&&!atSea(old.state);
   const entryAxe=old?.state?axeStatus(old.state):axeStatus();
   const waitAxe=needsAxe&&['attente','chargement'].includes(entryAxe),failedAxe=needsAxe&&entryAxe==='indisponible';
-  ($<HTMLButtonElement>('start')).disabled=!ready||identifiedAdventureLab&&(identifiedTitleBusy||identifiedPageInvalid);($<HTMLButtonElement>('continue')).disabled=!ready||waitAxe||identifiedAdventureLab&&(!identifiedReadyRow||identifiedTitleBusy||identifiedPageInvalid);
+  ($<HTMLButtonElement>('start')).disabled=!ready||identifiedAdventureLab&&(identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());($<HTMLButtonElement>('continue')).disabled=!ready||waitAxe&&!identifiedReadyAlpine||identifiedAdventureLab&&(!identifiedReadyRow&&!identifiedReadyAlpine||identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());
   const needsJ6=entries.some(e=>e?.j6ModelBlocked),failedJ6=needsJ6&&canvas.dataset.j6LabStatus==='error';
   const status=$('hero-entry-status');status.hidden=ready&&!waitAxe&&!failedAxe&&!needsWindow&&!needsJ6;
   const message=needsJ6?(failedJ6?'Mezzanine : modèles indisponibles. Les carnets restent intacts. Réessaie.':'Mezzanine : chargement des deux modèles avant la reprise.'):needsWindow?(windowFailed?windowLabel+' : modèle indisponible. Les carnets restent intacts. Réessaie.':windowLabel+' : chargement du modèle avant la reprise.'):waitAxe?'Hache : chargement du modèle avant la reprise.':failedAxe?'Hache indisponible : réessaie ou reprends sans coupe ni frappe.':failed?'Naufragé : modèle indisponible. Réessaie le chargement ; les carnets restent intacts.':'Naufragé : chargement du modèle avant de jouer.';
@@ -653,7 +661,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  /** The receiver is the actual private owner issued after retained cut, never a row or raw session. */
  function mountIdentifiedBorrow(owner:BorrowedIdentifiedMassifOwner){
   if(!identifiedAdventureLab||identifiedPageInvalid||identifiedBorrow||inspectBorrowedIdentifiedMassif(owner)!==owner||owner.lease.slot()!==null||!owner.current()||!heroReady())return false;
-  identifiedBorrow=owner;identifiedCtx=null;identifiedBorrowSave=null;identifiedClosing=false;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadEpoch++;
+  identifiedBorrow=owner;identifiedCtx=null;identifiedBorrowSave=null;identifiedClosing=false;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedReadEpoch++;
   s=owner.session.cloches.world;session=owner.session.cloches;started=true;lastFerrureKey='';watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
   localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
   j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
@@ -757,7 +765,7 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
 }
 function identifiedResetTitle(){
   if(identifiedAdventureLab){for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();slots.disabled=false;slots.parentElement!.hidden=false;$<HTMLInputElement>('import').disabled=false;$('import').parentElement!.hidden=false;$<HTMLButtonElement>('return-title').disabled=false;$<HTMLButtonElement>('export').disabled=false;$<HTMLButtonElement>('resume').disabled=false;}
-  identifiedBorrow=null;identifiedBorrowSave=null;identifiedCtx=null;identifiedClosing=false;identifiedCloseToken=undefined;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedTitleEpoch++;identifiedReadEpoch++;
+  identifiedBorrow=null;identifiedBorrowSave=null;identifiedCtx=null;identifiedClosing=false;identifiedCloseToken=undefined;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedTitleEpoch++;identifiedReadEpoch++;
   localSupplyUI.clear();started=false;boatResumeOwed=false;boatSavePending=false;windowPreserveRaw=null;$('canot-loading-notice').hidden=true;
   closeSurvey();cancelBuild();lockControls();menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game','alpine-active');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
@@ -1013,23 +1021,27 @@ function occupied(id:string){
   try{return localStorage.getItem(saveKey(id))!==null||localStorage.getItem(saveKey(id)+'-backup')!==null;}
   catch{return false;}
 }
+function clearIdentifiedTitleChoice(){identifiedReadEpoch++;identifiedReadyRow=null;identifiedReadyAlpine=null;$('continue').hidden=true;}
 function showSave(){
   if(identifiedAdmission){
-    if(started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock)return;
-    const generation=++identifiedReadEpoch;identifiedReadyRow=null;$('continue').hidden=true;
-    // Ask actual entry adapters to load necessary Blender packs, but do not
-    // grant title access until the full catalogue/locks/physical pair agree.
+    if(started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open)return;
+    clearIdentifiedTitleChoice();const generation=identifiedReadEpoch;
+    // Actual model prerequisites and both catalogues, never a seed/date guess.
     for(const id of ids)getEntry(id);
-    void readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled).then(result=>{
-      if(generation!==identifiedReadEpoch||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedAlpineApp?.blocksOrdinary())return;
-      if(result.kind==='rows'){
-        const rows=result.rows.filter(x=>x.namespace==='identified');
-        const ready=rows.find(x=>x.slot===slot&&x.canResume)??rows.find(x=>x.canResume);
-        if(ready){slot=slots.value=ready.slot;identifiedReadyRow=ready;$('continue').hidden=false;}
-        intro.classList.toggle('has-carnets',rows.some(x=>x.status!=='free')||result.rows.some(x=>x.namespace==='legacy'&&!x.empty));
+    const app=identifiedAlpineApp;if(!app){heroEntry();return;}
+    void Promise.all([readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled),app.titleCatalogue.read()]).then(([result,alpineEntries])=>{
+      if(generation!==identifiedReadEpoch||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||app!==identifiedAlpineApp||app.blocksOrdinary())return;
+      let any=true;let choice=false;
+      if(result.kind==='rows'&&alpineEntries!==null){
+        const rows=result.rows.filter(x=>x.namespace==='identified'),ordinary=rows.filter(x=>x.canResume&&x.destination),alpine=alpineEntries.filter(x=>x.resume&&x.destination);
+        const ids=new Set([...rows.filter(x=>x.stable&&x.nativeId).map(x=>x.nativeId!),...alpineEntries.flatMap(x=>x.adventureId?[x.adventureId]:[])]);
+        const uncertain=rows.some(x=>x.status==='unavailable'||x.status==='successor-unknown'||x.status==='duplicate'||x.status==='preserve'&&!x.empty)||alpineEntries.some(x=>x.namespace!=='legacy'&&x.status!=='ready'&&x.status!=='linked'&&!x.adventureId);
+        any=rows.some(x=>x.status!=='free')||result.rows.some(x=>x.namespace==='legacy'&&!x.empty)||alpineEntries.length>0;
+        if(!uncertain&&ids.size===1&&ordinary.length+alpine.length===1){const o=ordinary[0],a=alpine[0];if(o&&o.destination){slot=slots.value=o.slot;identifiedReadyRow=o;$('continue').textContent=resumeLabels[o.destination];choice=true;}else if(a?.resume&&a.destination){identifiedReadyAlpine=a.resume;$('continue').textContent=resumeLabels[a.destination];choice=true;}}
       }
-      heroEntry();
-    }).catch(()=>{});
+      $('continue').hidden=!choice;$('start').classList.toggle('primary',!any&&!choice);$('manage-saves').classList.toggle('primary',any&&!choice);
+      intro.classList.toggle('has-carnets',any);heroEntry();
+    }).catch(()=>{if(generation===identifiedReadEpoch){$('start').classList.remove('primary');$('manage-saves').classList.add('primary');heroEntry();}});
     return;
   }
   if(transferGate.locked())return;
@@ -1068,7 +1080,8 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   return {id:free};
 }
 const openCarnets=identifiedAdmission?setupIdentifiedCarnets({admission:identifiedAdmission,entryOptions:windowEntryOptions,j6Enabled:j6FeatureEnabled,
-  canManage:()=>!started&&!identifiedTitleBusy&&!identifiedPageInvalid&&!alpineTitleLock&&!identifiedAlpineApp?.blocksOrdinary(),
+  canManage:()=>!started&&!identifiedTitleBusy&&!identifiedPageInvalid&&!alpineTitleLock&&!identifiedAlpineApp?.blocksOrdinary()&&identifiedTitleUi.permits('ordinary'),
+  titleUi:identifiedTitleUi,alpine:()=>identifiedAlpineApp?.titleCatalogue,onViewOpened:()=>{clearIdentifiedTitleChoice();identifiedAlpineApp?.titleCatalogue.reset();},onViewClosed:()=>queueMicrotask(showSave),
   resumeReady:heroReady,startSeed:chosenSeed,onQualified:(r,current,take)=>{sounds.unlock();return acceptIdentified(r,current,take);},
   onChanged:()=>showSave(),retryWindow:v=>v==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),retryJ6:()=>void scene.loadJ6Lab()
 }):setupCarnets(id=>{
@@ -1082,6 +1095,8 @@ const openCarnets=identifiedAdmission?setupIdentifiedCarnets({admission:identifi
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
 },importCarnet,true,heroReady,windowEntryOptions,version=>version==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),()=>!started&&!borrowedOrdinary&&!transferGate.locked(),()=>void scene.loadJ6Lab());
+function closeIdentifiedTitleManager(){if(identifiedAdmission&&'close'in openCarnets)openCarnets.close();}
+function refreshIdentifiedTitleSurface(){if(identifiedAdmission&&$<HTMLDialogElement>('carnets').open){if('refresh'in openCarnets)void openCarnets.refresh();}else showSave();}
 window.addEventListener('storage',e=>{
   if(identifiedAdmission){
     const ctx=identifiedCtx;
@@ -2153,7 +2168,7 @@ seedBox.addEventListener('input',()=>showIsland(true));
 seedBox.addEventListener('input',()=>{window.clearTimeout(previewTimer);previewTimer=window.setTimeout(redrawSeed,180);});
 seedBox.addEventListener('change',redrawSeed);
 async function identifiedTitleEntry(fresh:boolean){
-  if(!identifiedAdmission||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedAlpineApp?.blocksOrdinary()||!heroReady())return;
+  if(!identifiedAdmission||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||identifiedAlpineApp?.blocksOrdinary()||!heroReady())return;
   const seed=chosenSeed(),displayed=identifiedReadyRow;
   if(fresh&&seed===null){feedback('Choisis un nombre entier de 0 à 4 294 967 295.',false);return;}
   if(!fresh&&!displayed)return;
@@ -2185,7 +2200,7 @@ $('start').addEventListener('click',()=>{
   slot=slots.value=free;
   if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
-$('continue').addEventListener('click',()=>{if(identifiedAdventureLab){void identifiedTitleEntry(false);return;}if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
+$('continue').addEventListener('click',()=>{if(identifiedAdventureLab){const a=identifiedReadyAlpine;if(a&&identifiedAlpineApp&&!identifiedTitleUi.busy()){sounds.unlock();clearIdentifiedTitleChoice();if(!identifiedAlpineApp.titleCatalogue.resume(a,'title'))showSave();}else void identifiedTitleEntry(false);return;}if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 $('pause').addEventListener('click',pause);
 $('resume').addEventListener('click',pause);
 $('return-title').addEventListener('click',()=>{
@@ -2941,9 +2956,11 @@ if(j6FeatureEnabled){
 if(identifiedAdmission)void import('./identified-alpine-app.ts').then(({createIdentifiedAlpineApp})=>{
   if(identifiedPageInvalid)return;
   identifiedAlpineApp=createIdentifiedAlpineApp({ordinary:ordinaryAlpinePort,dentRepo:identifiedAdmission.dentRepo,massifRepo:identifiedAdmission.massifRepo,
-    host:()=>scene.labAlpineHost?.()??Promise.resolve(null),title:()=>!started&&!intro.hidden&&!identifiedTitleBusy&&!identifiedPageInvalid&&!$<HTMLDialogElement>('carnets').open,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,
+    host:()=>scene.labAlpineHost?.()??Promise.resolve(null),title:()=>!started&&!intro.hidden&&!identifiedTitleBusy&&!identifiedPageInvalid&&identifiedTitleUi.permits('alpine'),beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,
+    managedTitle:{dialog:$<HTMLDialogElement>('carnets'),host:$('identified-alpine-title-host'),gate:identifiedTitleUi,changed:refreshIdentifiedTitleSurface,mounted:closeIdentifiedTitleManager},
     returnToTitle:identifiedResetTitle,ordinaryCheckpoint:()=>scene.identifiedOrdinaryCheckpoint,mountBorrowedOrdinary:mountIdentifiedBorrow,leaveBorrowedOrdinary:leaveIdentifiedBorrow,j6Enabled:j6FeatureEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),
     viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
+  refreshIdentifiedTitleSurface();
 }).catch(()=>{feedback('Catalogue alpin identifié indisponible.',false);});
 else if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
   alpineApp=createAlpineApp({publicRelease:alpineReleaseEnabled,borrowEnabled:alpineBorrowEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
