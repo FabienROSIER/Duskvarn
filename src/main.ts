@@ -2978,8 +2978,8 @@ function frame(now:number){
   ordinaryTouch.reflect(active);if(!active)stopMovement();reflectTouchPreference();
   if(active){
     const joy=ordinaryTouch.vector();
-    const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;
-    const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z;
+    const x=Math.max(-1,Math.min(1,(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x));
+    const z=Math.max(-1,Math.min(1,(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z));
     const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
     if(watching&&watchStop(s,undefined,{move:Math.hypot(x,z)>.1,mode:watching})){
       watching=null;lag=0;hud();

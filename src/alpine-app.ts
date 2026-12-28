@@ -132,7 +132,8 @@ export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpin
 }
 export function alpineMovement(keys:ReadonlySet<string>,pointers:ReadonlyMap<number,string>,angle:number,touch={x:0,z:0}){
  const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
- const x=direction(['d','arrowright'],'right')-direction(['a','q','arrowleft'],'left')+touch.x,z=direction(['s','arrowdown'],'down')-direction(['w','z','arrowup'],'up')+touch.z;
+ const cap=(n:number)=>Math.max(-1,Math.min(1,n));
+ const x=cap(direction(['d','arrowright'],'right')-direction(['a','q','arrowleft'],'left')+touch.x),z=cap(direction(['s','arrowdown'],'down')-direction(['w','z','arrowup'],'up')+touch.z);
  const sin=Math.sin(angle),cos=Math.cos(angle);
  return {dir:{x:x*cos+z*sin,z:z*cos-x*sin},helm:{steer:-x,throttle:-z},sprint:keys.has('shift')};
 }
