@@ -2061,7 +2061,7 @@ export function stepOffshoreClock(s:State,dt:number){
 }
 /** Common consequences, independent of the region that chooses the safe return point. */
 export function recoverDeathVitals(s:State){
-  invalidateLocalSupply(s);
+  invalidateLocalSupply(s);disarmOuvrage(s);
   s.player.hp=85;s.player.temp=62;s.player.stamina=90;
   let lost=0;
   for(const k of resources){
@@ -2074,7 +2074,7 @@ export function recoverDeathVitals(s:State){
     :'Tu reprends connaissance. Sac et outils intacts.';
 }
 export function step(s:State,dt:number,dir:P,sprint=false,helm?:Helm){
-  invalidateLocalSupply(s);
+  invalidateLocalSupply(s);if(dir.x||dir.z||helm?.steer||helm?.throttle)disarmOuvrage(s);
   if(!Number.isFinite(dt)||dt<=0)return;
   dt=Math.min(.25,dt);
   advanceWorldClock(s,dt);
@@ -2279,7 +2279,7 @@ export function footActionReady(s:State,target:FootInteraction):boolean{
     case 'gather':return 'n' in gatherPlan(s);
     case 'porte':return doorCanMove(s,target.building);
     case 'production':return target.canCollect;
-    case 'veillemer-ponton':return !pontonChoiceBlocker(s);
+    case 'veillemer-ponton':return !s.j2?.on; // Consultation remains possible even when the future landing is blocked.
     case 'boat':return s.nav.mode==='moored'&&!(s.carrelet&&!counterweightCanEmbark(s.carrelet.state))&&s.nav.dock===s.region&&
       launch(mooringChart(s),sailingPorts(s),s.nav,s.player).ok;
     case 'carrelet':{
@@ -2325,8 +2325,9 @@ export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|n
       const versMare=s.aulnaieDigue==='oseraie';
       return {label:versMare?'Mare':'Saules',actionName:foot.hint,
         hint:versMare?(s.veillemerPassage?'Tourne vers la mare. La claie relie déjà les saules.':
-          'Digue : des saules vers la mare. Le passage à pied pivote.'):
-          s.aulnaieDigue==='mare'?'Digue : de la mare vers les saules. Le passage à pied pivote.':
+          s.veillemerPonton?'Digue : des saules vers la mare. Les saules restent accessibles par le ponton en canot.':
+          'Digue : des saules vers la mare. Le passage à pied vers les saules disparaît.'):
+          s.aulnaieDigue==='mare'?'Digue : de la mare vers les saules. Le passage à pied vers la mare disparaît.':
           'Digue : passage à pied vers les saules. Réversible, sans matériaux.'};
     }
     case 'veillemer':return {label:'Baisser',actionName:'Baisser la claie en passerelle',
@@ -2344,26 +2345,65 @@ export function aideOuvrageGoulet(s:State,foot=footInteraction(s)):AideOuvrage|n
   }
   return null;
 }
+export type ClaieChoice='passerelle'|'ponton';
+export type OuvrageChoice='cite-ponton'|'cite-terrasses'|'claie-passerelle'|'claie-ponton';
+const claieIntent=new WeakMap<State,ClaieChoice>();
+export const apercuClaie=(s:State)=>claieIntent.get(s);
+export function annulerClaie(s:State){claieIntent.delete(s);}
 export function annulerFixation(s:State){invalidateLocalSupply(s);delete s.chantierCite;}
-export function fixerCaisson(s:State,appui:OuvrageCite):Result{
-  invalidateLocalSupply(s);
-  if(!s.chantierCite||s.chantierCite.appui!==appui||s.chantierCite.confirmation!==appui||lectureChantierCite(s)!==appui||heldCounterweight(s)||j6On(s)||s.j2?.on)
-    return refused('Reviens à l’appui du caisson et confirme la fixation.');
-  s.cite={ouvrage:appui};delete s.chantierCite;
-  return accepted('Chapitre de la Cité accompli · '+(appui==='ponton'?'La passe est ouverte. Le canot peut accoster au ponton.':'Les terrasses sont asséchées et constructibles à pied.'));
+function disarmOuvrage(s:State){delete s.chantierCite;claieIntent.delete(s);}
+/** Detached, read-only view for native map/landing queries. Never installed or saved. */
+export function projectOuvrage(s:State,choice:OuvrageChoice):State{
+  switch(choice){
+    case 'cite-ponton': return {...s,cite:{ouvrage:'ponton'}};
+    case 'cite-terrasses': return {...s,cite:{ouvrage:'terrasses'}};
+    case 'claie-passerelle':return {...s,veillemerPassage:true,veillemerPonton:undefined};
+    case 'claie-ponton':return {...s,veillemerPonton:true,veillemerPassage:undefined};
+  }
 }
-export function act(s:State):Result|'voile'|'fixer-caisson'{
-  invalidateLocalSupply(s);if(j6On(s))return refused('Redescends au sol pour agir.');
-  if(atSea(s))return sailAction(s);
-  const target=footInteraction(s);
-  if(target.kind==='veillemer-ponton'){
+export function ouvrageFacts(s:State,choice:OuvrageChoice){
+  const projected=projectOuvrage(s,choice),dock=choice==='cite-ponton'?chartsCite(projected).ponton.docks.shoal:choice==='claie-ponton'?pontoonChart(projected).docks.shoal:null;
+  const landing=dock?landingFoot(projected,dock):null;
+  const boat=boatPose(s),boatLabel=s.nav.mode==='sailing'?'En mer':s.nav.dock==='home'?'Rivage':s.cite?.auPonton?'Ponton de Duskvarn':s.aulnaieDocked?'Ponton de l’Aulnaie':'Cale du Goulet noir';
+  return {boat,boatLabel,dock,landing,blocked:!!dock&&!landing};
+}
+export function fixerClaie(s:State,choice:ClaieChoice):Result{
+  invalidateLocalSupply(s);
+  const intent=claieIntent.get(s);claieIntent.delete(s);
+  const target=footInteraction(s).kind;
+  if(intent!==choice||s.region!=='shoal'||atSea(s)||j6On(s)||s.j2?.on||heldCounterweight(s)||s.veillemerPonton||s.veillemerPassage||
+    target!==(choice==='ponton'?'veillemer-ponton':'veillemer'))return refused('Reviens à l’appui de la claie et ouvre un nouvel aperçu.');
+  if(choice==='ponton'){
     const blocked=pontonChoiceBlocker(s);if(blocked)return refused(blocked);
     s.veillemerPonton=true;
     return accepted('La claie est amarrée au ponton sud de l’oseraie : tu peux y accoster en canot. Les poissons s’écartent.');
   }
-  if(target.kind==='veillemer'){
-    s.veillemerPassage=true;
-    return accepted('La claie couchée forme un passage sec vers l’oseraie. Les poissons s’écartent.');
+  s.veillemerPassage=true;
+  return accepted('La claie couchée forme un passage sec vers l’oseraie. Les poissons s’écartent.');
+}
+export function fixerCaisson(s:State,appui:OuvrageCite):Result{
+  invalidateLocalSupply(s);
+  const intent=s.chantierCite;
+  if(!intent?.appui||intent.confirmation!==intent.appui||lectureChantierCite(s)!==intent.confirmation||heldCounterweight(s)||j6On(s)||s.j2?.on){
+    delete s.chantierCite;return refused('Reviens à l’appui du caisson et confirme la fixation.');
+  }
+  // An alternative choice is consultation/refusal, not cancellation of the valid current appui.
+  // Actual movement, lost control or a failed physical commit still retire the intent.
+  if(intent.confirmation!==appui)return refused('Reviens à l’appui du caisson et confirme la fixation.');
+  delete s.chantierCite;
+  if(appui==='ponton'&&ouvrageFacts(s,'cite-ponton').blocked)
+    return refused('Dégage la sortie du futur ponton avant de fixer le caisson.');
+  s.cite={ouvrage:appui};
+  return accepted('Chapitre de la Cité accompli · '+(appui==='ponton'?'La passe est ouverte. Le canot peut accoster au ponton.':'Les terrasses sont asséchées et constructibles à pied.'));
+}
+export function act(s:State):Result|'voile'|'fixer-caisson'|'fixer-claie'{
+  invalidateLocalSupply(s);disarmOuvrage(s);if(j6On(s))return refused('Redescends au sol pour agir.');
+  if(atSea(s))return sailAction(s);
+  const target=footInteraction(s);
+  if(target.kind==='veillemer-ponton'||target.kind==='veillemer'){
+    if(s.j2?.on)return refused('Redescends au sol pour agir.');
+    claieIntent.set(s,target.kind==='veillemer-ponton'?'ponton':'passerelle');
+    return 'fixer-claie';
   }
   if(target.kind==='digue-aulnaie'){
     s.aulnaieDigue=s.aulnaieDigue==='oseraie'?'mare':'oseraie';

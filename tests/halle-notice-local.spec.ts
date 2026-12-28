@@ -57,8 +57,9 @@ for(const {seed,width,height} of [{seed:42,width:320,height:480},{seed:42,width:
   await foot(page,context,p(site.appuis.terrasses.x,site.appuis.terrasses.z));
   await expect(a).toHaveAccessibleName('Aperçu des terrasses');await a.tap();await waitInPlace(page,150);
   const dialog=page.locator('#finale-dialog');await expect(dialog).toBeVisible();await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','essai-terrasses');
+  await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);
   const first=(await dialog.boundingBox())!;expect(first.x).toBeGreaterThanOrEqual(0);expect(first.y).toBeGreaterThanOrEqual(0);expect(first.x+first.width).toBeLessThanOrEqual(width);expect(first.y+first.height).toBeLessThanOrEqual(height);
-  await page.clock.fastForward(5500);await waitInPlace(page,90);await expect(dialog).toContainText('Les terrasses asséchées seront constructibles à pied.');await expect(page.locator('#finale-fix')).toBeInViewport();await expect(page.locator('#finale-back')).toBeInViewport();expect(await dialog.boundingBox()).toEqual(first);
+  await page.clock.fastForward(5500);await waitInPlace(page,90);await expect(dialog).toContainText('Les jardins des terrasses asséchées deviennent constructibles selon les règles de pose.');await expect(page.locator('#finale-fix')).toBeInViewport();await expect(page.locator('#finale-back')).toBeInViewport();expect(await dialog.boundingBox()).toEqual(first);
   await page.screenshot({path:info.outputPath('essai-5s5.png')});await page.locator('#finale-back').tap();await waitInPlace(page,100);await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','flottant');
   if(width<height){expect(overlaps(details.n,details.acteur),'lecture masque avatar').toBe(false);expect(overlaps(details.n,details.appuis),'lecture masque repères').toBe(false);}
   await foot(page,context,p(41,4.8*site.sign));

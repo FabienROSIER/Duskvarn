@@ -49,7 +49,7 @@ test.describe('Goulet autres ouvrages, mêmes vrais états',()=>{
   test.setTimeout(80000);const s=local(42,0,36.4);s.aulnaieDigue='mare';await start(page,s);await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#scene').getAttribute('data-aulnaie-ouvrages');},{timeout:12000}).toBe('blender');
   await hideNotice(page);await zoomOut(page);await page.screenshot({path:info.outputPath('claie-relevee.png')});
   const agir=page.locator('#gather');await expect(agir).toHaveAccessibleName('Baisser la claie en passerelle');
-  await agir.tap();await page.clock.runFor(200);await hideNotice(page);await page.screenshot({path:info.outputPath('claie-couchee.png')});
+  await agir.tap();await expect(page.locator('#finale-dialog')).toBeVisible();expect(restore(await page.evaluate(k=>localStorage.getItem(k)!,key))?.veillemerPassage).toBeUndefined();await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await page.locator('#finale-fix').tap();await page.clock.runFor(200);await hideNotice(page);await page.screenshot({path:info.outputPath('claie-couchee.png')});
   const joy=(await page.locator('#joystick').boundingBox())!,cx=joy.x+joy.width/2,cz=joy.y+joy.height/2,r=Math.min(joy.width,joy.height)*.34,cdp=await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cz}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-r,y:cz}]});
   await holdNativeTouch(()=>page.clock.runFor(1700));await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});

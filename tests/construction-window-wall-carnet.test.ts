@@ -260,7 +260,7 @@ test('fenêtre I : chantier Cité et ponton Aulnaie natifs demeurent réservés,
  const s=shoalFixture(42),w=(x:number,z:number)=>g.islandToWorld(42,'shoal',{x,z});
  stand(s,w(41,8.5));rejectLike(s,w(37,13.4),0,'Laisse libres le chantier et le quai haut.');
  stand(s,w(VEILLEMER_CORDAGE.x,VEILLEMER_CORDAGE.z));
- assert.equal(g.footInteraction(s).kind,'veillemer-ponton');const decision=g.act(s);assert.ok(decision!=='voile'&&decision.ok);assert.equal(s.veillemerPonton,true);
+ assert.equal(g.footInteraction(s).kind,'veillemer-ponton');assert.equal(g.act(s),'fixer-claie');const decision=g.fixerClaie(s,'ponton');assert.ok(decision.ok);assert.equal(s.veillemerPonton,true);
  const land=w(PONTON_AULNAIE.land.x,PONTON_AULNAIE.land.z);
  stand(s,{x:land.x,z:land.z-2.6});addFixture(s,'etabli',{x:s.player.x-2.8,z:s.player.z});
  const why='Laisse la sortie du ponton de l’Aulnaie dégagée.',{p,a}=boundedSite(s,land,why);

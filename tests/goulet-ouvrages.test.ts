@@ -39,7 +39,7 @@ for(const seed of [42,233])test('Aulnaie '+seed+' : distinguer la digue qui pivo
  assert.match(aide(s).hint,/canot.*pas de passerelle.*définitif.*sans matériaux/i);assert.equal(s.veillemerPonton,undefined);
  to(claie,.18);assert.equal(jeu.footInteraction(s).kind,'veillemer');
  assert.match(aide(s).hint,/à pied.*saules.*pas de ponton.*définitif.*sans matériaux/i);assert.equal(s.veillemerPassage,undefined);
- assert.ok(agir(s).ok);assert.equal(s.veillemerPassage,true);assert.equal(s.veillemerPonton,undefined);
+ assert.equal(jeu.act(s),'fixer-claie');assert.ok(jeu.fixerClaie(s,'passerelle').ok);assert.equal(s.veillemerPassage,true);assert.equal(s.veillemerPonton,undefined);
  assert.equal(s.aulnaieDigue,'mare');assert.match(aide(s).hint,/claie.*saules.*à pied/i);
  to({x:-14.8,z:claie.z});to(claie);
  to(manivelle);assert.ok(agir(s).ok);assert.equal(s.aulnaieDigue,'oseraie');
@@ -59,7 +59,7 @@ test('la fixation nomme le vrai compromis et conserve un retour à pied, sans ex
 });
 
 test('retour à la mare avec la claie : le message ne contredit jamais le vrai passage sec',()=>{
- const {s,to,claie,manivelle}=auxOuvrages(42,'digue');agir(s);to(claie,.2);agir(s);to(manivelle);assert.equal(s.veillemerPassage,true);
+ const {s,to,claie,manivelle}=auxOuvrages(42,'digue');agir(s);to(claie,.2);assert.equal(jeu.act(s),'fixer-claie');assert.ok(jeu.fixerClaie(s,'passerelle').ok);to(manivelle);assert.equal(s.veillemerPassage,true);
  const result=agir(s);assert.equal(s.aulnaieDigue,'mare');assert.ok(result.ok);assert.match(result.why,/mare.*claie/i);
 });
 

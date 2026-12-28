@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newWorld,islandToWorld,footInteraction,act,serialize} from '../src/world.ts';
+import {newWorld,islandToWorld,footInteraction,act,fixerClaie,serialize} from '../src/world.ts';
 import {shoalSheet,mapRange} from '../src/carnet.ts';
 import {coteCite,siteCite} from '../src/cite.ts';
 import {aiguillesCoast,aiguillesService} from '../src/aiguilles.ts';
@@ -41,7 +41,7 @@ for(const seed of [42,233,317])test('L02 véritables gestes locaux et observatio
  const s=land(seed);const a=aiguillesService(seed);
  for(const [kind,pos,visual] of [['service-aiguilles',a.lever,a.leverModel],['digue-aulnaie',DIGUE_MANIVELLE,DIGUE_MANIVELLE],['veillemer',VEILLEMER_CLAIE,VEILLEMER_CLAIE],['veillemer-ponton',VEILLEMER_CORDAGE,VEILLEMER_CORDAGE]] as const){
   const fresh=land(seed);Object.assign(fresh.player,islandToWorld(seed,'shoal',pos));const before=footInteraction(fresh);assert.equal(before.kind,kind);
-  const result=act(fresh);assert.equal(typeof result==='object'&&result.ok,true);
+  const result=act(fresh);if(kind==='veillemer'||kind==='veillemer-ponton'){assert.equal(result,'fixer-claie');assert.ok(fixerClaie(fresh,kind==='veillemer'?'passerelle':'ponton').ok);}else assert.equal(typeof result==='object'&&result.ok,true);
   assert.deepEqual(footActionGesture(fresh,before),{kind:'use',target:islandToWorld(seed,'shoal',visual)});
  }
  const city=siteCite(seed);s.aiguillesServiceOpen=true;s.aiguillesCitySeen=true;
