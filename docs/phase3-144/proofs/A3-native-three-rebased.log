@@ -1,0 +1,33 @@
+✔ the actual Continue listener combines .130 passive resume notice with LAB lock; passive frame placement remains after the only ordinary frame gate (11.072527ms)
+✔ native J2 occupied sole plane from .130 still works with shared LAB gather rules, no saved visual state or arbitrary-node gather command (55.291003ms)
+✔ L04 : la toile récupérée à pied ne protège que réellement tendue au refuge, graine 42 (111.387576ms)
+✔ L04 : la toile récupérée à pied ne protège que réellement tendue au refuge, graine 233 (57.602347ms)
+✔ NEO02 : conseil de survie naturel, choix de voile ou caisse réellement accessible avant la nuit, avec ou sans hache (139.57562ms)
+✔ L03 : près du quai canot pré-aube ne bloque jamais les gestes de terre ni le choix (11.0353ms)
+✔ L03 : le vrai canot est demandé au quai même avant l’aube sans révéler la destination (9.477638ms)
+✔ L04 : carnet intermédiaire strict, aucun marker fantôme ni seconde voile (63.750255ms)
+✔ L04 : composition réelle du carnet de voyage v7 (23.709737ms)
+✔ L04 : composition réelle du carnet de voyage v8 (36.752602ms)
+✔ L04 : composition réelle du carnet de voyage v9 (33.848028ms)
+✔ L04 : ancien toit démonté jamais reconstitué et toit payé compatible, thermique au-delà de roche naturelle (24.728472ms)
+✔ L04 : la toile traverse réellement le Goulet et revient sans déblocage ni perte (282.086611ms)
+✔ L04 : portée proche mais derrière la roche, aucun changement avant entrée accessible (23.875342ms)
+✔ each building plan has a matching, decorative, distinct SVG symbol (7.509472ms)
+✔ every recipe and material has its own workshop engraving without aliases for tier II (10.930563ms)
+✔ camp cards and crate rows render decorative icons alongside their text (0.502024ms)
+✔ the sole structure plan uses the full family row instead of breaking Caillebotis (4.52632ms)
+✔ the two production buildings have distinct tier II camp pictograms, only when improved (0.763793ms)
+✔ the excursion shelter pictogram and its hidden verbal readout share the same conditional label (0.769432ms)
+✔ HUD hache et nuit sont synchronisés avant toute sortie excursion (1.130232ms)
+✔ stock de sabots connu et murs réellement ferrés ont des marques sans recette inventée (1.13891ms)
+✔ la craie change le pictogramme de l’action Arpenter dans les deux contextes (0.940942ms)
+✔ ingredients are the six exact native recipeState quantities, with decorative matching marks (65.532355ms)
+✔ camera zoom buttons have distinct magnifying-glass pictograms and retain their labels (0.620556ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1421.824807
