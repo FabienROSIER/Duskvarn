@@ -1,0 +1,35 @@
+name: A2d candidate thermal truth (isolated)
+on:
+  push:
+    branches: [dot/a2d-thermal-28dec]
+permissions:
+  contents: read
+jobs:
+  native-and-chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: git rev-parse HEAD HEAD:src HEAD:index.html HEAD:tests
+      - run: node --experimental-strip-types --test tests/a2-thermal-trend.test.ts tests/choix-toile-preparation.test.ts tests/construction-aide-formes.test.ts tests/cloches-thermique.test.ts tests/auvent-debit.test.ts
+      - run: npm run build
+      - run: npx playwright test --config playwright.a2d-thermal.config.ts
+      - name: Verify exact strict inventory
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a2d-thermal-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);if(s.length!==5||r.stats.expected!==5||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict');console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2d-thermal-proof
+          path: |
+            a2d-thermal-report.json
+            test-results/a2d-thermal
+          if-no-files-found: warn

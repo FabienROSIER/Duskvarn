@@ -32,6 +32,8 @@
 #gauge-hp {color:#f18a73}
 #gauge-stamina {color:var(--sea)}
 #gauge-temp {color:var(--coin)}
+#thermal-trend {display:block;text-align:center;font-size:11px;line-height:1.15;color:var(--linen);margin-top:3px;text-wrap:balance}
+#thermal-trend[hidden] {display:none}
 .pack-strip {margin-top:5px;border-top:1px solid #e4c18845;padding-top:4px;flex-wrap:wrap;gap:4px 11px}
 .pack-strip span {gap:3px}
 /* Pictogrammes acquis, pas de commande ni de déclaration de prise en main fictive. */

@@ -1211,8 +1211,13 @@ export function commitBuildingMove(s:State,plan:BuildingMovePlan):Result{
   return accepted(b.kind==='casier'?'Casier déplacé · stock conservé · aucun matériau consommé.':b.kind==='scierie'?'Scierie déplacée · aucun matériau consommé.':'Établi déplacé · aucun matériau consommé.');
 }
 // The sail itself is free; distinguish an existing fire sheltered by that roof from the next build.
+export function sailRoofCoverage(s:State):'already'|'future'|'none'{
+  const fires=s.buildings.filter(b=>b.kind==='feu'&&dist(b,s.shelter)<FIRE_COVER_RADIUS);
+  if(fires.some(b=>!hearthSheltered(s,b)))return 'future';
+  return fires.length?'already':'none';
+}
 export function sailRoofPreparation(s:State){
-  const fireAtRefuge=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.shelter)<FIRE_COVER_RADIUS);
+  const fireAtRefuge=sailRoofCoverage(s)!=='none';
   return {fireAtRefuge,missing:{
     bois:fireAtRefuge?0:Math.max(0,costs.feu.bois-s.bag.bois),
     pierre:fireAtRefuge?0:Math.max(0,costs.feu.pierre-s.bag.pierre)
@@ -1940,12 +1945,21 @@ function stepLandThermalVitals(s:State,dt:number){
   });
   applyLandThermalVitals(s,dt,{covered:w.covered,fire:w.fire,away:s.region==='shoal',leeward,deck});
 }
+/** Read-only next thermal exchange at the current place, using the actual
+ * native thermal rules, including clamps. Not a prediction of combat or motion. */
+export function thermalForecast(s:State,dt:number){
+  if(!Number.isFinite(dt)||dt<=0||s.player.hp<=0)return null;
+  dt=Math.min(.25,dt);
+  const next={...s,t:s.t+dt,player:{...s.player}};
+  if(atSea(s))stepSeaThermalVitals(next,dt,s.chart,s.player);
+  else stepLandThermalVitals(next,dt);
+  return {temperature:next.player.temp-s.player.temp,health:next.player.hp-s.player.hp};
+}
 /** Échange thermique du prochain pas à pied, immobile à la sortie du carnet. */
 export function thermalCare(s:State,dt:number):'froid'|'feu'|null{
-  if(atSea(s)||s.player.hp<=0)return null;
-  const next={...s,t:s.t+dt,player:{...s.player}};
-  stepLandThermalVitals(next,dt);
-  return next.player.hp<s.player.hp?'froid':next.player.hp>s.player.hp?'feu':null;
+  if(atSea(s))return null;
+  const next=thermalForecast(s,dt);
+  return !next?null:next.health<0?'froid':next.health>0?'feu':null;
 }
 // Ordre fixe : centre, puis petits écarts de distance croissante. Aucun déplacement de l’ouvrage.
 const DIAGONAL=Math.SQRT1_2;
