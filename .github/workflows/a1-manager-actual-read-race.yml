@@ -1,0 +1,31 @@
+name: A1 actual manager joint-read boundary
+on:
+  push:
+    branches: [dot/a1-title-read-race-red-28dec]
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          test "$(git rev-parse HEAD:src)" = 0f6deaf5405fa72d9f94de7dd0a43bd59418fa75
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          npx playwright test --config=playwright.a0e-dent-copy-main.config.ts read-race.spec.ts --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a1-manager-read-race-red
+          path: |
+            a0e-dent-copy-main-report.json
+            test-results
