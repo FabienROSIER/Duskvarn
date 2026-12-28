@@ -1,0 +1,41 @@
+name: A6 exact final native obstacle marker targeted
+on:
+  push:
+    branches: [dot/a6-rock-ulp-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          test "$(git rev-parse HEAD^)" = 8354dd0b9525cd63a0bdabe2aa636c4fb253ec57
+          test "$(git rev-parse HEAD:src)" = 23533b77f587bfa220efae0aad74f44dc502e17a
+          test "$(git rev-parse HEAD:tests)" = 4cd26203437c4f6d0db151b86b313bde1f6e8b47
+          npm run build
+      - name: Real isolated Chromium
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a6-rock-report.json
+        run: npx playwright test tests/a6-construction-assistance.spec.ts --grep 'A6 mobile actual rock' --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - name: strict one exact test
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a6-rock-report.json','utf8')),t=[];function w(s){for(const p of s.specs??[])t.push(...p.tests);for(const q of s.suites??[])w(q);}for(const s of r.suites)w(s);if(t.length!==1||t[0].status!=='expected'||t[0].results.length!==1||t[0].results[0].status!=='passed'||r.stats.expected!==1||r.stats.unexpected||r.stats.skipped||r.stats.flaky||r.errors.length)throw Error(JSON.stringify(r.stats));console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a6-rock-proof
+          path: |
+            a6-rock-report.json
+            test-results
