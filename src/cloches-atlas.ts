@@ -31,7 +31,7 @@ export function atlasCloches(s:ClochesSession,northSeen=false):AtlasCloches|null
   if(s.world.shoalVisited&&(!s.excursion||s.seen))clues.push(northSeen?'Dent Blanche · Retour par la passe au nord du Goulet.':'Une autre passe se devine au nord du Goulet.');
   const w=s.world,a=stock(w);
   if(w.shoalVisited&&w.region==='shoal'&&!s.excursion&&!atSea(w)&&!a.cape&&(a.corde<2||w.bag.fibre<2))clues.push('Si possible, emporte 2 cordes et 2 fibres pour une cape, ou fabrique-la à un établi avant de partir.');
-  if(s.seen&&!s.excursion&&!atSea(w)&&!w.bag.bois){const f=forgeView(s);if(f.latteTaken&&!forgeLearned(s)&&f.work!=='prepared'&&(f.work==='cold'||f.rawLeft>0))clues.push('Chauffer un fer demande 1 bois.');else if(f.shelterInstalled&&!f.hearthLit)clues.push('Allumer l’ancien foyer demande 1 bois.');}
+  if(s.seen&&!s.excursion&&!atSea(w)&&!w.bag.bois){const f=forgeView(s);if(f.latteTaken&&(f.work==='cold'||!forgeLearned(s)&&f.work!=='prepared'&&f.rawLeft>0))clues.push('Chauffer un fer demande 1 bois.');else if(f.shelterInstalled&&!f.hearthLit)clues.push('Allumer l’ancien foyer demande 1 bois.');}
   const explorationHint=clues.join(' ');
   const base=explorationHint?{...sheet,explorationHint}:sheet;
   if(!s.seen&&!s.excursion)return base;
