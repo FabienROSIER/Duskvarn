@@ -84,5 +84,5 @@ test('transport optionnel : timeout réel, retry URL distincte, réponse tardive
 });
 test('Camp : présentation d’état acquis vs modèle monté, pictogramme carré spécifique, pas de charge fictive',async()=>{
  const v=await mod();assert.equal(v.floorCampTitle(false),'Caillebotis');assert.equal(v.floorCampTitle(true),'Plancher porteur');assert.equal(v.floorCampIcon(false),'caillebotis');assert.equal(v.floorCampIcon(true),'caillebotis-porteur');
- assert.match(v.floorVisualLabel(true,'provisoire'),/Porteur actif.*ancien modèle Blender.*provisoire/);assert.match(v.floorVisualLabel(true,'porteur'),/Porteur actif.*Blender/);assert.match(v.floorVisualLabel(true,'aucun'),/Porteur actif.*indisponible/);assert.match(v.floorVisualLabel(false,'sol'),/Au sol.*Blender/);
+ assert.match(v.floorVisualLabel(true,'provisoire'),/Porteur actif.*ancien modèle provisoire/);assert.match(v.floorVisualLabel(true,'porteur'),/Porteur actif.*modèle prêt/);assert.match(v.floorVisualLabel(true,'aucun'),/Porteur actif.*indisponible/);assert.match(v.floorVisualLabel(false,'sol'),/Au sol.*modèle prêt/);
 });

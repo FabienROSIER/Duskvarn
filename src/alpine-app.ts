@@ -1,3 +1,4 @@
+import {materialQuantity} from './resource-gather.ts';
 import {alpineJournal,alpinePreparation} from './alpine-journal.ts';
 import {renderAlpineChart} from './alpine-chart.ts';
 import {prepareMassifOrdinaryBorrow} from './alpine-borrow-preparation.ts';
@@ -392,7 +393,7 @@ export function createAlpineApp(ports:Ports){
   if(!campMode||busy||!massif||!controller)return;invalidateCamp();const result=controller.quoteCamp(massif,campMode,x,y,campAngle);
   reticle.style.left=x+'px';reticle.style.top=y+'px';reticle.hidden=false;reticle.dataset.valid=String(result.ok);
   if(!result.ok){showNotice(result.why);return;}campDraft=result.quote;
-  const c0=result.quote.cost,price=[c0.bois?c0.bois+' bois':'',c0.pierre?c0.pierre+' pierre':'',c0.fibre?c0.fibre+' fibres':''].filter(Boolean).join(' · ');
+  const c0=result.quote.cost,price=[c0.bois?materialQuantity('bois',c0.bois):'',c0.pierre?materialQuantity('pierre',c0.pierre):'',c0.fibre?materialQuantity('fibre',c0.fibre):''].filter(Boolean).join(' · ');
   showNotice(result.why+' · '+price+' · confirme Poser ici.');
  }
  async function applyCamp(){
@@ -412,7 +413,7 @@ export function createAlpineApp(ports:Ports){
  function clearHearth(){invalidateHearth();hearthMode=false;}
  function beginHearth(){if(busy||paused||!active()||fieldHearth.hidden||fieldHearth.disabled)return;clearControls();hearthMode=true;hearthAngle=0;invalidateHearth();if(!freshCampFrame()){clearHearth();showNotice('Rendu du rivage indisponible.');return;}showNotice('Foyer · vise le sol, puis confirme.');}
  function aimHearth(x:number,y:number){const rt=runtime();if(!hearthMode||busy||!rt||!host)return;invalidateHearth();const result=host.quoteOrdinaryHearth(rt,x,y,hearthAngle);reticle.style.left=x+'px';reticle.style.top=y+'px';reticle.hidden=false;reticle.dataset.valid=String(result.ok);
-  if(!result.ok){showNotice(result.why);return;}hearthDraft=result.quote;showNotice(result.why+' · '+result.quote.cost.bois+' bois · '+result.quote.cost.pierre+' pierre · confirme Poser ici.');}
+  if(!result.ok){showNotice(result.why);return;}hearthDraft=result.quote;showNotice(result.why+' · '+materialQuantity('bois',result.quote.cost.bois)+' · '+materialQuantity('pierre',result.quote.cost.pierre)+' · confirme Poser ici.');}
  async function applyHearth(){const rt=runtime(),q=hearthDraft;if(!hearthMode||busy||!rt||!q||!host)return;busy=true;clearControls();hearthDraft=null;
   try{const result=dent?dent.ordinaryHearth(q):massif&&controller?controller.ordinaryHearth(massif,q):null;clearHearth();if(!result||!result.applied){freshCampFrame();showNotice(result?.why??'Pose refusée · carnet inchangé.');return;}
    if(!host.draw(rt,0)){showNotice('Foyer posé localement · rendu à rétablir avant sauvegarde.');return;}const saved=dent?await dent.save():!!massif&&!!controller&&await controller.save(massif);if(!saved){showNotice('Foyer posé · sauvegarde à réessayer.');return;}host.draw(rt,0);showNotice('Foyer monté.');

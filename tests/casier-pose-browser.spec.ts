@@ -36,7 +36,7 @@ test('le casier finance la pose seulement après accord, et annuler réinitialis
     await use.tap();
     await expect(status).toHaveAttribute('data-valid','true');
     await expect(pose).toBeEnabled();
-    await expect(status).toContainText('casier : 2 bois · 3 pierre');
+    await expect(status).toContainText('casier : 2 bois · 3 pierres');
     await expect(p.locator('#notice')).toBeHidden();
     await p.screenshot({path:info.outputPath('casier-appoint-portrait.png')});
     await p.locator('#cancel-build').tap();
