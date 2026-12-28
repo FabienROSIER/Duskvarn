@@ -1,0 +1,85 @@
+name: A4 proof-only verify 15 original actual results with full suite identity
+on:
+  push:
+    branches: [dot/a4-union-1347-proof-only-28dec]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-existing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = d20b0c7b37463d0ef88c66c8af331e9954c95ec2
+          test "$(git rev-parse HEAD:src)" = 7193a9985dbabc848a085ba0109df40ee9904ad8
+          test "$(git rev-parse HEAD:tests)" = 4eb5a46479657fc047fb57bf4f04e57b7aa2066f
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/a4-union-1347-proof-only.yml"
+      - name: Verify existing run attempt and immutably pinned artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import subprocess, json, hashlib, io, zipfile, os
+          repo=os.environ['GH_REPO']
+          def api(endpoint, raw=False):
+              data=subprocess.check_output(['gh','api','repos/'+repo+'/'+endpoint])
+              return data if raw else json.loads(data)
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          run=api('actions/runs/52298531824')
+          assert run['id']==52298531824 and run['run_attempt']==1 and run['head_sha']=='4f0b80fcc953199d578bc3833669f98f4f4ff721' and run['event']=='push' and run['status']=='completed' and run['conclusion']=='failure'
+          commit=api('git/commits/4f0b80fcc953199d578bc3833669f98f4f4ff721')
+          assert commit['tree']['sha']=='3d338b6618a6ee6b62e372445fbbf69e04e2b478'
+          assert [p['sha'] for p in commit['parents']]==['d20b0c7b37463d0ef88c66c8af331e9954c95ec2']
+          orig=api('actions/runs/52298531824/attempts/1/jobs')['jobs']
+          jobs={j['id']:j for j in orig}
+          assert set(jobs)=={161739315364,161739315545,161739314788}
+          # Standard workflow had all ten real tests pass, then the original
+          # diagnostics key incorrectly omitted nested suite ancestry (six keys).
+          # Preserve its failure while independently validating its original report.
+          specs={
+          'standard':(10,161739315364,18051273471,'94a1ff26e5c1f30f1c433491ef96d49fc58b8183cde1a1d32c0bbb2362463f35','120e1462e27ecef9fe9a61b9bc3d3c87399c30840917da1e88ccf4e299591361',[
+          '1d872868ca938880c6d8-7e402041081a777c6b8c','1d872868ca938880c6d8-ab59f26dc97ec6f0a023','1d872868ca938880c6d8-62c069e80ca5d0d9c6c1','1d872868ca938880c6d8-45776180d14cf9c21d2f','1d872868ca938880c6d8-4ba770f18d9b7dfc7fd4','65bf8e5eda1610d9cbdb-b13889fdb49642bd392f','65bf8e5eda1610d9cbdb-9abb013cdc9b3866255b','65bf8e5eda1610d9cbdb-bdd2f9a22f73239cd55e','65bf8e5eda1610d9cbdb-7646a2beaae3ea126ad2','65bf8e5eda1610d9cbdb-21cb9e1dcfc610680d41']),
+          'historical':(3,161739315545,18052375244,'5008aaf4195d90934c9d467508f9a1b72a2f1a2e1a0c291920a682c90b21bfb1','62c68a62938821de4c66e0eb9c46cf1d220bddd947c2a170d80884b5807d74ad',['4a41b76c23ea24210baa-63512ef6cdd0f02a4cfd','4a41b76c23ea24210baa-725a06c68d4e4d83113e','8db5b7ccc00e0c40a13d-cc8f97b55cb28ebc929f']),
+          'identified':(2,161739314788,18049963871,'8950eeb0ae8d3c1291f897b019959f32c3387d08f4b48b829e3dc3c398db9aca','42512da0ff8949b72ca3ff2cb77fa748b28d537aa45ecc61771a66f8f41aafe9',['0fb70b41e2d515a6b367-1e94956477f4597d316b','0fb70b41e2d515a6b367-97e336149225c2d5de0a'])
+          }
+          summary={}
+          for suite,(n,jid,aid,zsha,rsha,ids) in specs.items():
+              j=jobs[jid]; assert j['status']=='completed' and j['conclusion']==('failure' if suite=='standard' else 'success')
+              steps={s['number']:s['conclusion'] for s in j['steps']}
+              assert all(steps[k]=='success' for k in (2,3,4,5,8,9,11))
+              assert steps[7 if suite=='identified' else 6]=='success'
+              assert steps[10]==('failure' if suite=='standard' else 'success')
+              a=api('actions/artifacts/'+str(aid))
+              assert a['name']=='a4-union-1347-'+suite and not a['expired'] and a['digest']=='sha256:'+zsha and a['workflow_run']['id']==52298531824 and a['workflow_run']['head_sha']==run['head_sha']
+              zipped=api('actions/artifacts/'+str(aid)+'/zip',raw=True); assert sha(zipped)==zsha
+              raw=zipfile.ZipFile(io.BytesIO(zipped)).read('a4-browser-report.json'); assert sha(raw)==rsha
+              r=json.loads(raw); assert r['stats']['expected']==n and all(r['stats'][k]==0 for k in ('unexpected','flaky','skipped'))
+              entries=[]
+              def walk(s,path):
+                  path=[*path,s['title']]
+                  for p in s.get('specs',[]):
+                      for t in p['tests']:
+                          assert t['status']=='expected' and t['expectedStatus']=='passed' and len(t['results'])==1 and t['results'][0]['status']=='passed' and t['results'][0]['retry']==0
+                          entries.append((p['file'],p['line'],tuple([*path,p['title']]),p['id'],t['projectId'],t['projectName']))
+                  for child in s.get('suites',[]): walk(child,path)
+              for s in r['suites']: walk(s,[])
+              assert len(entries)==len(set(entries))==n and len(set((e[3],e[4]) for e in entries))==n and set(e[3] for e in entries)==set(ids)
+              omitted_ancestry={(e[0],e[1],e[2][-1],e[5]) for e in entries}
+              if suite=='standard': assert len(omitted_ancestry)==6
+              summary[suite]={'originalJob':jid,'originalConclusion':j['conclusion'],'artifact':aid,'archiveSHA256':zsha,'reportSHA256':rsha,'count':n,'stats':r['stats'],'fullIdentities':entries,'oldTruncatedKeyCount':len(omitted_ancestry)}
+          assert sum(v['count'] for v in summary.values())==15
+          proof={'originalRun':52298531824,'originalAttempt':1,'originalConclusion':'failure (standard inventory-key checker only)','originalDiagnosticHead':run['head_sha'],'product':'d20b0c7b37463d0ef88c66c8af331e9954c95ec2','sourceTree':'7193a9985dbabc848a085ba0109df40ee9904ad8','testTree':'4eb5a46479657fc047fb57bf4f04e57b7aa2066f','actualUniquePassed':15,'noBrowserRerun':True,'suites':summary}
+          open('a4-proof-only-summary.json','w').write(json.dumps(proof,ensure_ascii=False,indent=2))
+          print(json.dumps(proof,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a4-original-report-verified-15
+          path: a4-proof-only-summary.json
+          if-no-files-found: error
