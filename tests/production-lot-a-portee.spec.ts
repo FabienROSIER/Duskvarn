@@ -2,6 +2,8 @@ import {expect,test,type Locator} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {dist,production,restore,stock} from '../src/world.ts';
 import {waitCampModelsReady} from './camp-models-ready.ts';
+import {waitInPlace} from './stationary-clock.ts';
+import {feedbackDuration} from '../src/feedback-window.ts';
 
 const raw=readFileSync(new URL('./fixtures/lot-retirable-stock-3014.v1.json',import.meta.url),'utf8');
 const key='duskvarn-v1-1';
@@ -45,6 +47,12 @@ for(const tactile of [true,false])test('lot retirable à portée avant lot bloqu
     await p.screenshot({path:info.outputPath('02-premier-geste-terrain.png')});
     if(first.bag.fibre===5){
       await expect(gather).toHaveAccessibleName('Retirer 3 planches de la scierie');
+      // Let the actual harvest feedback expire before observing the calm field hint.
+      await waitInPlace(p,feedbackDuration('Récolte · +5 fibre')+350);
+      await expect(notice).toBeHidden();await expect(p.locator('#hint')).toHaveText('3 planches prêtes · place insuffisante au stock');
+      await expect(p.locator('#hint')).toBeInViewport({ratio:1});
+      await expect(gather).not.toHaveClass(/\bprimary\b/);
+      const blocked=await read();expect(stock(blocked).planche).toBe(97);expect(blocked.buildings.find(b=>b.kind==='scierie')?.batch).toEqual(saw.batch);
       await action();await expect(notice).toHaveText('Utilise des planches pour libérer de la place.');
       expect((await read()).bag.fibre).toBe(5);expect(stock(await read()).planche).toBe(97);
     }
