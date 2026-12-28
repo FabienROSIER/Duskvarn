@@ -160,6 +160,15 @@ function retireCandidate(a:Candidate,mode:'release'|'retain'='release'):Promise<
   return mode==='release'&&done&&released;
  });return a.retirement;
 }
+/** Page lifecycle is terminal, even during a legitimate held operation.
+ * Only the latest genuinely mounted owner may invalidate its exact lease.
+ * An old owner surviving a retained structural cut must never retire the
+ * replacement's lease. No save acknowledgement is implied. */
+export function invalidateMountedIdentifiedMassifPage(owner:unknown):Promise<boolean>{
+ if(!reference(owner))return Promise.resolve(false);
+ const a=owners.get(owner);if(!a||a.owner!==owner||a.phase!=='active'||latestByLease.get(a.lease)!==owner)return Promise.resolve(false);
+ a.invalid=true;a.lease.retire();return retireCandidate(a);
+}
 function abandonCandidate(a:Candidate){return a.closed||a.retirementMode==='retain'||a.busy||a.closing||a.checking||a.renderScope?Promise.resolve(false):retireCandidate(a);}
 async function readExactMassif(identity:Identity,row:SealedPair,sourceRow:SealedPair,dentRepo:IdentifiedDentRepository,massifRepo:IdentifiedMassifRepository,guard:()=>boolean){
  if(!guard())return null;const m=await massifRepo.lookup(identity.adventureId);if(m.kind!=='stable'||!sameIdentifiedPair(m.row,row)||!sameIdentity(m.identity,identity)||!guard())return null;
