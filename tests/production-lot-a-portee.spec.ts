@@ -2,6 +2,8 @@ import {expect,test,type Locator} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {dist,production,restore,stock} from '../src/world.ts';
 import {waitCampModelsReady} from './camp-models-ready.ts';
+import {waitInPlace} from './stationary-clock.ts';
+import {feedbackDuration} from '../src/feedback-window.ts';
 
 const raw=readFileSync(new URL('./fixtures/lot-retirable-stock-3014.v1.json',import.meta.url),'utf8');
 const key='duskvarn-v1-1';
@@ -45,6 +47,20 @@ for(const tactile of [true,false])test('lot retirable à portée avant lot bloqu
     await p.screenshot({path:info.outputPath('02-premier-geste-terrain.png')});
     if(first.bag.fibre===5){
       await expect(gather).toHaveAccessibleName('Retirer 3 planches de la scierie');
+      // Let the actual harvest feedback expire before observing the calm field hint.
+      await waitInPlace(p,feedbackDuration('Récolte · +5 fibre')+350);
+      await expect(notice).toBeHidden();await expect(p.locator('#hint')).toHaveText('3 planches prêtes · place insuffisante au stock');
+      const hint=p.locator('#hint'),watch=p.locator('#watch');await expect(hint).toBeInViewport({ratio:1});
+      await expect(watch).toBeVisible();await expect(watch).toBeEnabled();await expect(watch).toHaveAttribute('aria-pressed','false');
+      // Both real options remain available; no hidden/overlapping watch or field control.
+      const geometry=await hint.evaluate(el=>{const b=el.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(el);
+        const text=[...range.getClientRects()].every(r=>r.left>=b.left-.5&&r.right<=b.right+.5&&r.top>=b.top-.5&&r.bottom<=b.bottom+.5);
+        const controls=['#watch','#gather','#craft','#build','#attack','#pause'].map(id=>{const o=document.querySelector(id)!,r=o.getBoundingClientRect();
+          return {id,w:r.width,h:r.height,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
+            hit:o.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),overlap:Math.min(r.right,b.right)>Math.max(r.left,b.left)&&Math.min(r.bottom,b.bottom)>Math.max(r.top,b.top)};});return {text,controls};});
+      expect(geometry.text).toBe(true);for(const c of geometry.controls){expect(c.inside&&c.hit&&c.w>=44&&c.h>=44,c.id).toBe(true);expect(c.overlap,c.id).toBe(false);}
+      await expect(gather).not.toHaveClass(/\bprimary\b/);
+      const blocked=await read();expect(stock(blocked).planche).toBe(97);expect(blocked.buildings.find(b=>b.kind==='scierie')?.batch).toEqual(saw.batch);
       await action();await expect(notice).toHaveText('Utilise des planches pour libérer de la place.');
       expect((await read()).bag.fibre).toBe(5);expect(stock(await read()).planche).toBe(97);
     }

@@ -1,7 +1,7 @@
 import {expect,test,type Browser,type TestInfo} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {writeFile} from 'node:fs/promises';
-import {restore,serialize,step,warmth,type State} from '../src/world.ts';
+import {restore,serialize,step,warmth,carreletFishPreview,type State} from '../src/world.ts';
 import {waitInPlace} from './stationary-clock.ts';
 
 const raw=(name:string)=>readFileSync(new URL('./fixtures/soins-'+name+'.v4.json',import.meta.url),'utf8');
@@ -74,6 +74,7 @@ test('320×480 : le froid qui blesse n’est pas soigné par un pansement',async
     expect(warmth(before)).toEqual({covered:true,fire:false});
     expect(before.player.temp).toBeLessThan(14);
     await expect(book.locator('#carrelet-braise')).toHaveText('Foyer allumé requis');
+    await expect(book.locator('#carrelet-effect')).toHaveText('Foyer allumé requis.');
     const bandage=book.locator('[data-recipe="bandage"]');
     await expect(bandage).toBeEnabled();
     await shot('01-toit-sans-feu');
@@ -110,12 +111,15 @@ test('844×390 : le vrai foyer montre le choix d’attendre ou de braiser',async
     expect(before.player.hp).toBeLessThan(78);
     const fish=book.locator('#carrelet-braise');
     await expect(fish).toBeEnabled();
+    const predicted=carreletFishPreview(before);expect(predicted.gain?.health).toBeCloseTo(22,6);
+    await expect(book.locator('#carrelet-effect')).toHaveText(predicted.text+'.');
+    await expect(book.locator('#carrelet-berry')).toContainText(/baie/i);
     await expect(book.locator('[data-recipe="bandage"]')).toBeEnabled();
     await shot('01-foyer-allume');
     await expect(note).toHaveText(parentWarm,{timeout:2600});
     await geometry();
     await fish.tap();
-    await expect(note).toHaveText('Poisson braisé · +22 vie · souffle et récupération renforcés.');
+    await expect(note).toHaveText('Poisson braisé · '+predicted.text+'.');
     const after=await carnet();
     expect(after.player.hp-before.player.hp).toBeCloseTo(22,6);
     expect(after.player.temp).toBe(before.player.temp);
@@ -132,12 +136,17 @@ test('320×480 : à vie pleine, le foyer ne promet pas un soin en cours',async({
   for(let i=0;i<4000&&full.player.hp<100;i++)step(full,1/60,{x:0,z:0});
   expect(full.player.hp).toBe(100);
   expect(full.carrelet?.caught).toBe(true);
-  const {c,book,note,shot,errors}=await ouvrir(browser,info,320,480,serialize(full));
+  const {c,book,note,shot,carnet,errors}=await ouvrir(browser,info,320,480,serialize(full));
   try{
     await expect(note).toHaveText(generic);
     await expect(book.locator('#carrelet-braise')).toHaveText('Braiser et manger');await expect(book.locator('#carrelet-braise')).toBeEnabled();
     await expect(book.locator('[data-recipe="bandage"]')).toHaveText('Vie pleine');
+    const before=await carnet(true),predicted=carreletFishPreview(before);expect(predicted.gain?.health).toBe(0);
+    const effect=book.locator('#carrelet-effect');await expect(effect).toHaveText(predicted.text+'.');await expect(effect).not.toContainText(/\+0 vie|22 vie/);
+    await expect(book.locator('#carrelet-berry')).toContainText(/baie/i);
     await shot('01-vie-pleine-au-feu');
+    await book.locator('#carrelet-braise').tap();await expect(note).toHaveText('Poisson braisé · '+predicted.text+'.');
+    const after=await carnet();expect(after.player.hp).toBe(100);expect(after.player.stamina-before.player.stamina).toBeCloseTo(predicted.gain!.stamina,6);expect(after.meal).toBe(55);expect(after.carrelet?.caught).toBe(false);expect(after.bag).toEqual(before.bag);
     expect(errors).toEqual([]);
   }finally{await c.close();}
 });
