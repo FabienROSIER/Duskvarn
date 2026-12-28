@@ -1,0 +1,3361 @@
+{
+  "TOOLS_ACTUAL_ROUTE": [
+    {
+      "seed": 42,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "hands",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 5,
+        "pierre": 2,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 7,
+      "effort": 28,
+      "outbound": 5.267,
+      "gatherTime": 1.05,
+      "returnTime": 5.167,
+      "elapsed": 11.483,
+      "minStamina": 80.1,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 482
+    },
+    {
+      "seed": 42,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "base",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 7,
+        "pierre": 4,
+        "fibre": 3,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 3,
+      "effort": 21,
+      "outbound": 5.267,
+      "gatherTime": 0.45,
+      "returnTime": 5.167,
+      "elapsed": 10.883,
+      "minStamina": 81.7,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 481
+    },
+    {
+      "seed": 42,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "I",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 9,
+        "pierre": 8,
+        "fibre": 5,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 3,
+      "effort": 18,
+      "outbound": 5.267,
+      "gatherTime": 0.45,
+      "returnTime": 5.167,
+      "elapsed": 10.883,
+      "minStamina": 84.7,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 552
+    },
+    {
+      "seed": 42,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "II",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 10,
+      "outbound": 5.267,
+      "gatherTime": 0.3,
+      "returnTime": 5.167,
+      "elapsed": 10.733,
+      "minStamina": 91.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 594
+    },
+    {
+      "seed": 42,
+      "id": "wild-38",
+      "kind": "axe",
+      "tier": "hands",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 5,
+        "pierre": 2,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 6,
+      "effort": 24,
+      "outbound": 13.7,
+      "gatherTime": 0.9,
+      "returnTime": 13.2,
+      "elapsed": 27.8,
+      "minStamina": 82.75,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.41,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 482
+    },
+    {
+      "seed": 42,
+      "id": "wild-38",
+      "kind": "axe",
+      "tier": "base",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 7,
+        "pierre": 4,
+        "fibre": 3,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 14,
+      "outbound": 13.7,
+      "gatherTime": 0.3,
+      "returnTime": 13.2,
+      "elapsed": 27.2,
+      "minStamina": 87.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.41,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 481
+    },
+    {
+      "seed": 42,
+      "id": "wild-38",
+      "kind": "axe",
+      "tier": "I",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 9,
+        "pierre": 8,
+        "fibre": 5,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 12,
+      "outbound": 13.7,
+      "gatherTime": 0.3,
+      "returnTime": 13.2,
+      "elapsed": 27.2,
+      "minStamina": 89.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.41,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 552
+    },
+    {
+      "seed": 42,
+      "id": "wild-38",
+      "kind": "axe",
+      "tier": "II",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 10,
+      "outbound": 13.7,
+      "gatherTime": 0.3,
+      "returnTime": 13.2,
+      "elapsed": 27.2,
+      "minStamina": 91.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.41,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 594
+    },
+    {
+      "seed": 42,
+      "id": "wild-0",
+      "kind": "axe",
+      "tier": "hands",
+      "initial": 7,
+      "renewal": 0,
+      "payment": {
+        "bois": 5,
+        "pierre": 2,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 7,
+      "effort": 28,
+      "outbound": 8.433,
+      "gatherTime": 1.05,
+      "returnTime": 8.5,
+      "elapsed": 17.983,
+      "minStamina": 80.1,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.42,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 482
+    },
+    {
+      "seed": 42,
+      "id": "wild-0",
+      "kind": "axe",
+      "tier": "base",
+      "initial": 7,
+      "renewal": 0,
+      "payment": {
+        "bois": 7,
+        "pierre": 4,
+        "fibre": 3,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 3,
+      "effort": 21,
+      "outbound": 8.433,
+      "gatherTime": 0.45,
+      "returnTime": 8.5,
+      "elapsed": 17.383,
+      "minStamina": 81.7,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.42,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 481
+    },
+    {
+      "seed": 42,
+      "id": "wild-0",
+      "kind": "axe",
+      "tier": "I",
+      "initial": 7,
+      "renewal": 0,
+      "payment": {
+        "bois": 9,
+        "pierre": 8,
+        "fibre": 5,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 3,
+      "effort": 18,
+      "outbound": 8.433,
+      "gatherTime": 0.45,
+      "returnTime": 8.5,
+      "elapsed": 17.383,
+      "minStamina": 84.7,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.42,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 552
+    },
+    {
+      "seed": 42,
+      "id": "wild-0",
+      "kind": "axe",
+      "tier": "II",
+      "initial": 7,
+      "renewal": 0,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 3,
+      "effort": 15,
+      "outbound": 8.433,
+      "gatherTime": 0.45,
+      "returnTime": 8.5,
+      "elapsed": 17.383,
+      "minStamina": 87.7,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.42,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 594
+    },
+    {
+      "seed": 42,
+      "id": "wild-5",
+      "kind": "pic",
+      "tier": "hands",
+      "initial": 6,
+      "renewal": 2700,
+      "payment": {
+        "bois": 5,
+        "pierre": 2,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 6,
+      "effort": 24,
+      "outbound": 10.767,
+      "gatherTime": 0.9,
+      "returnTime": 10.667,
+      "elapsed": 22.333,
+      "minStamina": 82.75,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 482
+    },
+    {
+      "seed": 42,
+      "id": "wild-5",
+      "kind": "pic",
+      "tier": "base",
+      "initial": 6,
+      "renewal": 2700,
+      "payment": {
+        "bois": 9,
+        "pierre": 7,
+        "fibre": 5,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 8,
+      "outbound": 10.767,
+      "gatherTime": 0.3,
+      "returnTime": 10.667,
+      "elapsed": 21.733,
+      "minStamina": 93.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 552
+    },
+    {
+      "seed": 42,
+      "id": "wild-5",
+      "kind": "pic",
+      "tier": "II",
+      "initial": 6,
+      "renewal": 2700,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 6,
+      "outbound": 10.767,
+      "gatherTime": 0.3,
+      "returnTime": 10.667,
+      "elapsed": 21.733,
+      "minStamina": 95.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 595
+    },
+    {
+      "seed": 42,
+      "id": "wild-9",
+      "kind": "pic",
+      "tier": "hands",
+      "initial": 6,
+      "renewal": 0,
+      "payment": {
+        "bois": 5,
+        "pierre": 2,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 6,
+      "effort": 24,
+      "outbound": 7.933,
+      "gatherTime": 0.9,
+      "returnTime": 7.833,
+      "elapsed": 16.667,
+      "minStamina": 82.75,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 482
+    },
+    {
+      "seed": 42,
+      "id": "wild-9",
+      "kind": "pic",
+      "tier": "base",
+      "initial": 6,
+      "renewal": 0,
+      "payment": {
+        "bois": 9,
+        "pierre": 7,
+        "fibre": 5,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 8,
+      "outbound": 7.933,
+      "gatherTime": 0.3,
+      "returnTime": 7.833,
+      "elapsed": 16.067,
+      "minStamina": 93.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 552
+    },
+    {
+      "seed": 42,
+      "id": "wild-9",
+      "kind": "pic",
+      "tier": "II",
+      "initial": 6,
+      "renewal": 0,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 8,
+      "outbound": 7.933,
+      "gatherTime": 0.3,
+      "returnTime": 7.833,
+      "elapsed": 16.067,
+      "minStamina": 93.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 595
+    },
+    {
+      "seed": 29039,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "hands",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 5,
+        "pierre": 2,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 6,
+      "effort": 24,
+      "outbound": 12.8,
+      "gatherTime": 0.9,
+      "returnTime": 12.7,
+      "elapsed": 26.4,
+      "minStamina": 82.75,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 493
+    },
+    {
+      "seed": 29039,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "base",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 7,
+        "pierre": 4,
+        "fibre": 3,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 14,
+      "outbound": 12.8,
+      "gatherTime": 0.3,
+      "returnTime": 12.7,
+      "elapsed": 25.8,
+      "minStamina": 87.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 492
+    },
+    {
+      "seed": 29039,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "I",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 9,
+        "pierre": 8,
+        "fibre": 5,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 12,
+      "outbound": 12.8,
+      "gatherTime": 0.3,
+      "returnTime": 12.7,
+      "elapsed": 25.8,
+      "minStamina": 89.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 563
+    },
+    {
+      "seed": 29039,
+      "id": "wild-7",
+      "kind": "axe",
+      "tier": "II",
+      "initial": 6,
+      "renewal": 1800,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 10,
+      "outbound": 12.8,
+      "gatherTime": 0.3,
+      "returnTime": 12.7,
+      "elapsed": 25.8,
+      "minStamina": 91.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.47,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 605
+    },
+    {
+      "seed": 29039,
+      "id": "wild-14",
+      "kind": "axe",
+      "tier": "hands",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 5,
+        "pierre": 2,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 7,
+      "effort": 28,
+      "outbound": 10.2,
+      "gatherTime": 1.05,
+      "returnTime": 10.1,
+      "elapsed": 21.35,
+      "minStamina": 80.1,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.52,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 493
+    },
+    {
+      "seed": 29039,
+      "id": "wild-14",
+      "kind": "axe",
+      "tier": "base",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 7,
+        "pierre": 4,
+        "fibre": 3,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 3,
+      "effort": 21,
+      "outbound": 10.2,
+      "gatherTime": 0.45,
+      "returnTime": 10.1,
+      "elapsed": 20.75,
+      "minStamina": 81.7,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.52,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 492
+    },
+    {
+      "seed": 29039,
+      "id": "wild-14",
+      "kind": "axe",
+      "tier": "I",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 9,
+        "pierre": 8,
+        "fibre": 5,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 3,
+      "effort": 18,
+      "outbound": 10.2,
+      "gatherTime": 0.45,
+      "returnTime": 10.1,
+      "elapsed": 20.75,
+      "minStamina": 84.7,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.52,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 563
+    },
+    {
+      "seed": 29039,
+      "id": "wild-14",
+      "kind": "axe",
+      "tier": "II",
+      "initial": 7,
+      "renewal": 1800,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": 2,
+      "effort": 10,
+      "outbound": 10.2,
+      "gatherTime": 0.3,
+      "returnTime": 10.1,
+      "elapsed": 20.6,
+      "minStamina": 91.35,
+      "endStamina": 100,
+      "endHp": 100,
+      "endDist": 0.52,
+      "left": 0,
+      "reason": "",
+      "initialBytes": 605
+    }
+  ],
+  "CAMPS_ACTUAL": [
+    {
+      "tier": "base",
+      "site": "spawn",
+      "home": {
+        "x": 0.9105161816813052,
+        "z": 18.669827257236467
+      },
+      "setupWalk": 0,
+      "roundTrip": 10.883,
+      "effort": 21,
+      "steps": 3,
+      "payment": {
+        "bois": 7,
+        "pierre": 4,
+        "fibre": 3,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "endStamina": 100,
+      "died": 0,
+      "buildingDistance": 27.046382188193196
+    },
+    {
+      "tier": "base",
+      "site": "near-pin",
+      "home": {
+        "x": 0.9987806286839338,
+        "z": 38.72296634230661
+      },
+      "setupWalk": 4.266666666670062,
+      "roundTrip": 2.55,
+      "effort": 21,
+      "steps": 3,
+      "payment": {
+        "bois": 7,
+        "pierre": 4,
+        "fibre": 3,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "endStamina": 92.05000000000007,
+      "died": 0,
+      "buildingDistance": 8.237397003871864
+    },
+    {
+      "tier": "II",
+      "site": "spawn",
+      "home": {
+        "x": 0.9105161816813052,
+        "z": 18.669827257236467
+      },
+      "setupWalk": 0,
+      "roundTrip": 10.733,
+      "effort": 10,
+      "steps": 2,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "endStamina": 100,
+      "died": 0,
+      "buildingDistance": 27.046382188193196
+    },
+    {
+      "tier": "II",
+      "site": "near-pin",
+      "home": {
+        "x": 0.9987806286839338,
+        "z": 38.72296634230661
+      },
+      "setupWalk": 4.266666666670062,
+      "roundTrip": 2.4,
+      "effort": 10,
+      "steps": 2,
+      "payment": {
+        "bois": 21,
+        "pierre": 16,
+        "fibre": 11,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "endStamina": 100,
+      "died": 0,
+      "buildingDistance": 8.237397003871864
+    }
+  ],
+  "PRODUCTION_ACTUAL": [
+    {
+      "seed": 42,
+      "tier": 1,
+      "covered": false,
+      "scenario": "single",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 30,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 1,
+      "covered": false,
+      "scenario": "manual",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0,
+        45
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 30,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 45,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 1,
+      "covered": false,
+      "scenario": "parallel",
+      "prep": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0,
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 30,
+              "covered": false
+            },
+            {
+              "remaining": 30,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            },
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 1,
+      "covered": true,
+      "scenario": "single",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 25.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 10.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 1,
+      "covered": true,
+      "scenario": "manual",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0,
+        40.5
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 25.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 10.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 36,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 2,
+      "covered": false,
+      "scenario": "single",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 7.5,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 2,
+      "covered": false,
+      "scenario": "manual",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0,
+        22.5
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 7.5,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 2,
+      "covered": false,
+      "scenario": "parallel",
+      "prep": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "baies": 0,
+        "planche": 4,
+        "corde": 2
+      },
+      "steps": [
+        0,
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 7.5,
+              "covered": false
+            },
+            {
+              "remaining": 7.5,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 2,
+      "covered": true,
+      "scenario": "single",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 5.25,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "tier": 2,
+      "covered": true,
+      "scenario": "manual",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0,
+        20.25
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 5.25,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 10.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 1,
+      "covered": false,
+      "scenario": "single",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 30,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 1,
+      "covered": false,
+      "scenario": "manual",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0,
+        45
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 30,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 45,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 1,
+      "covered": false,
+      "scenario": "parallel",
+      "prep": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0,
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 30,
+              "covered": false
+            },
+            {
+              "remaining": 30,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            },
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 1,
+      "covered": true,
+      "scenario": "single",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 25.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 10.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 1,
+      "covered": true,
+      "scenario": "manual",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 0,
+        "corde": 0
+      },
+      "steps": [
+        0,
+        40.5
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 25.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 10.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 36,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 2,
+      "covered": false,
+      "scenario": "single",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 7.5,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 2,
+      "covered": false,
+      "scenario": "manual",
+      "prep": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0,
+        22.5
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 7.5,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 15,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 2,
+      "covered": false,
+      "scenario": "parallel",
+      "prep": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "baies": 0,
+        "planche": 4,
+        "corde": 2
+      },
+      "steps": [
+        0,
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 7.5,
+              "covered": false
+            },
+            {
+              "remaining": 7.5,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 6,
+          "collected": 0,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": false
+            },
+            {
+              "remaining": 0,
+              "covered": false
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 2,
+      "covered": true,
+      "scenario": "single",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 5.25,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 0,
+          "total": 3,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    },
+    {
+      "seed": 118,
+      "tier": 2,
+      "covered": true,
+      "scenario": "manual",
+      "prep": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "baies": 0,
+        "planche": 2,
+        "corde": 1
+      },
+      "steps": [
+        0,
+        20.25
+      ],
+      "rows": [
+        {
+          "t": 15,
+          "ready": 0,
+          "collected": 0,
+          "total": 0,
+          "woodPaid": 3,
+          "batches": [
+            {
+              "remaining": 5.25,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 30,
+          "ready": 0,
+          "collected": 3,
+          "total": 3,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 10.5,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 45,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        },
+        {
+          "t": 90,
+          "ready": 3,
+          "collected": 3,
+          "total": 6,
+          "woodPaid": 6,
+          "batches": [
+            {
+              "remaining": 0,
+              "covered": true
+            }
+          ],
+          "died": 0
+        }
+      ]
+    }
+  ],
+  "FISH_SECOND_ACTUAL": [
+    {
+      "camp": "sainFoyer",
+      "region": "home",
+      "choice": "rest",
+      "first": {
+        "before": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 0,
+          "died": 0,
+          "fish": true,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "after": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 55,
+          "died": 0,
+          "fish": false,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "result": "Poisson braisé · +0 vie · souffle et récupération renforcés."
+      },
+      "elapsed": 55,
+      "end": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "stages": [
+        {
+          "label": "55 s au foyer",
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 0,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          }
+        }
+      ],
+      "error": ""
+    },
+    {
+      "camp": "sainFoyer",
+      "region": "home",
+      "choice": "berry",
+      "first": {
+        "before": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 0,
+          "died": 0,
+          "fish": true,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "after": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 55,
+          "died": 0,
+          "fish": false,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "result": "Poisson braisé · +0 vie · souffle et récupération renforcés."
+      },
+      "elapsed": 7.1,
+      "end": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 51.5,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "stages": [
+        {
+          "label": "baie récoltée et mangée",
+          "id": "wild-39",
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 55,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          },
+          "elapsed": 3.599999999996726
+        }
+      ],
+      "error": ""
+    },
+    {
+      "camp": "sainFoyer",
+      "region": "home",
+      "choice": "fish",
+      "first": {
+        "before": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 0,
+          "died": 0,
+          "fish": true,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "after": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 55,
+          "died": 0,
+          "fish": false,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "result": "Poisson braisé · +0 vie · souffle et récupération renforcés."
+      },
+      "elapsed": 83.2,
+      "end": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "stages": [
+        {
+          "label": "départ",
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 55,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          },
+          "elapsed": 0
+        },
+        {
+          "label": "deuxième poisson capturé",
+          "wait": 3.517,
+          "elapsed": 43.441666666635456,
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 11.56,
+            "died": 0,
+            "fish": true,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          }
+        },
+        {
+          "label": "retour au foyer / consommation",
+          "before": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 0,
+            "died": 0,
+            "fish": true,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          },
+          "result": {
+            "ok": true,
+            "why": "Poisson braisé · +0 vie · souffle et récupération renforcés."
+          },
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 55,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          }
+        }
+      ],
+      "error": ""
+    },
+    {
+      "camp": "blesseFoyer",
+      "region": "home",
+      "choice": "rest",
+      "first": {
+        "before": {
+          "hp": 79.28,
+          "stamina": 100,
+          "temp": 0,
+          "meal": 0,
+          "died": 0,
+          "fish": true,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "after": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 0,
+          "meal": 55,
+          "died": 0,
+          "fish": false,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "result": "Poisson braisé · +21 vie · souffle et récupération renforcés."
+      },
+      "elapsed": 55,
+      "end": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "stages": [
+        {
+          "label": "55 s au foyer",
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 0,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          }
+        }
+      ],
+      "error": ""
+    },
+    {
+      "camp": "blesseFoyer",
+      "region": "home",
+      "choice": "berry",
+      "first": {
+        "before": {
+          "hp": 79.28,
+          "stamina": 100,
+          "temp": 0,
+          "meal": 0,
+          "died": 0,
+          "fish": true,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "after": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 0,
+          "meal": 55,
+          "died": 0,
+          "fish": false,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "result": "Poisson braisé · +21 vie · souffle et récupération renforcés."
+      },
+      "elapsed": 3.367,
+      "end": {
+        "hp": 93.55,
+        "stamina": 100,
+        "temp": 23.76,
+        "meal": 53.37,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "stages": [
+        {
+          "label": "baie récoltée et mangée",
+          "id": "wild-53",
+          "state": {
+            "hp": 95.75,
+            "stamina": 100,
+            "temp": 12.3,
+            "meal": 55,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          },
+          "elapsed": 1.7333333333317569
+        }
+      ],
+      "error": ""
+    },
+    {
+      "camp": "blesseFoyer",
+      "region": "home",
+      "choice": "fish",
+      "first": {
+        "before": {
+          "hp": 79.28,
+          "stamina": 100,
+          "temp": 0,
+          "meal": 0,
+          "died": 0,
+          "fish": true,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "after": {
+          "hp": 100,
+          "stamina": 100,
+          "temp": 0,
+          "meal": 55,
+          "died": 0,
+          "fish": false,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        "result": "Poisson braisé · +21 vie · souffle et récupération renforcés."
+      },
+      "elapsed": 60.05,
+      "end": {
+        "hp": 87,
+        "stamina": 100,
+        "temp": 0,
+        "meal": 55,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "stages": [
+        {
+          "label": "départ",
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 98,
+            "meal": 48,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          },
+          "elapsed": 7
+        },
+        {
+          "label": "deuxième poisson capturé",
+          "wait": 3.517,
+          "elapsed": 35.400000000026694,
+          "state": {
+            "hp": 100,
+            "stamina": 100,
+            "temp": 16.23,
+            "meal": 19.6,
+            "died": 0,
+            "fish": true,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          }
+        },
+        {
+          "label": "retour au foyer / consommation",
+          "before": {
+            "hp": 65,
+            "stamina": 100,
+            "temp": 0,
+            "meal": 0,
+            "died": 0,
+            "fish": true,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          },
+          "result": {
+            "ok": true,
+            "why": "Poisson braisé · +22 vie · souffle et récupération renforcés."
+          },
+          "state": {
+            "hp": 87,
+            "stamina": 100,
+            "temp": 0,
+            "meal": 55,
+            "died": 0,
+            "fish": false,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 0,
+              "baies": 0
+            }
+          }
+        }
+      ],
+      "error": ""
+    }
+  ],
+  "FISH_EDGE": [
+    {
+      "before": {
+        "hp": 100,
+        "stamina": 40,
+        "temp": 100,
+        "meal": 0,
+        "died": 0,
+        "fish": true,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "reason": "",
+      "result": {
+        "ok": true,
+        "why": "Poisson braisé · +0 vie · souffle et récupération renforcés."
+      },
+      "after": {
+        "hp": 100,
+        "stamina": 62,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "hp": 90,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "died": 0,
+        "fish": true,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "reason": "",
+      "result": {
+        "ok": true,
+        "why": "Poisson braisé · +10 vie · souffle et récupération renforcés."
+      },
+      "after": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": true,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "reason": "Déjà rassasié et en forme",
+      "result": {
+        "ok": false,
+        "why": "Déjà rassasié et en forme"
+      },
+      "after": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": true,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "died": 0,
+        "fish": true,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "reason": "",
+      "result": {
+        "ok": true,
+        "why": "Poisson braisé · +0 vie · souffle et récupération renforcés."
+      },
+      "after": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      }
+    },
+    {
+      "before": {
+        "hp": 90,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": true,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      },
+      "reason": "",
+      "result": {
+        "ok": true,
+        "why": "Poisson braisé · +10 vie · souffle et récupération renforcés."
+      },
+      "after": {
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "died": 0,
+        "fish": false,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        }
+      }
+    }
+  ],
+  "RENEWAL_BOUNDARIES": [
+    {
+      "id": "wild-5",
+      "active": {
+        "id": "wild-5",
+        "resource": "pierre",
+        "remaining": 6,
+        "renewable": true,
+        "amount": 4,
+        "regrowth": null,
+        "seconds": null,
+        "blockedBy": null,
+        "label": "repousse · +4/geste"
+      },
+      "plan": {
+        "amount": 4,
+        "staminaCost": 3
+      },
+      "depleted": {
+        "id": "wild-5",
+        "resource": "pierre",
+        "remaining": 0,
+        "renewable": true,
+        "amount": null,
+        "regrowth": "waiting",
+        "seconds": 2700,
+        "blockedBy": null,
+        "label": "Pierre · repousse : 45 min jeu"
+      },
+      "regrowAt": 3208.916666666675,
+      "playerEdges": [
+        {
+          "distance": 1.990000000000002,
+          "left": 0,
+          "info": {
+            "id": "wild-5",
+            "resource": "pierre",
+            "remaining": 0,
+            "renewable": true,
+            "amount": null,
+            "regrowth": "due",
+            "seconds": 0,
+            "blockedBy": "player",
+            "label": "Pierre · repousse : éloigne-toi"
+          }
+        },
+        {
+          "distance": 2,
+          "left": 6,
+          "info": {
+            "id": "wild-5",
+            "resource": "pierre",
+            "remaining": 6,
+            "renewable": true,
+            "amount": 4,
+            "regrowth": null,
+            "seconds": null,
+            "blockedBy": null,
+            "label": "repousse · +4/geste"
+          }
+        },
+        {
+          "distance": 2.009999999999998,
+          "left": 6,
+          "info": {
+            "id": "wild-5",
+            "resource": "pierre",
+            "remaining": 6,
+            "renewable": true,
+            "amount": 4,
+            "regrowth": null,
+            "seconds": null,
+            "blockedBy": null,
+            "label": "repousse · +4/geste"
+          }
+        }
+      ],
+      "structureEdges": [
+        {
+          "distance": 3.990000000000002,
+          "left": 0,
+          "info": {
+            "id": "wild-5",
+            "resource": "pierre",
+            "remaining": 0,
+            "renewable": true,
+            "amount": null,
+            "regrowth": "due",
+            "seconds": 0,
+            "blockedBy": "building",
+            "label": "Pierre · ouvrage bloque la repousse"
+          },
+          "afterRemove": 6
+        },
+        {
+          "distance": 4,
+          "left": 6,
+          "info": {
+            "id": "wild-5",
+            "resource": "pierre",
+            "remaining": 6,
+            "renewable": true,
+            "amount": 4,
+            "regrowth": null,
+            "seconds": null,
+            "blockedBy": null,
+            "label": "repousse · +4/geste"
+          }
+        },
+        {
+          "distance": 4.009999999999998,
+          "left": 6,
+          "info": {
+            "id": "wild-5",
+            "resource": "pierre",
+            "remaining": 6,
+            "renewable": true,
+            "amount": 4,
+            "regrowth": null,
+            "seconds": null,
+            "blockedBy": null,
+            "label": "repousse · +4/geste"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wild-9",
+      "active": {
+        "id": "wild-9",
+        "resource": "pierre",
+        "remaining": 6,
+        "renewable": false,
+        "amount": 3,
+        "regrowth": null,
+        "seconds": null,
+        "blockedBy": null,
+        "label": "stock fini · +3/geste"
+      },
+      "plan": {
+        "amount": 3,
+        "staminaCost": 4
+      },
+      "depleted": {
+        "id": "wild-9",
+        "resource": "pierre",
+        "remaining": 0,
+        "renewable": false,
+        "amount": null,
+        "regrowth": "none",
+        "seconds": null,
+        "blockedBy": null,
+        "label": "Pierre épuisée définitivement"
+      },
+      "regrowAt": null,
+      "playerEdges": [
+        {
+          "distance": 1.9899999999999984,
+          "left": 0,
+          "info": {
+            "id": "wild-9",
+            "resource": "pierre",
+            "remaining": 0,
+            "renewable": false,
+            "amount": null,
+            "regrowth": "none",
+            "seconds": null,
+            "blockedBy": null,
+            "label": "Pierre épuisée définitivement"
+          }
+        },
+        {
+          "distance": 2.0000000000000036,
+          "left": 0,
+          "info": {
+            "id": "wild-9",
+            "resource": "pierre",
+            "remaining": 0,
+            "renewable": false,
+            "amount": null,
+            "regrowth": "none",
+            "seconds": null,
+            "blockedBy": null,
+            "label": "Pierre épuisée définitivement"
+          }
+        },
+        {
+          "distance": 2.0100000000000016,
+          "left": 0,
+          "info": {
+            "id": "wild-9",
+            "resource": "pierre",
+            "remaining": 0,
+            "renewable": false,
+            "amount": null,
+            "regrowth": "none",
+            "seconds": null,
+            "blockedBy": null,
+            "label": "Pierre épuisée définitivement"
+          }
+        }
+      ],
+      "structureEdges": []
+    }
+  ],
+  "foundation": "493d9284f702bcbda88d611c3b2c14fb2ede3fa5",
+  "targetedNative": {
+    "passed": 102,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 7293.15795
+  }
+}
