@@ -1448,7 +1448,8 @@ const a6Aid=createConstructionAssistance(),a6Next=$<HTMLButtonElement>('build-as
 const ordinaryPrimaryClick=createConstructionPrimaryClick();
 type OrdinaryPrimaryPress={id:number;x:number;y:number;state:State;scope:ClochesSession;kind:Build;context:string;camera:string};
 let ordinaryPrimaryPress:OrdinaryPrimaryPress|undefined;
-function clearOrdinaryPrimaryClick(){ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;}
+const primaryDiag=(stage:string,x:unknown)=>console.log('SERIES-GATE '+JSON.stringify({stage,...(x as object)}));
+function clearOrdinaryPrimaryClick(){if(ordinaryPrimaryPress)primaryDiag('press-clear',{id:ordinaryPrimaryPress.id});ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;}
 type A6Survey=ReturnType<typeof a6Aid.aim>;type A6Choice=A6Survey['primary'];
 type A6State={owner:State;scope:ClochesSession;intent:ConstructionAssistanceIntent;intentKey:string;stamp:string;survey:A6Survey;choice:A6Choice;ticket?:A6Choice;index:number;stale:boolean};
 let a6Shown:A6State|undefined;
@@ -2361,14 +2362,14 @@ function aimBuild(x:number,y:number){
   return true;
 }
 function ordinaryPrimaryClickFacts(at:Readonly<{x:number;y:number}>):OrdinaryPrimaryClickFacts|undefined{
-  if(!mode||blocked()||document.hidden||catalogueBrowsing()||s.cameraMode!=='construction'||movingId||manualActive||deckSeries.active()||j2Mode||isFloorMode()||document.elementFromPoint(at.x,at.y)!==canvas)return;
+  if(!mode||blocked()||document.hidden||catalogueBrowsing()||s.cameraMode!=='construction'||movingId||manualActive||deckSeries.active()||j2Mode||isFloorMode()||document.elementFromPoint(at.x,at.y)!==canvas){primaryDiag('facts-ui-block',{mode,blocked:blocked(),hidden:document.hidden,cat:catalogueBrowsing(),cameraMode:s.cameraMode,movingId,manualActive,series:deckSeries.active(),j2Mode,floor:isFloorMode(),hit:document.elementFromPoint(at.x,at.y)?.id});return;}
   const a=a6State();
-  if(!a||a.stale||a.index!==-1||!a.ticket||a.ticket!==a.choice||a.ticket!==a.survey.primary||!ferrurePreviewValid||!a6Usable(a.ticket)||a6Aid.current(s,session,allowCrate,a.intent)!==a.ticket)return;
+  if(!a||a.stale||a.index!==-1||!a.ticket||a.ticket!==a.choice||a.ticket!==a.survey.primary||!ferrurePreviewValid||!a6Usable(a.ticket)||a6Aid.current(s,session,allowCrate,a.intent)!==a.ticket){primaryDiag('facts-native-block',{a:!!a,stale:a?.stale,index:a?.index,ticket:!!a?.ticket,choice:a?.ticket===a?.choice,primary:a?.ticket===a?.survey.primary,ferrurePreviewValid,inspection:a?.choice?.inspection.result,intent:a?.intent});return;}
   const p=scene.aim(at.x,at.y,false),camera=scene.constructionAssistViewStamp(s);
-  if(!p||!camera)return;
+  if(!p||!camera){primaryDiag('facts-ray-camera-block',{p,camera});return;}
   const raw=furnitureLiaison(mode)?{x:p.x,z:p.z}:{x:Math.round(p.x),z:Math.round(p.z)};
-  if(raw.x!==a.intent.raw.x||raw.z!==a.intent.raw.z)return;
-  return {s,scope:session,ticket:a.ticket,intent:a.intent,crate:allowCrate,camera,at};
+  if(raw.x!==a.intent.raw.x||raw.z!==a.intent.raw.z){primaryDiag('facts-ray-mismatch',{raw,intent:a.intent,camera});return;}
+  primaryDiag('facts-ok',{raw,intent:a.intent,camera,drawn:scene.constructionAssistReady(s,a.ticket)});return {s,scope:session,ticket:a.ticket,intent:a.intent,crate:allowCrate,camera,at};
 }
 // New player input invalidates the short click reservation before any handler
 // can change a plan, camera or owner. The original trusted canvas click follows
@@ -2377,8 +2378,8 @@ function ordinaryPrimaryClickFacts(at:Readonly<{x:number;y:number}>):OrdinaryPri
 function matchingPrimaryPress(e:PointerEvent,p=ordinaryPrimaryPress){return !!p&&e.isTrusted&&e.isPrimary&&e.pointerType==='mouse'&&e.pointerId===p.id&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<8;}
 for(const name of ['pointerdown','pointercancel','lostpointercapture','keydown','wheel','resize','blur','pagehide'] as const)
   window.addEventListener(name,clearOrdinaryPrimaryClick,true);
-window.addEventListener('pointermove',e=>{ordinaryPrimaryClick.clear();if(!matchingPrimaryPress(e))ordinaryPrimaryPress=undefined;},true);
-window.addEventListener('pointerup',e=>{ordinaryPrimaryClick.clear();if(e.target!==canvas||e.button!==0||!matchingPrimaryPress(e))ordinaryPrimaryPress=undefined;},true);
+window.addEventListener('pointermove',e=>{ordinaryPrimaryClick.clear();if(!matchingPrimaryPress(e)){if(ordinaryPrimaryPress)primaryDiag('move-retire',{id:e.pointerId,x:e.clientX,y:e.clientY});ordinaryPrimaryPress=undefined;}},true);
+window.addEventListener('pointerup',e=>{ordinaryPrimaryClick.clear();if(e.target!==canvas||e.button!==0||!matchingPrimaryPress(e)){if(ordinaryPrimaryPress)primaryDiag('up-retire',{id:e.pointerId,x:e.clientX,y:e.clientY,target:(e.target as HTMLElement)?.id});ordinaryPrimaryPress=undefined;}},true);
 window.addEventListener('click',e=>{if(e.target!==canvas||!e.isTrusted)clearOrdinaryPrimaryClick();},true);
 document.addEventListener('visibilitychange',clearOrdinaryPrimaryClick,true);
 const stopBuildTap=bindBuildTap(canvas,()=>buildActive()&&!blocked()&&!catalogueBrowsing(),aimBuild);
@@ -2387,7 +2388,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse')seriesPressGuard.down(e.pointerId,deckSeries.active()||manualActive);
   if(e.isTrusted&&e.isPrimary&&e.pointerType==='mouse'&&e.button===0&&mode&&buildActive()&&!blocked()&&!document.hidden&&!catalogueBrowsing()&&!manualActive&&!deckSeries.active()&&!movingId&&!j2Mode&&!isFloorMode()){
     const camera=scene.constructionAssistViewStamp(s);
-    if(camera)ordinaryPrimaryPress={id:e.pointerId,x:e.clientX,y:e.clientY,state:s,scope:session,kind:mode,context:constructionAssistanceContext(s),camera};
+    if(camera){ordinaryPrimaryPress={id:e.pointerId,x:e.clientX,y:e.clientY,state:s,scope:session,kind:mode,context:constructionAssistanceContext(s),camera};primaryDiag('press-down',{id:e.pointerId,x:e.clientX,y:e.clientY,camera,mode});}else primaryDiag('press-no-camera',{mode});
   }
 });
 for(const event of ['pointercancel','lostpointercapture'] as const)canvas.addEventListener(event,e=>{if(e.pointerType==='mouse')seriesPressGuard.cancel(e.pointerId);});
@@ -2397,6 +2398,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 canvas.addEventListener('pointerup',e=>{
   const press=ordinaryPrimaryPress;ordinaryPrimaryPress=undefined;
+  primaryDiag('release',{id:e.pointerId,primary:e.isPrimary,trusted:e.isTrusted,press:!!press,match:matchingPrimaryPress(e,press),mode,state:press?.state===s,scope:press?.scope===session,context:press?.context===constructionAssistanceContext(s)});
   if(e.pointerType==='mouse'&&seriesPressGuard.blocksRelease(e.pointerId))return;
   if(manualActive||deckSeries.active()||!buildActive()||blocked()||e.pointerType==='touch')return;
   if(aimBuild(e.clientX,e.clientY)&&e.pointerType==='mouse'&&e.button===0&&!isFloorMode()&&!movingId&&!j2Mode){
@@ -2404,6 +2406,7 @@ canvas.addEventListener('pointerup',e=>{
     // Already drawn tickets still pay immediately. A fresh, valid primary
     // mouse click can wait only for its next real frame, never an invisible
     // model, a second frame, an alternate anchor or a changed quote.
+    primaryDiag('release-facts',{click:!!click,pressCamera:press?.camera,clickCamera:click?.camera,cameraMatch:click?.camera===press?.camera,drawn:!!click&&scene.constructionAssistReady(s,click.ticket)});
     if(click&&click.camera===press?.camera&&!scene.constructionAssistReady(s,click.ticket)&&ordinaryPrimaryClick.reserve(click))return;
     applyBuild();
   }
@@ -3354,6 +3357,7 @@ function frame(now:number){
     syncSawmillMoveUI();syncCrateMoveUI();syncBenchMoveUI();syncA6Confirm();
     if(primaryClick){
       const facts=ordinaryPrimaryClickFacts(primaryClick.at),drawn=!!facts&&scene.constructionAssistReady(s,facts.ticket);
+      primaryDiag('frame-facts',{facts:!!facts,drawn,preview:canvas.dataset.constructionAssistPreview});
       if(ordinaryPrimaryClick.consume(primaryClick,facts,drawn))applyBuild();
       else if(facts&&facts.ticket===primaryClick.ticket&&!drawn)feedback('Attends l’aperçu 3D exact.',false);
     }

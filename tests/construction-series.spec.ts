@@ -173,6 +173,7 @@ test.describe('1280×720, vrai clic souris et clavier',()=>{
  test.use({viewport:{width:1280,height:720},reducedMotion:'reduce'});
  test('série : click-to-aim séparé de paiement, relâchement hérité et défaut historique',async({page},info)=>{
   test.setTimeout(120000);const s=fixture(),expected=W.restore(W.serialize(s))!,c=count();
+  page.on('console',m=>{if(m.text().startsWith('SERIES-GATE '))console.log(m.text());});
   await boot(page,s,false);await open(page,false,c);await switchOn(page,false,c);
   const q=rawPoints[0],r=resolveJoint(expected,'caillebotis',q,0),at=await projected(page,s,q);
   expect(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,at)).toBe('scene');

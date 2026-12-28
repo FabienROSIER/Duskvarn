@@ -25,6 +25,7 @@ async function projected(p:Page,s:W.State,q:W.P){
 }
 test.use({viewport:{width:1280,height:720},reducedMotion:'reduce'});
 test('ordinary desktop primary click waits one real draw; Escape/camera change burn it, then one real debit',async({page})=>{
+ page.on('console',m=>{if(m.text().startsWith('SERIES-GATE '))console.log(m.text());});
  test.setTimeout(120000);const s=prepared(),raw=W.serialize(s),expected=W.restore(raw)!,now=new Date('2026-12-28T10:00:00Z');
  await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
