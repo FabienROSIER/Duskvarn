@@ -3170,6 +3170,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     requestFloorModels(){void ateliersAsset.request();void casierAsset.request();},
     manualDeckReady(s:State,key:object){const f=manualDeckFrame;return !dead&&!document.hidden&&groundState===s&&!!f&&f.owner===s&&f.key===key&&ghost?.manualDeck===key&&ghost.valid&&f.mesh===atelierGhosts.caillebotis&&f.mesh.geometry===f.geometry&&f.mesh.visible&&preview.visible&&ghosts.caillebotis.visible;},
     constructionAssistReady(s:State,key:object){const g=ghost;return !dead&&!document.hidden&&groundState===s&&!!g&&g.assist?.key===key&&g.valid&&assistWitness.ready(s,key,preview,constructionAssistParts(g));},
+    constructionAssistViewStamp(s:State){
+      if(dead||document.hidden||!hasFrame||groundState!==s||renderer.getContext().isContextLost())return null;
+      const b=canvas.getBoundingClientRect(),values=[...lens.projectionMatrix.elements,...lens.matrixWorldInverse.elements,azimuth,angleTarget,zoomFactor,zoomTarget,b.x,b.y,b.width,b.height,canvas.width,canvas.height,devicePixelRatio];
+      return b.width>0&&b.height>0&&values.every(Number.isFinite)?JSON.stringify(values):null;
+    },
     setConstructionClues(s:State,clues:readonly ConstructionClue[]){clueOwner=s;constructionClues=clues;if(!clues.length){constructionClueDisplay.clear();delete canvas.dataset.constructionClues;}},
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan},manualDeck?:object,assist?:{key:object;choice:'primary'|'alternative'}){clearManualDeckFrame();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;benchMoveFrame=undefined;if(!assist||ghost?.assist?.key!==assist.key||ghost.kind!==kind||!p||ghost.p.x!==p.x||ghost.p.z!==p.z||ghost.p.angleSol!==p.angleSol||ghost.a!==a||!valid)clearAssistFrame();ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{}),...(manualDeck?{manualDeck}:{}),...(assist?{assist}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
