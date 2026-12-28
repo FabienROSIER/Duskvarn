@@ -53,7 +53,7 @@ test('appoint du casier : même conservation, pas de bonus si modèle simplement
  const {s,saw}=fixture();
  const box={x:-6.3,z:18.2};assert.equal(g.place(s,'casier',box,0).ok,true);const id=s.buildings.at(-1)!.id;
  assert.equal(g.transferCrate(s,id,'bois','deposit').ok,true);assert.equal(g.transferCrate(s,id,'bois','deposit').ok,true);s.bag.bois=1;
- assert.equal(g.manage(s,saw.id,'sciage-casier').ok,true);assert.equal(s.bag.bois,0);assert.equal(s.buildings.at(-1)?.crate,undefined);assert.equal(g.production(saw,s.t)?.remaining,40.5);
+ const q=g.previewSawmill(s,saw.id,'launch',id);assert.ok(q.plan,q.why);assert.equal(g.commitSawmill(s,q.plan).ok,true);assert.equal(s.bag.bois,0);assert.equal(s.buildings.at(-1)?.crate,undefined);assert.equal(g.production(saw,s.t)?.remaining,40.5);
  const active=g.serialize(s);assert.equal(g.manage(s,saw.id,'sciage-casier').ok,false);assert.equal(g.serialize(s),active);
  s.t+=40.5;assert.equal(g.manage(s,saw.id,'collect').ok,true);assert.equal(g.stock(s).planche,23);
  const outside=fixture(0,false);assert.equal(g.place(outside.s,'auvent',{x:-14,z:16.5},0).ok,true);

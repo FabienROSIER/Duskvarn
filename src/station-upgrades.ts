@@ -56,7 +56,7 @@ type StationAction='brace'|'improve'|'bench2';
 type OwnedBuilding=import('./world.ts').State['buildings'][number];
 type MountedStation={b:OwnedBuilding;root:Object3D;mesh?:Mesh};
 type StationMountInput={stage:Object3D;owner:State|undefined;state:State;id:string;mounted:MountedStation|undefined;part:Part|undefined;y:number};
-import {atSea,buildingBaseHeight,dist,type State} from './world.ts';
+import {atSea,buildingBaseHeight,dist,benchPhysicalII,nextProductionDuration,type State} from './world.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 export function mountedStationPart({stage,owner,state,id,mounted,part,y}:StationMountInput){
  if(owner!==state||!mounted||!part||!Number.isFinite(y))return false;
@@ -83,4 +83,13 @@ export type StationVisual='nouveau'|'provisoire'|'provisoire-I'|'provisoire-II'|
 export function stationVisualLabel(up:boolean,visual:StationVisual){
  const level='Niveau acquis '+(up?'II':'I')+' · ';
  return level+(visual==='aucun'?'modèle indisponible ou en chargement':visual==='provisoire'?'ancien modèle Blender provisoire':visual==='provisoire-I'?'modèle I provisoire (Blender)':visual==='provisoire-II'?'modèle II historique provisoire (Blender)':visual==='nouveau'?'modèle II Blender monté':'modèle I Blender monté');
+}
+
+/** Acquired native effects first; the visual diagnostic remains separate. */
+export function stationEffect(s:State,b:OwnedBuilding){
+ const rank=b.improved||b.braced||benchPhysicalII(s,b)?'II':'I';
+ if(b.kind==='scierie')return 'Niveau '+rank+' · 3 bois → 3 planches · '+String(nextProductionDuration(s,b,'sciage')).replace('.',',')+' s le nouveau lot';
+ if(b.kind==='jardin')return 'Niveau '+rank+' · '+(b.improved?'culture 2× plus rapide':'cultive des baies ou du lin');
+ if(b.kind==='mur')return 'Niveau '+rank+' · '+(b.braced?'repousse les charges interceptées du Fend-Sel':'paroi de bois fixe');
+ return 'Niveau '+rank+' · '+(s.atelier?.bench2?'plans II appris':'travail à l’établi');
 }
