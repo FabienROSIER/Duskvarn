@@ -21,7 +21,7 @@ test('près de la réserve, le bloc intact ne détourne ni Miner ni Ramasser',()
     assert.equal(worldCableGuidance(s)?.label,'Réserve haute');
     assert.equal(footInteraction(s).label,equipped?'Miner':'Ramasser',`graine ${seed}, pic ${equipped}`);
     const n=equipped?3:1;
-    assert.deepEqual(act(s),{ok:true,why:`+${n} pierre`});
+    assert.deepEqual(act(s),{ok:true,why:equipped?'+3 pierres':'+1 pierre'});
     assert.equal(s.bag.pierre,n);assert.equal(r.left,4-n);
     assert.equal(s.carrelet,undefined);
     assert.equal(worldCarreletStatus(s)?.phase,'ground');

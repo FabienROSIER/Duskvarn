@@ -1,6 +1,6 @@
 import type {ConstructionInspection,P,State} from './world.ts';
 import type {ElevationFailure,Platform} from './construction-elevation.ts';
-import type {AssemblyFailure} from './construction-mezzanine-assembly.ts';
+import {assemblyRampMarkers,type AssemblyFailure,type AssemblyPlan} from './construction-mezzanine-assembly.ts';
 import type {resourceNames} from './resource-gather.ts';
 
 export type ConstructionClue={kind:'failure'|'support'|'route'|'regrowth';point:P;y?:number;entityId?:string;polygon?:P[]};
@@ -37,4 +37,35 @@ export function elevationClues(s:State,q:{result:{ok:boolean;platform?:Platform}
 export function a6AssemblyFailureClues(s:State,f:AssemblyFailure|undefined):ConstructionClue[]{
  if(!f)return [];
  return refusedClue(s,f.point,f.obstructionId);
+}
+
+// Presentation only: no second geometry evaluation or inferred support count.
+import type {JointAnchor} from './jonctions.ts';
+import {buildingNames} from './world.ts';
+const physicalCauses=new Set(['terrain','support','collision','access','wall-foot','ferrure','surface','protected','sea','foot','approach','player']);
+export function constructionDetails(s:State,q:Readonly<ConstructionInspection>,anchor?:JointAnchor):string[]{
+ if(!q.result.ok)return q.failure&&physicalCauses.has(q.failure.cause)?[q.failure.why]:[];
+ const details:string[]=[];
+ if(anchor){const labels=anchor.ids.map(id=>s.buildings.find(b=>b.id===id)).filter(b=>b!==undefined).map(b=>buildingNames[b.kind]+' n° '+b.id.slice(5));if(labels.length)details.push('Ancrage : '+labels.join(', ')+'.');}
+ const count=q.feet?.length??0;
+ if(count)details.push(count+(count===1?' appui trouvé.':' appuis trouvés.'));
+ if(q.regrowth.length)details.push(constructionNotice(q));
+ return details;
+}
+export function elevationDetails(q:{result:{ok:boolean;platform?:Platform};failure?:ElevationFailure;ramp?:Ramp;connection?:{point:P;height:number}}):string[]{
+ if(!q.result.ok)return q.failure&&physicalCauses.has(q.failure.cause)?[q.failure.why]:[];
+ const count=q.result.platform?.feet.length??0,rows:string[]=[];
+ if(count)rows.push(count+(count===1?' appui trouvé.':' appuis trouvés.'));
+ if(q.ramp)rows.push('Pied, haut et sortie de rampe dégagés.');
+ if(q.connection)rows.push('Jonction du palier repérée.');
+ return rows;
+}
+
+export function assemblyDetails(plan?:AssemblyPlan,failure?:AssemblyFailure):string[]{
+ if(failure)return [failure.why];
+ if(!plan)return [];
+ const count=plan.feet.length,rows:string[]=[];
+ if(count)rows.push(count+(count===1?' appui de l’ouvrage repéré.':' appuis de l’ouvrage repérés.'));
+ if(assemblyRampMarkers(plan))rows.push('Pied, haut et sortie de rampe dégagés.');
+ return rows;
 }

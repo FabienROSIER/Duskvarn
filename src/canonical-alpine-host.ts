@@ -179,7 +179,7 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
    const prepared=port.preview(runtime.session,point,angle,valid);if(!draw(runtime,0))return denied('Rendu du foyer indisponible.');
    if(!check.ok)return denied(check.why);if(!paid)return denied('Il faut '+cost.bois+' bois · '+cost.pierre+' pierre.');
    const nonce=a.presentationNonce,frame=a.presented;if(!prepared||!nonce||!frame||port.camera()!==camera)return denied('Modèle du foyer en chargement ou visée modifiée · vise de nouveau.');
-   const quote=Object.freeze({kind:'feu' as const,point,angle,cost}),entry={a,quote,nonce,frame,camera};if(!ordinaryHearthCurrent(entry))return denied('Le vrai aperçu Blender doit être affiché.');
+   const quote=Object.freeze({kind:'feu' as const,point,angle,cost}),entry={a,quote,nonce,frame,camera};if(!ordinaryHearthCurrent(entry))return denied('Affiche d’abord l’aperçu 3D de la pose.');
    hearthQuote=entry;return {ok:true,why:'Emplacement valide',quote};
   }catch{return denied('Visée terrain indisponible.');}
  }
