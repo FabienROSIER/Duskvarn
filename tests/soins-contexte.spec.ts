@@ -1,7 +1,7 @@
 import {expect,test,type Browser,type TestInfo} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {writeFile} from 'node:fs/promises';
-import {restore,serialize,step,warmth,type State} from '../src/world.ts';
+import {restore,serialize,step,warmth,carreletFishPreview,type State} from '../src/world.ts';
 import {waitInPlace} from './stationary-clock.ts';
 
 const raw=(name:string)=>readFileSync(new URL('./fixtures/soins-'+name+'.v4.json',import.meta.url),'utf8');
@@ -115,7 +115,8 @@ test('844×390 : le vrai foyer montre le choix d’attendre ou de braiser',async
     await expect(note).toHaveText(parentWarm,{timeout:2600});
     await geometry();
     await fish.tap();
-    await expect(note).toHaveText('Poisson braisé · +22 vie · souffle et récupération renforcés.');
+    const predicted=carreletFishPreview(before);expect(predicted.gain?.health).toBeCloseTo(22,6);
+    await expect(note).toHaveText('Poisson braisé · '+predicted.text+'.');
     const after=await carnet();
     expect(after.player.hp-before.player.hp).toBeCloseTo(22,6);
     expect(after.player.temp).toBe(before.player.temp);

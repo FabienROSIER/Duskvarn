@@ -350,6 +350,29 @@ export function carreletFishBlocker(s:State):string{
   if(s.player.hp>=100&&s.player.stamina>=100&&s.meal>=55)return 'Déjà rassasié et en forme';
   return '';
 }
+/** Observation only: use the same clamped native effects as the meal, not its maximums.
+ * mealSeconds is the new remaining duration (0 when it would not be refreshed). */
+function carreletFishPlan(s:State){
+  const why=carreletFishBlocker(s);
+  if(why)return {why,next:null};
+  return {why,next:{hp:Math.min(100,s.player.hp+CARRELET_FISH_HEAL),stamina:Math.min(100,s.player.stamina+22),meal:55}};
+}
+function fishGainText(value:number,unit:string):string{
+  const integer=Math.round(value);
+  if(integer>0&&Math.abs(value-integer)<1e-8)return '+'+integer+' '+unit;
+  // Vitals are continuous; do not round a tiny positive effect to a fictitious +0.
+  const rounded=Math.round(value*10)/10;
+  return rounded===0?'moins de 0,1 '+unit:'≈+'+String(rounded).replace('.',',')+' '+unit;
+}
+function describeFishPlan(s:State,plan:ReturnType<typeof carreletFishPlan>){
+  const next=plan.next;
+  if(!next)return {why:plan.why,gain:null,text:plan.why};
+  const gain={health:next.hp-s.player.hp,stamina:next.stamina-s.player.stamina,mealSeconds:s.meal<next.meal?next.meal:0};
+  const text=[gain.health>0?fishGainText(gain.health,'vie'):'',gain.stamina>0?fishGainText(gain.stamina,'souffle'):'',
+    gain.mealSeconds?'Récupération portée à '+gain.mealSeconds+' s':''].filter(Boolean).join(' · ');
+  return {why:'',gain,text};
+}
+export function carreletFishPreview(s:State){return describeFishPlan(s,carreletFishPlan(s));}
 export function releaseCarreletFish(s:State):Result{
   invalidateLocalSupply(s);
   const c=s.carrelet;
@@ -360,14 +383,12 @@ export function releaseCarreletFish(s:State):Result{
 }
 export function eatCarreletFish(s:State):Result{
   invalidateLocalSupply(s);
-  const blocked=carreletFishBlocker(s);
-  const c=s.carrelet;
-  if(blocked||!c)return refused(blocked||'Pas de poisson');
-  const before=s.player.hp;
-  s.player.hp=Math.min(100,before+CARRELET_FISH_HEAL);
-  s.player.stamina=Math.min(100,s.player.stamina+22);s.meal=55;
+  const plan=carreletFishPlan(s),c=s.carrelet;
+  if(!plan.next||!c)return refused(plan.why||'Pas de poisson');
+  const text=describeFishPlan(s,plan).text;
+  s.player.hp=plan.next.hp;s.player.stamina=plan.next.stamina;s.meal=plan.next.meal;
   s.carrelet={...c,caught:false};
-  return accepted('Poisson braisé · +'+Math.round(s.player.hp-before)+' vie · souffle et récupération renforcés.');
+  return accepted('Poisson braisé · '+text+'.');
 }
 function advanceCarrelet(s:State,dt:number){
   const current=s.carrelet;
@@ -2278,7 +2299,7 @@ export function footInteraction(s:State):FootInteraction{
 }
 /** Local read-only resource observation. The same native target, yield,
  * regrowth rule and blockers as harvesting/ticking, not a new action. */
-type ResourceCycleInfo={id:string;resource:Resource;remaining:number;renewable:boolean;amount:number|null;
+type ResourceCycleInfo={id:string;resource:Resource;remaining:number;renewable:boolean;amount:number|null;staminaCost:number|null;
   regrowth:null|'none'|'unstarted'|'waiting'|'due';seconds:number|null;blockedBy:null|'player'|'building'|'both';label:string};
 const neutralFootHint='Explore le littoral et les sous-bois.';
 function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
@@ -2288,11 +2309,12 @@ function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
   const n=active?reach(s):nodesOn(s,s.region).filter(n=>n.left===0&&dist(n,s.player)<=HARVEST_RANGE)
     .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
   if(!n)return null;
-  const renewable=regenerates(s,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
+  const renewable=regenerates(s,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,staminaCost:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
   if(active){
-    const plan=gatherPlan(s),amount='n' in plan&&plan.n===n?plan.amount:null;
-    const label=(renewable?'repousse':'stock fini')+(amount===null?'':' · +'+amount+'/geste');
-    return {...base,amount,label};
+    const plan=gatherPlan(s),current='n' in plan&&plan.n===n?plan:null;
+    const amount=current?.amount??null,staminaCost=current?.staminaCost??null;
+    const label=(renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · '+staminaCost+' souffle':'');
+    return {...base,amount,staminaCost,label};
   }
   const name=names[n.kind][0].toUpperCase()+names[n.kind].slice(1);
   if(!renewable)return {...base,regrowth:'none',label:name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement')};
@@ -2308,7 +2330,18 @@ export function resourceCycleInfo(s:State):ResourceCycleInfo|null{return resourc
  * Keep every action label and the tutorial unchanged. */
 export function resourceCycleHud(s:State,description:string,allowed:boolean):string{
   if(!allowed||atSea(s))return description;
-  const foot=footInteraction(s),info=resourceCycleFor(s,foot);
+  const foot=footInteraction(s);
+  // The field button still names its actual gesture. Explain why a mature
+  // local lot cannot fit before the player attempts it; never claim a remote delivery.
+  if(foot.kind==='production'&&!foot.canCollect&&description===foot.hint){
+    const lot=production(foot.building,s.t);
+    if(lot&&lot.remaining===0){
+      const {amount,output}=lot.recipe;
+      if(productionCollectionRejection(s,output,amount))return amount+' '+(output==='planche'?'planches prêtes · place insuffisante au stock':
+        (output==='fibre'?'fibres':'baies')+' prêtes · place insuffisante dans le sac');
+    }
+  }
+  const info=resourceCycleFor(s,foot);
   if(!info)return description;
   if(foot.kind==='gather')return description===foot.hint?description+' · '+info.remaining+' rest. · '+info.label:description;
   if(description===foot.hint)return info.label;

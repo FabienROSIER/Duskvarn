@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as w from '../src/world.ts';
 import type {State} from '../src/world.ts';
 
-type Cycle={id:string;resource:string;remaining:number;renewable:boolean;amount:number|null;regrowth:null|'none'|'unstarted'|'waiting'|'due';seconds:number|null;blockedBy:null|'player'|'building'|'both';label:string};
+type Cycle={id:string;resource:string;remaining:number;renewable:boolean;amount:number|null;staminaCost:number|null;regrowth:null|'none'|'unstarted'|'waiting'|'due';seconds:number|null;blockedBy:null|'player'|'building'|'both';label:string};
 // RED on the old engine is a genuine absence of information for the same
 // successful native target, not a module-load error.
 const observe=(s:State):Cycle|null=>(w as unknown as {resourceCycleInfo?:(s:State)=>Cycle|null}).resourceCycleInfo?.(s)??null;
@@ -25,7 +25,7 @@ function exhaust(s:State,id:string){
  assert.equal(w.footInteraction(s).kind,'none');return node;
 }
 function until(s:State,t:number){while(s.t<t-1e-8)w.stepOffshoreClock(s,Math.min(.25,t-s.t));}
-const pick=(x:Cycle|null)=>x&&({id:x.id,resource:x.resource,remaining:x.remaining,renewable:x.renewable,amount:x.amount,regrowth:x.regrowth,seconds:x.seconds,blockedBy:x.blockedBy,label:x.label});
+const pick=(x:Cycle|null)=>x&&({id:x.id,resource:x.resource,remaining:x.remaining,renewable:x.renewable,amount:x.amount,staminaCost:x.staminaCost,regrowth:x.regrowth,seconds:x.seconds,blockedBy:x.blockedBy,label:x.label});
 
 for(const seed of [42,233])test('vrai rendement et stock fini/renouvelable, sans modifier cible ou geste natif '+seed,()=>{
  const raw=w.serialize(paid(seed));assert.equal(w.serialize(w.restore(raw)!),raw);
@@ -40,9 +40,9 @@ for(const seed of [42,233])test('vrai rendement et stock fini/renouvelable, sans
  }
  console.log('P2 true yield '+JSON.stringify({seed,witness}));
  for(const item of witness as {id:string;resource:string;renewable:boolean;amount:number;remaining:number;info:unknown;ui:string}[]){
-  const amount=item.renewable?4:3,label=(item.renewable?'repousse':'stock fini')+' · +'+amount+'/geste';
+  const amount=item.renewable?4:3,staminaCost=item.resource==='bois'?5:item.renewable?3:4,label=(item.renewable?'repousse':'stock fini')+' · +'+amount+'/geste · '+staminaCost+' souffle';
   assert.equal(item.amount,amount);
-  assert.deepEqual(item.info,{id:item.id,resource:item.resource,remaining:item.remaining,renewable:item.renewable,amount,regrowth:null,seconds:null,blockedBy:null,label});
+  assert.deepEqual(item.info,{id:item.id,resource:item.resource,remaining:item.remaining,renewable:item.renewable,amount,staminaCost,regrowth:null,seconds:null,blockedBy:null,label});
   assert.ok(item.ui.endsWith(' · '+item.remaining+' rest. · '+label));
  }
 });
@@ -96,10 +96,10 @@ for(const seed of [42,233])test('basalte non renouvelable et priorité native po
 
 test('HUD pure : seul contexte local calme dès le départ, jamais remplacement de tutoriel ou de guide prioritaire',()=>{
  const s=paid(42);stand(s,'wild-7');const f=w.footInteraction(s),raw=w.serialize(s);
- assert.equal(hint(s,f.hint),f.hint+' · 7 rest. · repousse · +4/geste');
+ assert.equal(hint(s,f.hint),f.hint+' · 7 rest. · repousse · +4/geste · 5 souffle');
  for(const h of ['Stèle derrière le refuge','Fend-Sel en attaque','Froid : refuge sous roche','Cherche : pierre','Ouvrir la caisse du quai'])assert.equal(hint(s,h),h);
  assert.equal(hint(s,f.hint,false),f.hint);assert.equal(w.serialize(s),raw);
- s.dawn=false;assert.equal(hint(s,f.hint),f.hint+' · 7 rest. · repousse · +4/geste');
+ s.dawn=false;assert.equal(hint(s,f.hint),f.hint+' · 7 rest. · repousse · +4/geste · 5 souffle');
  for(const h of ['Fend-Sel en attaque','Cherche : pierre'])assert.equal(hint(s,h),h);
  assert.equal(hint(s,f.hint,false),f.hint);
 });
@@ -133,8 +133,8 @@ test('basalte épuisé définitivement, accord grammatical et lieu du Goulet con
 for(const seed of [42,233])test('premier contact frais : stock local avant aube, aucun détour ni mutation de consultation '+seed,()=>{
  const s=w.newWorld(seed),n=stand(s,'start-0');assert.equal(s.dawn,false);assert.equal(n.left,4);
  const f=w.footInteraction(s),raw=w.serialize(s);
- assert.equal(hint(s,f.hint),f.hint+' · 4 rest. · stock fini · +1/geste');assert.equal(w.serialize(s),raw);
+ assert.equal(hint(s,f.hint),f.hint+' · 4 rest. · stock fini · +1/geste · 4 souffle');assert.equal(w.serialize(s),raw);
  assert.equal(hint(s,'Cherche : pierre'),'Cherche : pierre');assert.equal(hint(s,f.hint,false),f.hint);
  assert.ok(w.gather(s).ok);assert.equal(s.bag.bois,1);assert.equal(n.left,3);
- assert.equal(hint(s,f.hint),f.hint+' · 3 rest. · stock fini · +1/geste');
+ assert.equal(hint(s,f.hint),f.hint+' · 3 rest. · stock fini · +1/geste · 4 souffle');
 });
