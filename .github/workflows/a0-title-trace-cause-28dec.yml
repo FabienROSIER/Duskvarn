@@ -1,0 +1,21 @@
+name: A0 title failure artifact trace extraction
+on:
+  push:
+    branches: [dot/a0-title-trace-cause-28dec]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: union-0955-dent-copy
+          run-id: 52261556381
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence
+      - run: python3 diagnostics/a0-title-trace-extract.py
