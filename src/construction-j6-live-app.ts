@@ -1,3 +1,4 @@
+import {assemblyRampMarkers,type AssemblyFailure} from './construction-mezzanine-assembly.ts';
 import {j6CatalogueCards} from './construction-j6-ui.ts';
 import {atSea,readJ6OccupiedSupport,type State,type J6LiveTicket} from './world.ts';
 import type {AuthorityIntent} from './construction-mezzanine-authority.ts';
@@ -63,11 +64,11 @@ export function createJ6LiveApp(p:Ports){
   setOptions(remove,[{value:'',label:'Pas de démontage'},...refs.flatMap(v=>v.members.map(m=>({value:m.id,label:'Démonter '+m.kind+' · '+v.reference.id})))],removeId);
   retry.hidden=modelsReady||modelStatus==='loading';quote.disabled=pendingSave||!modelsReady||(!removeId&&!selectedRef&&!point);
   confirm.textContent=ticket?.direction==='refund'?'Démonter':'Poser ici';confirm.disabled=pendingSave||!ticket||!controller?.presented(s,ticket);
-  if(pendingSave)status.textContent='Montage puis enregistrement…';else if(ticket){const cost=ticket.cost;status.textContent=(ticket.direction==='refund'?'Remboursés : ':'Coût : ')+cost.bois+' bois · '+cost.pierre+' pierre · '+cost.planche+' planches · '+cost.corde+' corde(s) · '+(confirm.disabled?'rendu à attendre':'aperçu prêt');}
+  if(pendingSave)status.textContent='Montage puis enregistrement…';else if(ticket){const cost=ticket.cost,plan=ticket.preview.plans.find(x=>x.refId===ticket!.refId)?.plan,ramp=plan&&ticket.direction==='debit'?assemblyRampMarkers(plan):undefined;status.textContent=(ticket.direction==='refund'?'Remboursés : ':'Coût : ')+cost.bois+' bois · '+cost.pierre+' pierre · '+cost.planche+' planches · '+cost.corde+' corde(s) · '+(confirm.disabled?'rendu à attendre':'aperçu prêt')+(ramp?' · Pied, haut et sortie repérés.':'');}
   else status.textContent=!modelsReady?(modelStatus==='error'?'Modèles Blender indisponibles · réessaie sans débit.':'Chargement des deux modèles Blender…'):notice||(!selectedRef&&!removeId?'Vise le terrain. Choisis l’orientation puis Préparer.':'Préparer le raccord ou le démontage, puis confirmer.');
  }
  function intent():AuthorityIntent|undefined{if(removeId)return {action:'remove',memberId:removeId};if(selectedRef)return {action:'add',refId:selectedRef,kind,...(kind==='L'?{perimeter}:{})};if(point&&(kind==='D'||kind==='L'))return {action:'new',kind,pose:{...point,a:angle},mode,...(kind==='L'?{perimeter}:{})};}
- function prepare(){if(!valid()||pendingSave||p.canvas.dataset.j6LabStatus!=='ready')return;invalidate();const i=intent(),controller=p.controller();if(!i||!controller)return;const q=controller.prepare(owner!,i);if(q.ok)ticket=q.ticket;else notice=q.why;refresh();}
+ function prepare(){if(!valid()||pendingSave||p.canvas.dataset.j6LabStatus!=='ready')return;invalidate();const i=intent(),controller=p.controller();if(!i||!controller)return;const q=controller.prepare(owner!,i);if(q.ok)ticket=q.ticket;else {const diagnostic='diagnostic'in q?q.diagnostic as AssemblyFailure|undefined:undefined;notice=diagnostic?.why??q.why;}refresh();}
  launch.onclick=()=>{if(!p.available()||p.canvas.dataset.j6LabStatus==='loading')return;owner=p.state();scope=p.scope();point=undefined;ticket=undefined;selectedRef='';removeId='';kind='D';angle=0;p.open();panel.hidden=false;if(p.canvas.dataset.j6LabStatus==='waiting')void p.retry().then(()=>refresh());refresh();title.focus({preventScroll:true});};
  ref.onchange=()=>{selectedRef=ref.value;removeId='';point=undefined;if(!selectedRef&&(kind==='B'||kind==='H'))kind='D';invalidate();refresh();};
  remove.onchange=()=>{removeId=remove.value;invalidate();refresh();};
