@@ -1,0 +1,33 @@
+name: A4 rebased observation readiness and known north
+on:
+  push:
+    branches: [diagnostics/a4-traces-rebased-v2-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm exec -- vite build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/cite-finale.spec.ts tests/l03-map-gestes.spec.ts --grep 'belvédère tactile|observer les toits' --workers=1 --retries=0 --output=test-results/a4-old-observations
+      - if: always() && !cancelled()
+        run: VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - if: always() && !cancelled()
+        run: npx playwright test --config playwright.a4-known-north.config.ts --workers=1 --retries=0 --output=test-results/a4-known-north
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a4-rebased-v2-traces
+          path: test-results/
+          retention-days: 7
