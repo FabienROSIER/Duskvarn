@@ -1,0 +1,2591 @@
+{
+  "source": "22ab1009c075d8a058127e79cb321e0e0e288c18",
+  "diagnostic": "9d532191a8cda38ecfafb051d27044d3ae42263c",
+  "run": 52318760052,
+  "job": 161807777533,
+  "observation": {
+    "at3": {
+      "x": 700.2718530073676,
+      "y": 348.30730125291427
+    },
+    "r3": {
+      "pose": {
+        "x": -7.6816796564403536,
+        "z": 18.388320343559638,
+        "a": 0.7853981633974496
+      },
+      "anchor": {
+        "kind": "caillebotis",
+        "ids": [
+          "pose-4"
+        ],
+        "point": {
+          "x": -8.212009742330265,
+          "z": 17.85799025766973
+        }
+      }
+    },
+    "expected": {
+      "serial": 5,
+      "bag": {
+        "bois": 15,
+        "pierre": 5,
+        "fibre": 10,
+        "baies": 0
+      },
+      "buildings": [
+        {
+          "id": "pose-1",
+          "kind": "mur",
+          "x": -8.7,
+          "z": 16,
+          "a": 0
+        },
+        {
+          "id": "pose-2",
+          "kind": "mur",
+          "x": -10,
+          "z": 17.3,
+          "a": 1.5707963267948966
+        },
+        {
+          "id": "pose-3",
+          "kind": "caillebotis",
+          "angleSol": 90,
+          "x": -9.537834957055043,
+          "z": 16.532165042944953,
+          "a": 0.7853981633974496
+        },
+        {
+          "id": "pose-4",
+          "kind": "caillebotis",
+          "x": -8.742339828220176,
+          "z": 17.32766017177982,
+          "a": 0.7853981633974496
+        },
+        {
+          "id": "pose-5",
+          "kind": "caillebotis",
+          "x": -7.6816796564403536,
+          "z": 18.388320343559638,
+          "a": 0.7853981633974496
+        }
+      ]
+    },
+    "actual": {
+      "state": {
+        "t": 69038,
+        "panel": false,
+        "series": "false",
+        "status": "3 bois · 1 pierre · Pose possible",
+        "valid": "true",
+        "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+        "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-7.6816796564403536,\"z\":18.388320343559638,\"a\":0.7853981633974497},\"choice\":\"primary\",\"parts\":1}",
+        "variant": "caillebotis",
+        "placeDisabled": false,
+        "notice": "Attends l’aperçu 3D exact.",
+        "noticeHidden": false,
+        "save": {
+          "serial": 4,
+          "bag": {
+            "bois": 18,
+            "pierre": 6,
+            "fibre": 10,
+            "baies": 0
+          },
+          "buildings": 4
+        }
+      },
+      "events": [
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "build-series",
+          "trusted": true,
+          "x": 1013,
+          "y": 586,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "build-series",
+          "t": 22029.899999999994,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "build-series",
+          "trusted": true,
+          "x": 1013,
+          "y": 586,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "",
+          "t": 22038.100000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 27318.199999999997,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 27318.300000000003,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32094.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32094.699999999997,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32094.800000000003,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32095.100000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32095.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32100.100000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Modèle 3D en chargement · attends avant de construire.",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 623,
+          "y": 284,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32100.300000000003,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Modèle 3D en chargement · attends avant de construire.",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 623,
+          "y": 284,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 32100.300000000003,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Modèle 3D en chargement · attends avant de construire.",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35418.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35418.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35418.8,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35419,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35419,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35423.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 623,
+          "y": 284,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35423.7,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 623,
+          "y": 284,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35423.7,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35423.8,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35423.899999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35424,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 623.1810302734375,
+          "y": 284.70428466796875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35426.8,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 623,
+          "y": 284,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35426.899999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 623,
+          "y": 284,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 35426.899999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "e",
+          "hit": null,
+          "t": 36412.899999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "e",
+          "hit": null,
+          "t": 36413.100000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Angle 90°",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "Caillebotis90",
+          "placeDisabled": false,
+          "notice": "Partie reprise, au moment exact de la sauvegarde.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 2,
+            "bag": {
+              "bois": 24,
+              "pierre": 8,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 2
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "e",
+          "hit": null,
+          "t": 36943.100000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "e",
+          "hit": null,
+          "t": 36943.2,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keyup",
+          "target": "scene",
+          "trusted": true,
+          "key": "e",
+          "hit": null,
+          "t": 37449.899999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keyup",
+          "target": "scene",
+          "trusted": true,
+          "key": "e",
+          "hit": null,
+          "t": 37449.899999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 41826.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 41826.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46175,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46175.100000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46175.29999999999,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46175.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46175.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 650.212890625,
+          "y": 304.7398681640625,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46181.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 650,
+          "y": 304,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46181.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 650,
+          "y": 304,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 46181.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keydown",
+          "target": "place",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 48683.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keydown",
+          "target": "place",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 48683.79999999999,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "place",
+          "trusted": true,
+          "x": 0,
+          "y": 0,
+          "button": 0,
+          "pointerId": -1,
+          "hit": "scene",
+          "t": 48684,
+          "panel": false,
+          "series": "true",
+          "status": "Série · 3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 3,
+            "bag": {
+              "bois": 21,
+              "pierre": 7,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 3
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "place",
+          "trusted": true,
+          "x": 0,
+          "y": 0,
+          "button": 0,
+          "pointerId": -1,
+          "hit": "scene",
+          "t": 48697.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keydown",
+          "target": "",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 49229,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keydown",
+          "target": "",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 49229.100000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keyup",
+          "target": "",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 49721.5,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keyup",
+          "target": "",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 49721.600000000006,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 54069.79999999999,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 54069.79999999999,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 54563.20000000001,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 54563.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "Escape",
+          "hit": null,
+          "t": 55062.399999999994,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "Escape",
+          "hit": null,
+          "t": 55062.5,
+          "panel": false,
+          "series": "true",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keyup",
+          "target": "scene",
+          "trusted": true,
+          "key": "Escape",
+          "hit": null,
+          "t": 55240.600000000006,
+          "panel": true,
+          "series": "false",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keyup",
+          "target": "scene",
+          "trusted": true,
+          "key": "Escape",
+          "hit": null,
+          "t": 55240.70000000001,
+          "panel": true,
+          "series": "false",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "b",
+          "hit": null,
+          "t": 56309.70000000001,
+          "panel": true,
+          "series": "false",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keydown",
+          "target": "scene",
+          "trusted": true,
+          "key": "b",
+          "hit": null,
+          "t": 56309.79999999999,
+          "panel": true,
+          "series": "false",
+          "status": "Série · Viser puis poser",
+          "valid": "false",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keyup",
+          "target": "scene",
+          "trusted": true,
+          "key": "b",
+          "hit": null,
+          "t": 56521.29999999999,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 3 pierres · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keyup",
+          "target": "scene",
+          "trusted": true,
+          "key": "b",
+          "hit": null,
+          "t": 56521.29999999999,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 3 pierres · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keydown",
+          "target": "build-deck",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 58052.70000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 3 pierres · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keydown",
+          "target": "build-deck",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 58052.70000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 3 pierres · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "build-deck",
+          "trusted": true,
+          "x": 0,
+          "y": 0,
+          "button": 0,
+          "pointerId": -1,
+          "hit": "scene",
+          "t": 58053,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 3 pierres · Pose possible",
+          "valid": "true",
+          "intent": null,
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "build-deck",
+          "trusted": true,
+          "x": 0,
+          "y": 0,
+          "button": 0,
+          "pointerId": -1,
+          "hit": "scene",
+          "t": 58057.399999999994,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "aucun",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "keyup",
+          "target": "build-deck",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 58226.20000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "keyup",
+          "target": "build-deck",
+          "trusted": true,
+          "key": "Enter",
+          "hit": null,
+          "t": 58226.20000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 59249.100000000006,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 59249.20000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 700,
+          "y": 348,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 59249.29999999999,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 700,
+          "y": 348,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 59249.29999999999,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60277.70000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-9,\"z\":22},\"angle\":0,\"linked\":true}",
+          "preview": "{\"kind\":\"caillebotis\",\"pose\":{\"x\":-9,\"z\":22,\"a\":0},\"choice\":\"primary\",\"parts\":1}",
+          "variant": "caillebotis",
+          "placeDisabled": false,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointermove",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": -1,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60282.100000000006,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60282.29999999999,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerdown",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60282.399999999994,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60282.899999999994,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Caillebotis posé · réduit le froid humide sur les lattes.",
+          "noticeHidden": true,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "pointerup",
+          "target": "scene",
+          "trusted": true,
+          "x": 700.2718505859375,
+          "y": 348.30731201171875,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60285.100000000006,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Attends l’aperçu 3D exact.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "capture",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 700,
+          "y": 348,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60285.20000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Attends l’aperçu 3D exact.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        },
+        {
+          "phase": "bubble",
+          "event": "click",
+          "target": "scene",
+          "trusted": true,
+          "x": 700,
+          "y": 348,
+          "button": 0,
+          "pointerId": 1,
+          "hit": "scene",
+          "t": 60285.20000000001,
+          "panel": false,
+          "series": "false",
+          "status": "3 bois · 1 pierre · Pose possible",
+          "valid": "true",
+          "intent": "{\"kind\":\"caillebotis\",\"raw\":{\"x\":-7.646324371765138,\"z\":18.39522139259128},\"angle\":0,\"linked\":true}",
+          "preview": null,
+          "variant": "caillebotis",
+          "placeDisabled": true,
+          "notice": "Attends l’aperçu 3D exact.",
+          "noticeHidden": false,
+          "save": {
+            "serial": 4,
+            "bag": {
+              "bois": 18,
+              "pierre": 6,
+              "fibre": 10,
+              "baies": 0
+            },
+            "buildings": 4
+          }
+        }
+      ]
+    }
+  }
+}
