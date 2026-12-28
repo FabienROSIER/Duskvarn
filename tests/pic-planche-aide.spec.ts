@@ -71,7 +71,7 @@ for(const [width,height] of [[320,480],[844,390]])test(`${width}×${height} : le
     await tab('Établi');
     await expect(pic.locator('.short')).toHaveText('planche 0/1');
     await expect(pic).toContainText('corde 1/1');
-    await expect(pic).toContainText('pierre 3/3');
+    await expect(pic).toContainText('pierres 3/3');
     await expect(button('pic')).toHaveText('Matériaux manquants');
     await expect(button('pic')).toBeDisabled();
     await capture('01-pic-bloque');

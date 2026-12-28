@@ -27,17 +27,25 @@ for(const [width,height,touch] of [[1280,720,false],[390,844,true]] as const)tes
   const next=page.locator('#build-assist-next'),status=page.locator('#build-placement-status'),place=page.locator('#place');await expect(next).toBeVisible();
   await expect(next).toBeEnabled();const b=(await next.boundingBox())!;expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);
   await expect(page.locator('#scene')).toHaveAttribute('data-construction-assist-preview',/"choice":"primary"/);const primary=JSON.parse((await page.locator('#scene').getAttribute('data-construction-assist-preview'))!);
+  const rootDetails=page.locator('#build-structure-details'),rootSummary=rootDetails.locator('summary');await expect(rootDetails).toBeVisible();await rootSummary.scrollIntoViewIfNeeded();await activate(rootSummary,touch);const initialIntent=JSON.parse((await status.getAttribute('data-assist-intent'))!);const primaryNative=inspectConstructionAssistance(s,'scierie',initialIntent.raw,initialIntent.angle,true,false).primary;expect(primaryNative.resolution.pose).toEqual(primary.pose);
+  const primaryText='Ancrage : '+primaryNative.resolution.anchor!.ids.map(id=>W.buildingNames[s.buildings.find(b=>b.id===id)!.kind]+' n° '+id.slice(5)).join(', ')+'.';await expect(rootDetails.locator('p')).toHaveText(primaryText);await activate(rootSummary,touch);
   await activate(next,touch);await expect(status).toContainText('Ancrage alternatif');await expect(page.locator('#scene')).toHaveAttribute('data-construction-assist-preview',/"choice":"alternative"/);await expect(place).toBeEnabled();
   const selected=JSON.parse((await page.locator('#scene').getAttribute('data-construction-assist-preview'))!);
+  const details=page.locator('#build-structure-details'),summary=details.locator('summary');await expect(details).toBeVisible();await expect(details).not.toHaveAttribute('open','');
+  await summary.scrollIntoViewIfNeeded();const detailRect=(await summary.boundingBox())!;expect(detailRect.width).toBeGreaterThanOrEqual(44);expect(detailRect.height).toBeGreaterThanOrEqual(44);
+  const stockBeforeDetails=(await W.restore(await page.evaluate(k=>localStorage.getItem(k)!,key)))!.bag;await activate(summary,touch);await expect(details).toHaveAttribute('open','');await expect(details.locator('p')).toContainText('Ancrage : Mur n°');
+  const shown=await details.locator('p').textContent();expect(shown).toContain('Ancrage :');expect((await W.restore(await page.evaluate(k=>localStorage.getItem(k)!,key)))!.bag).toEqual(stockBeforeDetails);
+  expect(JSON.parse((await page.locator('#scene').getAttribute('data-construction-assist-preview'))!)).toEqual(selected);await activate(summary,touch);await expect(details).not.toHaveAttribute('open','');
+
   expect(selected.pose).not.toEqual(primary.pose);expect(selected.kind).toBe('scierie');expect(selected.parts).toBe(2);
   const input=JSON.parse((await status.getAttribute('data-assist-intent'))!);const native=inspectConstructionAssistance(s,'scierie',input.raw,input.angle,true,false);
-  expect(native.alternatives.some(c=>JSON.stringify(c.resolution.pose)===JSON.stringify(selected.pose))).toBe(true);expect(W.canPlace(s,'scierie',selected.pose,selected.pose.a).ok).toBe(true);
+  const selectedNative=native.alternatives.find(c=>JSON.stringify(c.resolution.pose)===JSON.stringify(selected.pose));expect(selectedNative).toBeTruthy();const ids=selectedNative!.resolution.anchor!.ids;expect(shown).toBe('Ancrage : '+ids.map(id=>W.buildingNames[s.buildings.find(b=>b.id===id)!.kind]+' n° '+id.slice(5)).join(', ')+'.');expect(W.canPlace(s,'scierie',selected.pose,selected.pose.a).ok).toBe(true);
   expect((await W.restore(await page.evaluate(k=>localStorage.getItem(k)!,key)))!.bag).toEqual(s.bag);
   await activate(page.locator('#snap'),touch);await expect(page.locator('#snap')).toHaveText('Libre');await expect(next).toBeHidden();await expect(page.locator('#scene')).not.toHaveAttribute('data-construction-assist-preview',/"choice":"alternative"/);
   await activate(page.locator('#snap'),touch);await expect(next).toBeVisible();await activate(next,touch);await expect(page.locator('#scene')).toHaveAttribute('data-construction-assist-preview',/"choice":"alternative"/);await expect(place).toBeEnabled();
   const exact=JSON.parse((await page.locator('#scene').getAttribute('data-construction-assist-preview'))!);await page.screenshot({path:info.outputPath('a6-assistance-choix.png')});
   expect(W.place(s,'scierie',exact.pose,exact.pose.a).ok).toBe(true);
-  await activate(place,touch);await expect(page.locator('#build-panel')).toBeHidden();await expect.poll(async()=>W.restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!.serial).toBe(s.serial);
+  await activate(place,touch);await expect(page.locator('#build-panel')).toBeHidden();await expect(details).toBeHidden();await expect.poll(async()=>W.restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!.serial).toBe(s.serial);
   const actual=W.restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;expect(actual.bag).toEqual(s.bag);expect(actual.buildings).toEqual(s.buildings);
  });
 });
@@ -92,9 +100,26 @@ test('A6 J6 actual paid L and blocked B route reports native fire, then clear na
   try{
    await bootDiagnostic(p,s);await expect(p.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready',{timeout:60000});await expect(p.locator('#scene')).toHaveAttribute('data-j6-paid-frame','true');
    await p.locator('#build').click();await p.locator('#j6-lab-open').scrollIntoViewIfNeeded();await p.locator('#j6-lab-open').click();await p.locator('#j6-reference').selectOption(l.ticket.refId);await p.locator('#j6-kind-b').click();await p.locator('#j6-prepare').click();
-   if(block){await expect(p.locator('#j6-lab-panel [role=status]')).toContainText('Accès historique non qualifié : feu');await expect(p.locator('#j6-confirm')).toBeDisabled();await expect(p.locator('#scene')).toHaveAttribute('data-j6-construction-clues',new RegExp(fireId!));}
-   else{const q=W.previewJ6LiveLab(s,{action:'add',refId:l.ticket.refId,kind:'B'});if(!q.ok)throw Error(q.why);const native=assemblyRampMarkers(q.ticket.preview.plans.find(x=>x.refId===l.ticket.refId)!.plan)!;await expect(p.locator('#j6-lab-panel [role=status]')).toContainText('Pied, haut et sortie repérés');await expect(p.locator('#j6-confirm')).toBeEnabled();await expect(p.locator('#scene')).toHaveAttribute('data-j6-construction-clues',/route/);const marks=JSON.parse((await p.locator('#scene').getAttribute('data-j6-construction-clues'))!).filter((x:any)=>x.kind==='route').map((x:any)=>x.point);expect(marks).toEqual([native.foot,native.top,native.exit].map(x=>({x:x.x,z:x.z})));W.cancelJ6LiveLab(s,q.ticket);}
+   if(block){await expect(p.locator('#j6-lab-panel [role=status]')).toContainText('Accès historique non qualifié : feu');await expect(p.locator('#j6-structure-details')).toBeVisible();await p.locator('#j6-structure-details summary').click();await expect(p.locator('#j6-structure-details p')).toContainText('Accès historique non qualifié : feu');await expect(p.locator('#j6-confirm')).toBeDisabled();await expect(p.locator('#scene')).toHaveAttribute('data-j6-construction-clues',new RegExp(fireId!));}
+   else{const q=W.previewJ6LiveLab(s,{action:'add',refId:l.ticket.refId,kind:'B'});if(!q.ok)throw Error(q.why);const native=assemblyRampMarkers(q.ticket.preview.plans.find(x=>x.refId===l.ticket.refId)!.plan)!;await expect(p.locator('#j6-lab-panel [role=status]')).toContainText('Pied, haut et sortie repérés');await expect(p.locator('#j6-confirm')).toBeEnabled();await expect(p.locator('#j6-structure-details')).toBeVisible();await p.locator('#j6-structure-details summary').click();await expect(p.locator('#j6-structure-details p')).toContainText('Pied, haut et sortie de rampe dégagés.');const plan=q.ticket.preview.plans.find(x=>x.refId===l.ticket.refId)!.plan;await expect(p.locator('#j6-structure-details p')).toContainText(plan.feet.length+' appuis de l’ouvrage repérés.');await expect(p.locator('#scene')).toHaveAttribute('data-j6-construction-clues',/route/);const marks=JSON.parse((await p.locator('#scene').getAttribute('data-j6-construction-clues'))!).filter((x:any)=>x.kind==='route').map((x:any)=>x.point);expect(marks).toEqual([native.foot,native.top,native.exit].map(x=>({x:x.x,z:x.z})));W.cancelJ6LiveLab(s,q.ticket);}
    await p.screenshot({path:info.outputPath(block?'a6-j6-sortie-refusee.png':'a6-j6-sortie-native.png')});await p.locator('#j6-cancel').click();const actual=W.restore(await p.evaluate(k=>localStorage.getItem(k)!,key),{j6LiveLabCodec:true})!;expect(actual.bag).toEqual(s.bag);expect(actual.j6).toEqual(s.j6);expect(actual.serial).toBe(s.serial);
   }finally{await ctx.close();}
  }
+});
+
+test('A9 actual 320×480 : détails de rampe natifs facultatifs, commandes toujours atteignables',async({browser},info)=>{
+ test.setTimeout(120000);const c=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),p=await c.newPage();
+ try{
+  const s=W.newWorld(42),pose={x:-20,z:9,a:3*Math.PI/2};s.atelier={...W.stock(s),bench2:true,corde:20,planche:20};s.bag={bois:100,pierre:100,fibre:20,baies:0};stand(s,j2Point(pose,0,-2.65));expect(W.placeJ2Kit(s,pose).ok).toBe(true);
+  const native=W.inspectJ2Ramp(s,s.j2!.kits[0].id);expect(native.result.ok).toBe(true);
+  await bootDiagnostic(p,s,true);await p.locator('#build').tap();await p.locator('#build-j2-ramp').scrollIntoViewIfNeeded();await p.locator('#build-j2-ramp').tap();
+  await expect(p.locator('#scene')).toHaveAttribute('data-j2-preview','valide',{timeout:30000});const detail=p.locator('#build-structure-details'),summary=detail.locator('summary');await expect(detail).toBeVisible();await expect(detail).not.toHaveAttribute('open','');
+  await summary.scrollIntoViewIfNeeded();const box=(await summary.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
+  const status=await p.locator('#build-placement-status').textContent();await summary.tap();await expect(detail).toHaveAttribute('open','');await expect(detail.locator('p')).toHaveText(/4 appuis trouvés.\s*Pied, haut et sortie de rampe dégagés./);
+  await detail.locator('p').scrollIntoViewIfNeeded();await p.screenshot({path:info.outputPath('a9-detail-rampe-320.png')});expect(await p.locator('#build-placement-status').textContent()).toBe(status);
+  const actual=W.restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;expect(actual.bag).toEqual(s.bag);expect(actual.j2).toEqual(s.j2);expect(actual.serial).toBe(s.serial);
+  await summary.scrollIntoViewIfNeeded();await summary.tap();await expect(detail).not.toHaveAttribute('open','');
+  for(const id of ['place','cancel-build']){const el=p.locator('#'+id),b=(await el.boundingBox())!;expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);expect(b.y).toBeGreaterThanOrEqual(0);expect(b.y+b.height).toBeLessThanOrEqual(480);expect(await el.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);}
+  await p.locator('#cancel-build').tap();await expect(detail).toBeHidden();await expect(detail).not.toHaveAttribute('open','');
+ }finally{await c.close();}
 });
