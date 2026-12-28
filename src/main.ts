@@ -661,7 +661,14 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet Massif';$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
   document.body.classList.add('in-game');document.body.classList.remove('alpine-active');azimuth=scene.viewAngle();lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet Massif repris dans le monde ordinaire.');return identifiedBorrowLive(owner);
  }
- function syncIdentifiedBorrowButtons(){if(!identifiedBorrow)return;const busy=identifiedClosing||identifiedBorrowBusy();$<HTMLButtonElement>('save').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('resume').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('return-title').disabled=busy;$<HTMLButtonElement>('export').disabled=busy;}
+ const identifiedBorrowInputState=new Map<HTMLButtonElement,boolean>();
+ function syncIdentifiedBorrowButtons(){
+  if(!identifiedBorrow)return;const busy=identifiedClosing||identifiedBorrowBusy();
+  // Native controls visibly lock during the durable write, not just at event dispatch.
+  if(busy){for(const id of ['gather','craft','build','pause','close-book','place','rotate','cancel-build']){const b=$<HTMLButtonElement>(id);if(!identifiedBorrowInputState.has(b))identifiedBorrowInputState.set(b,b.disabled);b.disabled=true;}}
+  else {for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();}
+  $<HTMLButtonElement>('save').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('resume').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('return-title').disabled=busy;$<HTMLButtonElement>('export').disabled=busy;
+ }
  function freezeIdentifiedBorrow(){stopNativeTouchActions.forEach(stop=>stop());stopMovement();stopOrbit();stopBuildTap();localSupplyUI.clear();lag=0;previousMotion=undefined;watching=null;}
  function queueIdentifiedBorrowSave(visible:boolean):Promise<boolean>{
   const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedRecovery||identifiedClosing||!identifiedBorrowLive(owner))return Promise.resolve(false);
@@ -673,8 +680,9 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
    if(identifiedBorrow!==owner||identifiedPageInvalid||identifiedRecovery||!identifiedBorrowLive(owner))return false;
    if(visible)feedback('Sauvegarde du carnet Massif en cours.');
    const r=await owner.save();return (r.kind==='saved'||r.kind==='unchanged')&&owner.current()&&identifiedBorrow===owner&&!identifiedPageInvalid;
-  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){if(!ok)enterIdentifiedRecovery();else{if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}syncIdentifiedBorrowButtons();}}return ok;});
-  identifiedBorrowSave=job;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();return job;
+  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok)enterIdentifiedRecovery();else{if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
+  // Explicit native actions have just saved; don't schedule an unrelated periodic save in the next frame.
+  identifiedBorrowSave=job;saveTime=0;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();return job;
  }
  async function closeIdentifiedBorrowToTitle(){
   const owner=identifiedBorrow;if(!owner||identifiedClosing||identifiedPageInvalid||menu.hidden||identifiedAlpineApp?.blocksOrdinary())return;
@@ -732,7 +740,7 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
   document.body.classList.add('in-game');lockControls();if(fenetreBlocked())guardLisiere();hud();if(!windowPreserveRaw)save();return true;
 }
 function identifiedResetTitle(){
-  if(identifiedBorrow){slots.disabled=false;slots.parentElement!.hidden=false;$<HTMLInputElement>('import').disabled=false;$('import').parentElement!.hidden=false;$<HTMLButtonElement>('return-title').disabled=false;$<HTMLButtonElement>('export').disabled=false;$<HTMLButtonElement>('resume').disabled=false;}
+  if(identifiedBorrow){for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();slots.disabled=false;slots.parentElement!.hidden=false;$<HTMLInputElement>('import').disabled=false;$('import').parentElement!.hidden=false;$<HTMLButtonElement>('return-title').disabled=false;$<HTMLButtonElement>('export').disabled=false;$<HTMLButtonElement>('resume').disabled=false;}
   identifiedBorrow=null;identifiedBorrowSave=null;identifiedCtx=null;identifiedClosing=false;identifiedCloseToken=undefined;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedTitleEpoch++;identifiedReadEpoch++;
   localSupplyUI.clear();started=false;boatResumeOwed=false;boatSavePending=false;windowPreserveRaw=null;$('canot-loading-notice').hidden=true;
   closeSurvey();cancelBuild();lockControls();menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game','alpine-active');
@@ -2055,7 +2063,7 @@ function hud(){
   if(helpId&&describedBy!==helpId)gatherButton.setAttribute('aria-describedby',helpId);
   else if(!helpId&&(describedBy===voyageCargo.id||describedBy===hint.id))gatherButton.removeAttribute('aria-describedby');
   if(surveying&&!wallCover&&!threat&&!patelleThreat&&s.player.temp>35)hint.hidden=true;
-  surveyHud();
+  surveyHud();if(identifiedBorrowBusy())syncIdentifiedBorrowButtons();
 }
 
 const stopOrbit=bindOrbitDrag(canvas,()=>!blocked()&&!buildActive(),delta=>scene.dragTurn(delta));
