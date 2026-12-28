@@ -1,0 +1,39 @@
+name: A0d verify exact union native result artifact (diagnostic only)
+on:
+  push:
+    branches: [dot/a0d-union-recovery-evidence-28dec]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-existing-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify original exact artifact without repeating tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/artifacts/18035960327" > artifact.json
+          gh api "repos/$REPO/actions/artifacts/18035960327/zip" > native.zip
+          python3 - <<'PY'
+          import hashlib, json, zipfile
+          meta=json.load(open('artifact.json'))
+          assert meta['id']==18035960327 and meta['name']=='union-native-integration' and not meta['expired']
+          assert meta['workflow_run']['id']==52258027910 and meta['workflow_run']['head_sha']=='ef278670621df27972bff2ba1be74a62db07af93'
+          digest=hashlib.sha256(open('native.zip','rb').read()).hexdigest()
+          assert 'sha256:'+digest==meta['digest']=='sha256:909cc27b4cbe12cba59f77cb613ef2a31de3f53702886bc4d8ca6586dc1e24f6'
+          with zipfile.ZipFile('native.zip') as archive:
+              names=archive.namelist()
+              assert len(names)==1 and names[0].endswith('union-native.log')
+              raw=archive.read(names[0])
+          rows={}
+          for line in raw.decode('utf-8').splitlines():
+              parts=line.split()
+              if len(parts)==3 and parts[0] in ('ℹ','#') and parts[1] in ('tests','pass','fail','cancelled','skipped','todo'):
+                  rows[parts[1]]=int(parts[2])
+          assert rows=={'tests':22,'pass':22,'fail':0,'cancelled':0,'skipped':0,'todo':0}, rows
+          print(json.dumps({'original_run':52258027910,'original_head':meta['workflow_run']['head_sha'],'artifact':meta['id'],'archive_sha256':digest,'log_sha256':hashlib.sha256(raw).hexdigest(),'counts':rows},sort_keys=True))
+          PY
