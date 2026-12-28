@@ -1,0 +1,14 @@
+# H6 — scierie accolée et véritable mise en production (final 231c)
+28 décembre 2026 — **1/1 GO objectif**, sans publication ni modification produit.
+
+Candidat `231c4b25729df1952918c622ba87c4bc4ead7e75`, arbre `ba42f938a6836597178202cc1293b531a861f2eb`, source `7cc9323fee368e676a13642b44811cea882a91ae`, tests `2a38f769a02f3e02539e1465e003ab98ec001af4`. Diagnostic seul `0258c389b8685d5093fe27389d0ecbfa81c95c1d`, arbre `76c18507ff66c79189b6ba0ca8c0bc547a32dc1e`, branche `dot/final-231c-h6-sawmill-service-28dec`. Le test `tests/h6-sawmill-service.spec.ts` est byte-identique à la preuve précédente sur 9044 (blob `34d54f1d7499e0cdee4e2681be0b7eaa54658e2f` dans diagnostic 0bf47f0e). Seuls ce fichier diagnostic et un workflow sont ajoutés; aucune source/index/standard modifiés.
+
+[Run 52331281373](https://github.com/FabienROSIER/Duskvarn/actions/runs/52331281373) job 161850737115 SUCCESS, guards exacts parent/tree/src/tests, typecheck et build, [artifact 18065546823](https://github.com/FabienROSIER/Duskvarn/actions/runs/52331281373/artifacts/18065546823), SHA-256 brut indépendamment téléchargé et vérifié `942c729e3876472f4e1fd1e97eef9f444b342afa824d93ad1e584098dfa22c66`. Un seul résultat attendu passé retry0, spec ID 75cee62b8b4687d28040-b659369d7f183ddd5d9f, chemin/suite exact, zéro skip/flaky/unexpected/error.
+
+- 390×844 tactile, vrai mur natif et vrai modèle scierie; choix explicite d'une alternative différente du primaire. Authentification réelle des deux parties, cible ≥44px et centre touchable.
+- L'alternative réelle choisit la paroi `pose-2`, scierie `pose-3` x=-29.230365799264593, z=24.800897910509835, a=2.356194490192345. Le contour touche le mur (écart <1e-7), face de service orientée à l'opposé. Aucune mutation de stock ou bâtiment avant paiement. Placement réellement tapé et sauvegarde exacte à l'oracle natif.
+- Joystick natif CDP réel, pas de setter du joueur. Position locale obtenue à la face de service x=-0.04759567401133924, z=1.2185302830734694. Distance parcourue >0.8, stock et bâtiments stables avant production. 
+- Atelier Camp : vrai devis natif sac 3 bois, casier 0, 3 planches/45s. Prévisualisation seule sans paiement; confirmation explicite une fois, lot sciage réellement démarré. Seuls 3 bois débités; pierre/fibre/serial inchangés, une scierie persistée, aucun pageerror.
+- Trois captures inclues : alternative `3385deb737550fafb0895c54a49a4efd6040e0050745115ba4e4b141fa5e45d3`, face de service `95d67f818a7a473a1db3a2231e940a43d7fa21476976db97e1bcd4e913176bdc`, démarrage natif `c1db0d4d221bc8801efdd66f3e86a64f0ffa85851f90931371125bd40882f496` (SHA-256 des PNG issus de l'archive brute).
+
+Complément objectif H6 : cette preuve ne prétend pas démontrer compréhension spontanée humaine ni FPS sur appareil physique. Aucun changement LAB/main. Le précédent test non-default7 sur ea92 est raccordable car src identique et seul ancien test natif canonique modifié, aucun rerun requis par l'orchestrateur.
