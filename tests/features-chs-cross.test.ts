@@ -48,7 +48,8 @@ function harness(s:W.State){
  const deckSeries=createDeckSeries(),seriesPressGuard=createSeriesPressGuard(),movePreview=createMovePreview(),buildCatalogue=createConstructionCatalogue();let aimed={x:0,z:0},requested,drawn,events=new Map(),drawCalls=0,aimCalls=0;const canvas={dataset:{},addEventListener(k,f){const l=events.get(k)??[];l.push(f);events.set(k,l);}};
  const scene={aim(){aimCalls++;return aimed;},setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},crateMoveSourceReady:(w,id)=>w===s&&s.buildings.some(b=>b.id===id&&b.kind==='casier'),crateMoveReady:(w,plan)=>drawn?.owner===w&&drawn?.plan===plan,sawmillMoveSourceReady:()=>false,sawmillMoveReady:()=>false,gesture(){drawCalls++;}};
  const trace=[],combatImpact={clear(){trace.push('combat');}},hintStamp={reset(){trace.push('hint');}};const stopOrbit=()=>trace.push('orbit'),stopMovement=()=>trace.push('movement');
- const borrowedOrdinary=null,alpineTitleLock=false;${source.match(/function ordinaryUiBlocked\(\)\{[^\n]*\}/)![0]}
+ // Default production build: the identified route is compile-time disabled.
+ const borrowedOrdinary=null,alpineTitleLock=false,identifiedAdventureLab=false;${source.match(/^function ordinaryUiBlocked\(ignoreAlpineReservation=false\)\{\n[\s\S]*?^ return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;\}/m)![0]}
 const blocked=()=>ordinaryUiBlocked(),compactPortrait={matches:false},compactJ2Menu=()=>false;${line('const buildActive=')}\n${line('const j2ChooserOpen=')}
  ${line('const catalogueBrowsing=')}\n${line('const floorSurfaceMode=')}\n${line('const isFloorMode=')}
  const reflectPlanFamilies=()=>trace.push('families'),reflectCatalogue=()=>trace.push('catalogue'),reflectDeckPresentation=()=>trace.push('deck');

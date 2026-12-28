@@ -2,7 +2,7 @@
  * No genesis write, target lease claim, display installation or source retirement. */
 import {reserveMountedDentMassifSource,inspectMountedIdentifiedDent,type MountedIdentifiedDentOwner,type HeldDentMassifSource} from './adventure-dent-preparation.ts';
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
-import {sameIdentifiedPair,type SealedPair,type IdentifiedMassifRepository,type IdentifiedDentRepository} from './adventure-pair-store.ts';
+import {inspectCommittedMassifGenesis,sameIdentifiedPair,type SealedPair,type IdentifiedMassifRepository,type IdentifiedDentRepository} from './adventure-pair-store.ts';
 import {encodeIdentityEnvelope,parseIdentityEnvelope,proofOfSealed,stageIdFor,type Identity} from './adventure-identity.ts';
 import {identityOf,sameIdentity,saveIdentifiedExpedition,readIdentifiedMassifChantierSave} from './adventure-codec.ts';
 import {deriveMassifChantierCopy,saveExpedition} from './expedition-save.ts';
@@ -23,7 +23,7 @@ type Outcome=Readonly<{kind:'refused'|'recovery';reason:string;checkpointAttempt
 type Options={urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number};
 type Stage=ReturnType<typeof createIdentifiedMassifStaticStage>;
 type Receipt=NonNullable<Awaited<ReturnType<Stage['prepare']>>>;
-type Attempt={source:HeldDentMassifSource;cancelled:boolean;invalid:boolean;attempted:boolean;beginning:boolean;checking:boolean;preserveRecovery:boolean;checkpointAttempted:boolean;row?:SealedPair;subject?:CanonicalCandidateSubject;raw?:string;identity?:Identity;facts?:()=>boolean;stage?:Stage;receipt?:Receipt;binding?:IdentifiedMassifTransferStaticBinding;ticket?:MassifTransitionTicket;prepared?:PreparedMassifReceipt;view?:PreparedMassifInspection;cleanup?:Promise<boolean>};
+type Attempt={cutting?:boolean;transferring?:boolean;cutState?:{pending:boolean;cancelled:boolean};source:HeldDentMassifSource;cancelled:boolean;invalid:boolean;attempted:boolean;beginning:boolean;checking:boolean;preserveRecovery:boolean;checkpointAttempted:boolean;row?:SealedPair;subject?:CanonicalCandidateSubject;raw?:string;identity?:Identity;facts?:()=>boolean;stage?:Stage;receipt?:Receipt;binding?:IdentifiedMassifTransferStaticBinding;ticket?:MassifTransitionTicket;prepared?:PreparedMassifReceipt;view?:PreparedMassifInspection;cleanup?:Promise<boolean>};
 const tickets=new WeakMap<object,Attempt>(),bindings=new WeakMap<object,Attempt>();
 const ref=(v:unknown):v is object=>!!v&&typeof v==='object';
 function candidateCurrent(a:Attempt,deep=false){
@@ -91,8 +91,36 @@ export function createIdentifiedMassifPreparation(owner:MountedIdentifiedDentOwn
    }catch{const thaw=await cleanup(a);if(active===a)active=undefined;return refused(reason,thaw?'refused':'recovery',a);}};
    job=execute();return job;
   }
-  async function cancel(){offerCancelled=true;const a=selected;if(!a)return;a.cancelled=true;try{a.stage?.dispose();}catch{a.preserveRecovery=true;}if(job)await job;await cleanup(a);if(active===a)active=undefined;}
+  async function cancel(){offerCancelled=true;const a=selected;if(!a)return;if(a.transferring){if(a.cutState?.pending)a.cutState.cancelled=true;return;}a.cancelled=true;try{a.stage?.dispose();}catch{a.preserveRecovery=true;}if(job)await job;await cleanup(a);if(active===a)active=undefined;}
   return Object.freeze({confirm,cancel});
  }
  return Object.freeze({offer});
+}
+
+/** Only this actual prepared attempt can request the terminal cut. No old
+ * source callback survives the returned target context. */
+export async function cutCommittedMassif(result:unknown,ticket:unknown,prepared:unknown){
+ if(!ref(ticket))return {kind:'refused' as const};
+ const a=tickets.get(ticket),v=a?.view;
+ if(!a||!v||a.cutting||a.prepared!==prepared||!a.attempted)return {kind:'refused' as const};
+ const committed=inspectCommittedMassifGenesis(result,ticket,prepared,v.massifRepo);
+ if(!committed)return {kind:'refused' as const};
+ a.cutting=true;
+ const uuid=v.identity.adventureId,guard=()=>candidateCurrent(a,true);
+ try{
+  const permit=await v.claim.run(async live=>{
+   if(!live()||!guard())return null;
+   const d=await v.dentRepo.lookup(uuid);if(d.kind!=='stable'||!sameIdentifiedPair(d.row,committed.sourceRow)||!live()||!guard())return null;
+   const m=await v.massifRepo.lookup(uuid);if(m.kind!=='stable'||!sameIdentifiedPair(m.row,committed.row)||!live()||!guard())return null;
+   const final=await v.dentRepo.lookup(uuid);if(final.kind!=='stable'||!sameIdentifiedPair(final.row,committed.sourceRow)||!live()||!guard())return null;
+   return a.source.authorizeMassifCut(result,ticket,prepared);
+  });
+  if(!permit||!guard())throw Error('source cut');
+  const state={pending:true,cancelled:false};a.cutState=state;a.transferring=true;const context=await a.source.retireForMassif(permit);if(!context){a.transferring=false;throw Error("retirement");}
+  // The old candidate stage is still detached and source-bound. Never reuse.
+  bindings.delete(a.binding!);tickets.delete(a.ticket!);
+  try{a.stage?.dispose();}catch{if(context){context.lease.retire();await context.lease.releaseAfterRetire();}return {kind:'recovery' as const};}
+  if(!context||state.cancelled||!context.lease.current()){if(context){context.lease.retire();await context.lease.releaseAfterRetire();}return {kind:'recovery' as const};}
+  return {kind:'cut' as const,context:Object.freeze({...context,current:()=>!state.cancelled,finish:()=>{state.pending=false;}}),identity:permit.identity,row:permit.row,sourceRow:permit.sourceRow,dentRepo:v.dentRepo,massifRepo:v.massifRepo};
+ }catch{await cleanup(a);await v.owner.abandon();return {kind:'recovery' as const};}
 }

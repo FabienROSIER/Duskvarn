@@ -2,7 +2,7 @@
  * one-shot first Dent genesis from an actual prepared source. A stable pair is
  * never a gameplay claim; no generic write or update API. */
 import {catalogueDatabase,type AlpineKind,type StorageProfile,type StorageUnknown} from './adventure-storage.ts';
-import {stageIdFor,parseIdentityEnvelope,type Identity,OUTER_COMPOSITE_MAX,PAIR_12_MAX} from './adventure-identity.ts';
+import {stageIdFor,parseIdentityEnvelope,proofOfSealed,type Identity,OUTER_COMPOSITE_MAX,PAIR_12_MAX} from './adventure-identity.ts';
 import {readIdentifiedDentSave,readIdentifiedMassifChantierSave,identityOf,sameIdentity} from './adventure-codec.ts';
 import {expeditionCodecCurrent,expeditionCodecOptions,expeditionNeedsJ6,expeditionJ6Forward,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
@@ -10,6 +10,7 @@ import {inspectPreparedDentTransition,beginPreparedDentCommit,inspectMountedDent
 import {claimBelongsToLease} from './adventure-ownership.ts';
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 import {nativeMassifChantierForward} from './expedition-massif-store.ts';
+import {inspectPreparedMassifTransition,beginPreparedMassifCommit} from './adventure-massif-preparation.ts';
 
 export type PairSeal=Readonly<{revision:number;parent:string|null;digest:string}>;
 export type SealedPair=Readonly<{schema:1;id:string;origin:string;revision:number;primary:string;backup:string;primarySeal:PairSeal;backupSeal:PairSeal}>;
@@ -307,7 +308,8 @@ export type DentRevisionResult=Readonly<{kind:'committed';row:SealedPair;unchang
 
 export type DentGenesisResult=Readonly<{kind:'committed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:'authority'|'codec'|'occupied'|StorageUnknown['reason']}>;
 export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveOrdinary:(ticket:unknown,prepared:unknown)=>Promise<DentGenesisResult>;reviseMounted:(ticket:unknown)=>Promise<DentRevisionResult>}>;
-export type IdentifiedMassifRepository=Readonly<{stage:'massif';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>}>;
+export type MassifGenesisResult=DentGenesisResult;
+export type IdentifiedMassifRepository=Readonly<{stage:'massif';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveDent:(ticket:unknown,prepared:unknown)=>Promise<MassifGenesisResult>}>;
 /** Exact first-commit provenance, not a row lookup or a general save permit.
  * These references are issued only by the actual outer committed ACK. */
 export type CommittedDentGenesisInspection=Readonly<{repo:IdentifiedDentRepository;ticket:unknown;prepared:unknown;identity:Identity;row:SealedPair}>;
@@ -336,6 +338,17 @@ function accessCommittedDentRevision(result:unknown,ticket:unknown,repo:unknown,
 }
 export function inspectCommittedDentRevision(result:unknown,ticket:unknown,repo:unknown):CommittedDentRevisionInspection|null{return accessCommittedDentRevision(result,ticket,repo,false);}
 export function consumeCommittedDentRevision(result:unknown,ticket:unknown,repo:unknown):CommittedDentRevisionInspection|null{return accessCommittedDentRevision(result,ticket,repo,true);}
+/** First Massif genesis, exact committed result object only. No stable lookup,
+ * raw pair or unkeyed seal can mint a handoff. Consumption is provenance, not
+ * source retirement, target installation, or gameplay authority. */
+export type CommittedMassifGenesisInspection=Readonly<{repo:IdentifiedMassifRepository;ticket:unknown;prepared:unknown;identity:Identity;sourceIdentity:Identity;sourceRow:SealedPair;row:SealedPair}>;
+const committedMassifGenesis=new WeakMap<object,{view:CommittedMassifGenesisInspection;current:()=>boolean;checking:boolean}>();
+function accessCommittedMassifGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown,consume:boolean):CommittedMassifGenesisInspection|null{
+ if(typeof result!=='object'||result===null)return null;const state=committedMassifGenesis.get(result);if(!state||state.checking||state.view.ticket!==ticket||state.view.prepared!==prepared||state.view.repo!==repo)return null;
+ state.checking=true;try{if(!state.current()){committedMassifGenesis.delete(result);return null;}if(consume)committedMassifGenesis.delete(result);return state.view;}catch{committedMassifGenesis.delete(result);return null;}finally{state.checking=false;}
+}
+export function inspectCommittedMassifGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedMassifGenesisInspection|null{return accessCommittedMassifGenesis(result,ticket,prepared,repo,false);}
+export function consumeCommittedMassifGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedMassifGenesisInspection|null{return accessCommittedMassifGenesis(result,ticket,prepared,repo,true);}
 const dentRepos=new WeakMap<object,DriverInfo>(),massifRepos=new WeakMap<object,DriverInfo>();
 export function isIdentifiedDentRepository(value:unknown):value is IdentifiedDentRepository{return typeof value==='object'&&value!==null&&dentRepos.has(value);}
 export function isIdentifiedMassifRepository(value:unknown):value is IdentifiedMassifRepository{return typeof value==='object'&&value!==null&&massifRepos.has(value);}
@@ -556,7 +569,71 @@ export function makeIdentifiedMassifRepository(driver:IdentifiedPairDriver,provi
   return checked;
  }
  const repo:IdentifiedMassifRepository=Object.freeze({stage:'massif' as const,profile:info.profile,lookup:(id:string)=>qualify(id),list:reads.list,
-  async exportExact(observed:SealedPair):Promise<string|null>{
+  async deriveDent(ticket:unknown,prepared:unknown):Promise<MassifGenesisResult>{
+   let attempted=false,confirmCurrent=()=>false;
+   const failure=(reason:Extract<MassifGenesisResult,{kind:'refused'|'recovery'}>['reason']):MassifGenesisResult=>Object.freeze({kind:attempted?'recovery':'refused',reason});
+   try{
+    const initial=inspectPreparedMassifTransition(ticket,prepared);
+    if(!initial||initial.massifRepo!==repo||initial.profile!==info.profile||!identifiedReposShareCatalogue(initial.dentRepo,repo)||!initial.current())return failure('authority');
+    const {owner,claim,lease,writerRef,identity,sourceIdentity,source:sourceRow,raw,session,dentRepo}=initial;
+    // Exact detached acknowledged source before any target async work, never
+    // infer the parent from seed, target raw, or just a primary seal digest.
+    const expected=snapshot(sourceRow);if(!expected)return failure('codec');
+    if(owner.repo!==dentRepo||owner.massifRepo!==repo||owner.claim!==claim||owner.lease!==lease||owner.writerRef!==writerRef||owner.row!==sourceRow||!sameIdentity(owner.identity,sourceIdentity)||!sameIdentity(identityOf(owner.session),sourceIdentity)||!claimBelongsToLease(claim,lease)||!claim.matches(sourceIdentity.stageId,owner.session,writerRef)||lease.slot()!==null||!lease.current()||sourceIdentity.stage!=='dent'||identity.stage!=='massif'||identity.adventureId!==sourceIdentity.adventureId||identity.stageId!==stageIdFor(sourceIdentity.adventureId,'massif')||!sameIdentity(identityOf(session),identity))return failure('authority');
+    const prior=parseIdentityEnvelope(expected.primary,'dent'),target=parseIdentityEnvelope(raw,'massif');
+    if(prior.kind!=='identified'||target.kind!=='identified'||!sameIdentity(prior.identity,sourceIdentity)||!sameIdentity(target.identity,identity)||expected.id!==sourceIdentity.stageId||expected.origin!=='avent-'+sourceIdentity.adventureId||JSON.parse(prior.payload).prior!==JSON.parse(target.payload).prior)return failure('codec');
+    const done=await claim.run(async live=>{
+     let receipt=initial,revoked=false;const requiresJ6=[expected.primary,expected.backup,raw].some(expeditionNeedsJ6);
+     const source=(deep:boolean)=>{try{
+      const exact=()=>!revoked&&live()&&claim.matches(sourceIdentity.stageId,owner.session,writerRef)&&lease.current()&&lease.slot()===null&&owner.row===sourceRow&&sameIdentity(identityOf(owner.session),sourceIdentity);
+      if(!exact()||!(deep?receipt.current():receipt.codecCurrent())||!exact()){revoked=true;return false;}return true;
+     }catch{revoked=true;return false;}};
+     const admission=(deep:boolean)=>{if(!source(deep))return {};const options=expeditionCodecOptions(provider);if(!source(deep)||(requiresJ6&&options.j6LiveLabCodec!==true)){revoked=true;return {};}return options;};
+     const codec:ExpeditionCodecProvider=()=>admission(false),current=()=>{admission(true);return !revoked;};confirmCurrent=current;
+     // Exact native source lookup + independent both-key physical reread via
+     // the genuine issued Dent repository. This read-only export is evidence,
+     // not authority, and never mutates the selected source or historical DB.
+     const exactSource=async()=>{try{
+      if(!current())return false;const exported=await dentRepo.exportExact(expected);
+      if(!current()||exported===null)return false;
+      const parsed=JSON.parse(exported);return parsed?.format===pairFormat(info.profile,'dent')&&sameIdentifiedPair(parsed.record,expected);
+     }catch{return false;}};
+     if(!await exactSource())return failure('collision');
+     const proof=await proofOfSealed(expected,'primary');if(!current())return failure('authority');
+     const parentIdentity:Identity={adventureId:sourceIdentity.adventureId,stage:'massif',stageId:stageIdFor(sourceIdentity.adventureId,'massif'),parent:{relation:'massif',adventureId:sourceIdentity.adventureId,stageId:sourceIdentity.stageId,evidence:proof}};
+     if(!sameIdentity(parentIdentity,identity))return failure('codec');
+     const id=identity.stageId,origin='avent-'+identity.adventureId;
+     const seal=await computeIdentifiedPairSeal(info.profile,'massif',id,origin,1,null,raw);if(!current())return failure('authority');
+     const candidate:SealedPair=Object.freeze({schema:1,id,origin,revision:1,primary:raw,backup:raw,primarySeal:seal,backupSeal:seal});
+     const qualified=await readIdentifiedMassifPair(candidate,info.profile,codec);
+     if(!current()||qualified.kind!=='stable'||!sameIdentifiedPair(qualified.row,candidate)||!sameIdentity(qualified.identity,identity))return failure('codec');
+     const priorTarget=await reads.observe(identity.adventureId);if(!current())return failure('authority');
+     if(priorTarget.kind!=='absent')return failure(priorTarget.kind==='unknown'?priorTarget.reason:'occupied');
+     if(!await exactSource())return failure('collision');
+     // This genuine one-shot mark precedes even opening/initializing the target.
+     const begun=beginPreparedMassifCommit(ticket,prepared,repo);if(!begun)return failure('authority');attempted=true;receipt=begun;
+     if(receipt!==initial||!current())return failure('authority');
+     const opened=await openGenesis(info,current);if(opened.kind!=='open')return failure(opened.kind==='unknown'?opened.reason:'error');
+     if(!current()){close(opened.db);return failure('authority');}
+     if(!await exactSource()){close(opened.db);return failure('collision');}
+     const wrote=await insertGenesis(opened.db,info,candidate,current);if(wrote.kind!=='inserted')return failure(wrote.reason);
+     if(!current())return failure('authority');
+     const observed=await reads.observe(identity.adventureId);if(!current()||observed.kind!=='observed'||!sameIdentifiedPair(observed.row,candidate))return failure(observed.kind==='unknown'?observed.reason:'collision');
+     const verified=await readIdentifiedMassifPair(observed.row,info.profile,codec);
+     if(!current()||verified.kind!=='stable'||!sameIdentifiedPair(verified.row,candidate)||!sameIdentity(verified.identity,identity))return failure('codec');
+     if(!await exactSource())return failure('collision');
+     const final=await reads.observe(identity.adventureId);if(!current()||final.kind!=='observed'||!sameIdentifiedPair(final.row,candidate))return failure(final.kind==='unknown'?final.reason:'collision');
+     return Object.freeze({kind:'committed' as const,row:final.row});
+    });
+    // Tracked-job completion is itself an await. Never mint an ACK when
+    // actual source/candidate/model/provider departed in its final window.
+    if(done?.kind==='committed'){
+     if(!confirmCurrent())return failure('authority');
+     committedMassifGenesis.set(done,{view:Object.freeze({repo,ticket,prepared,identity,sourceIdentity,sourceRow:expected,row:done.row}),current:confirmCurrent,checking:false});
+    }
+    return done??failure('authority');
+   }catch{return failure('error');}
+  },async exportExact(observed:SealedPair):Promise<string|null>{
    try{const row=snapshot(observed);if(!row)return null;const p=parseIdentityEnvelope(row.primary,'massif');if(p.kind!=='identified')return null;
     const admission=candidateAdmission(provider,row.primary,row.backup);
     const result=await qualify(p.identity.adventureId,row,admission.codec);if(result.kind!=='stable'||!sameIdentifiedPair(result.row,row)||!admission.current())return null;
