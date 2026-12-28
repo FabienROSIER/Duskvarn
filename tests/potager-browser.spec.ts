@@ -104,7 +104,7 @@ test('panne GLB sur potager ancien : pause sûre sans dépense, retry puis vraie
   await expect(page.locator('#resume')).toBeEnabled();expect(await current(page)).toBe(frozen);
   await page.locator('#resume').click();
   await camp(page);
-  await page.getByRole('button',{name:/1 fibre → 5 fibre/}).click();
+  await page.getByRole('button',{name:/1 fibre → 5 fibres/}).click();
   await expect(page.locator('.camp-card')).toContainText('Lin ·');
   await page.locator('#close-book').click();
   const planted=restore(await current(page))!;expect(planted.buildings[0].batch?.job).toBe('lin');
