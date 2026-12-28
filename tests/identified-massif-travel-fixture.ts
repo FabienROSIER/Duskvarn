@@ -1,0 +1,7 @@
+/** True sea-to-berth traversal via actual mounted Massif runtime only. */
+import assert from 'node:assert/strict';
+import {mountedMassifRuntime} from './identified-massif-runtime-fixture.ts';
+import {massifIsland} from '../src/massif-terrain.ts';
+import {nativeMassifDockTarget,poseNativeMassif} from '../src/expedition-massif.ts';
+export const travelFixtureOpts={timeout:12000};
+export async function actualMassifDockGate(options?:Parameters<typeof mountedMassifRuntime>[0]){const f=await mountedMassifRuntime(options);try{const m=f.m,s=m.session,w=s.cloches.world,target=massifIsland(w.seed,s.massif!.profile).dock.berth,before=f.rig.witnessCount(),t=w.t;let steps=0;for(;steps<1400;steps++){if(nativeMassifDockTarget(s)==='massif')break;const p=poseNativeMassif(s),dx=target.x-p.x,dz=target.z-p.z,L=Math.hypot(dx,dz);const delta=Math.atan2(Math.sin(Math.atan2(dx,dz)-p.heading),Math.cos(Math.atan2(dx,dz)-p.heading));assert.ok(m.step(.25,{steer:Math.max(-1,Math.min(1,delta*3)),throttle:Math.abs(delta)<.3&&L>.74?Math.min(.75,L*.48):0}),'actual native mounted sea step');assert.equal(w.died,0);}assert.equal(nativeMassifDockTarget(s),'massif','actual native berth reached');assert.ok(steps>0);assert.equal(f.rig.witnessCount(),before+steps);assert.ok(Math.abs(w.t-t-steps*.25)<1e-6);assert.equal(m.interact().ok,false,'local action cannot silently dock');assert.ok(m.current());console.log('actual mounted sea→Massif berth steps',steps);return {...f,steps};}catch(e){await f.close();throw e;}}
