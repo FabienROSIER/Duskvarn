@@ -11,7 +11,7 @@ import {ARCHIVE_SEALED_MAX_BYTES} from './adventure-storage.ts';
 import {download} from './carnets-accueil.ts';
 import {createTouchMovement,touchMode,toggleTouchMode} from './touch-stick.ts';
 import type {IdentifiedTitleUiGate,TitleUiReservation,TitleUiScope,AlpineTitleAdapter} from './identified-title-ui.ts';
-type ManagedTitlePorts=Readonly<{dialog:HTMLDialogElement;host:HTMLElement;gate:IdentifiedTitleUiGate;changed():void;mounted():void}>;
+type ManagedTitlePorts=Readonly<{dialog:HTMLDialogElement;host:HTMLElement;gate:IdentifiedTitleUiGate;changed():void;mounted():void;refused(scope:TitleUiScope):boolean}>;
 
 export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTitle?:ManagedTitlePorts}){
  if(document.getElementById('alpine-overlay')||document.getElementById('alpine-entry')||document.getElementById('alpine-resume'))throw Error('Interface alpine déjà installée.');
@@ -131,16 +131,18 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
   if(managed){managed.changed();return;}
   if(refreshing||launching)return;refreshing=true;listed=null;render();void app.refreshRows().then(value=>{if(!app.blocksOrdinary()&&ports.title())listed=value;}).catch(()=>{uiNotice='Carnets indisponibles.';}).finally(()=>{refreshing=false;render();});
  }
- function launchTitle(work:()=>Promise<unknown>,scope:TitleUiScope='manager',existing?:TitleUiReservation|null){
+ function launchTitle(work:()=>Promise<unknown>,scope:TitleUiScope='manager',existing?:TitleUiReservation|null,settled?:(current:boolean)=>boolean){
   if(!managed){launch(work);return true;}
   if(launching||refreshing||!ports.title()||scope==='manager'&&!managed.dialog.open)return false;
   const token=existing??managed.gate.reserve('alpine',scope);if(!token||!managed.gate.current(token))return false;
   if(copyReservation===token)copyReservation=null;
-  launch(async()=>{try{if(managed.gate.current(token))await work();}finally{managed.gate.release(token);}},()=>managed.changed());
+  let current=false;
+  launch(async()=>{try{if(managed.gate.current(token))await work();}finally{current=managed.gate.current(token);managed.gate.release(token);}},()=>{if(!settled?.(current))managed.changed();});
   return true;
  }
  function resumeTitleToken(token:AlpineSelection,scope:TitleUiScope){
-  return launchTitle(async()=>{const ok=await app.resume(token);if(ok&&managed)managed.mounted();},scope);
+  let refused=false;
+  return launchTitle(async()=>{const ok=await app.resume(token);if(ok&&managed)managed.mounted();else refused=!ok;},scope,undefined,current=>!!managed&&refused&&current&&ports.title()&&managed.refused(scope));
  }
  function readTitle():Promise<readonly IdentifiedAlpineEntry[]|null>{
   if(readJob)return readJob;if(launching||pendingCopy||!ports.title())return Promise.resolve(null);

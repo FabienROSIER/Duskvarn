@@ -18,14 +18,22 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci && npx playwright install --with-deps chromium
-      - name: Exact combined source unchanged
+      - name: Narrow title refusal candidate
         run: |
           git rev-parse HEAD HEAD^{tree}
-          git diff --exit-code 8c52442973ee70d23481a3909e06fefdd1d5829c -- src index.html public package.json package-lock.json
+          git diff --check 8c52442973ee70d23481a3909e06fefdd1d5829c -- src
+          git diff --name-only 8c52442973ee70d23481a3909e06fefdd1d5829c -- src
           npm run typecheck
           VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
       - name: Actual direct shortcut and stale preservation
         run: npx playwright test --config=playwright.a1ab-direct-stale-combined.config.ts --forbid-only --retries=0
+      - name: Strict exact two cases
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a1ab-direct-stale-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);
+          if(s.length!==2||s.some(x=>x.tests.length!==1||x.tests[0].status!=='expected'||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed')||r.errors?.length||r.stats.expected!==2||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
+          console.log(JSON.stringify({diagnostics:2,stats:r.stats}));
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
