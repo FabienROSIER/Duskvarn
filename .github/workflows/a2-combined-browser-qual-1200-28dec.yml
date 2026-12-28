@@ -1,0 +1,78 @@
+name: A2 exact combined targeted real browser (diagnostic only)
+on:
+  push:
+    branches: [dot/a2-combined-browser-qual-1200-28dec]
+permissions:
+  contents: read
+jobs:
+  targeted:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: ae
+            mode: identified
+            config: playwright.a2ae.config.ts
+            report: a2ae-report.json
+            expected: 4
+          - suite: bc
+            mode: identified
+            config: playwright.a2bc.config.ts
+            report: a2bc-report.json
+            expected: 4
+          - suite: d
+            mode: standard
+            config: playwright.a2d-thermal.config.ts
+            report: a2d-thermal-report.json
+            expected: 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact combined product unchanged
+        run: |
+          git rev-parse HEAD HEAD^{tree} HEAD:src HEAD:tests HEAD:index.html
+          git diff --exit-code 8dad483fcc588beb454f96208b1a9d2ef64b2012 -- src index.html public tests package.json package-lock.json
+          test "$(git rev-parse HEAD:src)" = f207be6dc5317964863afc24857ae205c960184f
+          test "$(git rev-parse HEAD:tests)" = 9c482137230e9c5afce63f9539bd36ba359fe25d
+          npm run typecheck
+      - name: Actual identified candidate build
+        if: matrix.mode == 'identified'
+        run: VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - name: Actual standard default build
+        if: matrix.mode == 'standard'
+        run: npm run build
+      - name: Real targeted browser scenarios
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: npx playwright test --config="$CONFIG" --forbid-only --retries=0
+      - name: Strict exact unique inventory
+        env:
+          REPORT: ${{ matrix.report }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync(process.env.REPORT,'utf8')),n=Number(process.env.EXPECTED),a=[];
+          function walk(s){for(const p of s.specs??[])for(const t of p.tests??[])a.push({t,key:[p.file??s.file,p.title,t.projectName??t.projectId].join('|')});for(const c of s.suites??[])walk(c);}
+          for(const s of r.suites)walk(s);
+          if(a.length!==n||new Set(a.map(x=>x.key)).size!==n||a.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0||r.errors?.length)throw Error(JSON.stringify({stats:r.stats,count:a.length,keys:a.map(x=>x.key)}));
+          console.log(JSON.stringify({diagnostics:n,stats:r.stats,keys:a.map(x=>x.key)}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-combined-${{ matrix.suite }}
+          path: |
+            ${{ matrix.report }}
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
