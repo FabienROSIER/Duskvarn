@@ -88,7 +88,7 @@ import {ouvrageLabels,ouvrageOptions,paintOuvrageComparison,reflectOuvrageAdmiss
 import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,annulerClaie,apercuClaie,fixerClaie,ouvrageFacts,type OuvrageChoice,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishPreview,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -2273,7 +2273,8 @@ function hud(){
     const node=foot?.kind==='gather'?reach(s):undefined;
     const cycleAllowed=!!foot&&!buildActive()&&!surveying&&!blocked()&&calm&&!passReady&&!refugeWaiting&&
       !pontonBlocked()&&!cableTransitBarrier()&&!ouvrage&&!localCargo&&direction===null&&objectivePoint===null&&
-      (!note.textContent?.trim()||note.hidden)&&!fireDetersEnemy&&!(s.enemy&&dist(s.enemy,s.player)<7)&&$('watch').hidden&&
+      (!note.textContent?.trim()||note.hidden)&&!fireDetersEnemy&&!(s.enemy&&dist(s.enemy,s.player)<7)&&
+      ($('watch').hidden||foot.kind==='production'&&!foot.canCollect&&!watching)&&
       (!node||!axeReason({kind:'gather',resource:node.kind}));
     bearing(hint,resourceCycleHud(s,fieldText,cycleAllowed),refugeWaiting||passReady?null:direction);
   }
@@ -2815,9 +2816,10 @@ function drawBook(campFocus?:CampFocus){
     const card=document.createElement('article'),text=document.createElement('div'),title=document.createElement('strong'),
       effect=document.createElement('p'),button=document.createElement('button');
     title.textContent='Poisson du carrelet · 1';
-    effect.textContent='Au foyer, rend jusqu’à '+CARRELET_FISH_HEAL+' points de vie, jusqu’à 22 de souffle et accélère sa récupération pendant 55 s.';
-    const why=carreletFishBlocker(s);
+    const preview=carreletFishPreview(s),why=preview.why;
+    effect.id='carrelet-effect';effect.textContent=preview.text+'.';
     button.type='button';button.id='carrelet-braise';button.textContent=why||'Braiser et manger';button.disabled=!!why;
+    if(!why)button.setAttribute('aria-describedby',effect.id);
     button.onclick=()=>{
       const result=eatCarreletFish(s);
       if(result.ok)scene.gesture(s,'eat');
@@ -2838,7 +2840,14 @@ function drawBook(campFocus?:CampFocus){
       (list.querySelector<HTMLButtonElement>('#carrelet-release')??tabs[category]).focus({preventScroll:true});
     };
     actions.append(button,release);
-    text.append(title,effect);card.append(engraving('fish'),text,actions);list.append(card);
+    // The native refusal is already visible on the disabled action; avoid repeating it.
+    text.append(title);if(!why)text.append(effect);
+    if(!atSea(s)&&(s.player.stamina<100||s.meal<55)){
+      const berry=document.createElement('p');berry.id='carrelet-berry';
+      berry.textContent=s.bag.baies>0?'Baie du sac : même souffle et récupération, sans soin.':'Une baie rend aussi du souffle, sans soin.';
+      text.append(berry);
+    }
+    card.append(engraving('fish'),text,actions);list.append(card);
   }
 
   const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&
