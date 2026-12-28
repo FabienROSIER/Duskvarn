@@ -8,8 +8,53 @@ permissions:
 
 # Recette parallèle complète par défaut ; voie courte uniquement après preuve exacte.
 jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [paid-1, paid-2, paid-3, paid-4, paid-5, paid-6, paid-7, paid-8, paid-9, paid-10, paid-11, paid-12, paid-13, paid-14, native-1, native-2, native-3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: python3 scripts/ci/native_gate.py inventory
+      - run: python3 scripts/ci/native_gate.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ github.run_attempt }}-${{ matrix.group }}-evidence
+          path: |
+            native.log
+            proof.json
+          if-no-files-found: warn
+          retention-days: 2
+
+  native-verify:
+    needs: native
+    if: always() && !cancelled() && needs.native.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-${{ github.run_attempt }}-*-evidence
+          path: proofs
+          merge-multiple: false
+      - run: python3 scripts/ci/native_gate.py aggregate
+
   promotion:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    needs: native-verify
+    if: always() && !cancelled() && needs.native-verify.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -52,7 +97,7 @@ jobs:
           python3 scripts/ci/test_pilot.py
           python3 scripts/ci/test_promote.py
           python3 scripts/ci/test_planner.py
-          npm test
+          # Tests natifs indépendants scellés dans native-verify (même run et tentative).
           npx playwright test --list --forbid-only --reporter=json
       - name: Vérifier la provenance et les preuves complètes du build existant
         id: prove
@@ -108,10 +153,10 @@ jobs:
           fi
 
   build:
-    needs: promotion
-    if: always() && !cancelled() && (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true')
+    needs: [promotion, native-verify]
+    if: always() && !cancelled() && needs.native-verify.result == 'success' && (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true')
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 15
     outputs:
       archive_sha: ${{ steps.pack.outputs.archive_sha }}
     steps:
@@ -126,9 +171,7 @@ jobs:
       - run: python3 scripts/ci/test_pilot.py
       - run: python3 scripts/ci/test_promote.py
       - run: python3 scripts/ci/test_planner.py
-      # La recette complète (2 290 cas) contient des parcours natifs longs.
-      # Garder tous les fichiers, borner la concurrence pour éviter les OOM.
-      - run: node --experimental-strip-types --test --test-concurrency=2 tests/*.test.ts
+      # Tous les tests natifs ont déjà été agrégés strictement dans native-verify.
       - run: npm run build
       - name: Inventaire complet de référence
         env:
@@ -271,10 +314,10 @@ jobs:
 
   prepare-pages:
     if: >-
-      always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      always() && !cancelled() && needs.native-verify.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       ((github.run_attempt == '1' && needs.promotion.result == 'success' && needs.promotion.outputs.reuse == 'true' && needs.build.result == 'skipped' && needs.shard.result == 'skipped' && needs.verify.result == 'skipped') ||
       ((github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true') && needs.build.result == 'success' && needs.shard.result == 'success' && needs.verify.result == 'success'))
-    needs: [promotion, build, shard, verify]
+    needs: [promotion, build, shard, verify, native-verify]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -240,18 +240,20 @@ def evaluate(expr,fields,cancelled):
 class Workflow(unittest.TestCase):
     def test_matrix(self):
         y=WORKFLOW.read_text()
-        c={n:condition(y,n) for n in ('promotion','build','shard','verify','prepare-pages','deploy')}
+        c={n:condition(y,n) for n in ('native-verify','promotion','build','shard','verify','prepare-pages','deploy')}
         statuses=('success','failure','skipped','cancelled')
         for event,ref,attempt in [('push','refs/heads/main','1'),('push','refs/heads/main','2'),('pull_request','refs/pull/42/merge','1'),('push','refs/heads/other','1')]:
-            for cancel,pr,reuse,build,shard,verify in itertools.product((False,True),statuses,('true','false',''),statuses,statuses,statuses):
+            for cancel,native,qualified,pr,reuse,build,shard,verify in itertools.product((False,True),statuses,statuses,statuses,('true','false',''),statuses,statuses,statuses):
                 fields={'github.event_name':event,'github.ref':ref,'github.run_attempt':attempt,
+                    'needs.native.result':native,'needs.native-verify.result':qualified,
                     'needs.promotion.result':pr,'needs.promotion.outputs.reuse':reuse,'needs.build.result':build,'needs.shard.result':shard,'needs.verify.result':verify}
                 eligible=event=='push' and ref=='refs/heads/main' and attempt=='1' and pr=='success' and reuse=='true'
-                self.assertEqual(evaluate(c['promotion'],fields,cancel),event=='push' and ref=='refs/heads/main' and attempt=='1')
-                self.assertEqual(evaluate(c['build'],fields,cancel),not cancel and not eligible)
+                self.assertEqual(evaluate(c['native-verify'],fields,cancel),not cancel and native=='success')
+                self.assertEqual(evaluate(c['promotion'],fields,cancel),not cancel and qualified=='success' and event=='push' and ref=='refs/heads/main' and attempt=='1')
+                self.assertEqual(evaluate(c['build'],fields,cancel),not cancel and qualified=='success' and not eligible)
                 self.assertEqual(evaluate(c['shard'],fields,cancel),not cancel and build=='success')
                 self.assertEqual(evaluate(c['verify'],fields,cancel),not cancel and (build!='skipped' or shard!='skipped'))
-                expect=not cancel and event=='push' and ref=='refs/heads/main' and ((eligible and (build,shard,verify)==('skipped',)*3) or (not eligible and (build,shard,verify)==('success',)*3))
+                expect=not cancel and qualified=='success' and event=='push' and ref=='refs/heads/main' and ((eligible and (build,shard,verify)==('skipped',)*3) or (not eligible and (build,shard,verify)==('success',)*3))
                 self.assertEqual(evaluate(c['prepare-pages'],fields,cancel),expect)
                 for prepared in statuses:
                     fields['needs.prepare-pages.result']=prepared
@@ -261,15 +263,18 @@ class Workflow(unittest.TestCase):
         # shard due to its skipped ancestor. Every dependent job needs an explicit
         # status function and its own strict gate, not GitHub's implicit success().
         y=WORKFLOW.read_text()
-        dependencies={'build':'promotion','shard':'build','verify':'[build, shard]',
-                      'prepare-pages':'[promotion, build, shard, verify]','deploy':'prepare-pages'}
-        self.assertEqual(set(re.findall(r'^  ([a-z-]+):$',y.split('\njobs:\n',1)[1],re.M)),set(dependencies)|{'promotion'})
+        dependencies={'native-verify':'native','promotion':'native-verify','build':'[promotion, native-verify]','shard':'build','verify':'[build, shard]',
+                      'prepare-pages':'[promotion, build, shard, verify, native-verify]','deploy':'prepare-pages'}
+        self.assertEqual(set(re.findall(r'^  ([a-z-]+):$',y.split('\njobs:\n',1)[1],re.M)),set(dependencies)|{'native'})
         for name,needs in dependencies.items():
             with self.subTest(job=name):
                 self.assertIn('    needs: '+needs+'\n',job_body(y,name))
                 self.assertIn('always()',condition(y,name))
                 self.assertIn('!cancelled()',condition(y,name))
-        self.assertNotIn('    needs:',job_body(y,'promotion'))
+        self.assertNotIn('    needs:',job_body(y,'native'))
+        self.assertIn('python3 scripts/ci/native_gate.py aggregate',job_body(y,'native-verify'))
+        self.assertIn('native-${{ github.run_attempt }}-*-evidence',job_body(y,'native-verify'))
+        self.assertIn('python3 scripts/ci/native_gate.py ${{ matrix.group }}',job_body(y,'native'))
         self.assertIn('part: [1, 2, 3, 4, 5]',job_body(y,'shard'))
         self.assertIn('for i in 1 2 3 4 5; do',job_body(y,'verify'))
         self.assertIn('timeout-minutes: 75',job_body(y,'shard'))
@@ -284,7 +289,7 @@ class Workflow(unittest.TestCase):
             ('push','refs/heads/main','1','success','false'),
             ('push','refs/heads/main','1','success','true')]:
             fields={'github.event_name':event,'github.ref':ref,'github.run_attempt':attempt,
-                    'needs.promotion.result':promotion,'needs.promotion.outputs.reuse':reuse}
+                    'needs.promotion.result':promotion,'needs.promotion.outputs.reuse':reuse,'needs.native-verify.result':'success'}
             for name in ('build','shard','verify','prepare-pages','deploy'):
                 runs=evaluate(condition(y,name),fields,False)
                 fields['needs.'+name+'.result']='success' if runs else 'skipped'
