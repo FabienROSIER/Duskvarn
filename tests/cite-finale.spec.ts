@@ -168,6 +168,6 @@ for(const seed of [42,233])test('le toit aperçu reste hors passage, belvédère
   await expect(page.locator('#notice')).toBeHidden();
   await page.screenshot({path:info.outputPath('faite-avant-observer.png')});
   expect((await etat(page)).aiguillesCitySeen).toBeUndefined();
-  await agir.tap();await expect(page.locator('#notice')).toContainText('Des toits sous la mer');
+  await agir.tap();await expect(page.locator('#notice')).toContainText('Des toits sont visibles sous l’eau');
   expect((await etat(page)).aiguillesCitySeen).toBe(true);
 });

@@ -41,5 +41,5 @@ export function applyOrdinaryFieldCommand(s:ExpeditionSession,command:OrdinaryFi
  * visibility rules. It never advances a mission or reveals hidden markers. */
 export function ordinaryJournalSnapshot(s:ExpeditionSession){
  const v=presentationNativeAlpineOrdinary(s);if(!v)return null;const w=s.cloches.world;
- return {objective:objective(w),context:aideOuvrageGoulet(w)?.hint??context(w),local:v.atSea?null:w.region==='shoal'?shoalSheet(w):mapSheet(w,new Set(w.seen)),atlas:atlasCloches(s.cloches),region:w.region,atSea:v.atSea};
+ return {objective:objective(w),context:aideOuvrageGoulet(w)?.hint??context(w),local:v.atSea?null:w.region==='shoal'?shoalSheet(w):mapSheet(w,new Set(w.seen)),atlas:atlasCloches(s.cloches,s.dent?.seen===true),region:w.region,atSea:v.atSea};
 }

@@ -45,7 +45,7 @@ export function setupChart(panel:HTMLElement){
   const nav=el('.chart-tabs'), heading=el('.chart-heading'),note=el('.chart-note');
   const relays=el<HTMLDetailsElement>('#map-relays'), relayRows=el('#map-relay-rows'),piste=el('#map-exploration-hint');
   const tabs:Record<View,HTMLButtonElement>={rivage:el('#map-home'),shoal:el('#map-shoal'),archipelago:el('#map-view')};
-  let active:ClochesSession|undefined;
+  let active:ClochesSession|undefined,northSeen=false;
   const caps=el('#map-cloches-cap'),capButtons:Record<ClochesCap,HTMLButtonElement>={goulet:el('#cap-goulet'),cloches:el('#cap-cloches')};
   for(const cap of ['goulet','cloches'] as const)capButtons[cap].addEventListener('click',()=>{
     if(active&&!panel.hidden&&!caps.hidden&&chooseClochesCap(active,cap))paint(active,'archipelago');
@@ -54,7 +54,7 @@ export function setupChart(panel:HTMLElement){
   for(const key of Object.keys(tabs) as View[])tabs[key].addEventListener('click',()=>{if(active&&!panel.hidden)paint(active,key);});
   function paint(active:ClochesSession,view:View){
     const s=active.world,excursion=!!active.excursion;
-    const atlas=view==='archipelago'?atlasCloches(active):null;
+    const atlas=view==='archipelago'?atlasCloches(active,northSeen):null;
     const goulet=view==='shoal'?shoalSheet(s):null;
     if(!atlas&&!goulet)view='rivage';
     const detail=atlas?null:goulet??mapSheet(s,new Set(s.seen));
@@ -209,6 +209,6 @@ export function setupChart(panel:HTMLElement){
       if(!goulet&&s.visits.ruins){const inscription=document.createElement('p');inscription.textContent=steleInscription(s);legend.append(inscription);}
     }
   }
-  return (session:ClochesSession)=>{const s:State=session.world;active=session;relays.open=false;
+  return (session:ClochesSession,seenNorth=false)=>{const s:State=session.world;active=session;northSeen=seenNorth;relays.open=false;
     paint(session,session.excursion||atSea(s)||surLeChantierCite(s)?'archipelago':s.region==='shoal'?'shoal':'rivage');};
 }
