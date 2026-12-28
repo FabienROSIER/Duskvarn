@@ -1,0 +1,31 @@
+name: A2 exact 568 casier geometry and actual door
+on:
+  push:
+    branches: [dot/a2-door-casier-568-diag-28dec]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          test "$(git rev-parse HEAD^)" = 97d626cec30d6fca537a0438c688d13f8fa75df7
+          test "$(git rev-parse HEAD:src)" = 186d0f04e3317ae5c8480a495323bdadeebc9fcc
+          git diff --exit-code HEAD^ -- src tests index.html public package.json package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - run: npx playwright test --config=playwright.a2-door-casier-568.config.ts --grep 'le casier refusé' --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: door-casier-568-a2-geometry
+          path: test-results
+          if-no-files-found: warn
