@@ -1,0 +1,37 @@
+name: A1 title and true destination RED only (diagnostic)
+on:
+  push:
+    branches: [dot/a1-title-owner-inventory-28dec]
+permissions:
+  contents: read
+jobs:
+  red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact candidate unchanged and compiled main
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          git diff --exit-code 87372ff285344d46d47059f8c050298f561aaa41 -- src index.html public package.json package-lock.json
+          sha256sum src/main.ts src/identified-alpine-controller.ts src/identified-alpine-app.ts src/identified-carnets-accueil.ts
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - name: Intended RED before A1 (do not promote product)
+        run: npx playwright test --config=playwright.a1-title-owner-red.config.ts --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a1-title-owner-red
+          path: |
+            a1-title-owner-red-report.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
