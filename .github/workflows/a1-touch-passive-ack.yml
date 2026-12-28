@@ -1,0 +1,45 @@
+name: A1 actual touch passive ACK causal receipt
+on:
+  push:
+    branches: [diagnostics/a1-touch-passive-ack-28dec]
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          test "$(git rev-parse HEAD^)" = d174cc0e6df8193f4e9c45d4077fa7fd07d58cd1
+          test "$(git rev-parse HEAD:src)" = 6ca3977c08810f72d8f170572287ea892854dd0d
+          test "$(git rev-parse HEAD:tests)" = 14450b5e20dac1330e26cbc27decb976271483ff
+          npm ci
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config=playwright.a1d-touch.config.ts --forbid-only --retries=0
+      - name: Strict exact four cases
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a1d-touch-report.json','utf8')),specs=[];
+          function walk(s){specs.push(...(s.specs??[]));for(const x of s.suites??[])walk(x);}for(const s of r.suites)walk(s);
+          const tests=specs.flatMap(s=>s.tests.map(t=>({key:JSON.stringify([s.file,s.title,t.projectName,t.projectId]),t})));
+          if(tests.length!==4||new Set(tests.map(x=>x.key)).size!==4||tests.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.errors?.length||r.stats.expected!==4||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
+          console.log(JSON.stringify({diagnostics:4,stats:r.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a1-touch-passive-ack
+          path: |
+            a1d-touch-report.json
+            test-results/
+          retention-days: 7
