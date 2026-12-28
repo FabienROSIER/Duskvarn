@@ -1679,6 +1679,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   }
   retryModels();
   const focus=v3(0,0,0), face=v3(0,0,0), cast=new T.Raycaster(), cursor=new T.Vector2();
+  const assistVisibilityRay=new T.Raycaster(),assistVisibilityNdc=new T.Vector2();
   const sailRay=new T.Raycaster(undefined,undefined,0,6);
   const sailSight=v3(0,0,0),sailRayStart=v3(0,0,0),sailHits:T.Intersection[]=[];
   let sailVeil:{source:T.Material;material:T.Material}|undefined;
@@ -2155,6 +2156,36 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(g.kind==='fenetre')return d.fenetrePreview==='blender'&&fenetreGhost?[fenetreGhost]:[];
     if(g.kind==='auvent')return d.auventPreview==='blender'&&canopyGhost?[canopyGhost.frame,canopyGhost.cloth]:[];
     return [];
+  }
+  // Preserve the historical center hit. A tall wall can still have genuine
+  // exposed triangles above the toolbar even when its ground point is hidden.
+  // Only test the selected authenticated mesh; the A6 witness still requires
+  // the exact owner, ticket, matrices and actual onAfterRender for every part.
+  function constructionAssistCanvasHit(g:NonNullable<typeof ghost>,parts:readonly T.Mesh[]){
+    const center=screenOfPoint(v3(g.p.x,preview.position.y+.06,g.p.z));
+    if(!center)return false;
+    if(document.elementFromPoint(center.x,center.y)===canvas)return true;
+    if(g.kind!=='mur'||parts.length!==1||parts[0]!==wallGhost)return false;
+    const mesh=parts[0],geometry=mesh.geometry;
+    if(!geometry.boundingBox)geometry.computeBoundingBox();
+    const box=geometry.boundingBox;if(!box||box.isEmpty())return false;
+    mesh.updateWorldMatrix(true,false);
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+      const p=screenOfPoint(v3(x,y,z).applyMatrix4(mesh.matrixWorld));if(!p)return false;
+      left=Math.min(left,p.x);right=Math.max(right,p.x);top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
+    }
+    const rect=canvas.getBoundingClientRect();if(!(right>left&&bottom>top&&rect.width>0&&rect.height>0))return false;
+    // At most nine rays, upper portions first. The projected box proposes
+    // sample locations only; a ray must intersect the actual selected mesh.
+    for(const fy of [.25,.5,.75])for(const fx of [.25,.5,.75]){
+      const x=left+(right-left)*fx,y=top+(bottom-top)*fy;
+      if(x<rect.left||x>=rect.right||y<rect.top||y>=rect.bottom||document.elementFromPoint(x,y)!==canvas)continue;
+      assistVisibilityNdc.set((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2);
+      assistVisibilityRay.setFromCamera(assistVisibilityNdc,lens);
+      if(assistVisibilityRay.intersectObject(mesh,false).length)return true;
+    }
+    return false;
   }
   function syncGhost(s:State){
     constructionClueDisplay.reflect(clueOwner===s?constructionClues:[],(x,z)=>constructionGround(s,x,z));
@@ -2799,7 +2830,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const localParts=localOuvrageParts(s),localWitness=localParts?.witness,localAfter=localWitness?.onAfterRender;
     let localDrawn=false;
     if(localWitness&&localAfter)localWitness.onAfterRender=function(...args){localAfter.apply(this,args);if(args[0]===renderer&&args[1]===stage&&args[2]===lens&&args[3]===localWitness.geometry&&args[4]===localWitness.material&&visibleOuvragePart(localWitness))localDrawn=true;};
-    let j6Drawn=false;try{try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);endConstructionClues(j6Drawn);const drawnClues=constructionClueDisplay.drawnClues();if(drawnClues.length)canvas.dataset.constructionClues=JSON.stringify(drawnClues);else delete canvas.dataset.constructionClues;const j6Clues=j6Runtime?.drawnClues();if(j6Clues?.length)canvas.dataset.j6ConstructionClues=JSON.stringify(j6Clues);else delete canvas.dataset.j6ConstructionClues;if(endAssist&&ag&&assist){const center=screenOfPoint(v3(ag.p.x,preview.position.y+.06,ag.p.z)),visible=!!center&&document.elementFromPoint(center.x,center.y)===canvas;if(endAssist(j6Drawn&&ghost===ag,visible))canvas.dataset.constructionAssistPreview=JSON.stringify({kind:ag.kind,pose:{...ag.p,a:ag.a},choice:assist.choice,parts:assistParts.length});else clearAssistFrame();}}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;if(localWitness&&localAfter)localWitness.onAfterRender=localAfter;}
+    let j6Drawn=false;try{try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);endConstructionClues(j6Drawn);const drawnClues=constructionClueDisplay.drawnClues();if(drawnClues.length)canvas.dataset.constructionClues=JSON.stringify(drawnClues);else delete canvas.dataset.constructionClues;const j6Clues=j6Runtime?.drawnClues();if(j6Clues?.length)canvas.dataset.j6ConstructionClues=JSON.stringify(j6Clues);else delete canvas.dataset.j6ConstructionClues;if(endAssist&&ag&&assist){const visible=constructionAssistCanvasHit(ag,assistParts);if(endAssist(j6Drawn&&ghost===ag,visible))canvas.dataset.constructionAssistPreview=JSON.stringify({kind:ag.kind,pose:{...ag.p,a:ag.a},choice:assist.choice,parts:assistParts.length});else clearAssistFrame();}}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;if(localWitness&&localAfter)localWitness.onAfterRender=localAfter;}
     if(j6Drawn&&localDrawn&&localParts){const parts=localOuvrageParts(s);if(parts&&parts.witness===localWitness&&parts.kind===localParts.kind&&parts.parts.every((part,i)=>part===localParts.parts[i]))localOuvrageFrame={world:s,...parts};}
     if(mooredDrawn&&j6Drawn)canvas.dataset.canotAmarrage=JSON.stringify({x:skiff.group.position.x,z:skiff.group.position.z,a:skiff.group.rotation.y});else delete canvas.dataset.canotAmarrage;
     if(renderedManual&&mesh&&key&&mg===ghost){const center=screenOfPoint(v3(mg.p.x,preview.position.y+.06,mg.p.z));if(center&&document.elementFromPoint(center.x,center.y)===canvas){manualDeckFrame={owner:s,key,mesh,geometry:mesh.geometry};canvas.dataset.manualDeckPreview='blender';}}
