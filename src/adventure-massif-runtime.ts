@@ -219,7 +219,11 @@ export function createIdentifiedMassifOrdinaryBorrow(owner:unknown,renderer:unkn
    const facts=captureFrozenNativeFacts(session);if(!facts||!facts()||!held()||cancelled)return await decline('source-facts');
    // Genuine old claim and canonical scene become terminal before a new claim.
    reason='source-retirement';phase='retiring';const retired=await retireCandidate(a,'retain');
-   const retained=()=>phase==='retiring'&&!pageDead&&!cancelled&&lease.current()&&lease.slot()===null&&pageCurrent()&&isIdentifiedOrdinaryCheckpointForHost(port,host)&&session.cloches===core&&core.world===world&&sameIdentity(identityOf(session),identity)&&facts()&&!!presentationNativeAlpineBorrowable(session);
+   let targetRevoked=false;
+   const retainedBase=()=>!targetRevoked&&phase==='retiring'&&!pageDead&&!cancelled&&lease.current()&&lease.slot()===null&&pageCurrent()&&isIdentifiedOrdinaryCheckpointForHost(port,host)&&session.cloches===core&&core.world===world&&sameIdentity(identityOf(session),identity)&&facts()&&!!presentationNativeAlpineBorrowable(session);
+   // The genuine mounted owner may have a stricter live codec than its
+   // repository. Its authority must survive every post-retirement boundary.
+   const retained=()=>{try{if(retainedBase()){const e=provider(),ready=world.j6?.version!==2||e.j6LiveLabCodec===true;if(ready&&retainedBase())return true;}}catch{}targetRevoked=true;return false;};
    if(!retired||!retained()||claim.current()||a.stage?.group())return recover(reason);
    const writerRef=Object.freeze({});newClaim=lease.claim(identity.stageId,session,writerRef)??undefined;if(!newClaim||!retained())return recover('target-claim');const targetClaim=newClaim;
    const exactBinding:IdentifiedOrdinaryRenderBinding=Object.freeze({session,identity,lease,claim:targetClaim,writerRef});binding=exactBinding;
