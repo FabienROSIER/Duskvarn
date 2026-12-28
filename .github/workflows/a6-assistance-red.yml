@@ -1,0 +1,28 @@
+name: A6 targeted actual RED
+on:
+  push:
+    branches: [dot/a6-ui-red-28dec]
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          test "$(git rev-parse HEAD:src)" = ef1d6f955d8bd027581cd1be34ec5f696af58bff
+          npm run build
+          npx playwright test tests/a6-construction-assistance.spec.ts --grep 'A6 assistance 1280' --workers=1 --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a6-ui-red
+          path: test-results
