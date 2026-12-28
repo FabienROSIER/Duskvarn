@@ -1,7 +1,7 @@
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test,type BrowserContext,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
-import {dist,newWorld,restore,serialize,useCarrelet,worldCarreletStatus,worldPatelleSite,type State} from '../src/world.ts';
+import {carriedCounterweightPresentation,dist,footInteraction,newWorld,restore,serialize,useCarrelet,worldCarreletStatus,worldPatelleSite,type State} from '../src/world.ts';
 const key='duskvarn-v1-1';
 const portrait={viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'} as const;
 
@@ -106,10 +106,19 @@ test('après le vrai montage suivi de la pêche : pas de nouvelle consigne de ca
     const {block,lever}=worldCarreletStatus(s)!.site;
     Object.assign(s.player,block);expect(useCarrelet(s,'lift').ok).toBe(true);
     Object.assign(s.player,lever);
+    // New title is the persistent held-state, not a destination order; retain
+    // the real destination through the native guide and the available action.
+    const native=carriedCounterweightPresentation(s);
+    expect(native?.guide?.target).toEqual(lever);
+    expect(native?.guide?.objective).toBe('Contrepoids · monte-le au carrelet');
+    expect(dist(s.player,native!.guide!.target)).toBeLessThanOrEqual(native!.guide!.reach);
+    const foot=footInteraction(s);expect(foot).toMatchObject({kind:'carrelet',action:'install',hint:'Installer le contrepoids au carrelet'});
     const {p,tap,tick,capture,raw,bytes,errors}=await boot(c,s,info);
     const objective=p.locator('#objective'),hint=p.locator('#hint'),gather=p.locator('#gather');
     await expect(gather).toHaveAccessibleName('Installer le contrepoids au carrelet');
-    await expect(objective).toHaveText('Contrepoids · monte-le au carrelet');
+    await expect(objective).toHaveText('Tu portes le bloc · à bras');
+    await expect(hint).toHaveText(foot.hint);
+    await expect(hint.locator('svg')).toHaveCount(0);
     await tap('#gather');await tick(175);
     await expect(gather).toHaveAccessibleName('Abaisser le filet du carrelet');
     await capture('05-monte-reserve-inconnue');
