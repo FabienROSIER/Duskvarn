@@ -411,7 +411,7 @@ export function inspectCommittedMassifGenesis(result:unknown,ticket:unknown,prep
 export function consumeCommittedMassifGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedMassifGenesisInspection|null{return accessCommittedMassifGenesis(result,ticket,prepared,repo,true);}
 /** Actual mounted-save receipt; a public row or lookup cannot mint it. */
 type CommittedMassifRevisionBase=Readonly<{repo:IdentifiedMassifRepository;ticket:unknown;identity:Identity;previous:SealedPair;row:SealedPair;unchanged:boolean;sourceSession:ExpeditionSession;session:ExpeditionSession;dentSourceRow:SealedPair}>;
-export type CommittedMassifRevisionInspection=(CommittedMassifRevisionBase&Readonly<{kind:'save';owner:MountedIdentifiedMassifOwner|BorrowedIdentifiedMassifOwner}>)|(CommittedMassifRevisionBase&Readonly<{kind:'command';owner:MountedIdentifiedMassifOwner;command:NativeMassifTravel;unchanged:false}>)|(CommittedMassifRevisionBase&Readonly<{kind:'local';owner:MountedIdentifiedMassifOwner;command:MountedMassifRepairRevisionInspection['command']|MountedMassifCampRevisionInspection['command']|MountedMassifCapeRevisionInspection['command'];unchanged:false}>);
+export type CommittedMassifRevisionInspection=(CommittedMassifRevisionBase&Readonly<{kind:'save';owner:MountedIdentifiedMassifOwner|BorrowedIdentifiedMassifOwner}>)|(CommittedMassifRevisionBase&Readonly<{kind:'command';owner:MountedIdentifiedMassifOwner;command:NativeMassifTravel;unchanged:false}>)|(CommittedMassifRevisionBase&Readonly<{kind:'local';owner:MountedIdentifiedMassifOwner;command:MountedMassifRepairRevisionInspection['command']|MountedMassifCampRevisionInspection['command']|MountedMassifCapeRevisionInspection['command'];unchanged:false}>)|(CommittedMassifRevisionBase&Readonly<{kind:'borrow-return';owner:BorrowedIdentifiedMassifOwner;command:'enter-dent';unchanged:false}>);
 const committedMassifRevisions=new WeakMap<object,{view:CommittedMassifRevisionInspection;current:()=>boolean;checking:boolean}>();
 function accessCommittedMassifRevision(result:unknown,ticket:unknown,repo:unknown,consume:boolean):CommittedMassifRevisionInspection|null{
  if(typeof result!=='object'||result===null)return null;const state=committedMassifRevisions.get(result);if(!state||state.checking||state.view.ticket!==ticket||state.view.repo!==repo)return null;
@@ -746,7 +746,7 @@ export function makeIdentifiedMassifRepository(driver:IdentifiedPairDriver,provi
    const failure=(reason:Extract<MassifRevisionResult,{kind:'refused'|'recovery'}>['reason']):MassifRevisionResult=>Object.freeze({kind:attempted?'recovery':'refused',reason});
    try{
     const initial=inspectMountedMassifRevision(ticket);
-    if(!initial||(initial.kind!=='save'&&initial.kind!=='command'&&(initial.kind!=='local'||initial.command.kind!=='repair-chantier'&&initial.command.kind!=='place-toit'&&initial.command.kind!=='place-feu'&&initial.command.kind!=='craft-cape'))||initial.repo!==repo||!identifiedReposShareCatalogue(initial.dentRepo,repo)||!initial.current())return failure('authority');
+    if(!initial||(initial.kind!=='save'&&initial.kind!=='command'&&initial.kind!=='borrow-return'&&(initial.kind!=='local'||initial.command.kind!=='repair-chantier'&&initial.command.kind!=='place-toit'&&initial.command.kind!=='place-feu'&&initial.command.kind!=='craft-cape'))||initial.kind==='borrow-return'&&initial.command!=='enter-dent'||initial.repo!==repo||!identifiedReposShareCatalogue(initial.dentRepo,repo)||!initial.current())return failure('authority');
     const {owner,claim,lease,writerRef,identity,row,raw,sourceRaw,session,sourceSession,dentRepo,dentSourceRow}=initial;
     // Freeze both actual historical rows before any asynchronous operation.
     const expected=snapshot(row),historical=snapshot(dentSourceRow);
@@ -776,7 +776,7 @@ export function makeIdentifiedMassifRepository(driver:IdentifiedPairDriver,provi
      const parentIdentity:Identity={adventureId:prior.identity.adventureId,stage:'massif',stageId:stageIdFor(prior.identity.adventureId,'massif'),parent:{relation:'massif',adventureId:prior.identity.adventureId,stageId:prior.identity.stageId,evidence:proof}};
      if(!sameIdentity(parentIdentity,identity))return failure('codec');
      const candidate=initial.kind==='save'?await prepareIdentifiedMassifRevision(expected,raw,info.profile,codec):
-      initial.kind==='command'?await prepareIdentifiedMassifTravelRevision(expected,sourceRaw,raw,initial.command,info.profile,codec):
+      initial.kind==='command'||initial.kind==='borrow-return'?await prepareIdentifiedMassifTravelRevision(expected,sourceRaw,raw,initial.command,info.profile,codec):
       await prepareIdentifiedMassifLocalRevision(expected,sourceRaw,raw,initial.command,info.profile,codec);
      if(!candidate||(initial.kind!=='save'&&candidate.unchanged)||!current())return failure('codec');
      const observed=await reads.observe(identity.adventureId);
@@ -800,6 +800,7 @@ export function makeIdentifiedMassifRepository(driver:IdentifiedPairDriver,provi
      if(!confirmCurrent())return failure('authority');
      const base={repo,ticket,identity,previous:expected,row:done.row,unchanged:done.unchanged,owner,sourceSession,session,dentSourceRow:historical};
      const view:CommittedMassifRevisionInspection|null=initial.kind==='save'?Object.freeze({kind:'save',...base,owner:initial.owner}):done.unchanged?null:
+      initial.kind==='borrow-return'?Object.freeze({kind:'borrow-return',...base,owner:initial.owner,command:initial.command,unchanged:false}):
       initial.kind==='command'?Object.freeze({kind:'command',...base,owner:initial.owner,command:initial.command,unchanged:false}):
       Object.freeze({kind:'local',...base,owner:initial.owner,command:initial.command,unchanged:false});
      if(!view)return failure('codec');
