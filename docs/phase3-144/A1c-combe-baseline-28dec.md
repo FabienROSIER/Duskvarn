@@ -1,0 +1,29 @@
+# A1c — Baseline Combe, carte alpine (28 décembre)
+
+**Lecture seule.** Base exacte [87372ff](https://github.com/FabienROSIER/Duskvarn/commit/87372ff285344d46d47059f8c050298f561aaa41), plan A1 [d4f5d498](https://github.com/FabienROSIER/Duskvarn/commit/d4f5d498aec5d82a5b3be1a36baf0c20dfd1d828) et T1c/H1 du master approuvé e2616a4. Aucun code fonctionnel, asset, format de stockage ni branche produit changé. Build Vite réel identifié (VITE_DUSKVARN_IDENTIFIED_LAB=1, mode duskvarn-union-candidate) effectué avec succès.
+
+## Baseline causale native (réellement exécutée)
+Les fixtures existantes actualMassifDockGate et actualRepairRamp (historique Dent natif, cascade durable Massif, rig CPU canonique + GLB réels, 25 pas maritimes et vrai accostage par ticket/CAS, vraie marche/échauffement et récolte de 3 bois de la Combe jusqu'à la rampe) fournissent l'état, pas des coordonnées ou stocks injectés. L'entrée historique est une fixture, non une partie entière depuis le rivage. Appel pur alpineJournal, octets saveIdentifiedExpedition égaux avant/après; fermeture réelle réussie des deux propriétaires. Pas de nouveau débit ni découverte par carte.
+
+| Mesure graine 42 | Avant débarquement | Après Combe, rampe réelle |
+|---|---|---|
+| Découverte native | seen=false | seen=true |
+| Position joueur x,z | 170.2045,-145.6025 | 133.998,-266.1781 |
+| Cap natif converti mapAzimuth | 357.84° (N) | 180° (S) |
+| Canot réel x,z | même position joueur | 170,-145 (berth) |
+| Carte | joueur « Ton canot », 0 contour, 1 seul repère | 1 contour, 7 repères : joueur, quai, 3 abris, Combe, chantier |
+| viewBox | 77×40 | 277×298 |
+| Écart quai/canot | - | 15 m exact, quai terrestre visible (252,-72) vs berth réel absent (252,-57) |
+
+**Défaut causal :** joueur de rampe projeté (215.998,-178.178), chantier (215.998,-177.723), seulement **0,455 unité carte** d'écart vertical. Les deux points de rayons 2,6 et 1,6 s'écrasent; leurs labels déportés par le même (+3,-2) partagent quasiment tout leur emplacement. Abri 3 (247,-78) et Mouillage (252,-72) séparés seulement de 7,81 unités; labels longs, identiques « Abri du Massif ». Absence de chevron de cap, de symbole de canot moored, de légende sélectionnable et de focus stable. CSS text 7px en unités SVG; à hauteur max 230 et viewBox 298, taille glyphique théorique ≤5,4 px (avant mesure navigateur); carte illisible même en paysage. Ce ne sont pas des artefacts de coordonnées fabriquées. Avant découverte, garde existante correcte : aucun contour ni quai prématuré, joueur/canot déjà fusionnés. Conserver cette propriété.
+
+## Mise en œuvre future exclusivement selon A1c
+- alpine-journal.ts projection pure issue de presentationNativeMassif/Dent (player.a, boat, site.dock.land, site.shelters, guards seen, massifCamp.nodes, massifChantier/ramp.inner). atlasPoint canonique x=82+x y=88+z, mapAzimuth/mapRange du carnet (échelle 1). Ancres physiques séparées des badges déportés; bateau réel distinct du quai quand amarré et révélé, embarqué superposé sans doublon. Garder repères déjà autorisés; ne rien découvrir par consultation.
+- alpine-app.ts drawAlpineJournal : séparer renderer carte **alpine** du renderer ordinaire/atlas partagé. Réutiliser syntaxe carte-ui.ts: badges numériques, offsets et traits leader, symbole du cap, nord, échelle et légende externe; rendre sélection de repère explicite sans couleur seule, nom distinct abri (numéro), distance/cap. Pas de nouvelle route, moteur ou modèle. Le cas densément superposé exige espacement effectif des badges mesuré, pas seulement offsets fixes; ancre vraie immuable.
+- identified-alpine-app.ts:104 redessine tout le SVG chaque RAF alors que journalOpen bloque step: limiter rebuild aux données/viewport modifiées, préserver choix et focus. Déjà gate input:157/162 journal accepte gestes contenus et fermeture/Escape; intégrer interaction de légende strictement dans journal (pointer, clavier focus, tap), pas de fuite au dispatcher native ou mouvement, pas d'activation terrain. Ne pas toucher propriétaire, stockage, RAF ou logique de reprise. Les mêmes contrôles historiques doivent rester en état de fonctionnement.
+- CSS alpine-chart max-height 230 + .alpine-craft scroll, portrait/paysage petite taille/grands caractères : badges lisibles, listes compactes, défilement local accessible, cible 44px pour sélection et fermeture. Pas de changement chart ordinaire. 
+
+## Diagnostic navigateur séparé
+tests/a1c-baseline.spec.ts : deux vrais états précédents clos et reseedés en DB isolées, vraie reprise identifiée par titre/MAIN compilé et vraie frame Massif; ouverture Carnet, mesures bbox texte/points, chevauchement et taille/clipping, portrait 320×568/480 + paysage 844×390, screenshots et JSON, mesure de remplacement du DOM, vérification physique des deux paires exactes sans écriture à consultation. Aucun test ne transforme le défaut existant en assertion verte de réception A1c. Chromium local non exécutable (wrapper /usr/bin/chromium, vrai binaire absent); workflow dédié public isolé lance Chromium sur runner cloud. Ne pas déclarer les captures acquises avant le résultat réel.
+
+T1c futur doit prouver sélection tactile/clavier et focus stable, 3 abris et cap, vrai canot, protection du non-découvert, aucune mutation de découverte/stock/pose/révision, retour au canot par entrée normale; adapter test sur base A0 stabilisée. Ajouter rotation, zoom navigateur/grands caractères, et non-régression carte Goulet/passes/câble. H1 humain non démontré : « Où es-tu, quel abri, comment retournes-tu au canot ? ». État courant = inventaire et preuves RED de lisibilité native; pas de correction.
