@@ -18,8 +18,8 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  const recoveryExport=alpineButton('Exporter le dernier carnet','recovery-export');commands.append(recoveryExport);
  let expanded=false,touched=false,listed:readonly IdentifiedAlpineEntry[]|null=null,titleWas=false,lastOrdinary=0,journalOpen=false,confirmAbandon=false,uiNotice='',launching=false,refreshing=false,rendered:readonly IdentifiedAlpineEntry[]|undefined;
  const keys=new Set<string>(),pointers=new Map<number,string>();
- const rowActions=new WeakMap<HTMLButtonElement,{kind:'resume'|'export'|'preserve'|'archive'|'copy';token:AlpineSelection;selected?:'primary'|'backup'}>();
- let pendingCopy:{token:AlpineSelection;selected:'primary'|'backup'}|null=null;
+ const rowActions=new WeakMap<HTMLButtonElement,{kind:'resume'|'export'|'preserve'|'archive'|'copy';token:AlpineSelection;selected?:'primary'|'backup';sourceLabel?:string}>();
+ let pendingCopy:{token:AlpineSelection;selected:'primary'|'backup';sourceLabel:string}|null=null;
  const confirmCopy=alpineButton('Confirmer la copie indépendante','confirm-dent-copy'),cancelCopy=alpineButton('Annuler la copie','cancel-dent-copy');resume.insertBefore(confirmCopy,filePanel);resume.insertBefore(cancelCopy,filePanel);
  function clearControls(){keys.clear();pointers.clear();}
  function rowList(entries:readonly IdentifiedAlpineEntry[]){
@@ -30,7 +30,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
     const b=alpineButton(item.resume?'Reprendre':'Reprise indisponible','identified-resume');b.disabled=!item.resume;if(item.resume)rowActions.set(b,{kind:'resume',token:item.resume});line.append(b);
     if(item.export){const x=alpineButton('Exporter','identified-export');rowActions.set(x,{kind:'export',token:item.export});line.append(x);}
     if(item.archive){const x=alpineButton('Télécharger le fichier original','identified-archive');rowActions.set(x,{kind:'archive',token:item.archive});line.append(x);}
-    for(const c of item.copies??[]){const x=alpineButton(c.selected==='primary'?'Copier la version principale':'Copier la copie de secours','identified-copy');rowActions.set(x,{kind:'copy',token:c.token,selected:c.selected});line.append(x);}
+    for(const c of item.copies??[]){const x=alpineButton(c.selected==='primary'?'Copier la version principale':'Copier la copie de secours','identified-copy');rowActions.set(x,{kind:'copy',token:c.token,selected:c.selected,sourceLabel:item.label});line.append(x);}
     if(item.preserve){const x=alpineButton('Exporter l’observation à préserver','identified-preserve');rowActions.set(x,{kind:'preserve',token:item.preserve});line.append(x);}
    }
    children.push(line);
@@ -101,7 +101,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  resume.addEventListener('click',e=>{
   const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;if(!b||b.disabled||launching||refreshing||app.snapshot().phase!=='idle')return;
   const selected=rowActions.get(b);
-  if(selected?.kind==='copy'&&selected.selected){pendingCopy={token:selected.token,selected:selected.selected};uiNotice='Créer une aventure indépendante depuis '+(selected.selected==='primary'?'la version principale':'la copie de secours')+' ? L’original et ses suites resteront intacts. Reprise distincte depuis le titre.';render();return;}
+  if(selected?.kind==='copy'&&selected.selected&&selected.sourceLabel){pendingCopy={token:selected.token,selected:selected.selected,sourceLabel:selected.sourceLabel};uiNotice='Créer une aventure indépendante depuis '+(selected.selected==='primary'?'la version principale':'la copie de secours')+' de « '+selected.sourceLabel+' » ? L’original et ses suites resteront intacts. Reprise distincte depuis le titre.';render();return;}
   if(b===cancelCopy){pendingCopy=null;uiNotice='Copie annulée.';render();return;}
   if(b===confirmCopy){const c=pendingCopy;if(!c)return;launch(async()=>{const r=await app.copyDent(c.token,true);uiNotice=r?.kind==='committed'?'Copie indépendante enregistrée. Choisis Reprendre pour la jouer.':r?.kind==='recovery'?'Écriture non confirmée. Vérifie les carnets avant toute nouvelle copie ; aucun essai automatique.':'Copie refusée · carnet original conservé. Actualise les carnets.';});return;}
   if(selected?.kind==='resume'){launch(()=>app.resume(selected.token));return;}

@@ -194,10 +194,11 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
    for(const [stage,old] of [['dent',oldDent],['massif',oldMassif]] as const){
     const place=stage==='dent'?'Dent Blanche':'Massif enneigé';
     if(old.kind==='unknown'){result.push(Object.freeze({kind:'catalogue',namespace:'legacy',label:'Historique '+place+' indisponible · aucun octet modifié.',status:'unavailable'}));continue;}
-    for(const observed of old.kind==='present'?old.rows:[]){
+    for(const [position,observed] of (old.kind==='present'?old.rows:[]).entries()){
      if(!current())return entries;
      const p=preservation(observed.record,stage,g,'legacy'),copies=stage==='dent'&&observed.kind==='shape'?await copyChoices({kind:'legacy',row:observed.record as SealedPair},g):undefined;if(!current())return entries;
-     result.push(Object.freeze({kind:stage,namespace:'legacy',label:place+' · Aventure historique séparée · À préserver'+(p&&!p.complete?' · Métadonnées incomplètes':''),status:'preserve',...(p?{preserve:p.token}:{}),...(copies?{copies}:{})}));
+     const label=observed.kind==='shape'?(observed.record as SealedPair).id+' · rév. '+(observed.record as SealedPair).revision:'Observation '+(position+1);
+     result.push(Object.freeze({kind:stage,namespace:'legacy',label:place+' · Aventure historique séparée · '+label+' · À préserver'+(p&&!p.complete?' · Métadonnées incomplètes':''),status:'preserve',...(p?{preserve:p.token}:{}),...(copies?{copies}:{})}));
     }
    }
    if(archives.kind==='unknown')result.push(Object.freeze({kind:'catalogue',namespace:'legacy',label:'Archives de fichiers indisponibles · aucun octet modifié.',status:'unavailable'}));
