@@ -1,3 +1,4 @@
+import {materialQuantity,type MaterialName} from './resource-gather.ts';
 import {atSea,dist,type State,type LocalSupplyPlan,type LocalSupplyPreview} from './world.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import type {ClochesSession} from './cloches-session.ts';
@@ -10,7 +11,7 @@ export function localSupplySources(s:State){
 }
 const crateLabel=(id:string)=>'Casier n°'+id.slice(5);
 const benchLabel=(id:string)=>'Établi n°'+id.slice(5);
-const quantities=(q:Readonly<Record<string,number|undefined>>)=>Object.entries(q).map(([k,n])=>n+' '+k).join(' · ');
+const quantities=(q:Readonly<Record<string,number|undefined>>)=>(Object.entries(q) as [MaterialName,number|undefined][]).filter(([,n])=>n!==undefined).map(([k,n])=>materialQuantity(k,n!)).join(' · ');
 export function localSupplyText(p:LocalSupplyPlan){return quantities(p.fromBag)+' du sac + '+quantities(p.fromCrate)+' du '+crateLabel(p.crateId)+' → '+quantities(p.output)+' · '+benchLabel(p.benchId);}
 /** Footer ownership: restore the previous historical note only while our
  * exact value still owns it, never erase a subsequently written ordinary note. */

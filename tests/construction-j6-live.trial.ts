@@ -61,7 +61,7 @@ for(const kind of ['B','H'] as const)test.describe('J6 actual '+kind+' mobile pu
  const {s,ref}=fixture(kind==='B'?['D','L']:['D','L','B']);stand(s,kind==='B'?worldPoint(P42,-3,-1.82):worldPoint(P42,1.6,0));
  const expected=W.restore(W.serialize(s),codec)!,q=W.previewJ6LiveLab(expected,{action:'add',refId:ref,kind});if(!q.ok)throw Error(q.why);expect(W.commitJ6LiveLab(expected,q.ticket).ok).toBe(true);
  await boot(page,s,true);await openJ6(page,true);await page.locator('#j6-reference').selectOption(ref);await page.locator('#j6-kind-'+kind.toLowerCase()).tap();await page.locator('#j6-prepare').tap();
- const confirm=page.locator('#j6-confirm'),status=page.locator('#j6-lab-panel [role=status]');const text=(c:typeof q.ticket.cost)=>c.bois+' bois · '+c.pierre+' pierre · '+c.planche+' planches · '+c.corde+' corde(s)';
+ const confirm=page.locator('#j6-confirm'),status=page.locator('#j6-lab-panel [role=status]');const text=(c:typeof q.ticket.cost)=>c.bois+' bois · '+c.pierre+(c.pierre>1?' pierres':' pierre')+' · '+c.planche+(c.planche>1?' planches':' planche')+' · '+c.corde+(c.corde>1?' cordes':' corde');
  await expect(confirm).toBeEnabled({timeout:30000});await expect(status).toContainText('Coût : '+text(q.ticket.cost));identicalEconomy(await read(page),s);
  const bounds=await confirm.boundingBox();expect(bounds!.width).toBeGreaterThanOrEqual(44);expect(bounds!.height).toBeGreaterThanOrEqual(44);await page.screenshot({path:info.outputPath('j6-'+kind+'-coût.png')});
  await confirm.tap();await expect(page.locator('#j6-lab-panel')).toBeHidden();identicalEconomy(await read(page),expected);

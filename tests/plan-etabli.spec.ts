@@ -22,7 +22,7 @@ test('PC : du carnet au plan de l’établi sans dépenser ni placer',async({pag
   await page.keyboard.press('Enter');
   const before=await read(page);
   await expect(planLink(page)).toBeVisible();
-  await expect(page.locator('#book-note')).toContainText('5 bois · 2 pierre · 2 fibre');
+  await expect(page.locator('#book-note')).toContainText('5 bois · 2 pierres · 2 fibres');
   await expect(page.locator('#book-note')).toContainText('3 bois · 1 fibre');
   await page.screenshot({path:info.outputPath('lien-plan-etabli-pc.png')});
   for(const name of ['Survie','Camp']){await page.keyboard.press('Tab');await expect(page.locator('#workshop').getByRole('button',{name,exact:true})).toBeFocused();}
@@ -39,7 +39,7 @@ test('PC : du carnet au plan de l’établi sans dépenser ni placer',async({pag
   const planButton=page.locator('[data-build="etabli"]');
   await expect(planButton).toBeFocused();
   await expect(planButton).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('#build-placement-status')).toContainText('5 bois · 2 pierre · 2 fibre');
+  await expect(page.locator('#build-placement-status')).toContainText('5 bois · 2 pierres · 2 fibres');
   await expect(page.locator('#build-placement-status')).toContainText('3 bois · 1 fibre');
   await expect(page.locator('#scene')).toHaveAttribute('data-bench-preview','blender');
   await page.screenshot({path:info.outputPath('plan-etabli-pc.png')});

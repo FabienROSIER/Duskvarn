@@ -37,7 +37,7 @@ const el=()=>{const attrs=new Map<string,string>(),children=new Map<string,any>(
 function harness(s:W.State){
  // Actual controller event/function bodies. Only DOM/presentation and renderer
  // ports are doubles, with rendered-frame identity explicitly synthetic here.
- const pieces=['lockControls','cancelBuild','getFront','resetFloorMode','resetJ2Mode','liaisonActive','checkBuild','resolvePlace','getPlace','updateAnchorStatus','updatePlaceAppearance','seriesAllowed','seriesContextValid','reflectSeriesControl','stopDeckSeries','invalidateDeckAim','seriesResolution','showSeriesWaiting','renderGhost','syncSawmillMoveUI','syncCrateMoveUI','prepareMove','highlightBuild','applySeriesBuild','applyBuild','aimBuild','pivoter','syncGearHud','syncHudInventory'].map(fn).join('\n');
+ const pieces=['lockControls','cancelBuild','reflectStructureDetails','getFront','resetFloorMode','resetJ2Mode','liaisonActive','checkBuild','resolvePlace','getPlace','updateAnchorStatus','updatePlaceAppearance','seriesAllowed','seriesContextValid','reflectSeriesControl','stopDeckSeries','invalidateDeckAim','seriesResolution','showSeriesWaiting','renderGhost','syncSawmillMoveUI','syncCrateMoveUI','prepareMove','highlightBuild','applySeriesBuild','applyBuild','aimBuild','pivoter','syncGearHud','syncHudInventory'].map(fn).join('\n');
  const events=source.slice(source.indexOf('const stopBuildTap=bindBuildTap('),source.indexOf("canvas.addEventListener('wheel'"));assert.match(events,/seriesPressGuard\.blocksRelease/);
  const code=stripTypeScriptTypes(`(function(input){
  const {s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createConstructionPrimaryClick,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,basicSurveyAvailable,gearHud,W,el}=input;
@@ -45,6 +45,7 @@ function harness(s:W.State){
  let mode='caillebotis',placement=null,angle=0,movingId=null,moveLinked=false,allowCrate=false,snapWalls=true,snapFurniture=true,explicitAlignment=false,useMetalFeet=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null,j2Target=null,j2CacheKey='',j2Cached,j2Observation,watching=null,floorMode=false,tick=1,lag=1,previousMotion={},seriesOwner,gearRenderedWorld,lastGearHud='';
  const elements=new Map(),$=k=>{if(!elements.has(k))elements.set(k,el());return elements.get(k);};const construction=el(),document={hidden:false,activeElement:null,querySelectorAll:()=>[]};
  const useCrateButton=$('use-build-crate'),surveyAlign=$('survey-align'),surveyOpen=$('survey-open'),ferrureButton=$('ferrure'),seriesButton=$('build-series');
+ const structureDetails=$('build-structure-details'),structureText=$('build-structure-text');let structureOwner,structureScope,structurePlan='';
  const ordinaryPrimaryClick=createConstructionPrimaryClick();let ordinaryPrimaryPress;
 const clearOrdinaryPrimaryClick=()=>{ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;};
 const clearA6Aid=clearOrdinaryPrimaryClick; // No optional A6 view or trusted desktop press in this old controller fixture.

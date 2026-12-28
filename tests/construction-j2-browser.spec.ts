@@ -28,7 +28,7 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
     await expect(canvas).toHaveAttribute('data-j2-model','blender',{timeout:30000});
     for(let i=0;i<4;i++)await activate(page.locator('#rotate'));
     await expect(canvas).toHaveAttribute('data-j2-preview','valide');
-    await expect(page.locator('#build-placement-status')).toContainText('7 bois, 3 pierre, 2 planches, 1 corde');
+    await expect(page.locator('#build-placement-status')).toContainText('7 bois, 3 pierres, 2 planches, 1 corde');
     await expect(page.locator('#place')).toBeEnabled();
     await expect(canvas).toHaveAttribute('data-j2-preview-frame','visible');
     // Measured real mesh bounds must lie outside the actual HUD and sheet.

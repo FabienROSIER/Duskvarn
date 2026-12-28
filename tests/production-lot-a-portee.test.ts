@@ -21,7 +21,7 @@ test('la scierie plus proche mais pleine ne prend pas le geste du potager mûr',
   assert.equal(target.kind,'production');if(target.kind!=='production')throw Error('Lot attendu');
   assert.equal(target.building,garden,'deux lots à portée : seul le lin passe dans le sac');
   assert.equal(target.canCollect,true);
-  assert.deepEqual(act(s),{ok:true,why:'Récolte · +5 fibre'});
+  assert.deepEqual(act(s),{ok:true,why:'Récolte · +5 fibres'});
   assert.equal(s.bag.fibre,5);assert.equal(stock(s).planche,97);assert.ok(saw.batch);assert.equal(garden.batch,undefined);
 });
 
@@ -47,5 +47,5 @@ test('quand les deux lots sont retirables, le plus proche reste prioritaire',()=
   const target=footInteraction(s);assert.equal(target.kind,'production');if(target.kind!=='production')throw Error('Lot attendu');
   assert.equal(target.building,saw);assert.equal(target.canCollect,true);
   assert.deepEqual(act(s),{ok:true,why:'Récolte · +3 planches'});assert.ok(garden.batch);
-  assert.deepEqual(act(s),{ok:true,why:'Récolte · +5 fibre'});
+  assert.deepEqual(act(s),{ok:true,why:'Récolte · +5 fibres'});
 });
