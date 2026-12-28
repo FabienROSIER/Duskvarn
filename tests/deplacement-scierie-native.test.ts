@@ -59,10 +59,10 @@ test('une vraie pose de casier après aperçu révoque la destination occupée',
 test('le fournisseur casier est recalculé après déplacement, lot II et prélèvement exact, ancien plan refusé après collecte',()=>{
  const {s,b}=camp(-1,true);assert.ok(g.place(s,'casier',{x:-11.5,z:14.2},0).ok);const box=s.buildings.at(-1)!;
  assert.ok(g.transferCrate(s,box.id,'bois','deposit').ok);assert.ok(g.transferCrate(s,box.id,'bois','deposit').ok);s.bag.bois=1;
- assert.equal(g.scierieCrateWood(s,b.id),0);const p=g.previewBuildingMove(s,b.id,{x:-10,z:15.1},0,false);assert.ok(p.plan,p.why);
+ assert.equal(g.scierieCrateWood(s,b.id,box.id),0);const p=g.previewBuildingMove(s,b.id,{x:-10,z:15.1},0,false);assert.ok(p.plan,p.why);
  const before=structuredClone(s);assert.ok(g.commitBuildingMove(s,p.plan).ok);Object.assign(before.buildings[1],p.plan.pose);assert.deepEqual(s,before);
- assert.equal(g.scierieCrateWood(s,b.id),2);const returnPlan=g.previewBuildingMove(s,b.id,p.plan.origin,0,false);assert.ok(returnPlan.plan,returnPlan.why);
- const n=g.stock(s).planche;assert.ok(g.manage(s,b.id,'sciage-casier').ok);assert.equal(s.bag.bois,0);assert.equal(box.crate,undefined);assert.equal(g.production(b,s.t)?.remaining,22.5);
+ assert.equal(g.scierieCrateWood(s,b.id,box.id),2);const returnPlan=g.previewBuildingMove(s,b.id,p.plan.origin,0,false);assert.ok(returnPlan.plan,returnPlan.why);
+ const n=g.stock(s).planche;const q=g.previewSawmill(s,b.id,'launch',box.id);assert.ok(q.plan,q.why);assert.ok(g.commitSawmill(s,q.plan).ok);assert.equal(s.bag.bois,0);assert.equal(box.crate,undefined);assert.equal(g.production(b,s.t)?.remaining,22.5);
  tick(s,90);assert.ok(g.manage(s,b.id,'collect').ok);assert.equal(g.stock(s).planche,n+3);assert.equal(g.manage(s,b.id,'collect').ok,false);const raw=g.serialize(s);assert.equal(g.commitBuildingMove(s,returnPlan.plan).ok,false);assert.equal(g.serialize(s),raw);
 });
 function canopy(covered:boolean){
