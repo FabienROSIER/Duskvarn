@@ -1,11 +1,11 @@
 import {aiguillesCoast,aiguillesService} from './aiguilles.ts';
 import {aulnaieInland,aulnaieDigue,DIGUE_Z,VEILLEMER_PASSAGE,PONTON_AULNAIE,DIGUE_MANIVELLE} from './aulnaie.ts';
-import {heightOuvrageCite,coteCite,siteCite,ASSISE_PONTON,ASSISE_TERRASSES} from './cite.ts';
+import {heightOuvrageCite,coteCite,siteCite,ASSISE_PONTON,ASSISE_TERRASSES,JARDINS} from './cite.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { heightAt, radiusAt } from './terrain.ts';
 import {shoalHeight,shoalRadius,shoalWorldHeight} from './shoal.ts';
 import {rivageGouletLine} from './navigation.ts';
-import { atSea, boatPose, CAMP_REACH, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, islandToWorld, navigationUnlocked, placedCounterweightMark, production, worldCableStatus, type Building, type IslandId, type Passage, type P, type State } from './world.ts';
+import { atSea, boatPose, CAMP_REACH, crateResources, currentRivageGouletLeg, dist, FIRE_COVER_RADIUS, REFUGE_FIRE_RADIUS, islandRadius, islandToLocal, islandToWorld, navigationUnlocked, placedCounterweightMark, production, worldCableStatus, projectOuvrage, ouvrageFacts, type OuvrageChoice, type Building, type IslandId, type Passage, type P, type State } from './world.ts';
 
 export type CarnetRepere = 'refuge' | 'treuil' | 'stèle' | 'camp';
 type Mark = { id: string; x: number; y: number; label: string };
@@ -280,6 +280,19 @@ export function shoalSheet(s:State):ShoalSheet|null{
   const frame=frameFor([...marks,...(expanded?.points??[])]);
   return {...shape,contours:[...shape.contours],marks,frame,
     ...(expanded?{extendedCoast:expanded.coast}:{}),extendedContours:expanded?.contours??[],crossings};
+}
+export const ouvrageMapPoint=(s:State,p:P)=>shoalPoint(islandToLocal(s.seed,'shoal',p));
+/** Same coast/relief/crossing source as the ordinary carnet. Two frames share one scale. */
+export function ouvrageComparison(s:State,choice:OuvrageChoice){
+  const before=shoalSheet(s),after=shoalSheet(projectOuvrage(s,choice));if(!before||!after)return null;
+  const facts=ouvrageFacts(s,choice),map=(p:P)=>ouvrageMapPoint(s,p);
+  const boat=s.nav.mode==='moored'&&s.nav.dock==='shoal'?map(facts.boat):s.nav.mode==='sailing'?map(facts.boat):null;
+  const berth=facts.dock?map(facts.dock.berth):null,landing=facts.landing?map(facts.landing):null;
+  const site=siteCite(s.seed),[x0,x1,z0,z1]=JARDINS;
+  const garden=choice==='cite-terrasses'?'M'+fmtShoal({x:x0,z:z0*site.sign})+'L'+fmtShoal({x:x1,z:z0*site.sign})+'L'+fmtShoal({x:x1,z:z1*site.sign})+'L'+fmtShoal({x:x0,z:z1*site.sign})+'Z':null;
+  const corners=[before.frame,after.frame].flatMap(f=>[{x:f.left,y:f.top},{x:f.left+f.width,y:f.top+f.height}]);
+  const frame=frameFor([...corners,...(boat?[boat]:[]),...(berth?[berth]:[]),...(landing?[landing]:[])]);
+  return {before,after,frame,boat,berth,landing,garden,facts};
 }
 function knownBasalt(s:State):number|null{
   const reserve=s.shoal.nodes.find(n=>n.id===s.shoal.reserve.id);

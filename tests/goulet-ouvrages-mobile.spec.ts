@@ -74,7 +74,7 @@ for(const {seed,viewport} of [{seed:42,viewport:{width:320,height:480}},{seed:23
   await expect(agir).toHaveAttribute('aria-describedby','hint');await expect(hint).toContainText('accoster');await layout(page);
   await tap(page,'#gather');await waitInPlace(page,150);
   await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','essai-ponton');const dialog=page.getByRole('dialog',{name:'Fixer le caisson ?'});
-  await expect(dialog).toContainText('La passe restera ouverte');await expect(dialog).toContainText('sans matériaux');
+  await expect(dialog).toContainText('La passe restera ouverte');await expect(dialog).toContainText('Aucun matériau');
   await expect(dialog).toContainText('quai haut reste accessible à pied');
   await expect(dialog.getByRole('button',{name:'Revenir au chantier'})).toBeFocused();
   await tap(page,'#finale-back');expect((await state(page)).cite).toBeUndefined();
@@ -83,7 +83,7 @@ for(const {seed,viewport} of [{seed:42,viewport:{width:320,height:480}},{seed:23
   await expect(page.locator('#scene')).toHaveAttribute('data-cite-caisson','essai-terrasses');
   await expect(dialog).toContainText('La passe sera fermée');await expect(page.locator('#finale-fix')).toBeInViewport();
   await page.screenshot({path:info.outputPath('fixation-terrasses.png')});
-  await tap(page,'#finale-fix');await tap(page,'#finale-back');expect((await state(page)).cite?.ouvrage).toBe('terrasses');
+  await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await tap(page,'#finale-fix');await tap(page,'#finale-back');expect((await state(page)).cite?.ouvrage).toBe('terrasses');
   expect((await state(page)).bag).toEqual(bag);
  });
  test('distingue la digue réversible de la claie, et ne masque pas les contrôles ni l’issue fixe',async({page,context},info)=>{
@@ -97,14 +97,14 @@ for(const {seed,viewport} of [{seed:42,viewport:{width:320,height:480}},{seed:23
   await walk(target(cordage));await expect(agir).toHaveAccessibleName('Amarrer la claie au ponton');
   await expect(hint).toContainText('canot');await expect(hint).toContainText('Pas de passerelle');await layout(page);
   if(seed===233){
-   await tap(page,'#gather');await waitOuvrageHint(page,'Ponton');
+   await tap(page,'#gather');await expect(page.locator('#finale-dialog')).toBeVisible();expect((await state(page)).veillemerPonton).toBeUndefined();await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await tap(page,'#finale-fix');await waitOuvrageHint(page,'Ponton');
    expect((await state(page)).veillemerPonton).toBe(true);expect((await state(page)).veillemerPassage).toBeUndefined();
    await expect(hint).toContainText('Ponton');await expect(agir).not.toHaveAttribute('aria-describedby','hint');
    await page.screenshot({path:info.outputPath('ponton-veillemer.png')});
   }else{
    await walk(target(claie));await expect(agir).toHaveAccessibleName('Baisser la claie en passerelle');
    await expect(hint).toContainText('Pas de ponton');await expect(hint).toContainText('définitif');await layout(page);
-   await tap(page,'#gather');await waitOuvrageHint(page,'La claie relie les saules à pied');expect((await state(page)).veillemerPassage).toBe(true);
+   await tap(page,'#gather');await expect(page.locator('#finale-dialog')).toBeVisible();expect((await state(page)).veillemerPassage).toBeUndefined();await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await tap(page,'#finale-fix');await waitOuvrageHint(page,'La claie relie les saules à pied');expect((await state(page)).veillemerPassage).toBe(true);
    await page.screenshot({path:info.outputPath('claie-couchee.png')});
    await walk(target(manivelle));await tap(page,'#gather');await tap(page,'#gather');
    await expect(page.locator('#notice')).toContainText('Les saules restent accessibles par la claie');

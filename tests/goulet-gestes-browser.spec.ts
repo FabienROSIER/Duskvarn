@@ -59,7 +59,7 @@ test.describe('Aulnaie repères natifs',()=>{test.use({viewport:{width:844,heigh
   await walk(p(DIGUE_MANIVELLE.x,DIGUE_MANIVELLE.z));await expect(agir(page)).toHaveAccessibleName('Orienter la digue vers la mare');
   await agir(page).tap();await waitInPlace(page,250);await expect(view(page)).toHaveAttribute('data-aulnaie-digue','mare');await walk(p(VEILLEMER_CORDAGE.x-.6,VEILLEMER_CORDAGE.z),.2);
   await expect(agir(page)).toHaveAccessibleName('Amarrer la claie au ponton');await quiet(page);await zoom(page,'#camera-in',2);await page.screenshot({path:info.outputPath('cordage-actif.png')});
-  await agir(page).tap();await waitInPlace(page,250);await expect(view(page)).toHaveAttribute('data-veillemer-cordage','absent');await expect(view(page)).toHaveAttribute('data-veillemer-ouvrage','ponton');
+  await agir(page).tap();await expect(page.locator('#finale-dialog')).toBeVisible();expect((await state(page)).veillemerPonton).toBeUndefined();await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await page.locator('#finale-fix').tap();await waitInPlace(page,250);await expect(view(page)).toHaveAttribute('data-veillemer-cordage','absent');await expect(view(page)).toHaveAttribute('data-veillemer-ouvrage','ponton');
   await quiet(page);await page.screenshot({path:info.outputPath('cordage-apres.png')});await page.locator('#pause').tap();const saved=await state(page);expect(saved.veillemerPonton).toBe(true);expect(saved.veillemerPassage).toBeUndefined();expect(saved.bag).toEqual(bag);
  });
 });

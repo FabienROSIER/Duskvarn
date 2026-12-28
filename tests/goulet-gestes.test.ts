@@ -8,7 +8,7 @@ import {makeGouletGestesVisual} from '../src/goulet-gestes-visual.ts';
 import {createGouletGestesAssetSlot,gouletGestesRetryUrl} from '../src/goulet-gestes-asset-slot.ts';
 import {makeGouletOuvrages} from '../src/goulet-ouvrages-visual.ts';
 import {actualAulnaieModel} from './aulnaie-blender-fixture.ts';
-import {newWorld,footInteraction,act,islandToWorld,serialize,restore} from '../src/world.ts';
+import {newWorld,footInteraction,act,fixerClaie,islandToWorld,serialize,restore} from '../src/world.ts';
 import {aiguillesService} from '../src/aiguilles.ts';
 import {DIGUE_MANIVELLE,VEILLEMER_CORDAGE} from '../src/aulnaie.ts';
 import {shoalWorldHeight} from '../src/shoal.ts';
@@ -45,7 +45,7 @@ for(const seed of [42,118,317])test('Gestes '+seed+' : levier sur relief réel, 
  for(const name of ['manivelle-aulnaie','borne-aulnaie-ouest','borne-aulnaie-est','cordage-veillemer']){const o=v.group.getObjectByName(name)!;close(o.position.y,shoalWorldHeight(seed,o.position.x,o.position.z));assert.ok(o.children.length);}
  for(const p of [{x:-15,z:33},{x:15,z:35}]){at(s,p);assert.notEqual(footInteraction(s).kind,'digue-aulnaie');assert.notEqual(footInteraction(s).kind,'veillemer-ponton');}
  at(s,DIGUE_MANIVELLE);assert.equal(footInteraction(s).kind,'digue-aulnaie');assert.equal((act(s) as {ok:boolean}).ok,true);assert.equal(s.aulnaieDigue,'oseraie');assert.equal((act(s) as {ok:boolean}).ok,true);assert.equal(s.aulnaieDigue,'mare');
- at(s,VEILLEMER_CORDAGE);assert.equal(footInteraction(s).kind,'veillemer-ponton');assert.equal(cord.visible,true);assert.equal((act(s) as {ok:boolean}).ok,true);v.sync(s);assert.equal(cord.visible,false);assert.equal(s.veillemerPonton,true);
+ at(s,VEILLEMER_CORDAGE);assert.equal(footInteraction(s).kind,'veillemer-ponton');assert.equal(cord.visible,true);assert.equal(act(s),'fixer-claie');v.sync(s);assert.equal(cord.visible,true);assert.ok(fixerClaie(s,'ponton').ok);v.sync(s);assert.equal(cord.visible,false);assert.equal(s.veillemerPonton,true);
  assert.deepEqual(s.bag,bag);const raw=serialize(s);v.sync(restore(raw)!);assert.equal(serialize(s),raw);assert.equal(cord.visible,false);let disposed=0;a.model.AiguillesLevierSocle.geometry.addEventListener('dispose',()=>disposed++);v.dispose();assert.equal(disposed,0);a.dispose();assert.equal(disposed,1);
 });
 test('Tablier Aiguilles : emprunte le DigueOseraie Blender, sans faux maillage, même surface/état natif',async()=>{
