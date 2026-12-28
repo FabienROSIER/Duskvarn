@@ -1,7 +1,7 @@
 /** Explicit identified alpine UI on the existing alpine shell. Main provides
  * the sole RAF and the actual per-adventure ordinary admission ports. */
 import {createIdentifiedAlpineController,type IdentifiedAlpinePorts,type IdentifiedAlpineEntry,type AlpineSelection} from './identified-alpine-controller.ts';
-import {createAlpineShell,alpineButton,alpineReadout,alpineMovement,drawAlpineJournal,alpineNativeCommandDefault} from './alpine-app.ts';
+import {createAlpineShell,alpineButton,alpineReadout,alpineMovement,drawAlpineJournal,alpineNativeCommandDefault,resetAlpineJournal,alpineJournalSelection,selectAlpineJournalMark} from './alpine-app.ts';
 import {nativeDentPassage} from './expedition-dent.ts';
 import {costs} from './world.ts';
 import type {CampKind} from './expedition-massif-camp.ts';
@@ -101,7 +101,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
    if(quit.dataset.alpineAction!=='abandon')quit.dataset.alpineAction='abandon';label(quit,state.exitReleased?'Retour au titre':confirmAbandon?'Confirmer l’abandon sans nouvelle sauvegarde':'Abandonner la session · sans nouvelle sauvegarde');visibleButton(quit);if(state.row)visibleButton(recoveryExport);
   }
   for(const b of commands.querySelectorAll<HTMLButtonElement>('button')){const hidden=!visible.has(b),disabled=!visible.get(b);if(b.hidden!==hidden)b.hidden=hidden;if(b.disabled!==disabled)b.disabled=disabled;}
-  if(journalOpen&&s){drawAlpineJournal(s,journalCopy,journalMaps);journalClose.disabled=false;}
+  if(journalOpen&&s){drawAlpineJournal(s,journalCopy,journalMaps);journalClose.disabled=false;}else resetAlpineJournal(journalMaps);
  }
  function launch(work:()=>Promise<unknown>){
   if(launching)return;launching=true;pendingCopy=null;clearControls();journalOpen=false;uiNotice='';let pending:Promise<unknown>;
@@ -112,7 +112,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   if(refreshing||launching)return;refreshing=true;listed=null;render();void app.refreshRows().then(value=>{if(!app.blocksOrdinary()&&ports.title())listed=value;}).catch(()=>{uiNotice='Carnets indisponibles.';}).finally(()=>{refreshing=false;render();});
  }
  function dispatch(action:string){
-  const state=app.snapshot();if(action==='field-journal-close'&&journalOpen){journalOpen=false;clearControls();render();return;}
+  const state=app.snapshot();if(action==='field-journal-close'&&journalOpen){journalOpen=false;clearControls();render();fieldJournal.focus({preventScroll:true});return;}
   if(journalOpen)return;
   if(state.phase==='recovery'){
    if(action==='abandon'){if(state.exitReleased){launch(()=>app.abandon());return;}if(!confirmAbandon){confirmAbandon=true;render();return;}launch(()=>app.abandon());}
@@ -132,7 +132,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   if(action==='act'){const a=app.actionState();if(a.travel)launch(()=>app.travel());else if(a.massif&&!a.massifOwner)launch(()=>app.enterMassif());else{app.act();render();}}
   else if(action==='massif'){const a=app.actionState();if(!a.massif)return;if(a.massifOwner){if(a.travel==='enter-massif')launch(()=>app.travel());}else launch(()=>app.enterMassif());}
   else if(action==='dent'&&app.actionState().travel==='enter-dent')launch(()=>app.travel());
-  else if(action==='field-journal'){journalOpen=true;clearControls();render();}
+  else if(action==='field-journal'){journalOpen=true;resetAlpineJournal(journalMaps);clearControls();render();journalClose.focus({preventScroll:true});}
   else if(action==='cam-left'||action==='cam-right')ports.turn(action==='cam-left'?-Math.PI/4:Math.PI/4);
   else if(action==='cam-in'||action==='cam-out')ports.zoom(action==='cam-in'?-1:1);
  }
@@ -155,11 +155,13 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  function namedButton(event:Event){return event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;}
  function nativeCommandDefault(event:Event){
   if(journalOpen&&event.target instanceof Node&&journalPanel.contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
-  const b=namedButton(event);return !!b&&!b.hidden&&!b.disabled&&!overlay.hidden&&overlay.contains(b)&&alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},b.dataset.alpineAction);
+  const b=namedButton(event);if(journalOpen&&event instanceof KeyboardEvent&&event.key==='Tab'&&event.target instanceof Node&&journalPanel.contains(event.target))return true;
+  if(journalOpen&&alpineJournalSelection(journalMaps,b))return alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},'field-journal-close');
+  return !!b&&!b.hidden&&!b.disabled&&!overlay.hidden&&overlay.contains(b)&&alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},b.dataset.alpineAction);
  }
  function input(event:Event){
   if(overlay.hidden)return;const b=namedButton(event),action=b?.dataset.alpineAction,state=app.snapshot();
-  if(journalOpen){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape')dispatch('field-journal-close');else if(event.type==='click'&&action==='field-journal-close'&&!b?.disabled)dispatch(action);return;}
+  if(journalOpen){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape')dispatch('field-journal-close');else if(event.type==='click'&&!b?.disabled){if(action==='field-journal-close')dispatch(action);else if(action==='field-journal-select')selectAlpineJournalMark(journalMaps,b);}return;}
   if(repairConfirm||capeDraft||campMode){
    if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat){const k=event.key.toLowerCase();if(k==='escape'){cancelField();return;}if(['z','q','s','d','w','a','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k)){cancelField();if(!state.paused)keys.add(k);return;}}
    if(campMode&&event instanceof PointerEvent){const canvas=event.target instanceof HTMLCanvasElement&&event.target.id==='scene';

@@ -1,4 +1,5 @@
 import {alpineJournal,alpinePreparation} from './alpine-journal.ts';
+import {renderAlpineChart} from './alpine-chart.ts';
 import {prepareMassifOrdinaryBorrow} from './alpine-borrow-preparation.ts';
 import {download,type WindowEntry} from './carnets-accueil.ts';
 import {inspectAlpinePairFile,preserveAlpinePairFile,MAX_ALPINE_PAIR_FILE} from './alpine-pair-files.ts';
@@ -62,6 +63,25 @@ const css=`
 #alpine-overlay .alpine-chart{display:block;width:100%;max-height:230px;background:#d9c7a2;border-radius:6px;margin:6px 0;color:#233b3d}
 #alpine-overlay .alpine-chart text{font:7px Source Sans 3,sans-serif;fill:#22363a}
 #alpine-overlay .alpine-journal-copy{white-space:pre-line;padding:8px 0;}
+#alpine-overlay .alpine-craft:has(.alpine-chart-sheet){inset:8px;max-width:520px;}
+#alpine-overlay .alpine-chart-sheet{min-width:0;}
+#alpine-overlay .alpine-chart-heading,#alpine-overlay .alpine-chart-selection{margin:4px 0 8px;font-size:14px;line-height:1.35;}
+#alpine-overlay .alpine-chart-readable{max-height:250px;overflow:hidden;-webkit-text-size-adjust:none;text-size-adjust:none;}
+#alpine-overlay .alpine-chart-readable text{font:700 12px/1 Source Sans 3,sans-serif;fill:#182b2c;-webkit-text-size-adjust:none;text-size-adjust:none;}
+#alpine-overlay .alpine-chart-readable .alpine-chart-inscription{font-size:11px;}
+#alpine-overlay .alpine-chart-badge{fill:#f5e7c6;stroke:#354d48;stroke-width:1.5;}
+#alpine-overlay [data-selected=true] .alpine-chart-badge{stroke:#162e32;stroke-width:3;stroke-dasharray:3 1;}
+#alpine-overlay .alpine-chart-player{fill:#a74e37;stroke:#fff4d2;stroke-width:1.6;}
+#alpine-overlay .alpine-chart-you{fill:#fff4d2;stroke:#502b26;stroke-width:.6;}
+#alpine-overlay .alpine-chart-north,#alpine-overlay .alpine-chart-anchor{fill:#344c49;}
+#alpine-overlay .alpine-chart-leader{fill:none;stroke:#425d56;stroke-width:1.2;}
+#alpine-overlay .alpine-chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
+#alpine-overlay .alpine-chart-legend button{display:flex;align-items:center;text-align:left;gap:6px;min-width:0;min-height:44px;font-size:14px;overflow-wrap:anywhere;}
+#alpine-overlay .alpine-chart-legend button small{display:block;font-size:12px;color:#f1d8ad;}
+#alpine-overlay .alpine-chart-legend button[aria-pressed=true]{outline:2px dashed #f6d79e;outline-offset:-4px;}
+#alpine-overlay .alpine-chart-legend button:focus-visible{outline:3px solid #fff4d2;outline-offset:-3px;}
+#alpine-overlay .alpine-chart-legend-badge{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#f5e7c6;color:#203b38;font-weight:700;}
+
 
 #alpine-resume{max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;}
 #alpine-resume .alpine-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
@@ -103,7 +123,14 @@ export function createAlpineShell(ports:{publicRelease?:boolean;borrowEnabled?:b
  const resizeReadout=new ResizeObserver(()=>{overlay.style.setProperty('--alpine-readout-bottom',String(readout.offsetTop+readout.offsetHeight+8)+'px');});resizeReadout.observe(readout);
  return Object.freeze({entry,entryButton,resume,resumeTitle,rows,refresh,retryJ6,filePanel,fileInput,fileConfirm,fileStatus,fold,overlay,readout,move,cameras,commands,act,goMassif,goDent,passChenal,passLarge,repair,cape,save,pause,quit,mountain,campRoof,campFire,campPlace,campCancel,campRotate,fieldJournal,fieldCraft,fieldStrike,fieldHearth,hearthPlace,hearthCancel,hearthRotate,craftPanel,craftClose,fieldRecipes,citePanel,citeCancel,citeDetail,citeFix,journalPanel,journalClose,journalCopy,journalMaps,reticle,reflectPanel,dispose(){resizeReadout.disconnect();style.remove();entry.remove();resume.remove();overlay.remove();}});
 }
+// A journal is a paused view. Reset on opening, preserve its exact DOM and
+// button identities during RAF/viewport redraws. No gameplay state is read by selection.
+const journalViews=new WeakMap<HTMLElement,{session:ExpeditionSession;chart:ReturnType<typeof renderAlpineChart>|null}>();
+export function resetAlpineJournal(maps:HTMLElement){if(journalViews.delete(maps))maps.replaceChildren();}
+export function alpineJournalSelection(maps:HTMLElement,b:HTMLButtonElement|null|undefined){const chart=journalViews.get(maps)?.chart;return !!b&&b.dataset.alpineAction==='field-journal-select'&&maps.contains(b)&&!!chart?.has(b);}
+export function selectAlpineJournalMark(maps:HTMLElement,b:HTMLButtonElement|null|undefined){return alpineJournalSelection(maps,b)&&!!journalViews.get(maps)?.chart?.select(b!);}
 export function drawAlpineJournal(s:ExpeditionSession,journalCopy:HTMLElement,journalMaps:HTMLElement){
+  if(journalViews.get(journalMaps)?.session===s)return;
   const data=ordinaryJournalSnapshot(s),alpine=alpineJournal(s);if(!data&&!alpine)return;
   journalCopy.textContent=data?data.objective+'\n'+data.context+'\n'+(data.atlas?.explorationHint??'')+'\n'+alpinePreparation(s):alpine!.copy;
   const ns='http://www.w3.org/2000/svg',svg=(name:string,attrs:Record<string,string>)=>{const e=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
@@ -116,10 +143,10 @@ export function drawAlpineJournal(s:ExpeditionSession,journalCopy:HTMLElement,jo
    for(const m of marks){const x=String(m.x),y=String(m.y),marker=svg('circle',{cx:x,cy:y,r:m.id==='joueur'?'2.6':'1.6',fill:m.id==='joueur'?'#9c4a34':'#526455'}),text=svg('text',{x:String(m.x+3),y:String(m.y-2)});text.textContent=m.label;e.append(marker,text);}
    return e;
   }
-  const charts:Element[]=[];if(alpine)charts.push(map(alpine.viewBox,'Carte alpine · repères connus',alpine.coasts,[],alpine.marks));
+  const charts:Element[]=[];const chart=alpine?renderAlpineChart(alpine):null;if(chart)charts.push(chart.root);
   if(data?.local){const l=data.local as typeof data.local&{frame?:{left:number;top:number;width:number;height:number};extendedCoast?:string;extendedContours?:string[];crossings?:string[]},f=l.frame;charts.push(map(f?`${f.left} ${f.top} ${f.width} ${f.height}`:'0 0 200 180','Carte locale · repères connus',[l.extendedCoast||l.coast],(l.extendedCoast?l.extendedContours??[]:l.contours),l.marks,[],!!l.extendedCoast,l.crossings??[]));}
   if(data?.atlas){const a=data.atlas;charts.push(map(`${a.left??0} 0 ${a.width} ${a.height}`,'Carte de l’archipel',[...a.coasts.map(c=>c.path),a.reef],[],a.marks,[{path:a.route.path,alt:false},{path:a.alternative.path,alt:true}]));}
-  journalMaps.replaceChildren(...charts);
+  journalMaps.replaceChildren(...charts);journalViews.set(journalMaps,{session:s,chart});
  }
 export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpineProjection(s),ordinary=presentationNativeAlpineOrdinary(s)){
  if(!v)return notice;const w=s.cloches.world,zone=ordinary?(w.region==='shoal'?'Goulet noir':'Premier Rivage'):s.massif?.trip?'Massif enneigé':'Dent Blanche',a=stock(w);
@@ -398,8 +425,8 @@ export function createAlpineApp(ports:Ports){
  }
  function dispatch(action:string){
   if(citeConfirm){const controls=alpineCiteControls(paused,busy);if((action==='pause'&&paused||action==='field-cite-cancel'&&controls.cancelAction==='resume')&&!controls.cancelDisabled){pauseNow();return;}if(!controls.cancelDisabled&&action==='field-cite-cancel')void fieldNow({kind:'cite-cancel'});else if(!controls.confirmDisabled&&action==='field-cite-confirm')void fieldNow({kind:'cite-confirm',option:citeConfirm});return;}
-  if(journalOpen){if(action==='field-journal-close'&&!busy){journalOpen=false;clearControls();refreshHud();}return;}
-  if(action==='field-journal'){const s=session();if(!busy&&!paused&&s&&!fieldJournal.hidden&&!fieldJournal.disabled){journalOpen=true;clearControls();drawJournal(s);refreshHud();}return;}
+  if(journalOpen){if(action==='field-journal-close'&&!busy){journalOpen=false;resetAlpineJournal(journalMaps);clearControls();refreshHud();fieldJournal.focus({preventScroll:true});}return;}
+  if(action==='field-journal'){const s=session();if(!busy&&!paused&&s&&!fieldJournal.hidden&&!fieldJournal.disabled){journalOpen=true;resetAlpineJournal(journalMaps);clearControls();drawJournal(s);refreshHud();journalClose.focus({preventScroll:true});}return;}
   if(hearthMode){if(busy)return;if(action==='field-hearth-cancel'){clearHearth();freshCampFrame();showNotice('Pose annulée.');return;}if(action==='field-hearth-place'){void applyHearth();return;}if(['field-hearth-rotate','cam-left','cam-right','cam-in','cam-out'].includes(action))hearthCameraAction(action);return;}
   if(action==='field-hearth'){beginHearth();return;}
   if(crafting){if(busy)return;if(action==='field-close'){crafting=false;clearControls();refreshHud();return;}if(action.startsWith('field-recipe-')){const id=action.slice('field-recipe-'.length) as OrdinaryFieldRecipeId;if(ordinaryFieldRecipeIds.includes(id))void fieldNow({kind:'recipe',id});}return;}
@@ -420,6 +447,8 @@ export function createAlpineApp(ports:Ports){
  function nativeCommandDefault(event:Event){
   if((crafting||journalOpen||citeConfirm)&&event.target instanceof Node&&(crafting?craftPanel:journalOpen?journalPanel:citePanel).contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
   const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
+  if(journalOpen&&event instanceof KeyboardEvent&&event.key==='Tab'&&event.target instanceof Node&&journalPanel.contains(event.target))return true;
+  if(journalOpen&&alpineJournalSelection(journalMaps,button))return alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},'field-journal-close');
   if(!button||button.disabled||overlay.hidden||!overlay.contains(button))return false;
   return alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},button.dataset.alpineAction);
  }
@@ -427,7 +456,7 @@ export function createAlpineApp(ports:Ports){
   const target=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
   const action=target?.dataset.alpineAction;
   if(citeConfirm){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch('field-cite-cancel');return;}if(event.type==='click'&&action&&!target?.disabled)dispatch(action);return;}
-  if(journalOpen){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch('field-journal-close');return;}if(event.type==='click'&&action&&!target?.disabled)dispatch(action);return;}
+  if(journalOpen){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch('field-journal-close');return;}if(event.type==='click'&&action&&!target?.disabled){if(action==='field-journal-select')selectAlpineJournalMark(journalMaps,target);else if(action==='field-journal-close')dispatch(action);}return;}
   if(crafting){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch('field-close');return;}if(event.type==='click'&&action&&!target?.disabled)dispatch(action);return;}
   if(campMode||hearthMode){
    if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'){dispatch(hearthMode?'field-hearth-cancel':'camp-cancel');return;}
