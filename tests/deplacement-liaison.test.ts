@@ -39,7 +39,8 @@ const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>
  const deckSeries=createDeckSeries(),seriesPressGuard=createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
 const construction={contains:()=>false,querySelector:()=>element(),hidden:true,dataset:{}},document={activeElement:null};
 const events={},canvas={addEventListener:(name,fn)=>events[name]=fn};
-const borrowedOrdinary=null,alpineTitleLock=false;${source.match(/function ordinaryUiBlocked\(\)\{[^\n]*\}/)![0]}
+// Default production build: the identified route is compile-time disabled.
+ const borrowedOrdinary=null,alpineTitleLock=false,identifiedAdventureLab=false;${source.match(/^function ordinaryUiBlocked\(ignoreAlpineReservation=false\)\{\n[\s\S]*?^ return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;\}/m)![0]}
 const scene={aim:()=>ports.target,setJ2Ghost:()=>{ports.clearedJ2=(ports.clearedJ2??0)+1;},setJ3Ghost:()=>{ports.clearedJ3=(ports.clearedJ3??0)+1;}} ,blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',atSea=()=>false,isFloorMode=()=>false;
 const lockControls=()=>{},resetFloorMode=()=>{},reflectCatalogue=()=>{},updateAnchorStatus=()=>{},stopBuildTap=()=>{},stopOrbit=()=>{},resetCatalogueNavigation=()=>{},hud=()=>{};
 const highlightBuild=()=>{$('snap').textContent=liaisonActive()?'Lié':'Libre'};

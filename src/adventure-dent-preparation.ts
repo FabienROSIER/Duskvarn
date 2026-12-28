@@ -12,6 +12,7 @@ import {parseIdentityEnvelope,encodeIdentityEnvelope,proofOfOrdinary,stageIdFor,
 import {identityOf,sameIdentity,saveIdentifiedClochesSession,saveClochesPayload,saveExpeditionPayload,readIdentifiedDentSave,saveIdentifiedExpedition} from './adventure-codec.ts';
 import {deriveDentCopy} from './expedition-save.ts';
 import {expeditionSession,stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
+import {nativeMassifPassage} from './expedition-massif.ts';
 import {nativeDentPassage,interactNativeDent} from './expedition-dent.ts';
 import type {Helm} from './navigation.ts';
 import type {P} from './world.ts';
@@ -361,6 +362,34 @@ function abandonMounted(a:TargetAttempt,h:Handoff){return h.closing||h.phase==='
 export function inspectMountedIdentifiedDent(owner:unknown):MountedIdentifiedDentOwner|null{
  const a=reference(owner)&&mountedOwners.get(owner);return a&&a.handoff?.phase==='active'&&!a.handoff.closing&&!a.handoff.busy&&presentedMountCurrent(a)?owner as MountedIdentifiedDentOwner:null;
 }
+/** Purpose-specific Dent freeze, issued only from the actual mounted owner.
+ * It cannot commit a target, mint a session, modify the row or release a lease. */
+export type HeldDentMassifSource=Readonly<{owner:MountedIdentifiedDentOwner;host:CanonicalAlpineHost;current(deep?:boolean):boolean;codec:ExpeditionCodecProvider;checkpoint():Promise<SealedPair|null>;sealForMassifPersistence():boolean;cancel(preserveRecovery?:boolean):Promise<boolean>}>;
+type DentMassifReservation=Readonly<{kind:'held';source:HeldDentMassifSource}>|Readonly<{kind:'refused'|'recovery'}>;
+export function reserveMountedDentMassifSource(owner:unknown,explicit:boolean):DentMassifReservation{
+ const refused=Object.freeze({kind:'refused' as const}),needsRecovery=Object.freeze({kind:'recovery' as const});
+ if(explicit!==true||!reference(owner))return refused;
+ const actual=mountedOwners.get(owner),hand=actual?.handoff,candidate=actual?.candidate;
+ if(!actual||!hand||!candidate)return refused;
+ const a=actual,h=hand,c=candidate;
+ if(h.phase==='recovery')return needsRecovery;
+ if(h.phase!=='active'||h.closing||h.busy||h.checking||h.renderScope||!h.claim)return refused;
+ if(h.invalid||!mountNativeCurrent(a)){h.invalid=true;h.phase='recovery';return needsRecovery;}
+ if(!nativeMassifPassage(c.subject.session))return refused;
+ const o=owner as MountedIdentifiedDentOwner,claim=h.claim,token=Object.freeze({});h.closing=token;
+ let row=h.row,frame=h.frame,nonce=h.nonce,checking=false,attempted=false,checkpointed=false,revoked=false,job:Promise<SealedPair|null>|undefined,cleanup:Promise<boolean>|undefined;
+ const base=()=>!revoked&&h.phase==='active'&&!h.invalid&&h.closing===token&&!h.busy&&h.claim===claim&&h.row===row&&h.frame===frame&&h.nonce===nonce&&mountNativeCurrent(a)&&nativeMassifPassage(c.subject.session);
+ const current=(deep=true)=>{if(checking)return false;checking=true;try{if(base()&&presentedMountCurrent(a,deep)&&base())return true;revoked=true;return false;}catch{revoked=true;return false;}finally{checking=false;}};
+ const codec:ExpeditionCodecProvider=()=>{if(!current(false))throw Error('Source Dent périmée');const opts=targetCodec(a,false);if(!current(false))throw Error('Source Dent périmée');return opts;};
+ function recovery(){revoked=true;h.invalid=true;h.phase='recovery';if(h.closing===token)h.closing=undefined;return false;}
+ function checkpoint(){if(job)return job;job=(async()=>{if(!current())return null;const out=await saveMounted(a,token);if(out.kind!=='saved'&&out.kind!=='unchanged'){recovery();return null;}row=out.row;frame=h.frame;nonce=h.nonce;if(!current()){recovery();return null;}checkpointed=true;return row;})();return job;}
+ function cancel(preserveRecovery=false){if(cleanup)return cleanup;cleanup=(async()=>{try{if(job)await job;if(preserveRecovery||attempted||!current())return recovery();const good=await claim.run(live=>exactRoutes(a,h,()=>live()&&current()));if(good!==true||!current())return recovery();h.closing=undefined;revoked=true;return true;}catch{return recovery();}})();return cleanup;}
+ // Once this genuine owner entered the freeze, a failed actual proof is
+ // recovery, not an ordinary refusal. Never advertise that it is playable.
+ if(!current()){recovery();return needsRecovery;}
+ const source:HeldDentMassifSource=Object.freeze({owner:o,host:a.host,current,codec,checkpoint,sealForMassifPersistence:()=>{if(attempted||!checkpointed||!current())return false;attempted=true;return true;},cancel});
+ return Object.freeze({kind:'held',source});
+}
 /** Both legitimate origins execute the same physical stage and first-draw
  * installation under their exact target StageClaim. No caller-supplied proof. */
 async function installMountedTarget(a:TargetAttempt,h:Handoff):Promise<DentMountOutcome>{
@@ -488,7 +517,8 @@ export function createIdentifiedDentResume(dentRepo:IdentifiedDentRepository,mas
   }
  }
  function cancel(){const a=pending;if(!a)return;a.cancelled=true;a.handoff?.claim?.retire();disposeCandidate(a);}
- return Object.freeze({open,cancel,current:()=>active&&retainedTarget(active.attempt)?inspectMountedIdentifiedDent(active.owner):null});
+ function invalidatePage(){cancel();ownership.invalidatePage();if(active)void active.owner.abandon().catch(()=>{});}
+ return Object.freeze({open,cancel,invalidatePage,current:()=>active&&retainedTarget(active.attempt)?inspectMountedIdentifiedDent(active.owner):null});
 }
 function refused(a:Attempt,reason:string):Outcome{return Object.freeze({kind:'refused',reason,checkpointAttempted:a.checkpointAttempted,checkpointed:a.checkpointed,sourceFrozen:a.gate.locked()});}
 

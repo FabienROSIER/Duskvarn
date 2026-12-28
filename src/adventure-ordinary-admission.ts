@@ -50,7 +50,7 @@ export function createOrdinaryAdmission(config:{profile:StorageProfile;j6Enabled
  let valid=true,epoch:object={},pending:Pending|null=null;
  function readOptions():WindowEntry{const o=entryOptions();return {guardedEntry:o.guardedEntry===true,modelReady:o.modelReady===true,shuttersReady:o.shuttersReady===true,...(o.j6LiveLabCodec===true?{j6LiveLabCodec:true as const}:{})};}
  const dentRepo=makeIdentifiedDentRepository(createIdentifiedPairDriver(factory,profile,'dent'),()=>codec(readOptions(),j6));
- const massifRepo=makeIdentifiedMassifRepository(createIdentifiedPairDriver(factory,profile,'massif'));
+ const massifRepo=makeIdentifiedMassifRepository(createIdentifiedPairDriver(factory,profile,'massif'),()=>codec(readOptions(),j6));
  function liveStorage(){return !!storage&&actualStorage()===storage&&actualFactory()===factory&&factory!==undefined;}
  function read(address:SlotAddress):Readonly<SlotBytes>|null{
   if(!storage||actualStorage()!==storage)return null;

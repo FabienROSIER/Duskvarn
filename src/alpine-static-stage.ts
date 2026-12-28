@@ -11,6 +11,7 @@ import {makeAlpineTerrainLayer,type AlpineTerrainTileStats} from './massif-nativ
 import {massifMaterialCurrent,massifSurfaceMeshCurrent} from './massif-surface-material.ts';
 import {presentedStageCurrent,type CanonicalAlpineClaim} from './canonical-alpine-host.ts';
 import {saveExpedition} from './expedition-save.ts';
+import {readIssuedIdentifiedMassifOffstageRaw,type IdentifiedMassifTransferStaticBinding} from './adventure-massif-preparation.ts';
 import {readIssuedIdentifiedDentOffstageRaw,type IdentifiedDentTransferBinding} from './adventure-dent-preparation.ts';
 import {identityOf,saveIdentifiedExpedition} from './adventure-codec.ts';
 import type {ExpeditionCodecProvider} from './expedition-j6-codec.ts';
@@ -184,6 +185,8 @@ type Admission={receipt:Receipt;snapshot:Snapshot;assets:Map<AlpineAssetKey,Auth
 type Live={admission:Admission;revision:()=>number;lastRevision:number;lastTime:number;stamp:string;visualKey:string;structure:string;frame:object;deepFrame:boolean;check:ReturnType<typeof recordScene>};
 type StageOptions={urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number};
 const identifiedStaticChecks=new WeakMap<object,(receipt:unknown)=>boolean>();
+const identifiedMassifStaticChecks=new WeakMap<object,(receipt:unknown)=>boolean>();
+export function identifiedMassifStaticReceiptCurrent(stage:unknown,receipt:unknown){try{return !!stage&&typeof stage==='object'&&identifiedMassifStaticChecks.get(stage)?.(receipt)===true;}catch{return false;}}
 /** Internal offstage geometry/receipt evidence, no source callback/codec and no
  * admission authority. Only the exact identified stage and receipt qualify. */
 export function identifiedDentStaticReceiptCurrent(stage:unknown,receipt:unknown){try{return !!stage&&typeof stage==='object'&&identifiedStaticChecks.get(stage)?.(receipt)===true;}catch{return false;}}
@@ -200,10 +203,14 @@ export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subjec
 export function createIdentifiedDentStaticStage(parent:T.Object3D,current:()=>Subject|null,codec:ExpeditionCodecProvider,options:StageOptions={},binding?:IdentifiedDentTransferBinding){
  return createStaticStage(parent,current,s=>{if(identityOf(s)?.stage!=='dent')throw Error('Étape Dent identifiée requise.');return saveIdentifiedExpedition(s,codec);},options,true,binding);
 }
-function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeNative:(s:ExpeditionSession)=>string,{urls={},timeout=12000}:StageOptions,identified=false,binding?:IdentifiedDentTransferBinding){
+/** Separate exact opt-in stage, without historical fallback or mount authority. */
+export function createIdentifiedMassifStaticStage(parent:T.Object3D,current:()=>Subject|null,codec:ExpeditionCodecProvider,options:StageOptions={},binding?:IdentifiedMassifTransferStaticBinding){
+ return createStaticStage(parent,current,s=>{if(identityOf(s)?.stage!=='massif')throw Error('Étape Massif identifiée requise.');return saveIdentifiedExpedition(s,codec);},options,true,binding,true);
+}
+function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeNative:(s:ExpeditionSession)=>string,{urls={},timeout=12000}:StageOptions,identified=false,binding?:IdentifiedDentTransferBinding|IdentifiedMassifTransferStaticBinding,identifiedMassif=false){
  let dead=false,identity:Snapshot|null=null,slots=new Map<AlpineAssetKey,Slot>(),view:Rendered|null=null,admission:Admission|null=null,live:Live|null=null,shown=false,everMounted=false,ticket=0;
  function serialize(s:ExpeditionSession){
-  if(!dead&&!live&&!everMounted&&binding){const raw=readIssuedIdentifiedDentOffstageRaw(binding,stage,parent,s);if(raw===null)throw Error('Préparation Dent identifiée périmée.');return raw;}
+  if(!dead&&!live&&!everMounted&&binding){const raw=identifiedMassif?readIssuedIdentifiedMassifOffstageRaw(binding,stage,parent,s):readIssuedIdentifiedDentOffstageRaw(binding,stage,parent,s);if(raw===null)throw Error(identifiedMassif?'Préparation Massif identifiée périmée.':'Préparation Dent identifiée périmée.');return raw;}
   return serializeNative(s);
  }
  function hide(){if(view){view.group.visible=false;view.group.removeFromParent();}shown=false;}
@@ -263,6 +270,6 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
   }catch{if(admission===a||live?.admission===a)retire();return null;}
  }
  const stage={prepare,valid,show,acquireLive,hide,group:()=>view?.group??null,required:()=>identity?.keys.slice()??[],status:()=>Object.fromEntries([...slots].map(([k,x])=>[k,x.status()])),dispose(){if(dead)return;dead=true;++ticket;retire();}};
- if(identified)identifiedStaticChecks.set(stage,receipt=>{try{const a=admission;if(dead||live||shown||everMounted||!a||a.receipt!==receipt||!view||view.group.parent!==null||view.group.visible)return false;parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,true)&&a.check(parent,false);}catch{return false;}});
+ if(identified)(identifiedMassif?identifiedMassifStaticChecks:identifiedStaticChecks).set(stage,receipt=>{try{const a=admission;if(dead||live||shown||everMounted||!a||a.receipt!==receipt||!view||view.group.parent!==null||view.group.visible)return false;parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,true)&&a.check(parent,false);}catch{return false;}});
  return stage;
 }

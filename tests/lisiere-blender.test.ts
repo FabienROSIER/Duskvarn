@@ -86,8 +86,8 @@ test('garde ciblée ne bloque que le voisinage menaçant, sans mutation du monde
 test('barrière UI avant chaque pas, reprise volontaire, statut persistant et retry au menu existant',()=>{
   const main=source('src/main.ts'),html=source('index.html');
   assert.match(main,/while\(lag>=SIM_DT\)\{\s*if\(guardLisiere\(\)\)break;/);
-  assert.match(main,/function pause\(\)\{[^}]*if\(!menu.hidden&&guardLisiere\(\)\)return;/);
-  assert.match(main,/function blocked\(\)\{[^}]*lisiereBlocked\(\)/);
+  assert.match(main,/function pause\(\)\{\s*if\(identifiedAdventureLab&&identifiedRecovery\)\{menu\.hidden=false;return;\}\s*if\(ordinaryUiBlocked\(\)&&!borrowedOrdinary\?\.conflict\(\)\)return;[^}]*if\(!menu.hidden&&guardLisiere\(\)\)return;/);
+  assert.match(main,/function blocked\(ignoreAlpineReservation=false\)\{return ordinaryUiBlocked\(ignoreAlpineReservation\)[^}]*lisiereBlocked\(\)/);
   assert.match(html,/id="lisiere-model-warning"[^>]*role="status"/);
   assert.match(main,/\$\('retry-models'\)\.hidden=[^;]*!lisiereBlocked\(\)/);
 });
