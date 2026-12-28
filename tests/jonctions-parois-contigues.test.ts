@@ -121,7 +121,7 @@ function wallAndOpening(kind:'fenetre'|'porte'){
 test('mur + vraie fenêtre payée alignée : paire possible et refus de stock intact ; une porte ne devient pas paroi fixe',()=>{
  const window=wallAndOpening('fenetre'),exact=target('etabli'),p=resolveJoint(window,'etabli',exact,0).pose;
  assert.ok(W.dist(p,exact)<1e-8);assert.ok(Math.abs(p.a-exact.a)<1e-8);
- assert.deepEqual(W.canPlace(window,'etabli',p,p.a),{ok:false,why:'Il faut 5 bois · 2 pierre · 2 fibre'});
+ assert.deepEqual(W.canPlace(window,'etabli',p,p.a),{ok:false,why:'Il faut 5 bois · 2 pierres · 2 fibres'});
  const crate=linked(window,'casier',-1.3,-1,['pose-1','pose-3']);valid(W.place(window,'casier',crate,crate.a));copy(W.serialize(window));
  const door=wallAndOpening('porte'),raw=W.serialize(door);
  const no=resolveJoint(door,'etabli',exact,0);

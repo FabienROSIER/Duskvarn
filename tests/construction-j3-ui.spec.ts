@@ -19,7 +19,7 @@ async function boot(p:Page,s:State,touch=false){
 const read=async(p:Page)=>restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
 async function openExtend(p:Page,activate:(l:Locator)=>Promise<void>){
  await activate(p.locator('#build'));await expect(p.locator('#build-j2-extension')).toBeVisible();
- await activate(p.locator('#build-j2-extension'));await expect(p.locator('#build-placement-status')).toContainText('7 bois, 3 pierre, 2 planches, 1 corde');
+ await activate(p.locator('#build-j2-extension'));await expect(p.locator('#build-placement-status')).toContainText('7 bois, 3 pierres, 2 planches, 1 corde');
  await expect(p.locator('#rotate')).toBeHidden();await expect(p.locator('#snap')).toBeHidden();
 }
 async function ready(p:Page,s:State){

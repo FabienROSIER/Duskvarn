@@ -29,7 +29,7 @@ import {VESTIGES_BODIES,furnitureBody} from './solides-usage.ts';
 import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,rectangle,footprint as polygon,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
 import {advancePatelle,createPatelleSite,hurtPatelle,initialPatelle,PATELLE_HP,PATELLE_TERRITORY,PATELLE_TRIGGER_RANGE,PATELLE_GUARD_HALF_ANGLE,type PatelleSite,type PatelleState} from './patelle.ts';
 import {courantCoupe} from './brise-vent.ts';
-import {MATERIAL_LIMIT,resourceNames as names,usesPick,regrowDelay,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
+import {MATERIAL_LIMIT,resourceNames as names,materialQuantity,usesPick,regrowDelay,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
 export { heightAt,radiusAt };
 export type { CableAction,Helm,IslandId,Passage };
 export type P={x:number,z:number};
@@ -555,7 +555,7 @@ export function discover(s:State){
   const sites:[Repere,P|undefined][]=[['refuge',s.shelter],['treuil',s.rack],['stèle',s.ruins],['camp',firstFire]];
   for(const [id,p] of sites)if(p&&!s.seen.includes(id)&&dist(s.player,p)<(id==='camp'?25:11))s.seen.push(id);
 }
-function costText(cost:Bag):string{return resources.filter(k=>cost[k]).map(k=>cost[k]+' '+names[k]).join(' · ');}
+function costText(cost:Bag):string{return resources.filter(k=>cost[k]).map(k=>materialQuantity(k,cost[k])).join(' · ');}
 function pay(s:State,c:Bag):boolean{
   invalidateLocalSupply(s);
   if(resources.some(k=>s.bag[k]<c[k]))return false;
@@ -788,7 +788,7 @@ const J2_COST={kit:{bois:7,pierre:3,planche:2,corde:1},ramp:{bois:3,pierre:0,pla
 type J2Part=keyof typeof J2_COST;
 type J2Preview=Result&{platform?:Platform};
 export function j2CostText(kind:J2Part){
-  const c=J2_COST[kind];return [c.bois&&c.bois+' bois',c.pierre&&c.pierre+' pierre',c.planche&&c.planche+' planches',c.corde&&c.corde+' corde'].filter(Boolean).join(', ');
+  const c=J2_COST[kind];return [c.bois&&materialQuantity('bois',c.bois),c.pierre&&materialQuantity('pierre',c.pierre),c.planche&&materialQuantity('planche',c.planche),c.corde&&materialQuantity('corde',c.corde)].filter(Boolean).join(', ');
 }
 function j2CanPay(s:State,kind:J2Part,refund=false){
   if(!s.atelier?.bench2)return false;
@@ -1362,7 +1362,7 @@ export function useCargo(s:State):Result{
   const why=cargoCapacityReason(s);if(why)return refused(why);
   s.cargo='pris';
   for(const k of ['bois','pierre','fibre'] as const)s.bag[k]+=WINCH_HAUL[k];
-  return accepted(`Caisse ouverte : +${WINCH_HAUL.bois} bois, +${WINCH_HAUL.pierre} pierre, +${WINCH_HAUL.fibre} fibres.`);
+  return accepted(`Caisse ouverte : +${WINCH_HAUL.bois} bois, +${materialQuantity('pierre',WINCH_HAUL.pierre)}, +${WINCH_HAUL.fibre} fibres.`);
 }
 export const FIRE_COVER_RADIUS=2.65;
 export const REFUGE_FIRE_RADIUS=1.85, REFUGE_COVER_RADIUS=1.58;
@@ -3099,7 +3099,7 @@ export function commitLocalSupply(s:State,plan:LocalSupplyPlan):Result{
   invalidateLocalSupply(s);
   s.bag[q.resource]=draft.bag[q.resource];s.atelier=draft.atelier;
   if(nextCrate){if(crateTotal(nextCrate))q.box.crate=nextCrate;else delete q.box.crate;moveEpochs.delete(q.box);}
-  return accepted(result.why+(q.fromCrate?' · '+q.fromCrate+' '+names[q.resource]+' du casier choisi.':''));
+  return accepted(result.why+(q.fromCrate?' · '+materialQuantity(q.resource,q.fromCrate)+' du casier choisi.':''));
 }
 
 // Endpoints follow the local X axis of the rendered wall.
@@ -3123,7 +3123,7 @@ export const jobs=[
   {kind:'scierie',job:'sciage',name:'Débit',input:'bois',cost:3,output:'planche',amount:3,seconds:45}
 ] as const;
 type Job=typeof jobs[number]['job'];
-export const buildingNames:Record<Build,string>={auvent:'Auvent de travail',caillebotis:'Caillebotis',casier:'Casier de repli',jardin:'Potager',scierie:'Scierie',feu:'Foyer',toit:'Abri',mur:'Mur',porte:'Porte',fenetre:'Mur à fenêtre I',etabli:'Établi'};
+export const buildingNames:Record<Build,string>={auvent:'Auvent de travail',caillebotis:'Caillebotis',casier:'Casier de repli',jardin:'Potager',scierie:'Scierie',feu:'Feu',toit:'Abri',mur:'Mur',porte:'Porte',fenetre:'Mur à fenêtre I',etabli:'Établi'};
 export const CANOPY_SAWING_FACTOR=.9;
 /** Only the exact authored, dry-ground work socket applies. A nearby or
  * misaligned ordinary roof never changes an outside batch. */
@@ -3190,7 +3190,7 @@ export function transferCrate(s:State,id:string,resource:CrateResource,direction
   }else return refused('Opération indisponible.');
   if(crateTotal(c)>0)b.crate=c;else delete b.crate;
   moveEpochs.delete(b);
-  return accepted(direction==='deposit'?'Déposé : '+amount+' '+names[resource]+'.':'Retiré : '+amount+' '+names[resource]+'.');
+  return accepted(direction==='deposit'?'Déposé : '+materialQuantity(resource,amount)+'.':'Retiré : '+materialQuantity(resource,amount)+'.');
 }
 export function withdrawCrate(s:State,id:string):Result{
   invalidateLocalSupply(s);
@@ -3333,7 +3333,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
     delete b.batch;
     if(next){s.bag[input]-=cost;b.batch=next;}
     if(b.kind==='scierie')moveEpochs.delete(b);
-    return accepted('Récolte · +'+amount+' '+(output==='planche'?'planches':output)+(restart?' · Nouveau lot lancé.':''));
+    return accepted('Récolte · +'+materialQuantity(output,amount)+(restart?' · Nouveau lot lancé.':''));
   }
   if(action==='remove'){
     if(b.floorBearing){const dependents=supportDependents(b.id,s.buildings);if(dependents.length)return refused('Casier '+dependents.join(', ')+' repose ici · démonte-le d’abord.');if(floorContains(b,s.player))return refused('Quitte le plancher avant de le démonter.');}

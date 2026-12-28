@@ -89,10 +89,10 @@ for(const mode of ['normal','volontaire','delai'] as const)test(`refuge ancien :
  let parked:import('@playwright/test').Route|undefined;const retries:string[]=[],errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
  await p.route(/\/refuge-roche-[^?]+\.glb/,r=>{if(new URL(r.request().url()).searchParams.has('retry')){retries.push(r.request().url());return r.continue();}parked=r;return;});
  await resume(p,serialize(s));
- await expect(p.locator('#hint')).toContainText('Refuge sous roche · modèle Blender en chargement');
+ await expect(p.locator('#hint')).toContainText('Refuge sous roche · modèle 3D en cours de chargement');
  await p.clock.runFor(150);await expect.poll(()=>!!parked).toBe(true);
  const view=p.locator('#scene');await expect(view).toHaveAttribute('data-refuge-roche','chargement');
- await expect(p.locator('#pause-panel')).toBeHidden();await expect(p.locator('#hint')).toContainText('Refuge sous roche · modèle Blender en chargement');
+ await expect(p.locator('#pause-panel')).toBeHidden();await expect(p.locator('#hint')).toContainText('Refuge sous roche · modèle 3D en cours de chargement');
  const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key),before=await bytes(),frozen=await read(p);
  await p.keyboard.down('w');await p.clock.runFor(700);await p.keyboard.up('w');expect(await bytes()).toEqual(before);
  if(mode==='volontaire'){await p.locator('#pause').click();await expect(p.locator('#pause-panel')).toBeVisible();await expect(p.locator('#resume')).toBeDisabled();}
