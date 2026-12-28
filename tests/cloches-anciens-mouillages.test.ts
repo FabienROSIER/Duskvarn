@@ -32,7 +32,7 @@ for(const seed of [42,233])test('Deux pontons indépendants v6, deux accostages 
  s.buildings.push({id:'pose-1',kind:'porte',x:s.spawn.x,z:s.spawn.z,a:0,doorOpen:true});s.serial=1;
  const ouvrages=structuredClone(s.buildings);
  Object.assign(s.player,g(VEILLEMER_CORDAGE.x,VEILLEMER_CORDAGE.z));
- assert.equal(jeu.footInteraction(s).kind,'veillemer-ponton'); assert.ok((jeu.act(s) as {ok:boolean}).ok);
+ assert.equal(jeu.footInteraction(s).kind,'veillemer-ponton'); assert.equal(jeu.act(s),'fixer-claie');assert.ok(jeu.fixerClaie(s,'ponton').ok);
  Object.assign(s.player,w(41,0));
  for(const p of [w(41,8.5),w(34,8.5)])marche(s,p);
  assert.ok((jeu.act(s) as {ok:boolean}).ok);
