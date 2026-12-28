@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 const path='/diagnostics/a0d-massif-travel-cut/fixture.ts',A='11111111-2222-4333-8444-555555555555';
-for(const mode of ['ordinary','pagehide-after','changed-source'] as const)test('actual retained Massif ordinary borrow entry: '+mode,async({page})=>{
+for(const mode of ['ordinary','pagehide-before','pagehide-after','changed-source','dirty'] as const)test('actual retained Massif ordinary borrow entry: '+mode,async({page})=>{
  await page.goto('/diagnostics/a0d-massif-travel-cut/index.html');expect(await page.evaluate(()=>isSecureContext&&typeof navigator.locks?.request==='function'&&indexedDB instanceof IDBFactory&&/Chromium|Chrome/.test(navigator.userAgent))).toBe(true);
  const result=await page.evaluate(async({path,A,mode})=>{
   const F=await import(path),R=await import('/src/adventure-massif-runtime.ts'),{stepExpeditionSession}=await import('/src/expedition-session.ts'),{saveIdentifiedExpedition}=await import('/src/adventure-codec.ts');
@@ -32,6 +32,13 @@ for(const mode of ['ordinary','pagehide-after','changed-source'] as const)test('
      const t=world.t;stepExpeditionSession(session,.1,{steer:0,throttle:0},{x:0,z:0});if(world.t<=t||!borrowed.current())throw Error('real live ordinary authority confused with frozen proof');
      if(!await borrowed.invalidatePage()||borrowed.current()||lease.current()||borrowed.claim.current()||!await verifyRows())throw Error('real current borrow pagehide cleanup');
      return {mode,puts,localWrites,firstDraws,drawCalls,row:true,lock:(await navigator.locks.query()).held.length};
+    }
+    if(mode==='dirty'){
+     const before=world.t;if(!m.step(.1,{steer:0,throttle:0},{x:0,z:0})||world.t<=before||saveIdentifiedExpedition(session)===row.primary)throw Error('real dirty source precondition');const offer=R.createIdentifiedMassifOrdinaryBorrow(m,port);if(!offer)throw Error('actual dirty source offer missing');const out=await offer.confirm(true);if(out.kind!=='refused'||!m.current()||!claim.current()||!lease.current()||!await verifyRows())throw Error('real dirty source should refuse without save');if(!await m.abandon())throw Error('actual dirty source abandon');return {mode,puts,localWrites,row:true,lock:(await navigator.locks.query()).held.length};
+    }
+    if(mode==='pagehide-before'){
+     const offer=R.createIdentifiedMassifOrdinaryBorrow(m,port);if(!offer)throw Error('actual ordinary entry offer missing');const open=IDBFactory.prototype.open;let triggered=false;IDBFactory.prototype.open=function(name,version?){const q=version===undefined?open.call(this,name):open.call(this,name,version);if(name===F.MASSIF&&!triggered){triggered=true;q.addEventListener('success',()=>{void offer.invalidatePage();},{once:true});}return q;};
+     try{const out=await offer.confirm(true);if(!triggered||out.kind!=='recovery'||m.current()||claim.current()||lease.current()||!await verifyRows())throw Error('real precut pagehide '+JSON.stringify(out));return {mode,puts,localWrites,row:true,lock:(await navigator.locks.query()).held.length};}finally{IDBFactory.prototype.open=open;}
     }
     if(mode==='pagehide-after'){
      const offer=R.createIdentifiedMassifOrdinaryBorrow(m,port);if(!offer)throw Error('actual ordinary entry offer missing');let triggered=false;

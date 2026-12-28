@@ -35,7 +35,7 @@ jobs:
           const report=JSON.parse(fs.readFileSync('a0d-ordinary-borrow-entry-report.json','utf8')),specs=[];
           function walk(suite){specs.push(...(suite.specs??[]));for(const s of suite.suites??[])walk(s);}
           for(const s of report.suites)walk(s);
-          const expected=3;
+          const expected=5;
           if(specs.length!==expected || specs.some(s=>s.tests.length!==1 || s.tests[0].status!=='expected' || s.tests[0].results.length!==1 || s.tests[0].results[0].status!=='passed') || report.errors?.length || report.stats.expected!==expected || report.stats.unexpected!==0 || report.stats.flaky!==0 || report.stats.skipped!==0){
             console.error(JSON.stringify({stats:report.stats,specs:specs.map(s=>({title:s.title,tests:s.tests.map(t=>({status:t.status,results:t.results.map(r=>r.status)}))})),errors:report.errors}));process.exit(1);
           }

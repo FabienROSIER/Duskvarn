@@ -109,6 +109,12 @@ import type {Identity} from './adventure-identity.ts';
 export type IdentifiedOrdinaryRenderBinding=Readonly<{session:ExpeditionSession;identity:Identity;lease:OwnerLease;claim:StageClaim;writerRef:object}>;
 declare const ordinaryRenderReceipt:unique symbol;
 export type IdentifiedOrdinaryRenderReceipt=Readonly<{[ordinaryRenderReceipt]:true}>;
+export type IdentifiedOrdinaryRenderCheckpoint=Readonly<{prepare(binding:IdentifiedOrdinaryRenderBinding,retry?:boolean):Promise<IdentifiedOrdinaryRenderReceipt|null>;current(binding:IdentifiedOrdinaryRenderBinding,receipt:unknown):boolean;invalidate():void;retire(binding:IdentifiedOrdinaryRenderBinding):boolean}>;
+const checkpointHosts=new WeakMap<object,()=>CanonicalAlpineHost|null>();
+/** Evidence is tied to the actual renderer that issued the live canonical host. A shape/callback cannot supply it. */
+export function isIdentifiedOrdinaryCheckpointForHost(port:unknown,host:CanonicalAlpineHost):port is IdentifiedOrdinaryRenderCheckpoint{
+  try{return !!port&&typeof port==='object'&&!!host&&checkpointHosts.get(port)?.()===host;}catch{return false;}
+}
 import type {createCanonicalAlpineSea} from './canonical-alpine-sea.ts';
 import {mountainRequestedY,fitMountainSilhouette,applyMountainProjection,projectNaufrageBody,pickMountainTerrain,MOUNTAIN_MIN_ACTOR_PX} from './massif-camera-overview.ts';
 import type { State } from './world';
@@ -663,6 +669,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   const labReader=alpineLab?createCanonicalLabReader():undefined;
   let ordinaryProofGeneration=0,ordinaryProofPreparing=false,ordinaryProofDrawing=false;
   let ordinaryProof:Readonly<{binding:IdentifiedOrdinaryRenderBinding;receipt:IdentifiedOrdinaryRenderReceipt;current():boolean}>|undefined;
+  let ordinaryDisplayBinding:IdentifiedOrdinaryRenderBinding|undefined;
   function invalidateOrdinaryRenderProof(){if(labReader){ordinaryProofGeneration++;ordinaryProof=undefined;}}
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.outputColorSpace=T.SRGBColorSpace;
@@ -2397,7 +2404,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     alignToGround(s,e.x,e.z,enemyShadow);return modern&&hero?applied:null;
   }
   function drawTitle(s:State,box:DOMRectReadOnly){
-    invalidateOrdinaryRenderProof();
+    invalidateOrdinaryRenderProof();ordinaryDisplayBinding=undefined;
     delete canvas.dataset.canotAmarrage;
     if(alpineShown)clearAlpineDisplay();
     benchAssiseDisplay.clear();benchAssiseFrameOwner=undefined;benchAssiseFrameKey=benchAssisePreviewKey='';
@@ -2570,7 +2577,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   };
 
   function drawAlpine(session:ExpeditionSession,v:CanonicalAlpineProjection,dt:number,group:T.Object3D):HeroFrame|null{
-    invalidateOrdinaryRenderProof();
+    invalidateOrdinaryRenderProof();ordinaryDisplayBinding=undefined;
     delete canvas.dataset.canotAmarrage;
     if(dead||renderer.getContext().isContextLost()||!labReader||!alpineSea||group.parent!==stage||!group.visible||alpineShown&&alpineShown!==group)return null;
     if('ordinary'in v){
@@ -2768,7 +2775,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
    * never acquires an adventure, writes a pair, or grants main input authority.
    * The matching native owner must separately retire its canonical stage and
    * freeze all ordinary mutation before prepare, then retain that freeze. */
-  const identifiedOrdinaryCheckpoint=Object.freeze({
+  const identifiedOrdinaryCheckpoint:IdentifiedOrdinaryRenderCheckpoint=Object.freeze({
     async prepare(binding:IdentifiedOrdinaryRenderBinding,retry=false):Promise<IdentifiedOrdinaryRenderReceipt|null>{
       if(!labReader||dead||ordinaryProofPreparing||document.hidden||typeof retry!=='boolean'||!binding||typeof binding!=='object'||!Object.isFrozen(binding))return null;
       const keys=['session','identity','lease','claim','writerRef'];
@@ -2785,7 +2792,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
           binding.session===session&&binding.identity===identity&&binding.lease===lease&&binding.claim===claim&&binding.writerRef===writerRef&&
           identityOf(session)===native&&sameIdentity(native,identity)&&session.cloches.world===world&&!!presentationNativeAlpineBorrowable(session)&&
           lease.current()&&lease.slot()===null&&claim.matches(native.stageId,session,writerRef);
-        if(ordinaryProofGeneration!==startGeneration||!ownerCurrent())return null;
+        if(ordinaryProofGeneration!==startGeneration||!ownerCurrent()||ordinaryDisplayBinding&&ordinaryDisplayBinding!==binding&&ordinaryDisplayBinding.claim.current())return null;
         const facts=captureFrozenNativeFacts(session);if(!facts||!facts())return null;
         invalidateOrdinaryRenderProof();const beforeDraw=ordinaryProofGeneration;
         const frozen=()=>ordinaryProofGeneration===beforeDraw&&ownerCurrent()&&facts();
@@ -2809,7 +2816,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
         const callbacks=bodies.map(mesh=>{const prior=mesh.onAfterRender;const witness:typeof prior=function(r,sc,c,g,mat,group){prior.call(mesh,r,sc,c,g,mat,group);if(ordinaryProofDrawing&&r===renderer&&sc===stage&&c===lens&&g===mesh.geometry&&under(mesh,h.scene))drawn.add(mesh);};return {mesh,prior,witness};});
         const hull=canotMeshes.hull,oldHull=hull.onAfterRender;let hullDrawn=false;
         const hullWitness:typeof oldHull=function(r,sc,c,g,mat,group){oldHull.call(hull,r,sc,c,g,mat,group);if(ordinaryProofDrawing&&r===renderer&&sc===stage&&c===lens&&g===hull.geometry)hullDrawn=true;};
-        let frame:HeroFrame|null|undefined;ordinaryProofDrawing=true;
+        let frame:HeroFrame|null|undefined;ordinaryDisplayBinding=binding;ordinaryProofDrawing=true;
         try{for(const r of callbacks)r.mesh.onAfterRender=r.witness;hull.onAfterRender=hullWitness;
           const trip=presentationCloches(session.cloches);
           frame=trip?drawCloches(world,trip,0,{...trip.player,zone:trip.atSea?'cloches-sea':'cloches'},chalkSite(world.seed),{sites:forgeSites(world.seed),view:forgeView(session.cloches)}):draw(world,0);
@@ -2837,8 +2844,14 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       }catch{return null;}finally{ordinaryProofPreparing=false;}
     },
     current(binding:IdentifiedOrdinaryRenderBinding,receipt:unknown){const p=ordinaryProof;if(!p||p.binding!==binding||p.receipt!==receipt)return false;let ok=false;try{ok=p.current()&&ordinaryProof===p;}catch{}if(!ok&&ordinaryProof===p)invalidateOrdinaryRenderProof();return ok;},
-    invalidate:invalidateOrdinaryRenderProof
+    invalidate:invalidateOrdinaryRenderProof,
+    retire(binding){if(ordinaryDisplayBinding!==binding)return false;ordinaryDisplayBinding=undefined;invalidateOrdinaryRenderProof();
+      // Ordinary display belongs to the main renderer. Hide this departed
+      // actor and preview, never dispose shared authored assets or terrain.
+      entity.model.visible=false;preview.visible=false;floorOutline.visible=false;hasFrame=false;return true;
+    }
   });
+  if(labReader)checkpointHosts.set(identifiedOrdinaryCheckpoint,()=>dead?null:labHost??null);
   function aim(clientX:number,clientY:number,onFloor=false):Point|null {
     if(!hasFrame||dead||!Number.isFinite(clientX+clientY))return null;
     const b=canvas.getBoundingClientRect();
