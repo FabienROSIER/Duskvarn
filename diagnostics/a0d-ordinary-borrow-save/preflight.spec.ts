@@ -10,12 +10,13 @@ for(const mode of ['save-close-paid','lost-ack','pagehide-busy','native-mutation
   try{
    if(typeof b.save!=='function'||typeof b.close!=='function'||typeof b.busy!=='function')throw Error('missing actual borrowed ordinary save/close issuer');
    if(!b.current()||b.busy()||x.raw()!==b.row.primary)throw Error('actual clean borrowed source');
+   const forged=await b.repo.reviseMounted(Object.freeze({kind:'save',owner:b,session:b.session,row:b.row,raw:x.raw()}));if(forged.kind!=='refused'||puts!==0||!b.current())throw Error('forged borrowed save ticket admitted');
    if(mode==='save-close-paid'){
     const base=b.row,no=await b.save();if(no.kind!=='unchanged'||puts!==0||!F.sameIdentifiedPair(b.row,base)||!b.current()||b.busy())throw Error('real no-op CAS');
-    await x.axe();const old=b.row,clock=world.t,raw=x.raw(),gear=world.axe;let readWrite=0,busyAtWrite=false,currentAtWrite=false,rowAtWrite=false;
-    IDBDatabase.prototype.transaction=function(names:any,mode:any,options:any){const actual=tx.call(this,names,mode,options);if(this.name===F.MASSIF&&mode==='readwrite'){readWrite++;if(readWrite===1){busyAtWrite=b.busy();currentAtWrite=b.current();rowAtWrite=b.row===old;}actual.addEventListener('complete',()=>physicalComplete++,{once:true});}return actual;};
+    await x.axe();const old=b.row,clock=world.t,raw=x.raw(),gear=world.axe;let readWrite=0,busyAtWrite=false,currentAtWrite=false,rowAtWrite=false,gearAtWrite=false;
+    IDBDatabase.prototype.transaction=function(names:any,mode:any,options:any){const actual=tx.call(this,names,mode,options);if(this.name===F.MASSIF&&mode==='readwrite'){readWrite++;if(readWrite===1){busyAtWrite=b.busy();currentAtWrite=b.current();rowAtWrite=b.row===old;gearAtWrite=f.canvas.dataset.axeVersion==='base';}actual.addEventListener('complete',()=>physicalComplete++,{once:true});}return actual;};
     const gl=F.instrumentGL();try{const before=gl.calls(),saveJob=b.save();if(!b.busy()||!b.current())throw Error('busy authority must remain live without input');const competing=await b.save();if(competing.kind!=='refused')throw Error('concurrent save not refused');const closeJob=b.close();if(!b.busy()||!b.current())throw Error('close must retain authorized pending save');const saved=await saveJob,closed=await closeJob,physical=(await F.physical(F.MASSIF))[0],qualified=await f.massif.lookup(A);
-     if(saved.kind!=='saved'||closed.kind!=='closed'||!gear||world.t!==clock||puts!==1||dentWrites!==0||localWrites!==0||!busyAtWrite||!currentAtWrite||!rowAtWrite||!F.sameIdentifiedPair(saved.row,closed.row)||!F.sameIdentifiedPair(physical,closed.row)||physical.revision!==old.revision+1||physical.backup!==old.primary||physical.primary!==raw||qualified.kind!=='stable'||!qualified.session.cloches.world.axe||qualified.session.cloches.world.shoal.reserve.left!==2||qualified.session.cloches.world.t!==clock||b.current()||b.lease.current()||b.claim.current()||(await b.save()).kind!=='refused'||!await source())throw Error('actual paid borrowed save/close '+JSON.stringify({saved:saved.kind,closed:closed.kind,puts,readWrite,physicalComplete,busyAtWrite,currentAtWrite,rowAtWrite,axe:f.canvas.dataset.axeVersion}));
+     if(saved.kind!=='saved'||closed.kind!=='closed'||!gear||world.t!==clock||puts!==1||dentWrites!==0||localWrites!==0||!busyAtWrite||!currentAtWrite||!rowAtWrite||!gearAtWrite||!F.sameIdentifiedPair(saved.row,closed.row)||!F.sameIdentifiedPair(physical,closed.row)||physical.revision!==old.revision+1||physical.backup!==old.primary||physical.primary!==raw||qualified.kind!=='stable'||!qualified.session.cloches.world.axe||qualified.session.cloches.world.shoal.reserve.left!==2||qualified.session.cloches.world.t!==clock||b.current()||b.lease.current()||b.claim.current()||(await b.save()).kind!=='refused'||!await source())throw Error('actual paid borrowed save/close '+JSON.stringify({saved:saved.kind,closed:closed.kind,puts,readWrite,physicalComplete,busyAtWrite,currentAtWrite,rowAtWrite,gearAtWrite,axe:f.canvas.dataset.axeVersion}));
      return {mode,puts,dentWrites,localWrites,readWrite,physicalComplete,source:true,target:true,gear:f.canvas.dataset.axeVersion,gl:gl.calls()-before,lock:(await navigator.locks.query()).held.length};
     }finally{gl.restore();}
    }
@@ -29,4 +30,10 @@ for(const mode of ['save-close-paid','lost-ack','pagehide-busy','native-mutation
   }finally{IDBDatabase.prototype.transaction=tx;IDBObjectStore.prototype.put=put;IDBObjectStore.prototype.add=add;Storage.prototype.setItem=setItem;Storage.prototype.removeItem=removeItem;Storage.prototype.clear=clear;await x.close();}
  },{path,A,mode});
  expect(result).toMatchObject({mode,dentWrites:0,localWrites:0,source:true,target:true,lock:0});expect(result.puts).toBe(mode==='save-close-paid'||mode==='lost-ack'?1:0);if(mode==='save-close-paid'){expect(result.gear).toBe('base');expect(result.gl).toBeGreaterThan(0);}console.log('actual borrowed ordinary CAS',result);
+});
+
+test('actual ordinary renderer without LAB option exposes neither canonical host nor ordinary checkpoint',async({page})=>{
+ await page.goto('/diagnostics/a0d-massif-travel-cut/index.html');
+ const result=await page.evaluate(async()=>{const {makeRenderer}=await import('/src/render.ts'),canvas=document.querySelector('canvas')!,r=makeRenderer(canvas);try{return {host:'labAlpineHost'in r,checkpoint:'identifiedOrdinaryCheckpoint'in r};}finally{r.dispose();}});
+ expect(result).toEqual({host:false,checkpoint:false});
 });
