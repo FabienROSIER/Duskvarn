@@ -12,7 +12,7 @@ import {claimBelongsToLease,createAdventureOwnership,type StageClaim,type OwnerL
 import {createIdentifiedMassifStaticStage,identifiedMassifStaticReceiptCurrent,identifiedDentLiveFrameCurrent,identifiedDentLiveMovementFrameCurrent,type AlpineLiveLease} from './alpine-static-stage.ts';
 import {identifiedDentPreparedModelCurrent,identifiedDentClaimedModelCurrent,presentedStageCurrent,identifiedDentPresentedMovementCurrent,isCanonicalAlpineHost,type CanonicalAlpineHost,type CanonicalAlpineClaim,type CanonicalCampPick,type CanonicalCandidateSubject,type CanonicalRuntimeView} from './canonical-alpine-host.ts';
 import {stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
-import {interactNativeMassif,nativeMassifDockTarget,nativeMassifPassage} from './expedition-massif.ts';
+import {interactNativeMassif,nativeMassifDockTarget,nativeMassifPassage,presentationNativeMassif} from './expedition-massif.ts';
 import {interactNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
 import {gatherNativeCombe} from './expedition-massif-camp.ts';
 import {previewNativeChantierRepair,previewNativeMassifCamp,type CampKind} from './expedition-massif-camp.ts';
@@ -251,6 +251,23 @@ export function inspectMountedMassifCampQuote(owner:unknown,quote:unknown):boole
  if(campQuotes.get(owner)===record)campQuotes.delete(owner);return false;
 }
 export function cancelMountedMassifCampQuote(owner:unknown,quote?:MountedMassifCampQuote){if(reference(owner)&&(!quote||campQuotes.get(owner)?.quote===quote))campQuotes.delete(owner);}
+/** Actual present-only camera refresh while on foot at the Massif. No
+ * simulation tick, arbitrary draw capability, persistent write or quote reuse. */
+export function refreshMountedMassifPresentation(owner:unknown):boolean{
+ if(!reference(owner))return false;
+ const a=owners.get(owner);
+ if(!a||!playable(a)||a.owner!==owner||latestByLease.get(a.lease)!==a.owner)return false;
+ const view=presentationNativeMassif(a.subject.session);
+ if(!view||view.atSea||!a.subject.session.massifCamp?.nodes)return false;
+ const token=Object.freeze({}),facts=a.facts,row=a.row,nonce=a.nonce;a.busy=token;campQuotes.delete(owner);
+ try{
+  if(!nonce||!presented(a)||!facts()||!redraw(a,0)||a.nonce===nonce||a.row!==row||a.facts!==facts||!facts()||!presented(a)){
+   a.invalid=true;return false;
+  }
+  return true;
+ }catch{a.invalid=true;return false;}finally{if(a.busy===token)a.busy=undefined;}
+}
+
 /** Private, one-shot hold of the selected actual roof/fire quote; its
  * point never enters here except through the canonical branded ray hit. */
 export type HeldMassifCampSource=Readonly<{owner:MountedIdentifiedMassifOwner;host:CanonicalAlpineHost;quote:MountedMassifCampQuote;row:SealedPair;dentSourceRow:SealedPair;current(deep?:boolean):boolean;codec:ExpeditionCodecProvider;checkpointLive():string|null;verifyRoutes():Promise<boolean>;sealForPersistence():boolean;cancel(preserveRecovery?:boolean):Promise<boolean>}>;
