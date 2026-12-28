@@ -1,0 +1,54 @@
+name: A3 compiled-main pre-fix causal baseline (diagnostic only)
+on:
+  push:
+    branches: [dot/a3-baseline-28dec]
+permissions:
+  contents: read
+jobs:
+  chromium-a3-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install exact dependencies and real Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Assert product source exactly qualified A0 (diagnosis only)
+        run: |
+          git rev-parse HEAD HEAD:src HEAD:index.html
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse HEAD^:src)"
+          test "$(git rev-parse HEAD:index.html)" = "$(git rev-parse HEAD^:index.html)"
+          test "$(git rev-parse HEAD^ )" = 33f6095db56775af1d84cc9dd267eb0c9249879c
+      - name: Typecheck and compile actual A0 identified main
+        env:
+          VITE_DUSKVARN_IDENTIFIED_LAB: '1'
+        run: |
+          npm run typecheck
+          npx vite build --mode duskvarn-union-candidate --outDir dist-a3-baseline
+      - name: Reproduce confirmed defects on actual compiled main
+        run: npx playwright test --config playwright.a3-baseline.config.ts
+      - name: Assert exact inventory and actual outcomes
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const report=JSON.parse(fs.readFileSync('a3-baseline-report.json','utf8')),specs=[];
+          function walk(s){specs.push(...(s.specs??[]));for(const ch of s.suites??[])walk(ch);}
+          for(const s of report.suites)walk(s);
+          if(specs.length!==2||specs.some(s=>s.tests.length!==1||s.tests[0].status!=='expected'||s.tests[0].results.length!==1||s.tests[0].results[0].status!=='passed')||report.errors?.length||report.stats.expected!==2||report.stats.unexpected!==0||report.stats.flaky!==0||report.stats.skipped!==0)throw Error('non-strict baseline');
+          console.log(JSON.stringify({diagnostics:specs.length,stats:report.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-compiled-baseline-evidence
+          path: |
+            a3-baseline-report.json
+            test-results/a3-baseline
+          if-no-files-found: warn
