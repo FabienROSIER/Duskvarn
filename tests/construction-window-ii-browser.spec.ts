@@ -33,6 +33,9 @@ async function hit(e:Locator){
    resolve({ratio:entry.intersectionRatio,wide:b.width>=44,tall:b.height>=44,hits:[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]].map(([x,y])=>node.contains(document.elementFromPoint(b.left+x*b.width,b.top+y*b.height)))});
   },{threshold:[0,1]});observer.observe(node);
  }))).toEqual({ratio:1,wide:true,tall:true,hits:[true,true,true,true,true]});
+ // Diagnostic proof only: after the unchanged strict real intersection/hit test,
+ // record both edges and the actual CSS scroll clearance; do not scroll again.
+ console.log('WINDOW-II-CLEAR '+JSON.stringify(await e.evaluate(node=>{const b=node.getBoundingClientRect(),list=node.closest('#recipes')!,r=list.getBoundingClientRect();return {text:node.textContent,top:b.top-r.top,bottom:r.bottom-b.bottom,height:b.height,width:b.width,scrollTop:list.scrollTop,remainingScroll:list.scrollHeight-list.clientHeight-list.scrollTop,margin:getComputedStyle(node).scrollMarginBlock,viewport:[innerWidth,innerHeight]};})));
 }
 async function exportRaw(page:Page,raw:string){
  const waiting=page.waitForEvent('download');await page.locator('#export').click();const d=await waiting;expect(readFileSync((await d.path())!,'utf8')).toBe(raw);

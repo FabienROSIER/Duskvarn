@@ -1,0 +1,33 @@
+name: A3 Camp Window II actual scroll clearance and paid action proof
+on:
+  push:
+    branches: [dot/a3-window-clip-green-28dec]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test --config playwright.a3-window-clip-green.config.ts
+      - run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('window-a3-green-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);if(s.length!==7||r.stats.expected!==7||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict inventory');console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-window-clip-green
+          path: |
+            window-a3-green-report.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 3
