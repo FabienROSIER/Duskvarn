@@ -1,0 +1,44 @@
+name: A0 union repair pagehide and cross-brand QA (diagnostic-only)
+on:
+  push:
+    branches: [dot/a0d-union-repair-pagehide-qa-28dec]
+permissions:
+  contents: read
+jobs:
+  exact-repair-lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify unchanged union and only new independent QA
+        run: |
+          test "$(git rev-parse HEAD^)" = 869c0f47112359d3e304d76c521543eee70c0e26
+          test "$(git rev-parse HEAD^:src)" = "$(git rev-parse HEAD:src)"
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 2
+          git diff --name-status HEAD^ HEAD
+          npm run typecheck
+      - name: Actual repair pagehide and wrong-brand cut, strict
+        run: |
+          set -o pipefail
+          node --experimental-strip-types --test --test-concurrency=1 tests/identified-massif-repair-pagehide.test.ts | tee repair-pagehide.log
+          python3 - <<'PY'
+          import re
+          s=open('repair-pagehide.log').read()
+          rows={k:int(v) for k,v in re.findall(r'^[ℹ#]\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$',s,re.M)}
+          print(rows)
+          assert rows==dict(tests=4,pass=4,fail=0,cancelled=0,skipped=0,todo=0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repair-pagehide-evidence
+          path: repair-pagehide.log
+          if-no-files-found: warn
