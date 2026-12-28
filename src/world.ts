@@ -3087,7 +3087,7 @@ const sawmillPlans=new WeakMap<SawmillPlan,{state:State;epoch:object;raw:string;
 function sawmillPrice(s:State,id:string,action:SawmillAction,crateId?:string):Result&{native?:SawmillNative}{
  const find=(key:string,kind:Build)=>{if(typeof key!=='string'||!/^pose-\d{1,7}$/.test(key)||Number(key.slice(5))<1||Number(key.slice(5))>s.serial)return;const a=s.buildings.filter(b=>b.id===key);return a.length===1&&a[0].kind===kind?a[0]:undefined;};
  const saw=find(id,'scierie');
- if(!saw||atSea(s)||j6On(s)||s.player.hp<=0||legacyBuildingShore(saw)!==s.region||legacyBuildingShore(s.player)!==s.region||dist(s.player,saw)>CAMP_REACH)return refused('Approche la scierie de cette rive.');
+ if(!saw||!Number.isFinite(s.player.x+s.player.z+saw.x+saw.z+saw.a)||atSea(s)||j6On(s)||s.player.hp<=0||legacyBuildingShore(saw)!==s.region||legacyBuildingShore(s.player)!==s.region||dist(s.player,saw)>CAMP_REACH)return refused('Approche la scierie de cette rive.');
  const lot=saw.batch,collect=action==='collect-restart'?3:0;
  if(action!=='launch'&&action!=='collect-restart')return refused('Débit indisponible.');
  if(action==='launch'&&lot)return refused('Termine et récupère la production.');
@@ -3099,7 +3099,7 @@ function sawmillPrice(s:State,id:string,action:SawmillAction,crateId?:string):Re
  if(fromCrate){
   if(!crateId)return refused('Il manque '+fromCrate+' bois dans le sac. Choisis un casier à portée.');
   box=find(crateId,'casier');
-  if(!box||legacyBuildingShore(box)!==s.region||s.j2?.on||dist(s.player,box)>SUPPLY_REACH||dist(saw,box)>SUPPLY_REACH)return refused('Choisis un casier de cette rive, à moins de 3,5 m de toi et de la scierie.');
+  if(!box||!Number.isFinite(box.x+box.z+box.a)||s.buildings.filter(o=>o.kind==='casier'&&legacyBuildingShore(o)===s.region).length!==1||legacyBuildingShore(box)!==s.region||s.j2?.on||dist(s.player,box)>SUPPLY_REACH||dist(saw,box)>SUPPLY_REACH)return refused('Choisis un casier de cette rive, à moins de 3,5 m de toi et de la scierie.');
   if(box.support){const ids=box.support.floors;if(!Array.isArray(ids)||ids.length!==1||!s.buildings.some(f=>f.id===ids[0]&&f.floorBearing===true)||!supportFor('casier',box,s.buildings,(x,z)=>constructionGround(s,x,z),ids).ok)return refused('Appui du casier indisponible.');}
   if(!localSupplyApproach(s,saw,[[0,.85],[-.7,.85],[.7,.85],[0,-.85],[-1.4,0],[1.4,0]])||!localSupplyApproach(s,box,[[.9,0],[-.9,0],[0,.70],[0,-.70]])||!crateAccess(s,box,true))return refused('Aucun accès court libre au casier et à la scierie : ouvre la porte ou approche-toi.');
   const c=box.crate;if(!c||!crateResources.every(k=>Number.isInteger(c[k])&&c[k]>=0&&c[k]<=CRATE_LIMIT)||crateTotal(c)>CRATE_LIMIT||c.bois<fromCrate)return refused('Le casier choisi ne contient pas les '+fromCrate+' bois manquants.');

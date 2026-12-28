@@ -3060,6 +3060,18 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const floorReady=!crate.support||!!receipt&&floorSupplyReady(receipt);
     return {bench:benchReady,crate:crateReady,floor:floorReady};
   }
+  /** A3 payment checks actual work parts, including a running lot and the
+   * authentic historical base of an already acquired II, not the move gate. */
+  function sawmillPaymentAssets(s:State,sawId:string,crateId?:string){
+    const unavailable={saw:false,crate:false,floor:false,canopy:false};
+    if(dead||!hasFrame||titleFrame||groundState!==s||clochesFrameOwner===s||document.hidden||renderer.getContext().isContextLost())return unavailable;
+    const p=stationParts(s,sawId),model=sawmillModel?.model,o=structures.get(sawId),blade=o?.cutter;
+    const saw=!!p&&p.b.kind==='scierie'&&!!model&&stationVisual(s,sawId)!=='aucun'&&!!blade&&blade.parent===o?.root&&blade.visible&&blade.geometry===model.blade.geometry&&blade.material===model.blade.material&&blade.position.x===0&&blade.position.y===bladeHeight&&blade.position.z===0&&blade.rotation.x===0&&blade.rotation.y===0&&Number.isFinite(blade.rotation.z)&&blade.scale.x===1&&blade.scale.y===1&&blade.scale.z===1;
+    const box=crateId?s.buildings.find(b=>b.id===crateId&&b.kind==='casier'):undefined,ids=box?.support?.floors;
+    const crate=!crateId||!!box&&casierAsset.status()==='blender'&&mountedSupplyPart(stage,structures.get(crateId),box,buildingBaseHeight(s,box),casierAsset.asset()?.model);
+    const floor=ids?.length===1?floorReceipt(s,ids[0]):undefined;
+    return {saw,crate,floor:!crateId||!!box&&(!box.support||!!floor&&floorSupplyReady(floor)),canopy:canvas.dataset.auvent==='blender'};
+  }
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
@@ -3078,7 +3090,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       const p=plan.pose,ground=constructionGround(s,p.x,p.z),y=benchNeedsAssises(p,ground,(x,z)=>constructionGround(s,x,z))?ground:Math.max(.06,ground)+.028;
       return ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a&&preview.position.x===p.x&&preview.position.y===y&&preview.position.z===p.z&&preview.rotation.y===p.a&&preview.parent===stage&&f.mesh===atelierGhosts.etabli&&f.mesh.parent===ghosts.etabli&&f.mesh.geometry===f.geometry&&f.mesh.material===previewMat&&f.mesh.visible&&preview.visible&&ghosts.etabli.visible;
     },
-    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
+    draw,drawCloches,drawTitle,gesture,aim,floorCandidates,screenOf,screenCargo,passiveNoticeBounds,localSupplyAssets,sawmillPaymentAssets,floorVisual,retryFloorModel,stationPurchaseReady,stationVisual,sawmillMoveSourceReady,sawmillMoveReady,crateMoveSourceReady,crateMoveReady,retryStationModels,retryModels,requestBenchUpgrade:()=>{void ateliersAsset.request();},requestRecovered:()=>{if(!recoveredReady())preloadRecovered();},setChalk,setFerrures,presentMountedPier,invalidateCableSnapshot,
     turn(delta:number){if(Number.isFinite(delta)){invalidateOrdinaryRenderProof();angleTarget+=delta;}},
     dragTurn(delta:number){if(Number.isFinite(delta)){invalidateOrdinaryRenderProof();azimuth=(azimuth+delta)%TAU;angleTarget=azimuth;}},
     viewAngle(){return azimuth;},
