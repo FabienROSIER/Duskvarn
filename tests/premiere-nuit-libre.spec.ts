@@ -87,7 +87,7 @@ for(const height of [480,568])test(`320×${height} : le badge de pluie et la vra
   }finally{await c.close();}
 });
 
-test('320×480 : sans hache, l’indice de pierre et sa flèche restent associés sous la roche',async({browser},info)=>{
+test('320×480 : sans hache, l’abri réel et la proposition de feu priment sur un détour de récolte',async({browser},info)=>{
   const c=await browser.newContext({viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   try {
     const s=premierFroid(newWorld(42));sousRoche(s);
@@ -95,10 +95,10 @@ test('320×480 : sans hache, l’indice de pierre et sa flèche restent associé
     const {p,shot,errors,badge}=await ouvrir(c,s,info);
     const hint=p.locator('#hint');
     await badge();
-    await expect(p.locator('#objective')).toContainText('Fabrique une hache');
-    await shot('04-premiere-hache-sous-roche');
-    await expect(hint).toContainText('Cherche : pierre');
-    await expect(hint.locator('.direction-mark')).toBeVisible();
+    await expect(p.locator('#objective')).toContainText('Au sec · pas de foyer allumé');
+    await shot('04-feu-optionnel-sous-roche');
+    await expect(hint).toContainText('Construire → Feu');
+    await expect(hint.locator('.direction-mark')).toHaveCount(0);
     expect(errors).toEqual([]);
   }finally{await c.close();}
 });
