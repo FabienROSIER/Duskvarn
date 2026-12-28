@@ -1,6 +1,6 @@
-# Duskvarn — bilan de la phase 3 (candidat avant publication)
+# Duskvarn — bilan de la phase 3 (validée techniquement sur LAB)
 
-28 décembre 2026, point de situation 17h12 CET. Le développement des corrections exécutables est réuni dans le candidat [231c4b25](https://github.com/FabienROSIER/Duskvarn/commit/231c4b25729df1952918c622ba87c4bc4ead7e75). Les validations ciblées sont acquises ; **la vérification intégrale des 787 parcours navigateur est encore en cours.** Ce document décrit le résultat attendu dans la future version, pas un déploiement.
+28 décembre 2026, réception technique terminée. Tous les lots exécutables A0–A7 et A9 sont intégrés dans [LAB d9fb73e6](https://github.com/FabienROSIER/Duskvarn/commit/d9fb73e69d4f8ee5b00827273da903ca16d30dc2), strictement identique à l'arbre testé du candidat 231c4b25. **Les 2 290 tests natifs et 787 parcours navigateur standards sont tous réussis.** La version publique .144 reste intacte ; la publication est soumise à l'autorisation de Fabien.
 
 ## Ce qui change pour le joueur
 
@@ -22,17 +22,20 @@
 - [2 290/2 290 tests natifs, 413 fichiers](https://github.com/FabienROSIER/Duskvarn/actions/runs/52331240015), candidat 231c exact : zéro échec, skip ou annulation ; agrégation et builds verts.
 - [7/7 parcours navigateur spécialisés](https://github.com/FabienROSIER/Duskvarn/actions/runs/52330476285) : titre 4, historique 2 et véritable parcours 3D Massif → Dent → Goulet 1, sans retry/flaky/skip. Sur ea92, **source exactement identique** à 231c ; seule une vérification native historique a changé.
 - [H6 — 1/1 parcours tactile réel](https://github.com/FabienROSIER/Duskvarn/actions/runs/52331281373), exact 231c : vraie scierie accolée à un mur, choix d'appui explicite, accès à sa face de service au joystick, véritable lot de 3 planches/45 s payé une fois ([preuve détaillée](https://github.com/FabienROSIER/Duskvarn/blob/57751f7fc04e7948506c46eea1f11282e7a04932/docs/phase3-144/H6-final-231c-sawmill-service-proof-28dec.md)).
-- [787 parcours navigateur standard](https://github.com/FabienROSIER/Duskvarn/actions/runs/52330224703) : compilation réussie, cinq groupes en cours au point de situation. Aucun total final revendiqué avant réception des résultats bruts.
+- [787 parcours navigateur standard](https://github.com/FabienROSIER/Duskvarn/actions/runs/52330224703) : **787/787 réussis**, 246 fichiers, partitions 147/150/164/158/168, agrégation officielle 161888463831, zéro échec, instabilité ou test ignoré. Exécutée sur ea92, dont le code source, les assets et les scénarios navigateur sont identiques à 231c ; seul un test natif a été corrigé. Artefact agrégé 18069667623, SHA-256 91d9df3bf6278dc81995fe3266be5e5f4310397f518c248db646b2eeafad1dd9.
 - [Correction du clic de construction : 11/11](https://github.com/FabienROSIER/Duskvarn/blob/2b188ef54e452a1ca4cba7b49f52290a0df4da87/docs/phase3-144/A6-series-primary-click-proof.md). La vraie perte de focus système n'a pas pu être reproduite en navigateur sans fenêtre ; le test de notification de perte de focus est explicitement synthétique. Les vrais clics, paiements, gestes d'annulation et cas PC/mobile ont été testés.
 
 Ces tests ne prouvent ni le plaisir ni la compréhension spontanée par un joueur humain, ni la fluidité sur un smartphone physique. Les scénarios [H0–H8 de playtest humain](https://github.com/FabienROSIER/Duskvarn/blob/3836f5752969810180945b587514df024764ca6f/docs/phase3-144/PROTOCOLE-PLAYTEST-H0-H8.md) sont prêts ; à réaliser sur des parties de test dédiées.
 
+- [Reçu natif définitif](https://github.com/FabienROSIER/Duskvarn/blob/7f8aff7e120238f1061e0a4441c7e58f5e03bb5e/docs/phase3-144/A9-NATIVE-RECEIPT-231c-28dec.md)
+- [Étude A8 papier](https://github.com/FabienROSIER/Duskvarn/blob/bec5a8f088415cbc3c14675d7259461161ca07bc/docs/phase3-144/A8-etude-finale-28dec.md)
+
 ## Situation et références
 
-À 17h12 CET, seuls **A0–A2** étaient intégrés à LAB (405ce94), les lots A3–A7/A9 étaient candidats en validation ; main .144 cd4a17d protégé. Pas de fusion ou publication annoncée dans ce bilan. Après validation intégrale, intégrer dans l'ordre et présenter la mise en ligne à autorisation selon les règles convenues.
+**LAB intégrée dans l'ordre A0–A7/A9.** Dernier commit d9fb73e69d4f8ee5b00827273da903ca16d30dc2, arbre ba42f938a6836597178202cc1293b531a861f2eb, source 7cc9323fee368e676a13642b44811cea882a91ae, tests 2a38f769a02f3e02539e1465e003ab98ec001af4. Contrôle direct Git : arbre identique au candidat 231c, progression non forcée depuis A2 405ce94, six commits ordonnés A3–A7/A9, main cd4a17d61e99df5f0142d5013cbc7f3f53e385a3 inchangé. Aucune fusion production ni publication effectuée. A8 est documenté sur papier, sans nouvelles mécaniques.
 
 - [Audit original .144, conservé](https://github.com/FabienROSIER/Duskvarn/tree/73a615b)
 - [Plan directeur approuvé et arbitrages](https://github.com/FabienROSIER/Duskvarn/tree/e2616a43a61c040a6fc9ae75050fa87ea3633821/docs/audit-design-consolidation)
 - [Point de reprise technique et références des lots](https://github.com/FabienROSIER/Duskvarn/blob/docs/phase3-144-workplan/docs/phase3-144/A1-A9-progress-28dec-1655.md)
 
-Prochaine mise à jour : résultat intégral navigateur, intégration LAB et décision de publication. Ce bilan n'est pas un nouvel audit et ne clôt pas les critères humains.
+**Décision restante :** autorisation distincte de publication, puis réception humaine H0–H8 sur des parties de test dédiées. Ce bilan clôt les travaux techniques approuvés, pas l'évaluation humaine du plaisir, de l'intuition ou du matériel physique.
