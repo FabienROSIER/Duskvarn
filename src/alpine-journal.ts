@@ -6,7 +6,7 @@ import {stock} from './world.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 export function alpinePreparation(s:ExpeditionSession){
  const a=stock(s.cloches.world);
- return !a.cape&&a.corde<2?'Si possible, emporte 2 cordes : avec 2 fibres, elles permettent de fabriquer une cape au Massif.':'';
+ return !a.cape&&(a.corde<2||s.cloches.world.bag.fibre<2)?'Si possible, emporte 2 cordes et 2 fibres pour fabriquer une cape à un établi ; les abris restent une autre possibilité.':'';
 }
 export function alpineJournal(s:ExpeditionSession){
  const m=presentationNativeMassif(s),d=m?null:presentationNativeDent(s),v=m??d;if(!v)return null;

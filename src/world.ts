@@ -2189,8 +2189,8 @@ export function footInteraction(s:State):FootInteraction{
     const site=aiguillesService(s.seed);
     if(!s.aiguillesServiceOpen&&dist(s.player,islandToWorld(s.seed,'shoal',site.lever))<2.1)
       return {kind:'service-aiguilles',label:'Abaisser',hint:'Abaisser le tablier du passage de service'};
-    if(!s.aiguillesCitySeen&&dist(s.player,islandToWorld(s.seed,'shoal',site.terrace))<2.6)
-      return {kind:'ville-aiguilles',label:'Observer',hint:'Observer les toits sous la mer'};
+    if((!s.aiguillesCitySeen||s.cite?.ouvrage==='terrasses')&&dist(s.player,islandToWorld(s.seed,'shoal',site.terrace))<2.6)
+      return {kind:'ville-aiguilles',label:'Observer',hint:s.cite?.ouvrage==='terrasses'?'Observer les jardins asséchés':'Observer les toits sous la mer'};
   }
   const n=reach(s);
   if(canHandleCable(s)){
@@ -2379,7 +2379,7 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
     return 'fixer-caisson';
   }
   if(target.kind==='service-aiguilles'){s.aiguillesServiceOpen=true;return accepted('Le tablier relie les deux rives. Le retour reste ouvert.');}
-  if(target.kind==='ville-aiguilles'){s.aiguillesCitySeen=true;return accepted('Des toits sous la mer. Duskvarn : la cloche vient de la ville noyée.'+(s.visits.ruins?' La stèle évoquait les gardiens des îles.':''));}
+  if(target.kind==='ville-aiguilles'){s.aiguillesCitySeen=true;return accepted(s.cite?.ouvrage==='terrasses'?'Le caisson retient l’eau. Le sol du chantier est dégagé.':'Des toits sont visibles sous l’eau.');}
   if(target.kind==='porte'){
     const b=target.building;
     if(!doorCanMove(s,b))return refused('Dégage le passage de la porte.');
@@ -2404,7 +2404,7 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   }
   return gather(s);
 }
-export function steleInscription(s:State){return 'Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'+(s.aiguillesCitySeen?' La cloche vient de la ville noyée. Les gardiens dont parle la stèle seraient-ils liés à Duskvarn ?':'');}
+export function steleInscription(s:State){return 'Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'+(s.aiguillesCitySeen?' La stèle évoque les gardiens des îles. Leur lien avec Duskvarn reste incertain.':'');}
 /** Preparation is inferred from real shelter, not from standing beside a fire. */
 export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
   if(s.dawn||s.region!=='home'||atSea(s)||isNight(s.t))return null;

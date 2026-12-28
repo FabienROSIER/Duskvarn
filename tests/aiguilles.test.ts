@@ -52,9 +52,12 @@ for(const seed of [42,233])test('pont de service et découverte de la ville : '+
  for(let i=0;i<280&&resumed.player.x<world(40.9,0).x;i++)step(resumed,1/60,{x:1,z:0});
  assert.ok(resumed.player.x>=world(39,0).x);
  for(let i=0;i<37;i++)step(resumed,1/60,{x:0,z:-sign});
- assert.equal(footInteraction(resumed).kind,'ville-aiguilles');
- assert.match((act(resumed) as {why:string}).why,/ville noyée/);
- assert.equal(restore(serialize(resumed))?.aiguillesCitySeen,true);
+ assert.equal(resumed.cite,undefined);assert.equal(resumed.aiguillesCitySeen,undefined);
+ assert.deepEqual(footInteraction(resumed),{kind:'ville-aiguilles',label:'Observer',hint:'Observer les toits sous la mer'});
+ const preObservation=JSON.parse(serialize(resumed));
+ assert.deepEqual(act(resumed),{ok:true,why:'Des toits sont visibles sous l’eau.'});
+ const observed=serialize(resumed);assert.deepEqual(JSON.parse(observed),{...preObservation,aiguilles:{...preObservation.aiguilles,city:true}});
+ assert.equal(restore(observed)?.aiguillesCitySeen,true);assert.equal(serialize(restore(observed)!),observed);
 });
 
 test('porte, établi II et pont partagent la v6 sans perdre leurs états',()=>{
