@@ -1,5 +1,6 @@
 import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
-import {constructionClues,constructionNotice,elevationClues} from './construction-diagnostic-presentation.ts';
+import {materialQuantity,materialName} from './resource-gather.ts';
+import {constructionClues,constructionNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
 import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type ConstructionInspection} from './world.ts';
 import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
@@ -1069,7 +1070,7 @@ function trapDialog(el:HTMLElement){
 trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
   if(ordinaryUiBlocked())return;
-  clearA6Aid();scene.setConstructionClues(s,[]);stopDeckSeries();stopManualDeck();seriesButton.hidden=true;manualButton.hidden=true;
+  clearA6Aid();reflectStructureDetails();scene.setConstructionClues(s,[]);stopDeckSeries();stopManualDeck();seriesButton.hidden=true;manualButton.hidden=true;
   $<HTMLButtonElement>('place').disabled=false;$('build-placement-status').dataset.canopySocket='';
   const restoreFocus=construction.contains(document.activeElement);
   movePreview.clear();movingId=null;moveLinked=false;buildCatalogue.reset();reflectCatalogue();updateAnchorStatus(undefined,false,false);$('place').classList.add('primary');
@@ -1446,6 +1447,15 @@ const a6Aid=createConstructionAssistance(),a6Next=$<HTMLButtonElement>('build-as
 type A6Survey=ReturnType<typeof a6Aid.aim>;type A6Choice=A6Survey['primary'];
 type A6State={owner:State;scope:ClochesSession;intent:ConstructionAssistanceIntent;intentKey:string;stamp:string;survey:A6Survey;choice:A6Choice;ticket?:A6Choice;index:number;stale:boolean};
 let a6Shown:A6State|undefined;
+const structureDetails=$<HTMLDetailsElement>('build-structure-details'),structureText=$('build-structure-text');
+let structureOwner:State|undefined,structureScope:ClochesSession|undefined,structurePlan='';
+function reflectStructureDetails(rows:string[]=[],plan=''){
+ if(!rows.length||construction.hidden||catalogueBrowsing()||movingId){structureDetails.hidden=true;structureDetails.open=false;structureText.textContent='';structureOwner=undefined;structureScope=undefined;structurePlan='';return;}
+ if(structureOwner!==s||structureScope!==session||structurePlan!==plan){structureDetails.open=false;structureOwner=s;structureScope=session;structurePlan=plan;}
+ const text=rows.join('\n');if(structureText.textContent!==text)structureText.textContent=text;
+ structureDetails.hidden=false;
+}
+
 function clearA6Aid(){a6Aid.clear();a6Shown=undefined;a6Next.hidden=true;a6Next.setAttribute('aria-pressed','false');delete $('build-placement-status').dataset.assistIntent;}
 function a6Intent():ConstructionAssistanceIntent|undefined{
  if(!mode||construction.hidden||catalogueBrowsing()||movingId||manualActive||deckSeries.active()||j2Mode||isFloorMode()||useMetalFeet||session.excursion||atSea(s)||!liaisonActive()||!(furnitureLiaison(mode)||mode==='mur'||mode==='porte'||mode==='fenetre'))return;
@@ -1610,7 +1620,7 @@ function renderJ2Ghost(){
    const valid=check.ok&&loaded&&!blocked(),shown=j3ConfirmationReady(s,id,check,d,j2ChooserOpen());
    const prefix=(id?'Palier n° '+id.slice(5)+' · ':'')+j2CostText('kit')+' · ';
    const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles Blender'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
-   const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);
+   const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
    const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
    $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
    scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(id,check.platform??null,valid);
@@ -1621,7 +1631,7 @@ function renderJ2Ghost(){
  const ramp=j2Mode==='ramp',shown=!!check.platform&&canvas.dataset.j2PreviewKey===j2PreviewKey(check.platform,ramp,ramp)&&canvas.dataset.j2PreviewFrame==='visible'&&!j2ChooserOpen();
  const cost=j2CostText(j2Mode!),prefix=(j2Mode==='ramp'&&j2Target?'Palier n° '+j2Target.slice(5)+' · ':'')+cost+' · ';
  const label=prefix+(!check.ok?check.why:!loaded?(canvas.dataset.j2Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement du modèle Blender'):j2ChooserOpen()?'Réduis le catalogue pour vérifier l’aperçu.':check.ok&&canvas.dataset.j2PreviewFrame==='obscured'?'Cadrage à dégager · vise un emplacement visible.':check.why);
- const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);
+ const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
    const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
  $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
  scene.setGhost(null,null,angle,false);scene.setJ2Ghost(check.platform??null,j2Mode==='ramp',j2Mode==='ramp',valid);
@@ -1683,7 +1693,7 @@ function renderGhost(inFrame=false){
   reflectSeriesControl();
   if(!construction.hidden)reflectPlanFamilies();
   if(catalogueBrowsing()){
-    scene.setConstructionClues(s,[]);reflectDeckPresentation();
+    reflectStructureDetails();scene.setConstructionClues(s,[]);reflectDeckPresentation();
     ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
     if(j2Mode){$('build-placement-status').dataset.valid='false';$<HTMLButtonElement>('place').disabled=true;updatePlaceAppearance(false);}
     return;
@@ -1695,7 +1705,7 @@ function renderGhost(inFrame=false){
     reflectDeckPresentation();ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);showSeriesWaiting();return;
   }
   if(movingId){
-    scene.setConstructionClues(s,[]);reflectDeckPresentation();
+    reflectStructureDetails();scene.setConstructionClues(s,[]);reflectDeckPresentation();
     if(blocked()||session.excursion||atSea(s)){cancelBuild();return;}
     const b=s.buildings.find(o=>o.id===movingId);
     if(!b||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier')||mode!==b.kind){cancelBuild();return;}
@@ -2088,7 +2098,7 @@ function hud(){
   const resolvedSite=manualActive?manualTicket()?.resolution:deckSeries.active()?seriesResolution():mode?resolvePlace():null,site=resolvedSite?.pose??null;
   const check=movingId?movePreview.current():mode&&site&&checkBuild(mode,site,site.a,allowCrate),a6=a6State();
   const native=mode&&site&&!movingId&&!catalogueBrowsing()?a6?.choice.inspection??inspectNativeBuild(mode,site):undefined;
-  if(!j2Mode)scene.setConstructionClues(s,native&&!a6?.stale&&(!native.result.ok||!!check?.ok&&!cableBuildBlocked(s,cableAssetsReady(),mode!,site!))?constructionClues(s,native):[]);
+  if(!j2Mode){const observed=native&&!a6?.stale&&(!native.result.ok||!!check?.ok&&!cableBuildBlocked(s,cableAssetsReady(),mode!,site!))?native:undefined;scene.setConstructionClues(s,observed?constructionClues(s,observed):[]);reflectStructureDetails(observed?constructionDetails(s,observed,resolvedSite?.anchor):[],mode??'');}
   reflectA6Aid(a6);
   const match=!manualActive&&!deckSeries.active()&&!movingId&&mode&&site&&!isFloorMode()?alignChalk(session,mode,site,allowCrate):null;surveyAlign.hidden=!match;
   const aligned=!!match&&explicitAlignment&&match.angle===angle&&match.point.x===site?.x&&match.point.z===site?.z;surveyAlign.textContent=aligned?'Aligné':'Aligner';surveyAlign.setAttribute('aria-pressed',String(aligned));
@@ -2461,16 +2471,28 @@ function cardIcon(href:string,viewBox:string){
   svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   use.setAttribute('href',href);svg.append(use);return svg;
 }
+function floorModelDetail(visual:ReturnType<typeof scene.floorVisual>){
+ return visual==='porteur'||visual==='sol'?'Modèle Blender prêt.':visual==='provisoire'?'Ancien modèle Blender provisoire.':'Modèle Blender indisponible ou en chargement.';
+}
 function refreshFloorBook(){
   if(!book.open||category!==3)return;
   for(const label of book.querySelectorAll<HTMLElement>('[data-floor-bearing-visual]')){
     const id=label.dataset.floorBearingVisual!,b=s.buildings.find(o=>o.id===id&&o.kind==='caillebotis'&&o.angleSol===undefined);
     if(!b)continue;
     const visual=scene.floorVisual(s,id);
-    label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);
+    label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);const model=label.parentElement?.querySelector<HTMLElement>('[data-floor-model-detail]');if(model)model.textContent=floorModelDetail(visual);
     const retry=label.parentElement?.querySelector<HTMLButtonElement>('[data-floor-bearing-retry]');
     if(retry)retry.hidden=visual!=='aucun'&&visual!=='provisoire';
   }
+}
+function reflectMoveReason(button:HTMLButtonElement,reason:string){
+ button.title=reason;
+ const id='move-reason-'+button.dataset.moveBuilding;
+ let line=button.parentElement?.querySelector<HTMLElement>('#'+id);
+ if(!line){line=document.createElement('p');line.id=id;line.className='move-reason';button.after(line);}
+ if(line.textContent!==reason)line.textContent=reason;
+ line.hidden=!reason;
+ button.setAttribute('aria-describedby',id);
 }
 function refreshStationBook(){
   if(!book.open)return;
@@ -2479,11 +2501,11 @@ function refreshStationBook(){
     const id=button.dataset.moveBuilding!,b=s.buildings.find(x=>x.id===id);
     if(b?.kind==='casier'){
       const eligibility=buildingMoveEligibility(s,id);button.disabled=!eligibility.ok||buildModelStatus('casier')!=='blender'||!scene.crateMoveSourceReady(s,id);
-      button.title=button.disabled?(eligibility.ok?'Attends le vrai casier Blender.':eligibility.why):'';continue;
+      reflectMoveReason(button,button.disabled?(eligibility.ok?'Casier 3D indisponible ou en chargement.':eligibility.why):'');continue;
     }
-    if(b?.kind!=='scierie')continue;
-    const eligibility=buildingMoveEligibility(s,id);button.disabled=!eligibility.ok||!scene.sawmillMoveSourceReady(s,id);
-    button.title=button.disabled?(eligibility.ok?'Attends le vrai bâti Blender de la scierie.':eligibility.why):'';
+    if(b?.kind!=='scierie'&&b?.kind!=='etabli')continue;
+    const eligibility=buildingMoveEligibility(s,id);button.disabled=!eligibility.ok||buildModelStatus(b.kind,undefined,id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,id);
+    reflectMoveReason(button,button.disabled?(eligibility.ok?(b.kind==='scierie'?'Scierie 3D indisponible ou en chargement.':'Établi 3D indisponible ou en chargement.'):eligibility.why):'');
   }
   for(const button of book.querySelectorAll<HTMLButtonElement>('[data-station-upgrade-action]')){
     const reason=stationPurchaseReason(button.dataset.stationUpgradeAction!,button.dataset.stationOwner);
@@ -2519,10 +2541,10 @@ function appendCrateMoveButton(card:HTMLElement,b:State['buildings'][number]){
   const eligibility=buildingMoveEligibility(s,b.id),move=document.createElement('button');
   move.type='button';move.dataset.moveBuilding=b.id;move.textContent='Déplacer / pivoter · 0 matériau';
   move.disabled=!eligibility.ok||buildModelStatus('casier')!=='blender'||!scene.crateMoveSourceReady(s,b.id);
-  if(move.disabled)move.title=eligibility.ok?'Attends le vrai casier Blender.':eligibility.why;
+
   move.onclick=()=>{if(!book.open||session.excursion||!s.buildings.includes(b)||!buildingMoveEligibility(s,b.id).ok||buildModelStatus('casier')!=='blender'||!scene.crateMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
   const detail=document.createElement('p');detail.textContent=eligibility.ok?'Stock conservé, même chargé. Sol du Rivage.':eligibility.why;
-  card.append(move,detail);
+  card.append(move,detail);reflectMoveReason(move,move.disabled?(eligibility.ok?'Casier 3D indisponible ou en chargement.':eligibility.why):'');
 }
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
@@ -2556,6 +2578,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(b.kind==='caillebotis'&&b.angleSol===undefined){
       const visual=scene.floorVisual(s,b.id),label=document.createElement('p');
       label.dataset.floorBearingVisual=b.id;label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);card.append(label);
+      const technical=document.createElement('details'),summary=document.createElement('summary'),model=document.createElement('p');summary.textContent='Détails du modèle';model.dataset.floorModelDetail='';model.textContent=floorModelDetail(visual);technical.append(summary,model);card.append(technical);
       const retry=document.createElement('button');retry.type='button';retry.dataset.floorBearingRetry=b.id;
       retry.textContent=b.floorBearing?'Recharger le porteur 3D':'Recharger ce caillebotis 3D';retry.hidden=visual!=='aucun'&&visual!=='provisoire';
       retry.onclick=()=>{if(book.open&&!session.excursion&&s.buildings.includes(b)){scene.retryFloorModel(s,b.id);refreshFloorBook();}};card.append(retry);
@@ -2692,7 +2715,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         }
         card.append(actions);
         const grouped=document.createElement('div');grouped.className='crate-bulk';
-        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+n+' '+k;btn.dataset.crateBulk=k+'-'+direction;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
+        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+materialQuantity(k,n);btn.dataset.crateBulk=k+'-'+direction;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
         card.append(grouped);
         appendCrateMoveButton(card,b);
         if(total){
@@ -2709,8 +2732,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       const meter=document.createElement('progress');
       meter.value=progress;meter.max=1;card.append(meter);
       button(recipe.name+' · '+(remaining?Math.ceil(remaining)+' s':close?'Récupérer ×'+recipe.amount:'Prêt à récupérer'), 'collect',!close||remaining>0);
-      if(close){if(!remaining){if(b.kind==='scierie')sawmillUI.attach(card,s,b,'collect-restart');else{const room=recipe.output==='planche'?99-stock(s).planche:1_000_000-s.bag[recipe.output];button('Retirer puis relancer depuis le sac · '+recipe.cost+' '+recipe.input,'collect-restart',room<recipe.amount||s.bag[recipe.input]+(recipe.input===recipe.output?recipe.amount:0)<recipe.cost);}}
-        button('Abandonner le lot · '+recipe.amount+' '+(recipe.output==='planche'?'planches':recipe.output)+' perdues','cancel-production');}
+      if(close){if(!remaining){if(b.kind==='scierie')sawmillUI.attach(card,s,b,'collect-restart');else{const room=recipe.output==='planche'?99-stock(s).planche:1_000_000-s.bag[recipe.output];button('Retirer puis relancer depuis le sac · '+materialQuantity(recipe.input,recipe.cost),'collect-restart',room<recipe.amount||s.bag[recipe.input]+(recipe.input===recipe.output?recipe.amount:0)<recipe.cost);}}
+        button('Abandonner le lot · '+materialQuantity(recipe.output,recipe.amount)+(recipe.amount>1?' perdues':' perdue'),'cancel-production');}
     }else if(close){
       if(b.kind==='fenetre'&&b.windowShutters!==undefined){
         button(b.windowShutters==='open'?'Fermer les volets':'Ouvrir les volets',b.windowShutters==='open'?'close-window':'open-window',!scene.windowIIOwnedReady(s,b.id));
@@ -2727,7 +2750,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       for(const j of options){
         if(j.job==='sciage'){sawmillUI.attach(card,s,b,'launch');continue;}
         const duration=nextProductionDuration(s,b,j.job)??j.seconds/(b.improved?2:1);
-        const batchLabel=j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output)+' · '+Math.ceil(duration)+' s';
+        const batchLabel=materialQuantity(j.input,j.cost)+' → '+materialQuantity(j.output,j.amount)+' · '+Math.ceil(duration)+' s';
         button(batchLabel,j.job,s.bag[j.input]<j.cost);
       }
       if(options.length&&!b.improved){
@@ -2738,9 +2761,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         const eligibility=buildingMoveEligibility(s,b.id),move=document.createElement('button');
         move.type='button';move.dataset.moveBuilding=b.id;move.textContent='Déplacer / pivoter · 0 matériau';
         move.disabled=!eligibility.ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id);
-        if(move.disabled)move.title=eligibility.ok?(b.kind==='scierie'?'Attends le vrai bâti Blender de la scierie.':buildModelMessage('etabli',undefined,b.id)):eligibility.why;
         move.onclick=()=>{if(!book.open||session.excursion||!buildingMoveEligibility(s,b.id).ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
-        card.append(move);
+        card.append(move);reflectMoveReason(move,move.disabled?(eligibility.ok?(b.kind==='scierie'?'Scierie 3D indisponible ou en chargement.':'Établi 3D indisponible ou en chargement.'):eligibility.why):'');
       }
       const recycle=document.createElement('details'),label=document.createElement('summary');
       label.textContent='Démontage';recycle.append(label);card.append(recycle);
@@ -2863,8 +2885,8 @@ function drawBook(campFocus?:CampFocus){
     for(const part of parts){
       const label=document.createElement('span');
       label.dataset.material=part.key;
-      label.textContent=part.key+' '+part.have+'/'+part.need;
-      label.title=part.key+' · '+part.have+' en réserve, '+part.need+' requis';
+      label.textContent=materialName(part.key,part.need)+' '+part.have+'/'+part.need;
+      label.title=materialQuantity(part.key,part.have)+' en réserve · '+materialQuantity(part.key,part.need)+' pour fabriquer';
       if(nativeWhy!=='Équipé'&&part.have<part.need)label.className='short';
       label.prepend(engraving(part.key));
       price.append(label);
