@@ -1,0 +1,54 @@
+name: A9 wall real visible mesh qualification (strict diagnostic)
+on:
+  push:
+    branches: [dot/a9-mur-visible-wall-proof-v2-28dec]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Exact candidate product
+        run: |
+          test "$(git rev-parse HEAD^)" = 7110f1e15aa16596a2ebe43a54c40237bea3e086
+          test "$(git rev-parse HEAD:src/render.ts)" = d0925404c116ff784622b7efe0a8956bd5b5300b
+          test "$(git rev-parse HEAD:tests/mur-browser.spec.ts)" = 6d2266b66fffb89aae298f67f51087b3b2fcfccb
+          npm run build
+          node --experimental-strip-types --test tests/a6-construction-assist-witness.test.ts tests/a6-construction-quote.test.ts tests/a6-construction-diagnostic-render.test.ts
+      - run: npx playwright install --with-deps chromium
+      - name: Strict original wall four and A6 assistance seven
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
+        run: npx playwright test tests/mur-browser.spec.ts tests/a6-construction-assistance.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - name: Verify literal unique journey counts
+        run: |
+          python3 - <<'PY'
+          import json
+          r=json.load(open('results.json'));s=r['stats'];print(s)
+          assert s['expected']==11 and s['unexpected']==s['flaky']==s['skipped']==0
+          tests=[]
+          def visit(suite):
+            for spec in suite.get('specs',[]): tests.extend(spec['tests'])
+            for child in suite.get('suites',[]):visit(child)
+          for suite in r['suites']:visit(suite)
+          assert len(tests)==11 and all(t['status']=='expected' and len(t['results'])==1 and t['results'][0]['status']=='passed' for t in tests)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a9-mur-visible-wall-qualification
+          path: |
+            results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 2
