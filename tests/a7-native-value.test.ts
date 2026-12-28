@@ -25,7 +25,7 @@ for(const seed of [42,233])test('T7a real selected deposit predicts exactly the 
   const before=w.serialize(s),native=planSelectedResourceGather(s,n);assert.ok('n' in native);
   const info=w.resourceCycleInfo(s),hint=w.resourceCycleHud(s,w.footInteraction(s).hint,true);
   assert.equal(info?.amount,native.amount);assert.equal(effort(s),native.staminaCost);
-  assert.ok(hint.endsWith(`+${native.amount}/geste · ${native.staminaCost} souffle`));
+  assert.ok(hint.includes(`+${native.amount}/geste · ${native.staminaCost} souffle`));
   assert.equal(w.serialize(s),before);const start=s.bag.bois;const oldStamina=s.player.stamina;
   assert.ok(w.gather(s).ok);assert.equal(s.bag.bois-start,native.amount);assert.equal(oldStamina-s.player.stamina,native.staminaCost);
   assert.equal(native.staminaCost,rank==='none'?4:rank==='base'?7:rank==='I'?6:5);
@@ -105,4 +105,14 @@ test('T7c small continuous vital change and partially elapsed meal do not advert
  const preview=fishPreview(s)!;assert.ok(preview.gain);assert.ok(Math.abs(preview.gain.health-.02)<1e-9);assert.equal(preview.gain.stamina,7.75);assert.equal(preview.gain.mealSeconds,55);
  assert.match(preview.text,/moins de 0,1 vie/);assert.match(preview.text,/≈\+7,8 souffle/);assert.match(preview.text,/portée à 55 s/);assert.doesNotMatch(preview.text,/\+0 vie|72 s/);
  const result=w.eatCarreletFish(s);assert.equal(result.why,'Poisson braisé · '+preview.text+'.');assert.equal(s.player.hp,100);assert.equal(s.player.stamina,100);assert.equal(s.meal,55);
+});
+
+test('T7a AR08 predicts only the actual gestures needed for the currently selected deposit and capacity',()=>{
+ const getCount=(s:State)=>(w.resourceCycleInfo(s) as ReturnType<typeof w.resourceCycleInfo>&{gesturesToExhaust?:number|null})?.gesturesToExhaust;
+ for(const [id,baseCount,iiCount] of [['wild-7',3,2],['wild-38',2,2]] as const)for(const [tier,count] of [['base',baseCount],['II',iiCount]] as const){
+  const s=paid(42,tier),n=s.nodes.find(n=>n.id===id)!;Object.assign(s.player,{x:n.x,z:n.z,stamina:100});assert.equal(w.reach(s),n);
+  const before=w.serialize(s),info=w.resourceCycleInfo(s);assert.equal(getCount(s),count);assert.ok(info?.label.includes(count+' gestes'));assert.equal(w.serialize(s),before);
+  const one=w.restore(before)!;one.bag.bois=1_000_000-info!.amount!;assert.equal(w.resourceCycleInfo(one)?.amount,info!.amount);assert.equal(getCount(one),null);
+  let actual=0;while(n.left){assert.ok(w.gather(s).ok);actual++;}assert.equal(actual,count);assert.equal(getCount(s),null);
+ }
 });

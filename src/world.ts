@@ -2299,7 +2299,7 @@ export function footInteraction(s:State):FootInteraction{
 }
 /** Local read-only resource observation. The same native target, yield,
  * regrowth rule and blockers as harvesting/ticking, not a new action. */
-type ResourceCycleInfo={id:string;resource:Resource;remaining:number;renewable:boolean;amount:number|null;staminaCost:number|null;
+type ResourceCycleInfo={id:string;resource:Resource;remaining:number;renewable:boolean;amount:number|null;staminaCost:number|null;gesturesToExhaust:number|null;
   regrowth:null|'none'|'unstarted'|'waiting'|'due';seconds:number|null;blockedBy:null|'player'|'building'|'both';label:string};
 const neutralFootHint='Explore le littoral et les sous-bois.';
 function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
@@ -2309,12 +2309,16 @@ function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
   const n=active?reach(s):nodesOn(s,s.region).filter(n=>n.left===0&&dist(n,s.player)<=HARVEST_RANGE)
     .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
   if(!n)return null;
-  const renewable=regenerates(s,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,staminaCost:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
+  const renewable=regenerates(s,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,staminaCost:null,gesturesToExhaust:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
   if(active){
     const plan=gatherPlan(s),current='n' in plan&&plan.n===n?plan:null;
     const amount=current?.amount??null,staminaCost=current?.staminaCost??null;
-    const label=(renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · '+staminaCost+' souffle':'');
-    return {...base,amount,staminaCost,label};
+    // Conditional count with this tool and the entire remainder fitting in the bag.
+    // Future stamina/route are not predicted; the actual action keeps its own guard.
+    const gesturesToExhaust=current&&current.amount>0&&MATERIAL_LIMIT-s.bag[n.kind]>=n.left?Math.ceil(n.left/current.amount):null;
+    const label=(renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · '+staminaCost+' souffle'+
+      (gesturesToExhaust===null?'':' · '+gesturesToExhaust+' geste'+(gesturesToExhaust===1?'':'s')):'');
+    return {...base,amount,staminaCost,gesturesToExhaust,label};
   }
   const name=names[n.kind][0].toUpperCase()+names[n.kind].slice(1);
   if(!renewable)return {...base,regrowth:'none',label:name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement')};
