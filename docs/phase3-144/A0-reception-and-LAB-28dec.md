@@ -1,0 +1,16 @@
+# A0 — terminé et intégré sur LAB, 28 décembre 2026 à 11 h 55 CET
+
+Commit LAB **b765bb7c79de71e11b4df26ff97ebfd416680ef8**, seul parent 963e3341f4f95110c5c53239e4c5d26d707b9296, arbre **0464822175adcef619c7856650641f83bc419a96** strictement identique au candidat 33f6095db56775af1d84cc9dd267eb0c9249879c. Source 417be161a7ddf7b0803ab95277002bb1c524e851, tests 73e906a21398fbe49b265d388ec75d91cc652cf3. Mise à jour non forcée et référence distante contrôlée. La branche main reste cd4a17d61e99df5f0142d5013cbc7f3f53e385a3 (.144 publique), aucune fusion ni publication. Le fichier d'audit original et la consolidation sont préservés.
+
+## Réception technique
+
+- **2 200/2 200 natifs**, 393 fichiers chacun une fois, 65 gardes, deux builds, zéro échec/annulation/ignore/todo. Original run52270120748 attempt1 head1918191f ; proof-only run52273774998 job161656906641 vérifie l'agrégat avec les artefacts et empreintes originaux après correction de la seule erreur arithmétique 2199→2200. Décompte indépendant 2184+16, pas de nouvel essai. RED originel conservé.
+- **52/52 parcours spécifiques réels**, deux campagnes complémentaires exactes (43/43 invariants du run52270214045 et 9/9 groupes save/return sur run52271668653) à cause d'un re-export manquant dans un ancien fichier de diagnostic. Produit inchangé; aucune répétition ou cas exclu du décompte. PC/mobile, six aventures indépendantes sur 3 emplacements réutilisés, vieux .144 monté à côté, données d'origine intactes, import/export et copies explicitement consenties, perte d'ACK et récupération, Massif natif réel, passage vers HUD ordinaire et retour, réparation/toit/foyer/cape, récolte et fabrication/construction.
+- **762/762 parcours historiques** vrai standard sans flag exact33f run52270191432 job161677301542, 101 fichiers dist, cinq shards [150,139,162,156,155], zéro flaky/skip/fail. Artifact preuves18044096050 (build18037119965). Les deux variantes intermédiaires avaient également réussi 762/762, mais seule la recette sur la source/tests exacte finale motive cette intégration. Aucun job de déploiement.
+- Preuves de changements intentionnels des assertions anciennes : focused15/15 run52269750887, sans diminution des protections, sans changement du produit.
+
+Les critères techniques T0a–f sont couverts par les parcours et les tests de cause; aucun témoignage humain de découverte spontanée ou de plaisir n'est inventé. H1 humain et l'expérience des lots suivants restent à vérifier par véritable playtest. Le lot A0 est terminé au niveau de la correction et de la recette technique autorisée. La publication publique nécessite une étape distincte.
+
+## Suite
+
+A1, A2 candidats isolés déjà engagés en parallèle des longs gates. A1 gestionnaire/map/touch validés séparément, régression ciblée de tap pendant sauvegarde passive et double lecture catalogue réels reproduits, correctifs étroits en cours de validation, aucune intégration avant preuves exactes. A2 trois sous-lots indépendamment qualifiés source (choix naturel, feu/portage, chaleur), checkpoint combiné 50d5b817f029cc7b206da23f99ff5561268d93d3 native ciblé28/28, réintégration sur A1 définitif et recette cumulative nécessaires. A3 natif/quote chantier isolé préparé, intégration toujours selon A0→A1→A2→A3... Les prochains lots restent ceux approuvés; A8 papier uniquement.
