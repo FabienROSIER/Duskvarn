@@ -139,7 +139,7 @@ test('ancien carnet en mer : transport suspendu, délai borné, réessai distinc
  await page.addInitScript(({key,raw,backup})=>{localStorage.setItem(key,raw);localStorage.setItem(key+'-backup',backup);},{key,raw,backup});
  await page.goto('/');await page.locator('#continue').click();
  const c=page.locator('canvas'),bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
- await expect(page.locator('#canot-loading-notice')).toBeVisible();await expect(page.locator('#pause-panel')).toBeHidden();expect(await bytes()).toEqual([raw,backup]);
+ await expect(page.locator('#canot-loading-notice')).toBeVisible();await expect(page.locator('#canot-loading-notice')).toHaveText('Canot : modèle 3D en cours de chargement. Navigation suspendue.');await expect(page.locator('#pause-panel')).toBeHidden();expect(await bytes()).toEqual([raw,backup]);
  await expect(c).toHaveAttribute('data-canot','indisponible',{timeout:15000});await expect(page.locator('#canot-model-warning')).toBeVisible();await expect(page.locator('#resume')).toBeDisabled();expect(await bytes()).toEqual([raw,backup]);
  await page.locator('#retry-canot').click();await expect(c).toHaveAttribute('data-canot','blender');expect(requests.length).toBe(2);expect(requests[1]).toContain('retry=2');
  await pending!.continue();expect(await bytes()).toEqual([raw,backup]);await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').click();
@@ -151,7 +151,7 @@ for(const deliberate of [false,true])test(`chargement sain en mer : reprise ${de
  await page.addInitScript(({key,raw,backup})=>{localStorage.setItem(key,raw);localStorage.setItem(key+'-backup',backup);},{key,raw,backup});
  await page.goto('/');await page.locator('#continue').click();
  const bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
- await expect(page.locator('#canot-loading-notice')).toBeVisible();await expect(page.locator('#pause-panel')).toBeHidden();expect(await bytes()).toEqual([raw,backup]);
+ await expect(page.locator('#canot-loading-notice')).toBeVisible();await expect(page.locator('#canot-loading-notice')).toHaveText('Canot : modèle 3D en cours de chargement. Navigation suspendue.');await expect(page.locator('#pause-panel')).toBeHidden();expect(await bytes()).toEqual([raw,backup]);
  if(deliberate){await page.locator('#pause').click();await expect(page.locator('#resume')).toBeDisabled();}
  await expect.poll(()=>!!pending).toBe(true);await pending!.continue();await expect(page.locator('canvas')).toHaveAttribute('data-canot','blender');
  if(deliberate){await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#resume')).toBeEnabled();expect(await bytes()).toEqual([raw,backup]);await page.locator('#resume').click();}

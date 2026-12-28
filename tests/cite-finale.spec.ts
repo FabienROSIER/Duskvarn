@@ -1,3 +1,4 @@
+import {waitInPlace} from './stationary-clock.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {feedbackDuration} from '../src/feedback-window.ts';
 import {expect,test,type Page,type BrowserContext} from '@playwright/test';
@@ -65,12 +66,12 @@ test('la halle : annuler une fixation, bouger le caisson vers un autre appui pui
   await expect(page.locator('#notice')).toBeHidden();
   await page.screenshot({path:info.outputPath('appui-muret-terrasses-avant.png')});await agir.tap();
   await page.clock.runFor(180);await expect(page.locator('canvas[data-cite-caisson]')).toHaveAttribute('data-cite-caisson','essai-terrasses');
-  await expect(dialog).toContainText('Les terrasses asséchées seront constructibles');
-  await dialog.getByRole('button',{name:'Fixer définitivement'}).tap();
+  await expect(dialog).toContainText('Les jardins des terrasses asséchées deviennent constructibles');
+  await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await dialog.getByRole('button',{name:'Fixer aux terrasses — fermer la passe et dégager le terrain'}).tap();
   const chapitre=page.getByRole('dialog',{name:'Chapitre de la Cité accompli'});
   await expect(chapitre).toBeVisible();
   await expect(chapitre).toContainText('Le caisson a retrouvé un usage.');
-  await expect(chapitre).toContainText('Les terrasses sont asséchées. Tu peux y bâtir.');
+  await expect(chapitre).toContainText('Les terrasses sont asséchées. Tu peux y bâtir dans les jardins selon les règles de pose.');
   await expect(chapitre).toContainText('Ta partie continue');
   await expect(page.locator('#notice')).toContainText('Chapitre de la Cité accompli');
   await expect(page.locator('#notice')).not.toContainText('Quête principale terminée');
@@ -119,8 +120,8 @@ test('au clavier, annuler puis confirmer le ponton sans activer le mauvais bouto
   await expect(page.getByRole('button',{name:'Revenir au chantier'})).toBeFocused();
   await page.keyboard.press('Escape');
   expect((await etat(page)).cite).toBeUndefined();
-  await page.keyboard.press('e');await page.keyboard.press('Tab');
-  await expect(page.getByRole('button',{name:'Fixer définitivement'})).toBeFocused();
+  await page.keyboard.press('e');await expect.poll(async()=>{await waitInPlace(page,100);return page.locator('#finale-fix').isEnabled();},{timeout:15000}).toBe(true);await page.keyboard.press('Tab');
+  await expect(page.getByRole('button',{name:'Fixer au ponton — garder la passe et un nouvel accostage'})).toBeFocused();
   await page.keyboard.press('Space');
   const chapitre=page.getByRole('dialog',{name:'Chapitre de la Cité accompli'});
   await expect(chapitre).toContainText('Le ponton est prêt');
@@ -168,6 +169,6 @@ for(const seed of [42,233])test('le toit aperçu reste hors passage, belvédère
   await expect(page.locator('#notice')).toBeHidden();
   await page.screenshot({path:info.outputPath('faite-avant-observer.png')});
   expect((await etat(page)).aiguillesCitySeen).toBeUndefined();
-  await agir.tap();await expect(page.locator('#notice')).toContainText('Des toits sous la mer');
+  await agir.tap();await expect(page.locator('#notice')).toContainText('Des toits sont visibles sous l’eau');
   expect((await etat(page)).aiguillesCitySeen).toBe(true);
 });

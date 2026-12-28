@@ -87,6 +87,21 @@ test('en tactile portrait le vrai fantôme conserve la rotation et l’extension
     const before=(await read(p)).buildings;
     expect(before).toEqual(first.buildings);
     await p.screenshot({path:info.outputPath('mur-portrait-premier-et-extension.png')});
+    // The true upper wall remains visible although the construction panel
+    // covers the ground point. A fully occluded canvas must not carry a
+    // stale view witness or permit any second payment.
+    await expect(p.locator('#place')).toBeEnabled();
+    await expect(view).toHaveAttribute('data-construction-assist-preview',/"kind":"mur".*"parts":1/);
+    await p.evaluate(()=>{const cover=document.createElement('div');cover.id='mur-test-opaque-cover';cover.setAttribute('aria-hidden','true');Object.assign(cover.style,{position:'fixed',inset:'0',zIndex:'2147483647',background:'#000',pointerEvents:'auto'});document.body.append(cover);});
+    await expect(p.locator('#place')).toBeDisabled();
+    await expect.poll(()=>view.getAttribute('data-construction-assist-preview')).toBeNull();
+    await p.keyboard.press('e');
+    const covered=await read(p);
+    expect(covered.buildings).toEqual(first.buildings);
+    expect(covered.bag).toEqual(first.bag);
+    await p.evaluate(()=>document.getElementById('mur-test-opaque-cover')?.remove());
+    await expect(p.locator('#place')).toBeEnabled();
+    await expect(view).toHaveAttribute('data-construction-assist-preview',/"kind":"mur".*"parts":1/);
     await p.locator('#place').tap();
     const joined=await read(p);
     expect(joined.buildings).toHaveLength(2);

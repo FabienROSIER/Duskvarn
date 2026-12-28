@@ -7,7 +7,7 @@ const key='duskvarn-v1-1',asset=/\/assets\/auvent-travail-[^?]+\.glb(?:\?.*)?$/;
 function fixture(){const s=newWorld(118);s.t=450;s.axe=true;s.bag={bois:100,pierre:100,fibre:100,baies:30};s.atelier={...stock(s),planche:20,corde:20,bench2:true};Object.assign(s.player,{x:-9,z:19.8,a:Math.PI});return s;}
 async function boot(page:Page,raw:string,paused=false){await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});if(paused){const now=new Date('2026-12-24T05:30:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));}await page.goto('/');await page.locator('#continue').tap();if(paused)await page.clock.runFor(150);}
 const read=async(page:Page)=>restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;
-const pick=async(page:Page,kind:'auvent'|'scierie')=>{await page.locator('#build').tap();await page.locator('[data-build="'+kind+'"]').tap();await expect(page.locator('#scene')).toHaveAttribute('data-'+kind+'-preview','blender',{timeout:14000});await expect(page.locator('#build-help-text')).toContainText(kind==='auvent'?'Coupe la pluie sous la toile, sans réchauffer. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot.':'bien aligné, il réduit de 10 % la durée du nouveau débit, fixée au lancement.');};
+const pick=async(page:Page,kind:'auvent'|'scierie')=>{await page.locator('#build').tap();await page.locator('[data-build="'+kind+'"]').tap();await expect(page.locator('#scene')).toHaveAttribute('data-'+kind+'-preview','blender',{timeout:14000});await expect(page.locator('#build-help-text')).toContainText(kind==='auvent'?'Coupe la pluie sous la toile. Au sec, tu reprends lentement de la chaleur. Aucun feu fourni. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot.':'bien aligné, il réduit de 10 % la durée du nouveau débit, fixée au lancement.');};
 for(const first of ['auvent','scierie'] as const)test('tactile : '+first+' puis ancrage réel du second, passage et scierie active',async({browser},info)=>{
  test.setTimeout(120000);const c=await browser.newContext({viewport:first==='auvent'?{width:320,height:480}:{width:844,height:390},hasTouch:true,isMobile:true});
  try{
@@ -22,7 +22,7 @@ for(const first of ['auvent','scierie'] as const)test('tactile : '+first+' puis 
   await page.screenshot({path:info.outputPath('pose-auvent-'+first+'.png')});
   // Vrai joystick : remonter le couloir avant, sans déplacer l'ouvrage ni éditer le carnet.
   const box=(await page.locator('#joystick').boundingBox())!,input=await c.newCDPSession(page);await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2-24,id:1}]});await page.waitForTimeout(430);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await expect(page.getByRole('button',{name:/3 bois → 3 planche/})).toContainText('40,5 s · sous auvent (−10%)');await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');
+  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await expect(page.getByRole('button',{name:/3 bois → 3 planche/})).toContainText('40,5 s · sous auvent (−10%)');await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await page.locator('[data-sawmill-confirm]').tap();await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');
   const working=await read(page);expect(working.player.z).toBeLessThan(placed.player.z-.25);expect(Math.abs(working.player.x-cover.x)).toBeLessThan(.65);expect(working.bag.bois).toBe(85);expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.job).toBe('sciage');expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.covered).toBe(true);expect(production(working.buildings.find(b=>b.kind==='scierie')!,working.t)!.remaining).toBeLessThanOrEqual(40.5);
   await page.screenshot({path:info.outputPath('debit-sous-auvent-'+first+'.png')});
   if(first==='scierie'){
@@ -63,7 +63,7 @@ test('débit aligné : transport coupé ne démarre ni ne prélève, retry réel
  expect(new URL(retry).searchParams.get('retry')).toBe('2');await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();
  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
  const button=page.getByRole('button',{name:/3 bois → 3 planche/});await expect(button).toContainText('40,5 s · sous auvent (−10%)');await page.screenshot({path:info.outputPath('debit-40-5.png')});
- await button.tap();const after=await read(page);expect(after.bag.bois).toBe(s.bag.bois-3);expect(after.buildings[1].batch?.covered).toBe(true);
+ await button.tap();await page.locator('[data-sawmill-confirm]').tap();const after=await read(page);expect(after.bag.bois).toBe(s.bag.bois-3);expect(after.buildings[1].batch?.covered).toBe(true);
  await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();
 });
 
@@ -80,8 +80,8 @@ for(const covered of [true,false])test('vrai chronomètre du débit II '+(covere
   await page.locator('#craft').click();await page.getByRole('button',{name:'Camp',exact:true}).click();
   const button=page.getByRole('button',{name:/3 bois → 3 planche/});
   const expected=covered?20.25:22.5;
-  await expect(button).toContainText(covered?'20,25 s · sous auvent (−10%)':'23 s');
-  const wallStart=Date.now();await button.click();
+  await expect(button).toContainText(covered?'20,25 s · sous auvent (−10%)':'22,5 s');
+  await button.click();const wallStart=Date.now();await page.locator('[data-sawmill-confirm]').click();
   const initial=await read(page),started=initial.buildings.find(b=>b.id===beforeSaw.id)!;
   expect(started.batch?.covered).toBe(covered?true:undefined);
   expect(initial.bag.bois).toBe(s.bag.bois-3);const start=started.batch!.start;

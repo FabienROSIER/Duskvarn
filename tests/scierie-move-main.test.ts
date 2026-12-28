@@ -1,3 +1,4 @@
+import {createConstructionPrimaryClick} from '../src/construction-primary-click.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -13,24 +14,27 @@ import {createSeriesPressGuard} from '../src/construction-tap.ts';
 // substituted; native plan, confirmation, stock and geometry remain real.
 const source=readFileSync(process.env.SCIERIE_UI_SOURCE??new URL('../src/main.ts',import.meta.url),'utf8');
 const fn=(name:string)=>{const start=source.indexOf('\nfunction '+name+'(');assert.ok(start>=0,name);return source.slice(start+1,source.indexOf('\n}',start)+2);};
-const pieces=['prepareMove','seriesAllowed','seriesContextValid','reflectSeriesControl','renderGhost','syncSawmillMoveUI','applyBuild'].map(fn).join('\n');
+const pieces=['prepareMove','seriesAllowed','seriesContextValid','reflectSeriesControl','renderGhost','reflectStructureDetails','syncSawmillMoveUI','applyBuild'].map(fn).join('\n');
 const code=stripTypeScriptTypes(`(function(input){
 let s=input.s,mode=null,movingId=null,moveLinked=false,placement=null,angle=0,watching=null,allowCrate=false,useMetalFeet=false,explicitAlignment=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null;
 const transferGate=input.transferGate,movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();
 const element=()=>{const attrs=new Map();return {disabled:false,textContent:'',dataset:{},focus(){},setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}},$=k=>{if(!els.has(k))els.set(k,element());return els.get(k)};
+const structureDetails=$('build-structure-details'),structureText=$('build-structure-text');let structureOwner,structureScope,structurePlan='';
+const clearOrdinaryPrimaryClick=input.createConstructionPrimaryClick().clear; // No desktop pointer reservation in this move-only fixture.
 const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
  const deckSeries=input.createDeckSeries(),seriesPressGuard=input.createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
 const document={hidden:false},buildCatalogue={reset(){}},buildingMoveEligibility=input.eligible,atSea=input.atSea;
 let sourceReady=true,requested,drawn;
-const scene={setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:(w,id)=>sourceReady&&w===s,sawmillMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,gesture(){}};
-const borrowedOrdinary=null,alpineTitleLock=false;${source.match(/function ordinaryUiBlocked\(\)\{[^\n]*\}/)![0]}
+const scene={setConstructionClues(w,clues){if(w!==s||clues.length!==0)throw Error("unexpected A6 diagnostic in old path");},setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},sawmillMoveSourceReady:(w,id)=>sourceReady&&w===s,sawmillMoveReady:(w,plan)=>sourceReady&&drawn?.owner===w&&drawn?.plan===plan,gesture(){}};
+// Default production build: the identified route is compile-time disabled.
+const borrowedOrdinary=null,alpineTitleLock=false,identifiedAdventureLab=false;${source.match(/^function ordinaryUiBlocked\(ignoreAlpineReservation=false\)\{\n[\s\S]*?^ return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;\}/m)![0]}
 const blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',buildModelMessage=()=> 'model unavailable',catalogueBrowsing=()=>false,liaisonActive=()=>moveLinked;
 const reflectPlanFamilies=()=>{},reflectDeckPresentation=()=>{},lockControls=()=>{},resetFloorMode=()=>{},resetJ2Mode=()=>{},highlightBuild=()=>{},hud=()=>{},updateAnchorStatus=()=>{},updatePlaceAppearance=()=>{},cableAssetsReady=()=>true,cableBuildBlocked=()=>false,cableModelMessage=()=>'',outcome=()=>{},isFloorMode=()=>false,resolvePlace=()=>({pose:placement}),checkBuild=()=>({ok:true});
 function cancelBuild(){movePreview.clear();movingId=null;mode=null;construction.hidden=true;placement=null;scene.setGhost(null,null,0,false);}
 ${pieces}
 return {prepareMove,renderGhost,applyBuild,draw(){drawn=requested;syncSawmillMoveUI();},source(v){sourceReady=v;},aim(p,a){placement=p;angle=a;renderGhost();},cancel:cancelBuild,mode:()=>mode,shown:()=>movePreview.current(),disabled:()=>$('place').disabled,requested:()=>requested};
 })`);
-function setup(up:boolean){const s=g.newWorld(118);Object.assign(s.player,{x:-9,z:14.2});s.bag={bois:50,pierre:50,fibre:50,baies:0};s.atelier={...g.stock(s),bench2:true,planche:3,corde:3};assert.ok(g.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(g.place(s,'scierie',{x:-7.5,z:15},0).ok);const b=s.buildings[1];if(up)assert.ok(g.manage(s,b.id,'improve').ok);const writer=slotWriter('test-scierie',emptySlot()),session=clochesSession(s);const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});const ui=new Function('return '+code)()({s,createMovePreview,createDeckSeries,createSeriesPressGuard,eligible:g.buildingMoveEligibility,atSea:g.atSea,transferGate});return {s,b,ui,transferGate,writer};}
+function setup(up:boolean){const s=g.newWorld(118);Object.assign(s.player,{x:-9,z:14.2});s.bag={bois:50,pierre:50,fibre:50,baies:0};s.atelier={...g.stock(s),bench2:true,planche:3,corde:3};assert.ok(g.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(g.place(s,'scierie',{x:-7.5,z:15},0).ok);const b=s.buildings[1];if(up)assert.ok(g.manage(s,b.id,'improve').ok);const writer=slotWriter('test-scierie',emptySlot()),session=clochesSession(s);const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});const ui=new Function('return '+code)()({s,createMovePreview,createDeckSeries,createSeriesPressGuard,createConstructionPrimaryClick,eligible:g.buildingMoveEligibility,atSea:g.atSea,transferGate});return {s,b,ui,transferGate,writer};}
 for(const up of [false,true])test('actual main saw '+up+': false source and undrawn/old pose cannot confirm; only synchronous postdraw exact plan',()=>{
  const {s,b,ui}=setup(up),raw=g.serialize(s);ui.source(false);ui.prepareMove(b.id);assert.equal(ui.mode(),null);assert.equal(g.serialize(s),raw);
  ui.source(true);ui.prepareMove(b.id);assert.equal(ui.mode(),'scierie');assert.equal(ui.disabled(),true);

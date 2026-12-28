@@ -7,7 +7,7 @@ test('carnet de mer : les valeurs ont un nom lisible sans survol, même sur tél
     const start=page.locator('#start');
     await expect(start).toBeInViewport({ratio:1});
     await start.tap();
-    await expect(page.locator('#objective')).toContainText('hache');
+    await expect(page.locator('#objective')).toContainText('La nuit sera froide. Un feu à l’abri aide à tenir.');
     for(const [id,label] of [['hp','Vie'],['stamina','Souffle'],['temp','Chaleur']]){
       await expect(page.locator('#gauge-'+id).getByText(label,{exact:true})).toBeVisible();
     }

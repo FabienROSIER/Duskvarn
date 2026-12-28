@@ -1,6 +1,6 @@
 import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
-import {newWorld,restore,serialize,place,warmth,type State} from '../src/world.ts';
+import {newWorld,restore,serialize,place,canPlace,warmth,type State} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/foyer-*.glb';
 function shore(time=604){
   const s=newWorld(42);s.t=time;s.dawn=true;s.bag={bois:12,pierre:8,fibre:4,baies:0};
@@ -110,14 +110,32 @@ test('double refus du foyer : pas de dépense sans vrai modèle, retry puis pose
   const canvas=page.locator('canvas');await page.route(asset,r=>r.abort());await page.route('**/rivage-*.glb',r=>r.abort());
   await resume(page,shore(219));await page.locator('#build').click();
   await expect(canvas).toHaveAttribute('data-foyer-preview','indisponible');
-  const before=await read(page);await page.locator('#place').click();
+  const before=await read(page),pose=page.locator('#place'),status=page.locator('#build-placement-status');
+  // The actual native slot is valid; the double GLB refusal alone must prevent payment.
+  expect(canPlace(before,'feu',{x:-8,z:8},0).ok).toBe(true);
+  await expect(status).toHaveAttribute('data-valid','false');
+  await expect(status).toContainText('Modèle 3D indisponible');
+  await expect(pose).toBeDisabled();await expect(pose).not.toHaveClass(/primary/);
+  await expect(pose).toBeInViewport({ratio:1});
+  const box=(await pose.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  expect(await page.evaluate(({x,y})=>document.getElementById('place')!.contains(document.elementFromPoint(x,y)),{x,y})).toBe(true);
+  await page.mouse.click(x,y);
+  await expect(canvas).toHaveAttribute('data-foyer-preview','indisponible');
   expect((await read(page)).bag).toEqual(before.bag);expect((await read(page)).buildings).toEqual(before.buildings);
   await page.locator('#cancel-build').click();await page.locator('#pause').click();await page.unroute(asset);
   const retry=page.waitForRequest(r=>/foyer-.*\.glb\?retry=/.test(r.url()));
   await page.locator('#retry-models').click();await retry;
   await expect(canvas).toHaveAttribute('data-foyer','blender');await page.locator('#resume').click();
-  await page.locator('#build').click();await page.locator('#place').click();
-  expect((await read(page)).buildings.filter(b=>b.kind==='feu').length).toBe(1);
+  await page.locator('#build').click();
+  await expect(canvas).toHaveAttribute('data-foyer-preview','blender');
+  await expect(status).toHaveAttribute('data-valid','true');
+  await expect(pose).toBeEnabled();
+  await pose.click();
+  await expect(canvas).toHaveAttribute('data-foyer','blender');
+  await expect(page.locator('#build-panel')).toBeHidden();
+  expect((await read(page)).buildings.map(b=>[b.kind,b.x,b.z])).toEqual([['feu',-8,8]]);
   expect((await read(page)).bag).toEqual({bois:9,pierre:5,fibre:4,baies:0});
 });
 

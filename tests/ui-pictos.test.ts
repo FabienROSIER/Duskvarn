@@ -41,7 +41,11 @@ test('the two production buildings have distinct tier II camp pictograms, only w
 });
 
 test('the excursion shelter pictogram and its hidden verbal readout share the same conditional label',()=>{
- const excursion=main.slice(main.indexOf("if(trip){\n    $('carrelet-model-local')"),main.indexOf("mapButton.disabled=false;buildTool"));
+ // The excursion also explicitly hides the ordinary thermal trend before its own shelter HUD.
+ const excursionStart=main.indexOf("if(trip){\n    $('thermal-trend').hidden=true;\n    $('carrelet-model-local')");
+ const excursionEnd=main.indexOf("surveyHud();return;",excursionStart);
+ assert.ok(excursionStart>=0&&excursionEnd>excursionStart);
+ const excursion=main.slice(excursionStart,excursionEnd);
  assert.ok(excursion.includes("local.covered?(local.fire?'Foyer abrité':'À couvert'):''"));
  assert.match(excursion,/\$\('vitals'\)\.textContent=[^;]*\(shelterLabel\?' · '\+shelterLabel:''\)/);
  assert.ok(excursion.includes("coverMark.querySelector('small')!.textContent=shelterLabel"));
@@ -50,7 +54,9 @@ test('the excursion shelter pictogram and its hidden verbal readout share the sa
 test('HUD hache et nuit sont synchronisés avant toute sortie excursion',()=>{
  const body=main.slice(main.indexOf('function syncHudInventory(){'),main.indexOf('const citeFailureMessage'));
  assert.match(body,/\$\('pack-axe'\)\.hidden=!s\.axe/);
- const hud=main.slice(main.indexOf('function hud(){'),main.indexOf("if(trip){\n    $('carrelet-model-local')"));
+ const hudStart=main.indexOf('function hud(){'),hudEnd=main.indexOf("if(trip){\n    $('thermal-trend').hidden=true;\n    $('carrelet-model-local')",hudStart);
+ assert.ok(hudStart>=0&&hudEnd>hudStart);
+ const hud=main.slice(hudStart,hudEnd);
  assert.match(hud,/\$\('hud'\)\.classList\.toggle\('night',isNight\(s\.t\)\)/);
  assert.equal(main.match(/\$\('pack-axe'\)\.hidden=/g)?.length,1);
  assert.equal(main.match(/\$\('hud'\)\.classList\.toggle\('night'/g)?.length,1);
@@ -96,8 +102,8 @@ test('ingredients are the six exact native recipeState quantities, with decorati
  const body=main.slice(main.indexOf('function drawBook('),main.indexOf('function selectTab('));
  assert.match(body,/price\.className='recipe-price'/);
  assert.match(body,/label\.dataset\.material=part\.key/);
- assert.match(body,/label\.textContent=part\.key\+' '\+part\.have\+'\/'\+part\.need/);
- assert.match(body,/label\.title=part\.key\+' · '\+part\.have\+' en réserve, '\+part\.need\+' requis'/);
+ assert.match(body,/label\.textContent=materialName\(part\.key,part\.need\)\+' '\+part\.have\+'\/'\+part\.need/);
+ assert.match(body,/label\.title=materialQuantity\(part\.key,part\.have\)\+' en réserve · '\+materialQuantity\(part\.key,part\.need\)\+' pour fabriquer'/);
  assert.match(body,/if\(nativeWhy!=='Équipé'&&part\.have<part\.need\)label\.className='short'/);
  // The historical price stays exact after a real acquisition, but a spent
  // ingredient is not a shortfall on an already owned tool.

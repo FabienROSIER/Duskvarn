@@ -64,7 +64,7 @@ for(const up of [false,true])test(`Scierie ${up?'II 844 paysage':'I 320 portrait
   const wall=moved.buildings[0],f=frame(wall,wall.a),edge=contour(machine).map(q=>f.local(q).z);expect(Math.min(Math.abs(Math.max(...edge)-WALL.minZ),Math.abs(Math.min(...edge)-WALL.maxZ))).toBeLessThan(1e-7);
   await p.reload();await p.locator('#continue').tap();await waitRefugeReady(p);await expect(scene).toHaveAttribute('data-scierie','blender',{timeout:30000});await openCamp(p);
   await expect(visual).toContainText(up?'modèle II Blender monté':'modèle I Blender monté');expect((await saved(p)).buildings).toEqual(moved.buildings);
-  await p.getByRole('button',{name:/3 bois → 3 planche/}).tap();await expect(action).toHaveCount(0);await p.locator('#close-book').tap();
+  await p.getByRole('button',{name:/3 bois → 3 planche/}).tap();await p.locator('[data-sawmill-confirm]').tap();await expect(action).toHaveCount(0);await p.locator('#close-book').tap();
   const started=await saved(p);expect(started.bag.bois).toBe(moved.bag.bois-3);expect(production(started.buildings.find(b=>b.id===machine.id)!,started.t)!.remaining).toBeGreaterThan(0);
   // Wait for real simulation time and ordinary periodic save; no clock or world setter.
   await expect.poll(async()=>{const w=await saved(p);return production(w.buildings.find(b=>b.id===machine.id)!,w.t)?.remaining??-1;},{timeout:90000,intervals:[1000]}).toBe(0);

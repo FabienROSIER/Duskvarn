@@ -23,12 +23,12 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
   const read=async()=>restore(await page.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
   async function kitMode(){
     await activate(page.locator('#build'));
-    if(width===320){const first=page.locator('#build-deck');await expect(first).toBeInViewport({ratio:1});expect(await first.evaluate(el=>{const r=el.getBoundingClientRect();return [[r.left+2,r.top+2],[r.right-2,r.top+2],[r.left+2,r.bottom-2],[r.right-2,r.bottom-2]].every(([x,y])=>el.contains(document.elementFromPoint(x,y)));})).toBe(true);await expect(page.locator('#build-options')).toHaveJSProperty('scrollTop',0);await expect(first.locator('[data-build-cost]')).toHaveText(costText(costs.caillebotis));}
+    if(width===320){await page.locator('#build-family-jump').selectOption('structure');const first=page.locator('#build-deck');await expect(first).toBeInViewport({ratio:1});expect(await first.evaluate(el=>{const r=el.getBoundingClientRect();return [[r.left+2,r.top+2],[r.right-2,r.top+2],[r.left+2,r.bottom-2],[r.right-2,r.bottom-2]].every(([x,y])=>el.contains(document.elementFromPoint(x,y)));})).toBe(true);await expect(first.locator('[data-build-cost]')).toHaveText(costText(costs.caillebotis));}
     await activate(page.locator('#build-j2-kit'));
     await expect(canvas).toHaveAttribute('data-j2-model','blender',{timeout:30000});
     for(let i=0;i<4;i++)await activate(page.locator('#rotate'));
     await expect(canvas).toHaveAttribute('data-j2-preview','valide');
-    await expect(page.locator('#build-placement-status')).toContainText('7 bois, 3 pierre, 2 planches, 1 corde');
+    await expect(page.locator('#build-placement-status')).toContainText('7 bois, 3 pierres, 2 planches, 1 corde');
     await expect(page.locator('#place')).toBeEnabled();
     await expect(canvas).toHaveAttribute('data-j2-preview-frame','visible');
     // Measured real mesh bounds must lie outside the actual HUD and sheet.

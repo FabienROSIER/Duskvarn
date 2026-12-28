@@ -1,3 +1,4 @@
+import {parseIdentityEnvelope,encodeIdentityEnvelope,type Identity} from './adventure-identity.ts';
 import {forgeAction,useForge,forgeWarmth,readFerrage,foursBlocked,METAL_CAPABILITY,type Ferrage} from './fours.ts';
 export {manageClochesSession} from './fours.ts';
 import {BASIC_SURVEY_CAPABILITY,chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
@@ -191,7 +192,7 @@ export function interactClochesSession(s:ClochesSession):{ok:boolean;why:string}
   return result;
 }
 
-export function saveClochesSession(s:ClochesSession):string{
+export function saveClochesPayload(s:ClochesSession):string{
   const legacy=serialize(s.world);
   if(!s.excursion&&!s.seen&&!s.arpentage?.basic)return legacy;
   const old=JSON.parse(legacy);
@@ -276,4 +277,40 @@ export function readClochesSession(raw:string,options:J6CodecOptions={}):Cloches
     }
     return s;
   }catch{return null;}
+}
+
+/** Identified persistence is opt-in. The map contains qualified metadata, not
+ * a stage/owner claim, nor verified provenance. Never attach arbitrary metadata. */
+const identifiedCloches=new WeakMap<ClochesSession,{identity:Identity;raw:string;canonical:string;world:State;seed:number}>();
+export const clochesIdentityOf=(s:ClochesSession):Identity|null=>identifiedCloches.get(s)?.identity??null;
+export function saveClochesSession(s:ClochesSession):string{
+ if(identifiedCloches.has(s))throw Error('Carnet identifié : codec de sauvegarde requis.');
+ return saveClochesPayload(s);
+}
+const liveOptions=(options:J6CodecOptions):J6CodecOptions=>options.j6LiveLabCodec===true?{j6LiveLabCodec:true}:{};
+export function readIdentifiedClochesSession(raw:string,options:J6CodecOptions={}):ClochesSession|null{
+ const parsed=parseIdentityEnvelope(raw,'ordinary');if(parsed.kind!=='identified')return null;
+ try{
+  const s=readClochesSession(parsed.payload,liveOptions(options));if(!s)return null;
+  identifiedCloches.set(s,{identity:parsed.identity,raw,canonical:saveClochesPayload(s),world:s.world,seed:s.world.seed});return s;
+ }catch{return null;}
+}
+/** Caller must supply the live renderer's current options at persistence time.
+ * No readiness snapshot survives a decode; default denies identified paid J6. */
+export function saveIdentifiedClochesSession(s:ClochesSession,currentOptions:()=>J6CodecOptions=()=>({})):string{
+ const bound=identifiedCloches.get(s);if(!bound||bound.world!==s.world||bound.seed!==s.world.seed)throw Error('Carnet identifié requis.');
+ // Freeze the exact native snapshot before invoking caller/model callbacks.
+ // A replaced core or a changed payload during qualification is not a save.
+ const canonical=saveClochesPayload(s);
+ const check=()=>{
+  if(identifiedCloches.get(s)!==bound||bound.world!==s.world||bound.seed!==s.world.seed||saveClochesPayload(s)!==canonical)throw Error('Carnet identifié modifié pendant la sauvegarde.');
+ };
+ const first=liveOptions(currentOptions());check();
+ const raw=bound.canonical===canonical?bound.raw:encodeIdentityEnvelope(bound.identity,canonical);
+ const parsed=parseIdentityEnvelope(raw,'ordinary');
+ if(parsed.kind!=='identified'||!readClochesSession(parsed.payload,first))throw Error('Carnet identifié incohérent ou modèles non admis.');
+ const last=liveOptions(currentOptions());check();
+ if(futureClochesSession(parsed.payload,last)||s.world.j6?.version===2&&!last.j6LiveLabCodec)throw Error('Modèles Mezzanine non admis : carnet préservé.');
+ // No provider callback after this final observation.
+ check();return raw;
 }

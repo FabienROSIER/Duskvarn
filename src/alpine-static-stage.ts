@@ -11,6 +11,10 @@ import {makeAlpineTerrainLayer,type AlpineTerrainTileStats} from './massif-nativ
 import {massifMaterialCurrent,massifSurfaceMeshCurrent} from './massif-surface-material.ts';
 import {presentedStageCurrent,type CanonicalAlpineClaim} from './canonical-alpine-host.ts';
 import {saveExpedition} from './expedition-save.ts';
+import {readIssuedIdentifiedMassifOffstageRaw,type IdentifiedMassifTransferStaticBinding} from './adventure-massif-preparation.ts';
+import {readIssuedIdentifiedDentOffstageRaw,type IdentifiedDentTransferBinding} from './adventure-dent-preparation.ts';
+import {identityOf,saveIdentifiedExpedition} from './adventure-codec.ts';
+import type {ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import {createAlpineAssetSlot,isAuthenticAlpineAsset,type AlpineAssetKey,type AlpineUnit,type AuthenticatedAlpineAsset} from './alpine-assets.ts';
 import manifest from './alpine-assets.contract.json' with {type:'json'};
@@ -146,7 +150,7 @@ function context(parent:T.Object3D,current:()=>Subject|null):{identity:Context;p
  const pose=JSON.stringify([v.player,v.boat,v.atSea,height]);
  return {identity:{...o,zone:ordinary?'goulet':m?'massif':'dent',seed:s.cloches.world.seed,profile:s.massif?.profile??null,keys,pose,parentPath:lineage(parent),parentMatrix},projection:v};
  }catch{return null;}}
-function capture(parent:T.Object3D,current:()=>Subject|null):Snapshot|null{try{const c=context(parent,current);return c?{...c.identity,raw:saveExpedition(c.identity.session)}:null;}catch{return null;}}
+function capture(parent:T.Object3D,current:()=>Subject|null,serialize:(s:ExpeditionSession)=>string):Snapshot|null{try{const c=context(parent,current);return c?{...c.identity,raw:serialize(c.identity.session)}:null;}catch{return null;}}
 const sameOwner=(a:Context,b:Context)=>a.owner===b.owner&&a.epoch===b.epoch&&a.session===b.session&&a.zone===b.zone&&a.seed===b.seed&&a.profile===b.profile&&sameObjects(a.keys,b.keys);
 const sameParent=(a:Context,b:Context)=>sameObjects(a.parentPath,b.parentPath)&&sameNumbers(a.parentMatrix,b.parentMatrix);
 const exact=(a:Snapshot,b:Snapshot)=>sameOwner(a,b)&&a.raw===b.raw&&a.pose===b.pose&&sameParent(a,b);
@@ -162,7 +166,10 @@ const localPose=(o:T.Object3D)=>[...o.position.toArray(),...o.quaternion.toArray
 function stageMaterialSignature(m:T.Material){return m instanceof T.MeshStandardMaterial?JSON.stringify([m.color.toArray(),m.emissive.toArray(),m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.vertexColors,m.depthWrite,m.depthTest,m.visible]):JSON.stringify([m.opacity,m.transparent,m.side,m.visible]);}
 function shapeSignature(g:T.BufferGeometry){return JSON.stringify([Object.keys(g.attributes).sort(),g.groups,g.drawRange]);}
 const attrVersion=(a:T.BufferAttribute|T.InterleavedBufferAttribute)=>a instanceof T.InterleavedBufferAttribute?a.data.version:a.version;
-function recordScene(root:T.Group){
+// Exactly the same numeric equality as sameNumbers on dense vertex arrays.
+// Keep every length/value check; never reuse evidence across a callback.
+function sameIndexedVertexNumbers(a:ArrayLike<number>,b:ArrayLike<number>){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;}
+function recordScene(root:T.Group,indexed=false){
  const records:{o:T.Object3D;parent:T.Object3D|null;children:T.Object3D[];pose:number[];visible:boolean;name:string;unit:unknown;flags:boolean[];layers:number;geometry?:T.BufferGeometry;material?:T.Material|T.Material[];attrs?:[string,T.BufferAttribute|T.InterleavedBufferAttribute,number[],number][]}[]=[];
  root.traverse(o=>{o.updateMatrix();const r:typeof records[number]={o,parent:o.parent,children:o.children.slice(),pose:localPose(o),visible:o.visible,name:o.name,unit:o.userData.assetUnit,flags:[o.matrixAutoUpdate,o.matrixWorldAutoUpdate,o.castShadow,o.receiveShadow,o.frustumCulled],layers:o.layers.mask};if(o instanceof T.Mesh){r.geometry=o.geometry;r.material=o.material;}records.push(r);});
  // Vertex data of the same shared geometry is captured only once.
@@ -172,51 +179,79 @@ function recordScene(root:T.Group){
   if(root.parent!==(shown?parent:null)||root.visible!==shown)return false;
   for(const r of records){const o=r.o;if(!sameObjects([o.matrixAutoUpdate,o.matrixWorldAutoUpdate,o.castShadow,o.receiveShadow,o.frustumCulled],r.flags)||o.layers.mask!==r.layers)return false;o.updateMatrix();if(o!==root&&(o.parent!==r.parent||o.visible!==r.visible)||o.name!==r.name||o.userData.assetUnit!==r.unit||!sameObjects(o.children,r.children)||!sameNumbers(localPose(o),r.pose))return false;
    if(r.geometry&&(!(o instanceof T.Mesh)||o.geometry!==r.geometry||o.material!==r.material||!massifSurfaceMeshCurrent(o)))return false;}
-  for(const [g,{attrs,shape}] of geometries)if(shapeSignature(g)!==shape||attrs.some(([name,a,values,ver])=>(name==='$index'?g.index:g.getAttribute(name))!==a||attrVersion(a)!==ver||a.array.length!==values.length||deep&&!sameNumbers(a.array,values)))return false;
+  for(const [g,{attrs,shape}] of geometries)if(shapeSignature(g)!==shape||attrs.some(([name,a,values,ver])=>(name==='$index'?g.index:g.getAttribute(name))!==a||attrVersion(a)!==ver||a.array.length!==values.length||deep&&!(indexed&&ArrayBuffer.isView(a.array)?sameIndexedVertexNumbers(a.array,values):sameNumbers(a.array,values))))return false;
   for(const [m,sig] of materials)if(stageMaterialSignature(m)!==sig||!massifMaterialCurrent(m,deep))return false;
   return true;
  };
 }
 type Admission={receipt:Receipt;snapshot:Snapshot;assets:Map<AlpineAssetKey,AuthenticatedAlpineAsset>;generations:Map<AlpineAssetKey,object>;check:ReturnType<typeof recordScene>};
-type Live={admission:Admission;revision:()=>number;lastRevision:number;lastTime:number;stamp:string;visualKey:string;structure:string;frame:object;check:ReturnType<typeof recordScene>};
-export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subject|null,{urls={},timeout=12000}:{urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number}={}){
- let dead=false,identity:Snapshot|null=null,slots=new Map<AlpineAssetKey,Slot>(),view:Rendered|null=null,admission:Admission|null=null,live:Live|null=null,shown=false,ticket=0;
+type Live={admission:Admission;revision:()=>number;lastRevision:number;lastTime:number;stamp:string;visualKey:string;structure:string;frame:object;deepFrame:boolean;check:ReturnType<typeof recordScene>};
+type StageOptions={urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number};
+const identifiedStaticChecks=new WeakMap<object,(receipt:unknown)=>boolean>();
+const identifiedMassifStaticChecks=new WeakMap<object,(receipt:unknown)=>boolean>();
+export function identifiedMassifStaticReceiptCurrent(stage:unknown,receipt:unknown){try{return !!stage&&typeof stage==='object'&&identifiedMassifStaticChecks.get(stage)?.(receipt)===true;}catch{return false;}}
+/** Internal offstage geometry/receipt evidence, no source callback/codec and no
+ * admission authority. Only the exact identified stage and receipt qualify. */
+export function identifiedDentStaticReceiptCurrent(stage:unknown,receipt:unknown){try{return !!stage&&typeof stage==='object'&&identifiedStaticChecks.get(stage)?.(receipt)===true;}catch{return false;}}
+const identifiedLiveChecks=new WeakMap<object,(stage:unknown,frame:object,deep:boolean)=>'movement'|'deep'|null>();
+/** Exact issued native live geometry/frame evidence, without source or codec
+ * callbacks. Never grants authority to a target by itself. */
+export function identifiedDentLiveFrameCurrent(stage:unknown,lease:AlpineLiveLease,frame:object){try{return !!identifiedLiveChecks.get(lease)?.(stage,frame,true);}catch{return false;}}
+/** Actual shallow movement frame only; deep marks a real native stage visual/
+ * structural transition. The mounted owner must use deep before publishing it. */
+export function identifiedDentLiveMovementFrameCurrent(stage:unknown,lease:AlpineLiveLease,frame:object){try{return identifiedLiveChecks.get(lease)?.(stage,frame,false)??null;}catch{return null;}}
+export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subject|null,options:StageOptions={}){return createStaticStage(parent,current,saveExpedition,options);}
+/** Explicit identified Dent serializer; no fallback to historical codecs. A
+ * static stage/receipt is still not a persistence or actual game owner. */
+export function createIdentifiedDentStaticStage(parent:T.Object3D,current:()=>Subject|null,codec:ExpeditionCodecProvider,options:StageOptions={},binding?:IdentifiedDentTransferBinding){
+ return createStaticStage(parent,current,s=>{if(identityOf(s)?.stage!=='dent')throw Error('Étape Dent identifiée requise.');return saveIdentifiedExpedition(s,codec);},options,true,binding);
+}
+/** Separate exact opt-in stage, without historical fallback or mount authority. */
+export function createIdentifiedMassifStaticStage(parent:T.Object3D,current:()=>Subject|null,codec:ExpeditionCodecProvider,options:StageOptions={},binding?:IdentifiedMassifTransferStaticBinding){
+ return createStaticStage(parent,current,s=>{if(identityOf(s)?.stage!=='massif')throw Error('Étape Massif identifiée requise.');return saveIdentifiedExpedition(s,codec);},options,true,binding,true);
+}
+function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeNative:(s:ExpeditionSession)=>string,{urls={},timeout=12000}:StageOptions,identified=false,binding?:IdentifiedDentTransferBinding|IdentifiedMassifTransferStaticBinding,identifiedMassif=false){
+ let dead=false,identity:Snapshot|null=null,slots=new Map<AlpineAssetKey,Slot>(),view:Rendered|null=null,admission:Admission|null=null,live:Live|null=null,shown=false,everMounted=false,ticket=0;
+ function serialize(s:ExpeditionSession){
+  if(!dead&&!live&&!everMounted&&binding){const raw=identifiedMassif?readIssuedIdentifiedMassifOffstageRaw(binding,stage,parent,s):readIssuedIdentifiedDentOffstageRaw(binding,stage,parent,s);if(raw===null)throw Error(identifiedMassif?'Préparation Massif identifiée périmée.':'Préparation Dent identifiée périmée.');return raw;}
+  return serializeNative(s);
+ }
  function hide(){if(view){view.group.visible=false;view.group.removeFromParent();}shown=false;}
  function clear(){hide();view?.release();view=null;admission=null;live=null;}
  function retire(){clear();for(const x of slots.values())x.dispose();slots.clear();identity=null;}
  const assetCurrent=(a:Admission,deep:boolean)=>a.snapshot.keys.every(k=>{const x=slots.get(k),asset=a.assets.get(k);return x?.generation()===a.generations.get(k)&&(!deep||x?.value()===asset)&&isAuthenticAlpineAsset(asset,k,deep);});
- function valid(receipt:Receipt){if(live)return false;const a=admission,s=!dead&&capture(parent,current);if(!a)return false;if(!s||!sameOwner(a.snapshot,s)){retire();return false;}if(!exact(a.snapshot,s)){clear();return false;}if(a.receipt!==receipt){hide();return false;}const ok=!!(view&&assetCurrent(a,true)&&a.check(parent,shown));if(!ok)clear();return ok;}
+ function valid(receipt:Receipt){if(live)return false;const a=admission,s=!dead&&capture(parent,current,serialize);if(!a)return false;if(!s||!sameOwner(a.snapshot,s)){retire();return false;}if(!exact(a.snapshot,s)){clear();return false;}if(a.receipt!==receipt){hide();return false;}const ok=!!(view&&assetCurrent(a,true)&&a.check(parent,shown));if(!ok)clear();return ok;}
  async function prepare(retry=false):Promise<Receipt|null>{
-  if(live)return null;const n=++ticket;clear();const s=!dead&&capture(parent,current);if(!s){retire();return null;}
+  if(live)return null;const n=++ticket;clear();const s=!dead&&capture(parent,current,serialize);if(!s){retire();return null;}
   if(!identity||!sameOwner(identity,s)){retire();identity=s;for(const k of s.keys)slots.set(k,createAlpineAssetSlot(k,{url:urls[k],timeout}));}
   const assets=new Map<AlpineAssetKey,AuthenticatedAlpineAsset>();await Promise.all(s.keys.map(async k=>{const a=await slots.get(k)!.request(retry);if(a)assets.set(k,a);}));
-  if(dead||n!==ticket)return null;const now=capture(parent,current);if(!now||!exact(s,now)){retire();return null;}
+  if(dead||n!==ticket)return null;const now=capture(parent,current,serialize);if(!now||!exact(s,now)){retire();return null;}
   if(s.keys.some(k=>!isAuthenticAlpineAsset(assets.get(k),k)))return null;
-  try{const actual=build(s,assets);view=actual;const receipt=Object.freeze({zone:s.zone,seed:s.seed});admission={receipt,snapshot:s,assets,generations:new Map(s.keys.map(k=>[k,slots.get(k)!.generation()])),check:recordScene(actual.group)};return valid(receipt)?receipt:(clear(),null);}catch{clear();return null;}
+  try{const actual=build(s,assets);view=actual;const receipt=Object.freeze({zone:s.zone,seed:s.seed});admission={receipt,snapshot:s,assets,generations:new Map(s.keys.map(k=>[k,slots.get(k)!.generation()])),check:recordScene(actual.group,identifiedMassif)};return valid(receipt)?receipt:(clear(),null);}catch{clear();return null;}
  }
- function show(receipt:Receipt){if(!valid(receipt)||!view)return false;if(!shown){parent.add(view.group);view.group.visible=true;shown=true;}return true;}
+ function show(receipt:Receipt){if(!valid(receipt)||!view)return false;if(!shown){everMounted=true;parent.add(view.group);view.group.visible=true;shown=true;}return true;}
  function inspect(l:Live,deep=false,retireInvalid=true){if(dead||live!==l||!view)return null;try{const rev=l.revision(),c=context(parent,current);if(live!==l||!view)return null;if(!c||!sameOwner(l.admission.snapshot,c.identity)||!sameParent(l.admission.snapshot,c.identity)||!Number.isSafeInteger(rev)||rev<l.lastRevision||c.identity.session.cloches.world.t<l.lastTime||!shown||!assetCurrent(l.admission,deep)||!l.check(parent,true,deep)){if(retireInvalid)retire();return null;}return {c,rev,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity)};}catch{if(retireInvalid&&live===l)retire();return null;}}
  function acquireLive(receipt:Receipt,revision:()=>number):AlpineLiveLease|null{
   // Reject a wrong old token without consuming or hiding the valid admission.
   if(live||!admission||admission.receipt!==receipt||!shown||!valid(receipt)||!view)return null;
   const a=admission,initialView=view;
   try{const rev=revision(),c=context(parent,current);if(admission!==a||view!==initialView||live)return null;if(!c||!Number.isSafeInteger(rev)||rev<1||!a||!valid(receipt)){if(admission===a)retire();return null;}
-   const l:Live={admission:a,revision,lastRevision:rev,lastTime:c.identity.session.cloches.world.t,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity),frame:Object.freeze({}),check:a.check};live=l;admission=null;
-   function fresh(deep=false){const now=inspect(l,deep);if(!now||now.stamp!==l.stamp)return false;if(deep)try{saveExpedition(now.c.identity.session);}catch{retire();return false;}return true;}
+   const l:Live={admission:a,revision,lastRevision:rev,lastTime:c.identity.session.cloches.world.t,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity),frame:Object.freeze({}),deepFrame:true,check:a.check};live=l;admission=null;
+   function fresh(deep=false){const now=inspect(l,deep);if(!now||now.stamp!==l.stamp)return false;if(deep)try{serialize(now.c.identity.session);}catch{retire();return false;}return true;}
    function sync(){const now=inspect(l);if(!now||!view)return false;if(now.stamp===l.stamp)return true;try{
     // An authorized graph update must not bless a previously tampered buffer.
     // Deep validation is reserved for actual geometry/visibility transitions.
-    const visualChanged=now.visualKey!==l.visualKey;
-    if(now.structure!==l.structure)saveExpedition(now.c.identity.session); // actual codec only on native structural transitions, never movement/idle frames
-    if(visualChanged&&(!assetCurrent(l.admission,true)||!l.check(parent,true,true))){retire();return false;}
+    const visualChanged=now.visualKey!==l.visualKey,structuralChanged=now.structure!==l.structure;
+    if(structuralChanged)serialize(now.c.identity.session); // actual codec only on native structural transitions, never movement/idle frames
+    if((visualChanged||identified&&structuralChanged)&&(!assetCurrent(l.admission,true)||!l.check(parent,true,true))){retire();return false;}
     const actualView=view,changed=actualView.sync(now.c.identity.session,now.c.projection);
     if(live!==l||view!==actualView)return false;
     if(changed&&!visualChanged){retire();return false;}
-    if(changed)l.check=recordScene(actualView.group);
+    if(changed)l.check=recordScene(actualView.group,identifiedMassif);
     // Geometry attachment is synchronous but may dispatch scene listeners;
     // revalidate actual owner/parent/revision after every visual transition.
     if(visualChanged){const after=inspect(l);if(!after||after.rev!==now.rev||after.stamp!==now.stamp||after.visualKey!==now.visualKey){if(live===l)retire();return false;}}
-    l.frame=Object.freeze({});l.stamp=now.stamp;l.visualKey=now.visualKey;l.structure=now.structure;l.lastRevision=now.rev;l.lastTime=now.c.identity.session.cloches.world.t;return true;
+    l.frame=Object.freeze({});l.deepFrame=visualChanged||structuralChanged;l.stamp=now.stamp;l.visualKey=now.visualKey;l.structure=now.structure;l.lastRevision=now.rev;l.lastTime=now.c.identity.session.cloches.world.t;return true;
    }catch{if(live===l)retire();return false;}}
    const terrainReceipts=new WeakMap<TerrainReceipt,{claim:CanonicalAlpineClaim;frame:object;nonce:object}>();
    function readTerrain(claim:CanonicalAlpineClaim,frame:object,expectedNonce?:object):{stats:TerrainStats;nonce:object}|null{try{
@@ -229,8 +264,15 @@ export function createExpeditionStaticStage(parent:T.Object3D,current:()=>Subjec
    }catch{return null;}}
    function terrainReceipt(claim:CanonicalAlpineClaim){const frame=l.frame,read=readTerrain(claim,frame);if(!read)return null;const receipt=Object.freeze({});terrainReceipts.set(receipt,{claim,frame,nonce:read.nonce});return receipt;}
    function terrainStats(receipt:TerrainReceipt){const evidence=terrainReceipts.get(receipt);return evidence?readTerrain(evidence.claim,evidence.frame,evidence.nonce)?.stats??null:null;}
-   return Object.freeze({current:fresh,sync,frameToken:()=>fresh()?l.frame:null,terrainReceipt,terrainStats,dispose(){if(live===l)retire();}});
+   const actualLease=Object.freeze({current:fresh,sync,frameToken:()=>fresh()?l.frame:null,terrainReceipt,terrainStats,dispose(){if(live===l)retire();}});
+   if(identified)identifiedLiveChecks.set(actualLease,(expected,frame,deep)=>{try{
+    if(expected!==stage||dead||live!==l||!view||!shown||frame!==l.frame)return null;
+    parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,deep)&&l.check(parent,true,deep)?(l.deepFrame?'deep':'movement'):null;
+   }catch{return null;}});
+   return actualLease;
   }catch{if(admission===a||live?.admission===a)retire();return null;}
  }
- return {prepare,valid,show,acquireLive,hide,group:()=>view?.group??null,required:()=>identity?.keys.slice()??[],status:()=>Object.fromEntries([...slots].map(([k,x])=>[k,x.status()])),dispose(){if(dead)return;dead=true;++ticket;retire();}};
+ const stage={prepare,valid,show,acquireLive,hide,group:()=>view?.group??null,required:()=>identity?.keys.slice()??[],status:()=>Object.fromEntries([...slots].map(([k,x])=>[k,x.status()])),dispose(){if(dead)return;dead=true;++ticket;retire();}};
+ if(identified)(identifiedMassif?identifiedMassifStaticChecks:identifiedStaticChecks).set(stage,receipt=>{try{const a=admission;if(dead||live||shown||everMounted||!a||a.receipt!==receipt||!view||view.group.parent!==null||view.group.visible)return false;parent.updateWorldMatrix(true,false);return sameObjects(a.snapshot.parentPath,lineage(parent))&&sameNumbers(a.snapshot.parentMatrix,parent.matrixWorld.elements)&&assetCurrent(a,true)&&a.check(parent,false);}catch{return false;}});
+ return stage;
 }

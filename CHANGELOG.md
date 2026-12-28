@@ -1,5 +1,15 @@
 # Historique
 
+## 0.1.145 · Corrections du plan directeur — phase 3 (candidat de production)
+
+- Exploration et reprise : carnet, repères et observations plus lisibles ; sauvegardes et accès préservés, y compris les déplacements entre les régions.
+- Survie et progression : choix de départ libres, indices concrets, conséquences visibles, atelier et stocks réellement contrôlés ; devis, paiement et production explicites.
+- Construction : assistance facultative Lié/Libre, appuis et jonctions véritables, alternatives de pose, scierie accolée avec face d’accès ; vrais modèles Blender, paiement unique après aperçu effectivement rendu, absence de débit pour un refus ou une annulation.
+- Valeur des activités, interface et textes : bénéfices réels des outils et lots, actions contextuelles, catalogue mobile, prix et notices naturels et lisibles.
+- Qualifié sur LAB : [2 290/2 290 tests natifs](https://github.com/FabienROSIER/Duskvarn/actions/runs/52331240015), [787/787 parcours navigateur](https://github.com/FabienROSIER/Duskvarn/actions/runs/52330224703), [7 parcours spécialisés](https://github.com/FabienROSIER/Duskvarn/actions/runs/52330476285) et [scierie mobile H6](https://github.com/FabienROSIER/Duskvarn/actions/runs/52331281373), sans échec, instabilité ni test ignoré dans les preuves retenues. La recette de production du marqueur .145 et le contrôle public restent distincts.
+- Le gestionnaire de carnets identifiés reste derrière son activation de LAB : la recette standard et les sauvegardes historiques publiques ne sont pas basculées automatiquement. A8 (nouvelle fin) reste une étude papier. Le plaisir, l’intuitivité spontanée et les FPS sur matériel réel restent à éprouver humainement.
+- [Bilan des corrections](https://github.com/FabienROSIER/Duskvarn/blob/8b538523c51ff25b39aebe38e99a04de08a9f27b/docs/phase3-144/BILAN-PHASE3-28DEC.md).
+
 ## 0.1.144 · Rectification des six lots d’audit (candidat)
 
 - Sauvegardes : export fidèle des copies, refus des écritures périmées, protection des anciennes versions et des capacités inconnues ; stocks et paiements atomiques.

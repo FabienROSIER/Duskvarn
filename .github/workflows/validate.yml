@@ -111,7 +111,7 @@ jobs:
     needs: promotion
     if: always() && !cancelled() && (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 120
     outputs:
       archive_sha: ${{ steps.pack.outputs.archive_sha }}
     steps:
@@ -126,7 +126,9 @@ jobs:
       - run: python3 scripts/ci/test_pilot.py
       - run: python3 scripts/ci/test_promote.py
       - run: python3 scripts/ci/test_planner.py
-      - run: npm test
+      # La recette complète (2 290 cas) contient des parcours natifs longs.
+      # Garder tous les fichiers, borner la concurrence pour éviter les OOM.
+      - run: node --experimental-strip-types --test --test-concurrency=2 tests/*.test.ts
       - run: npm run build
       - name: Inventaire complet de référence
         env:

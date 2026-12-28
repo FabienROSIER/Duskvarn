@@ -1,3 +1,4 @@
+import {parseIdentityEnvelope,OUTER_COMPOSITE_MAX} from './adventure-identity.ts';
 /** Owner-scoped J6 admission for canonical expedition reads and pair CAS.
  * Defaults preserve opaque V2 and never admit historical V1. A live provider
  * comes from the authenticated renderer; this layer does not load or draw. */
@@ -18,7 +19,14 @@ const claim=(j:unknown)=>obj(j)&&(obj(j.j6)&&j.j6.version===2||Array.isArray(j.r
  * accepting a claimed J6. Old V10 or arbitrary recursively nested JSON is not
  * interpreted as the v11 envelope. */
 export function expeditionNeedsJ6(raw:string|null):boolean{
- if(typeof raw!=='string'||raw.length>MAX)return false;
+ if(typeof raw!=='string')return false;
+ // Legacy hint semantics unchanged. Only a strictly parsed outer wrapper
+ // can enter the new path; no recursive reinterpretation of payload fields.
+ if(raw.startsWith('{"version":12,')){
+  if(raw.length>OUTER_COMPOSITE_MAX||new TextEncoder().encode(raw).length>OUTER_COMPOSITE_MAX)return false;
+  const outer=parseIdentityEnvelope(raw);if(outer.kind!=='identified')return false;raw=outer.payload;
+ }
+ if(raw.length>MAX)return false;
  try{const j:unknown=JSON.parse(raw);if(claim(j))return true;
   return obj(j)&&j.version===11&&typeof j.prior==='string'&&j.prior.length<=LEGACY_MAX&&claim(JSON.parse(j.prior));
  }catch{return false;}

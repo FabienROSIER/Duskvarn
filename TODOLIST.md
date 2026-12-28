@@ -1,5 +1,13 @@
 # Duskvarn | Liste d’exécution avant publication
 
+## .145 — phase 3 du plan directeur
+
+- [x] A0–A7/A9 intégrés à LAB, A8 étude papier terminée.
+- [x] Recette LAB : 2 290 natifs, 787/787 parcours standard, 7 parcours spécialisés et H6 scierie réussis ; 65 gardes CI.
+- [x] Autorisation de fusion et publication reçue le 28/12/2026.
+- [ ] Recette de production exacte .145, déploiement Pages et vérification des octets publics.
+- [ ] Réception humaine sur carnets de test dédiés ; arbitrage de la fin du jeu ; activation publique du gestionnaire identifié séparée.
+
 ## .144 — rectification des six lots
 
 - [x] Lots 1 à 6 : moteur/sauvegardes, construction, interface et intuitivité, Massif/Cité, logistique/progression, performance et lisibilité.

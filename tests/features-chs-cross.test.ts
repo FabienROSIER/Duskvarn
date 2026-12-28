@@ -1,3 +1,4 @@
+import {createConstructionPrimaryClick} from '../src/construction-primary-click.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -36,19 +37,24 @@ const el=()=>{const attrs=new Map<string,string>(),children=new Map<string,any>(
 function harness(s:W.State){
  // Actual controller event/function bodies. Only DOM/presentation and renderer
  // ports are doubles, with rendered-frame identity explicitly synthetic here.
- const pieces=['lockControls','cancelBuild','getFront','resetFloorMode','resetJ2Mode','liaisonActive','checkBuild','resolvePlace','getPlace','updateAnchorStatus','updatePlaceAppearance','seriesAllowed','seriesContextValid','reflectSeriesControl','stopDeckSeries','invalidateDeckAim','seriesResolution','showSeriesWaiting','renderGhost','syncSawmillMoveUI','syncCrateMoveUI','prepareMove','highlightBuild','applySeriesBuild','applyBuild','aimBuild','pivoter','syncGearHud','syncHudInventory'].map(fn).join('\n');
+ const pieces=['lockControls','cancelBuild','reflectStructureDetails','getFront','resetFloorMode','resetJ2Mode','liaisonActive','checkBuild','resolvePlace','getPlace','updateAnchorStatus','updatePlaceAppearance','seriesAllowed','seriesContextValid','reflectSeriesControl','stopDeckSeries','invalidateDeckAim','seriesResolution','showSeriesWaiting','renderGhost','syncSawmillMoveUI','syncCrateMoveUI','prepareMove','highlightBuild','applySeriesBuild','applyBuild','aimBuild','pivoter','syncGearHud','syncHudInventory'].map(fn).join('\n');
  const events=source.slice(source.indexOf('const stopBuildTap=bindBuildTap('),source.indexOf("canvas.addEventListener('wheel'"));assert.match(events,/seriesPressGuard\.blocksRelease/);
  const code=stripTypeScriptTypes(`(function(input){
- const {s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,basicSurveyAvailable,gearHud,W,el}=input;
+ const {s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createConstructionPrimaryClick,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,basicSurveyAvailable,gearHud,W,el}=input;
  const {atSea,buildingMoveEligibility,canPlace,place,dist}=W;
- let mode='caillebotis',placement=null,angle=0,movingId=null,moveLinked=false,allowCrate=false,snapWalls=true,snapFurniture=true,explicitAlignment=false,useMetalFeet=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null,j2Target=null,j2CacheKey='',j2Cached,watching=null,floorMode=false,tick=1,lag=1,previousMotion={},seriesOwner,gearRenderedWorld,lastGearHud='';
+ let mode='caillebotis',placement=null,angle=0,movingId=null,moveLinked=false,allowCrate=false,snapWalls=true,snapFurniture=true,explicitAlignment=false,useMetalFeet=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null,j2Target=null,j2CacheKey='',j2Cached,j2Observation,watching=null,floorMode=false,tick=1,lag=1,previousMotion={},seriesOwner,gearRenderedWorld,lastGearHud='';
  const elements=new Map(),$=k=>{if(!elements.has(k))elements.set(k,el());return elements.get(k);};const construction=el(),document={hidden:false,activeElement:null,querySelectorAll:()=>[]};
  const useCrateButton=$('use-build-crate'),surveyAlign=$('survey-align'),surveyOpen=$('survey-open'),ferrureButton=$('ferrure'),seriesButton=$('build-series');
+ const structureDetails=$('build-structure-details'),structureText=$('build-structure-text');let structureOwner,structureScope,structurePlan='';
+ const ordinaryPrimaryClick=createConstructionPrimaryClick();let ordinaryPrimaryPress;
+const clearOrdinaryPrimaryClick=()=>{ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;};
+const clearA6Aid=clearOrdinaryPrimaryClick; // No optional A6 view or trusted desktop press in this old controller fixture.
  const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
  const deckSeries=createDeckSeries(),seriesPressGuard=createSeriesPressGuard(),movePreview=createMovePreview(),buildCatalogue=createConstructionCatalogue();let aimed={x:0,z:0},requested,drawn,events=new Map(),drawCalls=0,aimCalls=0;const canvas={dataset:{},addEventListener(k,f){const l=events.get(k)??[];l.push(f);events.set(k,l);}};
- const scene={aim(){aimCalls++;return aimed;},setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},crateMoveSourceReady:(w,id)=>w===s&&s.buildings.some(b=>b.id===id&&b.kind==='casier'),crateMoveReady:(w,plan)=>drawn?.owner===w&&drawn?.plan===plan,sawmillMoveSourceReady:()=>false,sawmillMoveReady:()=>false,gesture(){drawCalls++;}};
+ const scene={setConstructionClues(w,clues){if(w!==s||clues.length!==0)throw Error("unexpected A6 diagnostic in old path");},aim(){aimCalls++;return aimed;},setJ2Ghost(){},setJ3Ghost(){},setGhost(kind,p,a,valid,floor,move){requested=move;drawn=undefined;},crateMoveSourceReady:(w,id)=>w===s&&s.buildings.some(b=>b.id===id&&b.kind==='casier'),crateMoveReady:(w,plan)=>drawn?.owner===w&&drawn?.plan===plan,sawmillMoveSourceReady:()=>false,sawmillMoveReady:()=>false,gesture(){drawCalls++;}};
  const trace=[],combatImpact={clear(){trace.push('combat');}},hintStamp={reset(){trace.push('hint');}};const stopOrbit=()=>trace.push('orbit'),stopMovement=()=>trace.push('movement');
- const borrowedOrdinary=null,alpineTitleLock=false;${source.match(/function ordinaryUiBlocked\(\)\{[^\n]*\}/)![0]}
+ // Default production build: the identified route is compile-time disabled.
+ const borrowedOrdinary=null,alpineTitleLock=false,identifiedAdventureLab=false;${source.match(/^function ordinaryUiBlocked\(ignoreAlpineReservation=false\)\{\n[\s\S]*?^ return borrowedOrdinary\?!borrowedOrdinary\.active\(\):transferGate\.locked\(\)\|\|alpineTitleLock;\}/m)![0]}
 const blocked=()=>ordinaryUiBlocked(),compactPortrait={matches:false},compactJ2Menu=()=>false;${line('const buildActive=')}\n${line('const j2ChooserOpen=')}
  ${line('const catalogueBrowsing=')}\n${line('const floorSurfaceMode=')}\n${line('const isFloorMode=')}
  const reflectPlanFamilies=()=>trace.push('families'),reflectCatalogue=()=>trace.push('catalogue'),reflectDeckPresentation=()=>trace.push('deck');
@@ -59,7 +65,7 @@ const blocked=()=>ordinaryUiBlocked(),compactPortrait={matches:false},compactJ2M
  return {start(raw){seriesOwner={state:s,session,died:s.died};deckSeries.start(s,session);placement=raw;const r=resolvePlace();if(!deckSeries.aim(s,session,raw,r))throw Error('real series aim failed');return deckSeries.current();},dispatch(k,id,p){aimed=p;for(const f of events.get(k)??[])f({pointerType:'mouse',button:0,pointerId:id,clientX:10,clientY:20});},prepareMove,applyBuild,pivoter,draw(){drawn=requested;syncCrateMoveUI();},view:()=>({mode,movingId,series:deckSeries.active(),ticket:deckSeries.current(),plan:movePreview.current()?.plan,disabled:$('place').disabled,seriesHidden:seriesButton.hidden,seriesPressed:seriesButton.getAttribute('aria-pressed'),floorHidden:$('floor-placement').hidden,aimCalls,drawCalls}),hudInventory:()=>{syncHudInventory();return $('inventory').textContent;}};
  })`);
  const session=clochesSession(s),writer=slotWriter('test-chs',emptySlot());const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});
- return new Function('return '+code)()({s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,basicSurveyAvailable,gearHud,W,el});
+ return new Function('return '+code)()({s,session,transferGate,createDeckSeries,createSeriesPressGuard,bindBuildTap,createConstructionPrimaryClick,createMovePreview,createConstructionCatalogue,buildPlanIdentity,furnitureLiaison,ajustable,resolveJoint,snapCanopySocket,cableBuildBlocked,anchorFeedback,ferrureStock,forgeLearned,canPlaceFerrure,basicSurveyAvailable,gearHud,W,el});
 }
 
 test('actual series press cancellation before crate move: retired mouseup cannot reaim or pay, exact fresh draw confirms free',()=>{

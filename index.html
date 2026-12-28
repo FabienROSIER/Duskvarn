@@ -92,6 +92,7 @@
         <span id="gauge-stamina" title="Souffle"><svg><use href="#stat-wind"/></svg><small>Souffle</small><b></b><i></i></span>
         <span id="gauge-temp" title="Chaleur"><svg><use href="#stat-flame"/></svg><small>Chaleur</small><b></b><i></i></span>
       </div>
+      <small id="thermal-trend" aria-hidden="true" hidden></small>
       <div class="pack-strip" aria-hidden="true">
         <span title="Bois"><svg><use href="#stat-wood"/></svg><small>Bois</small><b id="pack-bois"></b></span>
         <span title="Pierre"><svg><use href="#stat-stone"/></svg><small>Pierre</small><b id="pack-pierre"></b></span>
@@ -138,7 +139,7 @@
   <div class="messages">
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="hint"></p>
-    <p id="canot-loading-notice" class="glass" role="status" aria-live="polite" hidden>Canot : chargement du modèle Blender. Navigation suspendue.</p>
+    <p id="canot-loading-notice" class="glass" role="status" aria-live="polite" hidden>Canot : modèle 3D en cours de chargement. Navigation suspendue.</p>
     <p id="combat-cover" role="status" aria-live="polite" aria-atomic="true"></p>
     <button id="watch" type="button" aria-keyshortcuts="T" aria-pressed="false" hidden>Veiller près du feu</button>
     <button id="quay-sail" class="quay-secondary" type="button" hidden>Choisir la voile</button>
@@ -296,8 +297,8 @@
   </dialog>
   <section id="build-panel"  class="builder glass" aria-labelledby="build-title" hidden>
     <div class="builder-title"><h2 id="build-title">Bâtir au sol</h2><button id="survey-open" class="quiet" type="button" aria-label="Arpenter" hidden><svg class="survey-icon" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><use href="#act-chalk"/></svg>Arpenter</button><button id="cancel-build" class="quiet" type="button">Fermer</button></div>
+    <div id="build-compact-bar"><span class="build-selected"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use id="build-selected-icon" href="#plan-feu"/></svg><strong id="build-selected-name">Feu</strong><small id="build-fire-summary" hidden></small></span><button id="change-build-plan" type="button" aria-expanded="true" aria-controls="build-catalogue">Réduire</button></div>
     <div id="build-options" class="builder-options" role="region" aria-label="Plans et aide de construction" tabindex="0">
-      <div id="build-compact-bar"><span class="build-selected"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use id="build-selected-icon" href="#plan-feu"/></svg><strong id="build-selected-name">Foyer</strong></span><button id="change-build-plan" type="button" aria-expanded="true" aria-controls="build-catalogue">Réduire</button></div>
       <div id="build-catalogue" class="blueprints" role="group" aria-label="Élément à construire">
         <label class="build-family-nav" for="build-family-jump"><span>Parcourir</span><select id="build-family-jump" aria-label="Aller à une famille de plans"></select></label>
         <section class="build-family" data-build-family="structure" aria-labelledby="build-family-structure" hidden>
@@ -343,10 +344,11 @@
       <div id="j2-placement" class="floor-placement" role="group" aria-label="Accès du palier" hidden><button type="button" id="j2-next">Palier suivant</button></div>
       <div id="floor-placement" class="floor-placement" role="group" aria-label="Surface du casier" hidden><button type="button" id="build-ground" aria-pressed="true">Sol</button><button type="button" id="build-floor" aria-pressed="false">Sur plancher</button><button type="button" id="floor-next" hidden>Plancher suivant</button></div>
       <p id="build-help" class="build-help" aria-live="polite" aria-atomic="true"><strong id="build-help-name"></strong> <span id="build-help-text"></span></p>
+      <details id="build-structure-details" class="structure-details" hidden><summary>Détails des appuis</summary><p id="build-structure-text"></p></details>
       <button id="build-series" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Pose en série</button>
       <button id="build-manual-anchor" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Choisir un ancrage</button>
     </div>
-    <div class="build-status-row"><button id="build-anchor-next" type="button" aria-describedby="build-placement-status" hidden>Ancrage suivant</button><p id="build-placement-status" class="build-placement-status"></p><button id="survey-align" type="button" aria-label="Aligner au trait" hidden>Aligner</button><button id="ferrure-toggle" type="button" aria-pressed="false" hidden><svg class="ferrure-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#plan-sabots"/></svg><span>Sabots</span></button><span id="build-anchor-status" role="status" aria-live="polite" data-anchor="libre" hidden></span></div>
+    <div class="build-status-row"><button id="build-assist-next" type="button" aria-describedby="build-placement-status" hidden>Autre ancrage</button><button id="build-anchor-next" type="button" aria-describedby="build-placement-status" hidden>Ancrage suivant</button><p id="build-placement-status" class="build-placement-status"></p><button id="survey-align" type="button" aria-label="Aligner au trait" hidden>Aligner</button><button id="ferrure-toggle" type="button" aria-pressed="false" hidden><svg class="ferrure-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#plan-sabots"/></svg><span>Sabots</span></button><span id="build-anchor-status" role="status" aria-live="polite" data-anchor="libre" hidden></span></div>
     <div class="placement"><button id="snap" aria-describedby="build-anchor-status" hidden>Joindre</button><button id="rotate" type="button">Pivoter <kbd aria-hidden="true">R</kbd></button><button id="use-build-crate" type="button" aria-pressed="false" aria-describedby="build-placement-status" hidden>Utiliser le casier</button><button id="place" class="primary" type="button" aria-describedby="build-help-name build-placement-status">Poser ici</button></div>
   </section>
 
@@ -389,12 +391,15 @@
     <p id="carnet-message" role="status"></p>
     <label class="file-button carnet-import" for="carnet-import">Importer un carnet<input id="carnet-import" type="file" accept=".json,application/json"></label>
     <div id="carnet-list"></div>
+    <div id="identified-alpine-title-host" hidden></div>
     <button id="close-carnets" type="button">Fermer</button>
   </dialog>
   <dialog id="finale-dialog" class="paper" aria-labelledby="finale-title" aria-describedby="finale-detail">
     <p class="overline">La halle de Duskvarn</p>
     <h2 id="finale-title">Fixer le caisson ?</h2>
     <p id="finale-detail"></p>
+    <div id="finale-comparison" hidden></div>
+    <p id="finale-model-status" aria-live="polite" hidden></p>
     <div class="finale-actions">
       <button id="finale-back" type="button">Revenir au chantier</button>
       <button id="finale-fix" type="button" class="primary">Fixer définitivement</button>
@@ -447,7 +452,7 @@
         <button id="return-title" type="button">Retour à l’accueil</button>
         <button id="export" type="button">Exporter le carnet</button>
         <label class="file-button" for="import">Importer un carnet<input id="import" type="file" accept=".json,application/json"></label>
-        <button id="mute" class="mute" type="button">Son activé</button>
+        <button id="mute" class="mute" type="button" aria-pressed="false">Son activé</button>
       </div>
       <details class="keys"><summary>Modèles 3D</summary><p id="models-status" role="status"></p></details>
       <button id="retry-models" type="button" hidden>Recharger les modèles 3D</button>

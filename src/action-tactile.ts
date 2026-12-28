@@ -24,5 +24,25 @@ export function bindTouchAction(button:HTMLButtonElement,activate:()=>void){
     activate();
   },{passive:false});
   button.addEventListener('click',activate);
-  return ()=>{press=undefined;}; // Retire a press crossing an exclusive owner freeze.
+  // The callable cancellation remains the only way to retire a press across
+  // an owner freeze. held() is a read-only hint for passive autosave timing.
+  return Object.assign(()=>{press=undefined;},{held:()=>!!press&&button.isConnected&&!button.disabled&&!button.hidden});
+}
+
+/** A passive save may wait for a genuine held native touch action. The
+ * grace is measured from the first overdue frame, not from each new press:
+ * repeated taps can never extend it indefinitely. Explicit saves do not use
+ * this gate. No command, pointer, owner or persistence authority is kept. */
+export const PASSIVE_TOUCH_SAVE_GRACE_MS=1200;
+export function createPassiveTouchSaveGate(){
+ let overdueSince:number|null=null;
+ function reset(){overdueSince=null;}
+ function due(overdue:boolean,held:boolean,now:number){
+  if(!overdue){reset();return false;}
+  if(!held||!Number.isFinite(now)){reset();return true;}
+  if(overdueSince===null)overdueSince=now;
+  if(now<overdueSince||now-overdueSince>=PASSIVE_TOUCH_SAVE_GRACE_MS){reset();return true;}
+  return false;
+ }
+ return Object.freeze({due,reset});
 }

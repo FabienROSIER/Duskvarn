@@ -1,8 +1,16 @@
+import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
+import {createConstructionPrimaryClick,type OrdinaryPrimaryClickFacts} from './construction-primary-click.ts';
+import {materialQuantity,materialName} from './resource-gather.ts';
+import {constructionClues,constructionNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
+import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type ConstructionInspection} from './world.ts';
+import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
 import {j6LabEnabled,j6FeatureEnabled,j6Codec} from './j6-lab-mode.ts';
 import type {createJ6LiveApp} from './construction-j6-live-app.ts';
 import {isOrdinaryCompositeLease,type OrdinaryCompositeLease} from './expedition-ordinary-borrow.ts';
 import {stepExpeditionSession} from './expedition-session.ts';
+import {inspectBorrowedIdentifiedMassif,type BorrowedIdentifiedMassifOwner} from './adventure-massif-runtime.ts';
+import {selectedNativeMassifTravel} from './adventure-massif-travel-native.ts';
 import {gearHud} from './hud-gear.ts';
 import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
 import {appendProductionComparison,productionComparisonEligible} from './production-comparison.ts';
@@ -13,6 +21,7 @@ import {j3Candidates,j3ConfirmationReady} from './construction-j3-ui.ts';
 import {j3AssetBarrier,j3MountKey} from './construction-j3-render.ts';
 import {previewJ3Extension,attachJ3Extension,canRemoveJ3Extension,removeJ3Extension,previewJ2Kit,previewJ2Ramp,placeJ2Kit,attachJ2Ramp,removeJ2,canRemoveJ2,j2CostText} from './world.ts';
 import {j2AssetBarrier,j2MountKey,j2PreviewKey} from './construction-j2-render.ts';
+import {makeSawmillUI} from './scierie-ui.ts';
 import {makeLocalSupplyUI,createLocalSupplyFooter} from './approvisionnement-ui.ts';
 import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-display.ts';
 import {floorContains,supportDependents} from './construction-support.ts';
@@ -20,7 +29,7 @@ import {floorCampTitle,floorCampIcon,floorVisualLabel} from './floor-bearing-vis
 import {createManualDeckAnchor} from './construction-manual-anchor.ts';
 import {ajustable,resolveJoint,type Pose,type JointResolution,type JointAnchor} from './jonctions.ts';
 import {anchorFeedback} from './construction-ancrage.ts';
-import {createConstructionCatalogue,catalogueFamilies,planCard,buildPlanIdentity,type CatalogueKind} from './construction-catalogue.ts';
+import {createConstructionCatalogue,catalogueFamilies,planCard,buildPlanIdentity,firePrice,fireShortfall,type CatalogueKind} from './construction-catalogue.ts';
 import {toggleLiaison,furnitureLiaison} from './construction-liaison.ts';
 import {createMovePreview} from './deplacement-interface.ts';
 import {canopyAssetBarrier,snapCanopySocket} from './auvent-display.ts';
@@ -33,8 +42,16 @@ import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-w
 import {createPassiveNoticePlacement,passiveNoticeHintPolicy} from './passive-notice-placement.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,clochesFootHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
-import {bindTouchAction} from './action-tactile.ts';
+import {bindTouchAction,createPassiveTouchSaveGate} from './action-tactile.ts';
 import {emptySlot,slotWriter,InvalidSnapshotError,type SlotBytes} from './carnet-ecriture.ts';
+import {createOrdinaryAdmission,type OrdinaryAdmissionResult} from './adventure-ordinary-admission.ts';
+import {createIdentifiedOrdinaryGate,type IdentifiedOrdinarySubject} from './identified-ordinary-writer.ts';
+import {setupIdentifiedCarnets,readIdentifiedMenu,isCurrentOrdinaryMenuObservation,type OrdinaryMenuRow} from './identified-carnets-accueil.ts';
+import {createIdentifiedTitleUiGate} from './identified-title-ui.ts';
+import {resumeLabels} from './verified-resume-destination.ts';
+import type {AlpineSelection} from './identified-alpine-controller.ts';
+import {readIdentifiedCarnetBytes} from './carnets-accueil.ts';
+import {encodeOrdinaryPreservation} from './adventure-preservation.ts';
 import {createCanonicalTransferLock} from './canonical-transfer-lock.ts';
 import {reefBlocksDirectRoute,reefShelter} from './navigation.ts';
 import {download,gameTime,ids,newerCarnetMessage,readCarnet,saveKey,setupCarnets,j6LiveModelRequired,windowWallModelUnavailable,windowIModelRequired,windowShuttersModelUnavailable,type CarnetImport} from './carnets-accueil.ts';
@@ -45,7 +62,7 @@ import './marine.css';
 import './hud.css';
 import './atelier.css';
 import {sampleMotion,type MotionPose} from './presentation.ts';
-import {shapeTouchStick} from './touch-stick.ts';
+import {createTouchMovement,touchMode,toggleTouchMode} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
 import {firstChoiceShelterId} from './toit-modele.ts';
 import {buildHelp,deckHelpText,buildHelpSuffix} from './construction-aide.ts';
@@ -65,15 +82,15 @@ import {harvestGesture} from "./hero-action.ts";
 import {axeUnavailable,type AxeUse} from './axe-display.ts';
 import {isHeroUpgradeRecipe,desiredAxeUpgrade,effectiveAxeStatus} from './hero-upgrade-native.ts';
 import {axeUiPresentation,axeUiRecipeLabel,type GearUiContext} from './axe-ui.ts';
-import {stationUpgradeReason,stationVisualLabel} from './station-upgrades.ts';
+import {stationUpgradeReason,stationVisualLabel,stationEffect} from './station-upgrades.ts';
 import type {HeroStatus} from './hero-strict-slot.ts';
 import {carreletAssetBlocked,carreletHeldBarrier,type CarreletAction} from './carrelet-display.ts';
 import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-rivage-display.ts';
-import {detailFixationCaisson} from './cite.ts';
+import {ouvrageLabels,ouvrageOptions,paintOuvrageComparison,reflectOuvrageAdmission} from './ouvrage-preview-ui.ts';
 import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
-import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {aideOuvrageGoulet,annulerFixation,fixerCaisson,annulerClaie,apercuClaie,fixerClaie,ouvrageFacts,type OuvrageChoice,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishPreview,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -98,6 +115,20 @@ const drawMap=setupChart(map);
 const voyageBar=$('voyage-bar'), voyageInfo=$('voyage-info'), voyageExpand=$('voyage-expand');
 const routePicks=$('route-picks'),voyageEstimate=$('voyage-estimate'),voyageCargo=$('voyage-cargo');
 let routeExpanded=false;
+// The return selector follows the actual readout, including the thermal
+// line and wrapped quantities. Observe layout, not the simulation frames.
+const voyageReadouts=document.querySelector<HTMLElement>('#hud .readouts')!;
+const voyageDesktop=matchMedia('(min-width:851px) and (min-height:451px) and (pointer:fine)');
+function measureVoyageReadouts(){
+ const style=document.body.style;
+ if(!voyageDesktop.matches){style.removeProperty('--voyage-readouts-bottom');return;}
+ const next=Math.ceil(voyageReadouts.getBoundingClientRect().bottom+4)+'px';
+ if(style.getPropertyValue('--voyage-readouts-bottom')!==next)style.setProperty('--voyage-readouts-bottom',next);
+}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(measureVoyageReadouts).observe(voyageReadouts);
+voyageDesktop.addEventListener('change',measureVoyageReadouts);
+window.addEventListener('resize',measureVoyageReadouts);
+measureVoyageReadouts();
 voyageExpand.addEventListener('click',()=>{if(!blocked()&&!buildActive()&&!voyageExpand.hidden){routeExpanded=true;hud();$('sail-wide').focus({preventScroll:true});}});
 const cablePanel=$('cable-panel'),cableStatusLabel=$('cable-status');
 const cableButtons=[...cablePanel.querySelectorAll<HTMLButtonElement>('[data-cable]')];
@@ -113,11 +144,11 @@ heavyAction.addEventListener('click',()=>{
 });
 function cableAssetsReady(){const d=canvas.dataset;return d.cableSeed===String(s.seed)&&d.stationsCable==='blender'&&d.bacCable==='blender'&&d.tetherCable==='blender';}
 function cableAssetsFailed(){return canvas.dataset.stationsCable==='indisponible'||canvas.dataset.bacCable==='indisponible'||canvas.dataset.tetherCable==='indisponible';}
-function cableModelMessage(){return cableAssetsFailed()?'Câble, stations ou bac indisponibles · Pause → Recharger les modèles 3D.':'Câble, stations et bac Blender en chargement · attends avant la manœuvre.';}
+function cableModelMessage(){return cableAssetsFailed()?'Câble, stations ou bac indisponibles · Pause → Recharger les modèles 3D.':'Câble, stations et bac : modèles 3D en cours de chargement. Attends avant la manœuvre.';}
 function cableWeightTransit(){return cableTransitBlocked(s,true,!!session.excursion,carreletAssets().weight);}
 function cableTransitBarrier(){return started&&cableTransitBlocked(s,cableAssetsReady(),!!session.excursion,carreletAssets().weight);}
 function cableTransitFailed(){return cableAssetsFailed()||cableWeightTransit()&&canvas.dataset.contrepoidsModele==='indisponible';}
-function cableTransitMessage(){return cableWeightTransit()?(canvas.dataset.contrepoidsModele==='indisponible'?'Contrepoids Blender indisponible · Pause → Recharger les modèles 3D.':'Contrepoids Blender en chargement avant de reprendre la descente.') : cableModelMessage();}
+function cableTransitMessage(){return cableWeightTransit()?(canvas.dataset.contrepoidsModele==='indisponible'?'Modèle 3D du contrepoids indisponible · Pause → Recharger les modèles 3D.':'Modèle 3D du contrepoids en cours de chargement avant de reprendre la descente.') : cableModelMessage();}
 function performCarrelet(action:Parameters<typeof useCarrelet>[1]){
   if(!allowCarrelet(action))return;
   if(heavyCableCommandBlocked(s,cableAssetsReady(),action)){feedback(cableModelMessage(),false);return;}
@@ -147,7 +178,8 @@ function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
   cablePanel.hidden=!controls?.station||(!haul&&(pointlessRepair||idleReceiver||idleExhaustedCable));
   if(!controls?.station||cablePanel.hidden)return controls;
   const unavailable=!cableAssetsReady()&&(!!haul||controls.actions.length>0);
-  const message=haul?.disabled?'Il manque une corde tressée. Tu peux aussi porter le bloc.':modelReason?modelReason:unavailable?cableModelMessage():
+  const carried=carriedCounterweightPresentation(s);
+  const message=haul?.disabled?'Il manque 1 corde':modelReason?modelReason:unavailable?cableModelMessage():carried?.cableReason?carried.cableReason:
     haul?.action==='dispatch'?'Le bloc peut descendre sans les pierres.':
     carrelet?.phase==='received'?'Le contrepoids t’attend dans le bac.':
     carrelet?.phase==='descending'?(carrelet.braked?'Contrepoids au frein.':'Le contrepoids descend.'):
@@ -276,14 +308,45 @@ function reflectPlanFamilies(){
  if(detail&&!ramp.hidden){const message=ramp.disabled?'Approche un palier sans rampe (≤3,5 m)':'Palier sans rampe à ≤3,5 m';if(detail.textContent!==message)detail.textContent=message;}
 }
 
+/** Jump to the family and keep its first card wholly within the real scrollport
+ * when the heading and card cannot both fit at a short viewport. */
+function scrollCatalogueFamily(section:HTMLElement){
+ const options=$('build-options'),bounds=options.getBoundingClientRect(),nav=construction.querySelector<HTMLElement>('.build-family-nav');
+ const inset=nav&&getComputedStyle(nav).position==='sticky'?nav.getBoundingClientRect().height+4:0;
+ let shift=section.getBoundingClientRect().top-bounds.top-inset;
+ const first=section.querySelector<HTMLElement>('[data-build]:not([hidden])')?.getBoundingClientRect();
+ if(first&&first.height>0&&first.height<=bounds.height-inset-4){
+   const below=first.bottom-shift-(bounds.bottom-2),above=first.top-shift-(bounds.top+inset+2);
+   if(below>0)shift+=Math.min(below,Math.max(0,above));
+ }
+ options.scrollTop+=shift;
+}
 /** Le sélecteur indique le point de départ du défilement, jamais le plan actif. */
 function resetCatalogueNavigation(){
- $('build-options').scrollTop=0;
- $<HTMLSelectElement>('build-family-jump').selectedIndex=0;
+ if(mode==='feu')measureBuilder();
+ const options=$('build-options'),jump=$<HTMLSelectElement>('build-family-jump');options.scrollTop=0;
+ if(mode==='feu'&&buildCatalogue.expanded()){jump.value='camp';const section=construction.querySelector<HTMLElement>('[data-build-family=camp]');if(section&&!section.hidden)scrollCatalogueFamily(section);}
+ else jump.selectedIndex=0;
 }
 function reflectCatalogue(){
  const expanded=buildCatalogue.expanded();construction.dataset.catalogue=expanded?'ouvert':'compact';construction.dataset.moving=String(!!movingId);construction.dataset.j2Active=String(!!j2Mode);
- const toggle=$('change-build-plan');toggle.textContent=expanded?'Réduire':'Changer de plan';toggle.setAttribute('aria-expanded',String(expanded));
+ const activeFire=mode==='feu'&&!movingId,options=$('build-options'),catalogue=$('build-catalogue');
+ construction.dataset.fireActive=String(activeFire);
+ const familyNav=construction.querySelector<HTMLElement>('.build-family-nav')!,familyJump=$('build-family-jump');
+ // Keep the same select and focus; its fixed fire-only row must not cover an
+ // actual card when the player (or browser) scrolls to it. Other plans retain
+ // the original in-catalogue navigation.
+ const hadJumpFocus=document.activeElement===familyJump;
+ if(activeFire){
+   // Compact portrait groups the same selector under the visible title, beside
+   // Fermer, instead of spending a separate full-height control row.
+   const navParent=compactPortrait.matches&&expanded?construction.querySelector<HTMLElement>('.builder-title')!:construction;
+   if(familyNav.parentElement!==navParent)navParent.insertBefore(familyNav,navParent===construction?options:$('cancel-build'));
+   familyNav.hidden=!expanded;
+ }
+ else{if(familyNav.parentElement!==catalogue)catalogue.prepend(familyNav);familyNav.hidden=false;}
+ if(hadJumpFocus&&document.activeElement!==familyJump&&familyJump.getClientRects().length)familyJump.focus({preventScroll:true});
+ const toggle=$('change-build-plan');toggle.textContent=mode==='feu'?expanded?(catalogueBrowsing()?'Prévisualiser le feu':'Réduire'):'Autres plans':expanded?'Réduire':'Changer de plan';toggle.setAttribute('aria-expanded',String(expanded));
  const movingSaw=movingId&&mode==='scierie'?s.buildings.find(b=>b.id===movingId&&b.kind==='scierie'):undefined;
  $('build-title').textContent=movingSaw?'Déplacer la scierie '+(movingSaw.improved?'II':'I'):movingId?(mode==='casier'?'Déplacer le casier':'Déplacer l’établi'):catalogueBrowsing()?'Choisir un plan':j2Mode==='kit'?'Bâtir sur pilotis':j2Mode==='ramp'?'Relier une rampe':j2Mode==='extension'?'Prolonger le palier':'Bâtir au sol';
  $('build-options').setAttribute('aria-label',catalogueBrowsing()?'Plans de construction · défile pour parcourir les familles':'Plans et aide de construction');
@@ -339,7 +402,8 @@ function measureBuilder(){
 }
 if(typeof ResizeObserver!=='undefined'){
  const observer=new ResizeObserver(measureBuilder);
- for(const el of [construction,...builderPocketSources])observer.observe(el);
+ // Fixed chrome can change while the outer panel stays capped at the same size.
+ for(const el of [construction,$('build-options'),...builderPocketSources])observer.observe(el);
 }
 window.addEventListener('resize',measureBuilder);
 builderPocketMedia.addEventListener('change',measureBuilder);
@@ -367,11 +431,28 @@ const alpineLabEnabled=import.meta.env.DEV&&import.meta.env.MODE==='alpine-lab'&
 const alpineCandidateEnabled=import.meta.env.PROD&&(import.meta.env.MODE==='alpine-candidate'||import.meta.env.MODE==='duskvarn-union-candidate');
 const alpineReleaseEnabled=import.meta.env.PROD&&import.meta.env.MODE==='production';
 const alpineEnabled=alpineLabEnabled||alpineCandidateEnabled||alpineReleaseEnabled;
+// Compile-only LAB: ordinary and Alpine identified paths are never mixed with
+// a writable historical runtime. The public/default build stays unchanged.
+const identifiedAdventureLab=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'&&import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1';
+type QualifiedOrdinary=Extract<OrdinaryAdmissionResult,{kind:'qualified'}>;
+type MountedIdentified={subject:IdentifiedOrdinarySubject;gate:ReturnType<typeof createIdentifiedOrdinaryGate>;lastVerified:Readonly<SlotBytes>};
+let identifiedAlpineApp:ReturnType<typeof import('./identified-alpine-app.ts').createIdentifiedAlpineApp>|undefined;
+let identifiedBorrow:BorrowedIdentifiedMassifOwner|null=null,identifiedBorrowSave:Promise<boolean>|null=null;
+let identifiedCtx:MountedIdentified|null=null,identifiedPageInvalid=false,identifiedClosing=false,identifiedRecovery=false,identifiedAbandonArmed=false,identifiedTitleBusy=false;
+let identifiedTitleEpoch=0,identifiedReadEpoch=0,identifiedReadyRow:OrdinaryMenuRow|null=null,identifiedReadyAlpine:AlpineSelection|null=null;
+const identifiedTitleUi=createIdentifiedTitleUiGate();
+let identifiedCloseToken:symbol|undefined;
 let alpineApp:ReturnType<typeof import('./alpine-app.ts').createAlpineApp>|undefined,alpineTitleLock=false;
 const alpineBorrowEnabled=alpineReleaseEnabled||import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'||alpineLabEnabled&&new URLSearchParams(location.search).get('ordinary-borrow')==='1';
 let borrowedOrdinary:OrdinaryCompositeLease|null=null,borrowedClosing=false,borrowedAbandonArmed=false;
 let historicalOrdinarySource:{slotId:string;session:ClochesSession;writer:ReturnType<typeof slotWriter>}|null=null;
-function ordinaryUiBlocked(){return borrowedOrdinary?!borrowedOrdinary.active():transferGate.locked()||alpineTitleLock;}
+function identifiedOwnerLive(ctx=identifiedCtx){try{return !!ctx&&ctx.subject.session===session&&session.world===s&&ctx.subject.lease.current()&&ctx.subject.lease.slot()===ctx.subject.slotId&&ctx.subject.claim.matches(ctx.subject.identity.stageId,session,ctx.subject.writer)&&!ctx.gate.quarantined();}catch{return false;}}
+function identifiedBorrowLive(owner=identifiedBorrow){try{return !!owner&&owner.session.cloches===session&&session.world===s&&inspectBorrowedIdentifiedMassif(owner)===owner;}catch{return false;}}
+function identifiedBorrowBusy(){return !!identifiedBorrow&&(!!identifiedBorrowSave||identifiedBorrow.busy());}
+function ordinaryUiBlocked(ignoreAlpineReservation=false){
+ if(identifiedAdventureLab&&identifiedBorrow)return identifiedPageInvalid||identifiedClosing||identifiedRecovery||alpineTitleLock||identifiedAlpineApp?.blocksOrdinary()===true||identifiedBorrowBusy()||!identifiedBorrowLive();
+ if(identifiedAdventureLab)return identifiedPageInvalid||identifiedClosing||identifiedRecovery||identifiedTitleBusy||alpineTitleLock||!!identifiedCtx?.gate.locked()||!ignoreAlpineReservation&&!!identifiedAlpineApp?.blocksOrdinary()||started&&!identifiedOwnerLive();
+ return borrowedOrdinary?!borrowedOrdinary.active():transferGate.locked()||alpineTitleLock;}
 const localSupplyFooter=createLocalSupplyFooter(()=>$('book-note').textContent??'',text=>{$('book-note').textContent=text;});
 const localSupplyUI=makeLocalSupplyUI({status:localSupplyFooter,session:()=>session,assets:(benchId,crateId)=>scene?.localSupplyAssets(s,benchId,crateId)??{bench:false,crate:false,floor:false},
  guard:id=>ordinaryUiBlocked()||!started||!book.open||!menu.hidden||!choices.hidden||!map.hidden||finaleDialog.open||forgeDialog.open||session.world!==s||session.excursion||atSea(s)?'Reprends le carnet de fabrication sur cette rive.':
@@ -379,12 +460,19 @@ const localSupplyUI=makeLocalSupplyUI({status:localSupplyFooter,session:()=>sess
  completed:(r,id)=>{scene.gesture(s,'craft');outcome(r,'silex');drawBook();$('book-note').textContent=r.why;
    const next=book.querySelector<HTMLButtonElement>('[data-local-supply="'+id+'"]');(next??tabs[category]).focus({preventScroll:true});}
 });
+const sawmillUI=makeSawmillUI({session:()=>session,assets:(sawId,crateId)=>scene?.sawmillPaymentAssets(s,sawId,crateId)??{saw:false,crate:false,floor:false,canopy:false},
+ guard:()=>ordinaryUiBlocked()||!started||!book.open||!menu.hidden||!choices.hidden||!map.hidden||finaleDialog.open||forgeDialog.open||session.world!==s||session.excursion||atSea(s)||document.hidden?'Reprends le carnet de fabrication sur cette rive.':
+   constructionBlocked()||lisiereBlocked()||cableTransitBarrier()||canotBlocked()||carreletHeldBlocked()?'Modèles du camp en attente · réessaie en Pause.':'',
+ completed:(r,id)=>{const b=s.buildings.find(o=>o.id===id);if(b)scene.gesture(s,'build',b);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;const title=book.querySelector<HTMLElement>('[data-camp-owner="'+id+'"] strong');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}
+});
+document.addEventListener('visibilitychange',()=>sawmillUI.invalidate());
+for(const event of ['webglcontextlost','webglcontextrestored','station-upgrades-status','station-mounted-status','auvent-model-status','floor-bearing-status','floor-bearing-mounted-status'])canvas.addEventListener(event,()=>sawmillUI.invalidate());
 // Capture before every historical retry handler; no new model-loading path.
 for(const id of ['hero-entry-retry','retry-models','retry-lisiere','retry-construction','retry-canot'])
-  $(id).addEventListener('click',()=>localSupplyUI.invalidate('Réessai des modèles · reprends l’aperçu.'),true);
+  $(id).addEventListener('click',()=>{localSupplyUI.invalidate('Réessai des modèles · reprends l’aperçu.');sawmillUI.invalidate();},true);
 
 const keys=new Set<string>();
-let joy={x:0,z:0},joystickID=-1,lag=0;
+let lag=0;
 const SIM_DT=1/60;
 let previousMotion:MotionPose|undefined;
 const motionPose=():MotionPose=>{
@@ -394,8 +482,13 @@ const motionPose=():MotionPose=>{
 const storageKey=(n=slot)=>saveKey(n);
 
 const windowEntryOptions=()=>({guardedEntry:true,modelReady:canvas.dataset.fenetre==='blender',shuttersReady:canvas.dataset.fenetreII==='blender',...admittedJ6Codec()});
+const identifiedAdmission=identifiedAdventureLab?createOrdinaryAdmission({profile:'production',j6Enabled:j6FeatureEnabled,entryOptions:windowEntryOptions}):null;
 function getEntry(id=slot){
-  try{const entry=readCarnet(id,true,windowEntryOptions());
+  // Borrowed Massif has no ordinary slot. Even title-model retries cannot observe one.
+  if(identifiedBorrow)return null;
+  try{const observed=identifiedAdmission?.observe('identified',id);
+    const entry=identifiedAdmission?(observed?.kind==='observed'?readIdentifiedCarnetBytes(observed.pair,windowEntryOptions(),j6FeatureEnabled):null):readCarnet(id,true,windowEntryOptions());
+    if(!entry)return null;
     if(entry.windowModelBlocked&&canvas.dataset.fenetre==='attente')scene?.requestFenetre();
     if(entry.shuttersModelBlocked&&canvas.dataset.fenetreII==='attente')scene?.requestFenetreII();
     // Cold start only requests J6 for a claimed V2 primary or backup. No
@@ -409,8 +502,19 @@ let writer=slotWriter(storageKey(),emptySlot());
 // Exclusive ordinary-owner barrier, inert until an explicit future transfer calls its host.
 // No Dent action, consent UI, model, route or second scheduler is mounted here.
 const transferInputs=['click','dblclick','pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','touchstart','touchmove','touchend','touchcancel','mousedown','mouseup','mousemove','contextmenu','wheel','keydown','keyup','beforeinput','input','change','submit','dragstart','dragover','drop','cancel'];
-const stopNativeTouchActions:(()=>void)[]=[];
+const stopNativeTouchActions:ReturnType<typeof bindTouchAction>[]=[];
+const passiveTouchSaveGate=createPassiveTouchSaveGate();
 function stopTransferInput(event:Event){
+  if(identifiedAdventureLab){
+    // The top-layer title dialog may cancel its own pending alpine admission
+    // even while the actual title lock captures normal input. No game command
+    // or other modal action is forwarded through this narrow branch.
+    if(alpineTitleLock&&identifiedTitleUi.owned('alpine','manager')&&$<HTMLDialogElement>('carnets').open&&(event.type==='cancel'||event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'||event.type==='click'&&event.target instanceof Element&&!!event.target.closest('#close-carnets'))){closeIdentifiedTitleManager();if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();return;}
+    if(identifiedAlpineApp?.blocksOrdinary()||alpineTitleLock){identifiedAlpineApp?.input(event);if(event.cancelable&&!identifiedAlpineApp?.nativeCommandDefault(event))event.preventDefault();event.stopImmediatePropagation();return;}
+    if(!ordinaryUiBlocked())return;
+    if(identifiedRecovery&&!identifiedClosing&&event.target instanceof Element&&event.target.closest('#pause,#return-title,#export'))return;
+    if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();return;
+  }
   if(borrowedOrdinary){if(borrowedOrdinary.active()||borrowedOrdinary.conflict()&&event.target instanceof Element&&event.target.closest('#pause,#resume,#return-title,#export'))return;event.preventDefault();event.stopImmediatePropagation();return;}
   if(!transferGate.locked()&&!alpineTitleLock)return;
   alpineApp?.input(event);
@@ -423,7 +527,7 @@ const transferGate=createCanonicalTransferLock({
   pause:()=>{
     historicalOrdinarySource={slotId:slot,session,writer};
     for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});
-    localSupplyUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=0;hudTime=0;
+    localSupplyUI.clear();sawmillUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=0;hudTime=0;
     sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},0);
   },
   checkpoint:permit=>save(false,permit),
@@ -440,12 +544,12 @@ export const ordinaryDentCheckpointHost=transferGate.host;
 export const ordinaryDentTransferStatus=()=>({locked:transferGate.locked(),quarantined:transferGate.quarantined()});
 function onOrdinaryAssetStatus(name:string,handler:()=>void){canvas.addEventListener(name,()=>{if(!ordinaryUiBlocked())handler();});}
 function beginAlpineTitleLock(){
-  if(!alpineEnabled||started||intro.hidden||transferGate.locked()||alpineTitleLock)return false;
+  if(!alpineEnabled||started||intro.hidden||transferGate.locked()||alpineTitleLock||identifiedTitleBusy||identifiedPageInvalid)return false;
   alpineTitleLock=true;for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});lockControls();return true;
 }
 function endAlpineTitleLock(){
   if(!alpineTitleLock||transferGate.locked())return;
-  alpineTitleLock=false;for(const name of transferInputs)window.removeEventListener(name,stopTransferInput,true);lockControls();
+  alpineTitleLock=false;if(!identifiedAdventureLab)for(const name of transferInputs)window.removeEventListener(name,stopTransferInput,true);lockControls();
 }
 const saveConflict=$('save-conflict');
 function noteConflict(){
@@ -460,7 +564,7 @@ const validSnapshot=(raw:string)=>{
 };
 let rotateSnapshot=validSnapshot;
 function trackSlot(bytes:SlotBytes,canRotate=validSnapshot){
-  if(borrowedOrdinary||transferGate.locked())return false;
+  if(identifiedAdventureLab||borrowedOrdinary||transferGate.locked())return false;
   transferGate.ownerChanged();writer=slotWriter(storageKey(),bytes);rotateSnapshot=canRotate;saveConflict.hidden=true;return true;
 }
 let recentFeedback:FeedbackEntry[]=[];
@@ -486,8 +590,11 @@ function feedback(why:string,ok=true,passive=false,source?:'fenetre-model'){
 }
 let cablePreserveEntry=false,j2PreserveEntry=false;
 let windowPreserveRaw:string|null=null;
-function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>void){
-  if(borrowedOrdinary){if(permit!==undefined||!borrowedOrdinary.active())return false;}else{if(alpineTitleLock)return false;if(!transferGate.authorizeSave(permit))return false;}
+function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>void,closeToken?:symbol){
+  if(identifiedAdventureLab){
+    if(identifiedBorrow){if(permit!==undefined||identifiedPageInvalid||identifiedRecovery||identifiedClosing||!identifiedBorrowLive()||alpineTitleLock||identifiedAlpineApp?.blocksOrdinary())return false;if(identifiedBorrowSave){borrowedAck?.(identifiedBorrowSave);return false;}if(identifiedBorrow.busy())return false;}
+    else if(!identifiedCtx||identifiedPageInvalid||identifiedRecovery||!identifiedOwnerLive()||identifiedClosing&&(!closeToken||closeToken!==identifiedCloseToken)||identifiedAlpineApp?.blocksOrdinary()&&permit===undefined||alpineTitleLock)return false;
+  }else if(borrowedOrdinary){if(permit!==undefined||!borrowedOrdinary.active())return false;}else{if(alpineTitleLock)return false;if(!transferGate.authorizeSave(permit))return false;}
   if(!started)return false;
   if(j6Blocked()){if(visible)feedback('Montage J6 en attente. Carnet conservé.',false);return false;}
   if(fenetreBlocked()){if(visible)feedback(windowGuardName()+' : montage en attente, carnet original conservé.',false);return false;}
@@ -497,6 +604,17 @@ function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>
   if(j3Blocked()){if(visible)feedback('Terrasse J3 en attente : carnet original conservé.',false);return false;}
   if(j2PreserveEntry&&j2Blocked()){if(visible)feedback('Palier J2 en attente : carnet original conservé.',false);return false;}
   cablePreserveEntry=false;j2PreserveEntry=false;
+  if(identifiedAdventureLab&&identifiedBorrow){const job=queueIdentifiedBorrowSave(visible);borrowedAck?.(job);return false;}
+  if(identifiedAdventureLab){
+    const ctx=identifiedCtx!,owner=ctx.gate.host.current();
+    if(!owner){if(!permit)enterIdentifiedRecovery();return false;}
+    const before=ctx.subject.writer.ackGeneration(),ok=ctx.gate.write(owner,permit);
+    const pair=ok&&ctx.subject.writer.ackGeneration()===before+1?ctx.subject.writer.acknowledged(localStorage):null;
+    if(!pair){if(!permit)enterIdentifiedRecovery();return false;}
+    ctx.lastVerified=Object.freeze({...pair});
+    if(visible)feedback('Partie enregistrée dans le carnet '+slot+'.');
+    return true;
+  }
   if(borrowedOrdinary){const lease=borrowedOrdinary;
     if(visible)feedback('Sauvegarde du carnet alpin en cours.');
     const ack=lease.save();borrowedAck?.(ack);void ack.then(ok=>{if(borrowedOrdinary!==lease)return;if(ok){if(visible)feedback('Carnet alpin sauvegardé.');}else if(visible||lease.conflict()){feedback(lease.conflict()?'Carnet alpin changé ailleurs · conflit, progression protégée.':'Sauvegarde non confirmée · réessaie.',false);if(lease.conflict()){$('save-conflict').hidden=false;lockControls();}}});
@@ -511,6 +629,7 @@ function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>
   }catch(err){if(visible)feedback(err instanceof InvalidSnapshotError?err.message:'Sauvegarde locale impossible. Exporte la partie pour la conserver.',false);return false;}
 }
 function canLeaveSlot(){
+  if(identifiedAdventureLab)return false;
   if(j6Blocked())return false;
   if(borrowedOrdinary||transferGate.locked())return false;
   if(canotBlocked()||boatResumeOwed)return true; // reprise gelée : aucun changement de simulation à enregistrer
@@ -521,7 +640,7 @@ function canLeaveSlot(){
   feedback('Ta partie reste ouverte. Exporte-la ou copie-la dans un carnet libre avant de quitter cet emplacement.',false);
   return false;
 }
-function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
+function stopMovement(){keys.clear();ordinaryTouch.clear();}
 function lockControls(){if(deckSeries.active()||manualActive)cancelBuild();combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;hintStamp.reset();lag=0;previousMotion=undefined;}
 let followingColdHalt=false,boatResumeOwed=false,boatSavePending=false;
 function heroReady(){return canvas.dataset.hero==='blender';}
@@ -572,16 +691,16 @@ function heroEntry(){
   const old=getEntry(),entries=ids.map(id=>getEntry(id)),needsWindowI=entries.some(e=>e?.windowModelBlocked),needsWindowII=entries.some(e=>e?.shuttersModelBlocked),needsWindow=needsWindowI||needsWindowII,failedWindowI=needsWindowI&&canvas.dataset.fenetre==='indisponible',failedWindowII=needsWindowII&&canvas.dataset.fenetreII==='indisponible',windowFailed=failedWindowI||failedWindowII,windowLabel=failedWindowII||!failedWindowI&&needsWindowII?'Mur à fenêtre II':'Mur à fenêtre I',needsAxe=ready&&!!old?.state?.axe&&!old.session?.excursion&&!atSea(old.state);
   const entryAxe=old?.state?axeStatus(old.state):axeStatus();
   const waitAxe=needsAxe&&['attente','chargement'].includes(entryAxe),failedAxe=needsAxe&&entryAxe==='indisponible';
-  ($<HTMLButtonElement>('start')).disabled=!ready;($<HTMLButtonElement>('continue')).disabled=!ready||waitAxe;
+  ($<HTMLButtonElement>('start')).disabled=!ready||identifiedAdventureLab&&(identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());($<HTMLButtonElement>('continue')).disabled=!ready||waitAxe&&!identifiedReadyAlpine||identifiedAdventureLab&&(!identifiedReadyRow&&!identifiedReadyAlpine||identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());
   const needsJ6=entries.some(e=>e?.j6ModelBlocked),failedJ6=needsJ6&&canvas.dataset.j6LabStatus==='error';
   const status=$('hero-entry-status');status.hidden=ready&&!waitAxe&&!failedAxe&&!needsWindow&&!needsJ6;
   const message=needsJ6?(failedJ6?'Mezzanine : modèles indisponibles. Les carnets restent intacts. Réessaie.':'Mezzanine : chargement des deux modèles avant la reprise.'):needsWindow?(windowFailed?windowLabel+' : modèle indisponible. Les carnets restent intacts. Réessaie.':windowLabel+' : chargement du modèle avant la reprise.'):waitAxe?'Hache : chargement du modèle avant la reprise.':failedAxe?'Hache indisponible : réessaie ou reprends sans coupe ni frappe.':failed?'Naufragé : modèle indisponible. Réessaie le chargement ; les carnets restent intacts.':'Naufragé : chargement du modèle avant de jouer.';
   if(status.textContent!==message)status.textContent=message;
   const retry=$('hero-entry-retry');retry.hidden=!failed&&!failedAxe&&!windowFailed&&!failedJ6;retry.textContent=failedJ6?'Réessayer la mezzanine':windowFailed?'Réessayer le '+windowLabel:failedAxe?'Réessayer la hache':'Réessayer le Naufragé';
-  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-hero-resume]'))button.disabled=!ready;
+  if(!identifiedAdventureLab)for(const button of document.querySelectorAll<HTMLButtonElement>('[data-hero-resume]'))button.disabled=!ready;
 }
 $('hero-entry-retry').onclick=()=>scene.retryModels();
-onOrdinaryAssetStatus('hero-model-status',heroEntry);
+onOrdinaryAssetStatus('hero-model-status',()=>{heroEntry();if(identifiedAdventureLab&&!started)showSave();});
 onOrdinaryAssetStatus('axe-model-status',()=>{if(!intro.hidden)heroEntry();else if(started){axeWarning();refreshAxeBook();hud();if(!menu.hidden)modelStatus();}});
 onOrdinaryAssetStatus('hero-upgrades-status',()=>{if(!intro.hidden)heroEntry();else if(started){axeWarning();refreshAxeBook();hud();if(!menu.hidden)modelStatus();}});
 onOrdinaryAssetStatus('station-upgrades-status',()=>{if(started){refreshAxeBook();refreshStationBook();if(!menu.hidden)modelStatus();}});
@@ -593,13 +712,84 @@ onOrdinaryAssetStatus('floor-bearing-mounted-status',refreshFloorUI);
 function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
  function mountBorrowedOrdinary(lease:OrdinaryCompositeLease){
   if(!isOrdinaryCompositeLease(lease)||!lease.active()||borrowedOrdinary||!alpineBorrowEnabled||!heroReady())return false;
-  borrowedOrdinary=lease;borrowedClosing=false;borrowedAbandonArmed=false;$('return-title').textContent='Retour au titre';localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
+  borrowedOrdinary=lease;borrowedClosing=false;borrowedAbandonArmed=false;$('return-title').textContent='Retour au titre';localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
   s=lease.session.cloches.world;session=lease.session.cloches;lastFerrureKey='';started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
   j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
   slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet alpin';$('save-conflict').hidden=true;
   document.body.classList.add('in-game');document.body.classList.remove('alpine-active');lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet alpin repris dans le jeu ordinaire.');return true;
+ }
+ /** The receiver is the actual private owner issued after retained cut, never a row or raw session. */
+ function mountIdentifiedBorrow(owner:BorrowedIdentifiedMassifOwner){
+  if(!identifiedAdventureLab||identifiedPageInvalid||identifiedBorrow||inspectBorrowedIdentifiedMassif(owner)!==owner||owner.lease.slot()!==null||!owner.current()||!heroReady())return false;
+  passiveTouchSaveGate.reset();identifiedBorrow=owner;identifiedCtx=null;identifiedBorrowSave=null;identifiedClosing=false;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedReadEpoch++;
+  s=owner.session.cloches.world;session=owner.session.cloches;started=true;lastFerrureKey='';watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
+  localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
+  j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
+  boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
+  slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet Massif';$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
+  document.body.classList.add('in-game');document.body.classList.remove('alpine-active');azimuth=scene.viewAngle();lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet Massif repris dans le monde ordinaire.');return identifiedBorrowLive(owner);
+ }
+ const identifiedBorrowInputState=new Map<HTMLButtonElement,boolean>();
+ function syncIdentifiedBorrowButtons(){
+  if(!identifiedBorrow)return;const busy=identifiedClosing||identifiedBorrowBusy();
+  // Native controls visibly lock during the durable write, not just at event dispatch.
+  if(busy){for(const id of ['gather','craft','build','pause','close-book','place','rotate','cancel-build']){const b=$<HTMLButtonElement>(id);if(!identifiedBorrowInputState.has(b))identifiedBorrowInputState.set(b,b.disabled);b.disabled=true;}}
+  else {for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();}
+  $<HTMLButtonElement>('save').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('resume').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('return-title').disabled=busy;$<HTMLButtonElement>('export').disabled=busy;
+ }
+ function freezeIdentifiedBorrow(){discardOuvragePreview();passiveTouchSaveGate.reset();stopNativeTouchActions.forEach(stop=>stop());stopMovement();stopOrbit();stopBuildTap();localSupplyUI.clear();sawmillUI.clear();lag=0;previousMotion=undefined;watching=null;}
+ function queueIdentifiedBorrowSave(visible:boolean):Promise<boolean>{
+  const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedRecovery||identifiedClosing||!identifiedBorrowLive(owner))return Promise.resolve(false);
+  if(identifiedBorrowSave)return identifiedBorrowSave;
+  const watchBefore=watching;
+  // Reserve synchronously; the snapshot starts at the end of the current native
+  // action/RAF, after its remaining synchronous consequences. Every subsequent
+  // input and frame is blocked until the genuine asynchronous ACK.
+  const job=Promise.resolve().then(async()=>{
+   if(identifiedBorrow!==owner||identifiedPageInvalid||identifiedRecovery||!identifiedBorrowLive(owner))return false;
+   if(visible)feedback('Sauvegarde du carnet Massif en cours.');
+   const r=await owner.save();return (r.kind==='saved'||r.kind==='unchanged')&&owner.current()&&identifiedBorrow===owner&&!identifiedPageInvalid;
+  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet Massif conservé.',false);}else{if(watchBefore&&!document.hidden&&!identifiedClosing&&menu.hidden&&!blocked()){const can=watchAvailability(s);if(can.ok&&can.mode===watchBefore)watching=watchBefore;}if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
+  // Explicit native actions have just saved; don't schedule an unrelated periodic save in the next frame.
+  identifiedBorrowSave=job;saveTime=0;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();return job;
+ }
+ async function closeIdentifiedBorrowToTitle(){
+  const owner=identifiedBorrow;if(!owner||identifiedClosing||identifiedPageInvalid||menu.hidden||identifiedAlpineApp?.blocksOrdinary())return;
+  if(identifiedRecovery&&!identifiedAbandonArmed){identifiedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Exporte le dernier carnet Massif confirmé avant de quitter.',false);return;}
+  if(!identifiedRecovery&&!borrowedModelSaveReady()){feedback('Montage incomplet · carnet intact. Réessaie ou exporte le carnet.',false);return;}
+  identifiedClosing=true;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();const e=identifiedTitleEpoch;
+  try{
+   if(identifiedBorrowSave&&!await identifiedBorrowSave){if(identifiedBorrow===owner&&!identifiedPageInvalid)enterIdentifiedRecovery();return;}
+   if(identifiedBorrow!==owner||identifiedPageInvalid||e!==identifiedTitleEpoch)return;
+   let released=false;if(identifiedRecovery)released=await owner.abandon();else{const r=await owner.close();released=r.kind==='closed';}
+   if(identifiedBorrow!==owner||identifiedPageInvalid||e!==identifiedTitleEpoch)return;
+   if(!released||owner.lease.current()||owner.claim.current()||!identifiedAlpineApp?.finishBorrowed(owner)){enterIdentifiedRecovery();feedback('Fermeture non confirmée · carnet Massif conservé.',false);return;}
+  }catch{if(identifiedBorrow===owner&&!identifiedPageInvalid)enterIdentifiedRecovery();}
+  finally{identifiedClosing=false;syncIdentifiedBorrowButtons();}
+ }
+ function leaveIdentifiedBorrow(owner:BorrowedIdentifiedMassifOwner){
+  if(identifiedBorrow!==owner||identifiedPageInvalid||owner.claim.current()||!owner.lease.current()||identifiedBorrowSave)return false;
+  // Target owner has already been installed under the retained lease. This old
+  // handle must never step, save, close, or invalidate the replacement.
+  for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();
+  identifiedBorrow=null;identifiedClosing=false;identifiedRecovery=false;watching=null;lag=0;previousMotion=undefined;localSupplyUI.clear();sawmillUI.clear();
+  stopMovement();stopOrbit();stopBuildTap();cancelBuild();closeSurvey();menu.hidden=true;choices.hidden=map.hidden=true;
+  document.body.classList.add('alpine-active');return true;
+ }
+ async function returnIdentifiedBorrow(){
+  const o=identifiedBorrow,app=identifiedAlpineApp;if(!o||!app||blocked()||buildActive()||surveying||!borrowedModelSaveReady()||selectedNativeMassifTravel(o.session)!=='enter-dent')return;
+  freezeIdentifiedBorrow();
+  const result=await app.returnBorrowed(o);
+  if(!identifiedPageInvalid&&identifiedBorrow===o&&!app.blocksOrdinary()){last=0;saveTime=0;syncIdentifiedBorrowButtons();hud();if(!result)feedback('Passage indisponible · Réessaie.',false);}
+ }
+ async function exportIdentifiedBorrow(){
+  const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedClosing||identifiedBorrowBusy())return;
+  // Export the exact latest acknowledged Massif pair, even in recovery; do not
+  // accidentally create a slot copy or claim a new write during export.
+  const row=owner.row,raw=await owner.repo.exportExact(row);if(identifiedBorrow!==owner||identifiedPageInvalid||owner.row!==row)return;
+  if(raw)download(raw,'duskvarn-carnet-'+row.id);else feedback('Paire Massif indisponible · actualise le catalogue depuis le titre.',false);
  }
  function borrowedModelSaveReady(){return !j6Blocked()&&!fenetreBlocked()&&!canotBlocked()&&!boatResumeOwed&&!carreletHeldBlocked()&&!(cablePreserveEntry&&cableTransitBarrier())&&!j3Blocked()&&!(j2PreserveEntry&&j2Blocked());}
  async function closeBorrowedToTitle(){
@@ -612,7 +802,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  }
  async function detachBorrowedForRoute(lease:OrdinaryCompositeLease){
   if(borrowedOrdinary!==lease||borrowedClosing||!lease.active()||blocked()||buildActive()||!borrowedModelSaveReady())return null;
-  borrowedClosing=true;stopOrbit();stopBuildTap();stopMovement();watching=null;localSupplyUI.clear();
+  borrowedClosing=true;stopOrbit();stopBuildTap();stopMovement();watching=null;localSupplyUI.clear();sawmillUI.clear();
   try{const acknowledged=await lease.close();if(!acknowledged)return null;
    if(borrowedOrdinary!==lease)return null;
    borrowedOrdinary=null;alpineTitleLock=true;lag=0;previousMotion=undefined;document.body.classList.add('alpine-active');return acknowledged;
@@ -620,6 +810,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  }
  async function exportBorrowed(){const lease=borrowedOrdinary;if(!lease||borrowedClosing)return;if(lease.active()&&(!borrowedModelSaveReady()||!await lease.save())){feedback('Sauvegarde non confirmée. Export de la dernière copie enregistrée.',false);}const raw=await lease.exportCopy();if(raw&&borrowedOrdinary===lease)download(raw,'duskvarn-carnet-alpin-'+lease.acknowledged().id);else feedback('Export de la paire indisponible.',false);}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
+  if(identifiedAdventureLab)return false;
   if(j6FeatureEnabled&&w.j6?.version===2&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){feedback('Attends les deux vrais packs J6. Carnet intact.',false);return false;}
   if(alpineTitleLock||borrowedOrdinary)return false;
   if(transferGate.locked())return false;
@@ -627,12 +818,90 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
   if(w.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined)&&!windowEntryOptions().shuttersReady){scene.requestFenetreII();feedback('Mur à fenêtre II : attends le vrai modèle. Carnet intact.',false);return false;}
   if(hasWindowI(w)&&!windowEntryOptions().modelReady){scene.requestFenetre();feedback('Mur à fenêtre I : attends le vrai modèle. Carnet intact.',false);return false;}
   const entry=getEntry();windowPreserveRaw=(windowWallModelUnavailable(bytes.raw)||windowWallModelUnavailable(bytes.backup)||w.buildings.some(b=>b.kind==='fenetre'))&&entry?.bytes.raw===bytes.raw&&entry?.bytes.backup===bytes.backup?entry.selectedRaw:null;
-  localSupplyUI.clear();if(!trackSlot(bytes,canRotate))return false;
+  localSupplyUI.clear();sawmillUI.clear();if(!trackSlot(bytes,canRotate))return false;
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
   document.body.classList.add('in-game');lockControls();if(fenetreBlocked())guardLisiere();hud();if(!windowPreserveRaw)save();return true;
+}
+function identifiedResetTitle(){
+  passiveTouchSaveGate.reset();
+  if(identifiedAdventureLab){for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();slots.disabled=false;slots.parentElement!.hidden=false;$<HTMLInputElement>('import').disabled=false;$('import').parentElement!.hidden=false;$<HTMLButtonElement>('return-title').disabled=false;$<HTMLButtonElement>('export').disabled=false;$<HTMLButtonElement>('resume').disabled=false;}
+  identifiedBorrow=null;identifiedBorrowSave=null;identifiedCtx=null;identifiedClosing=false;identifiedCloseToken=undefined;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedTitleEpoch++;identifiedReadEpoch++;
+  localSupplyUI.clear();sawmillUI.clear();started=false;boatResumeOwed=false;boatSavePending=false;windowPreserveRaw=null;$('canot-loading-notice').hidden=true;
+  closeSurvey();cancelBuild();lockControls();menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game','alpine-active');
+  marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
+  $('return-title').textContent='Retour au titre';saveConflict.hidden=true;$<HTMLButtonElement>('save').disabled=false;
+  sounds.update({wet:false,night:false,paused:true,shore:0},0);
+  postcard=newWorld(chosenSeed()??seedDefault);s=postcard;session=clochesSession(s);setOutline();
+  queueMicrotask(()=>{showSave();$('manage-saves').focus({preventScroll:true});});
+}
+function enterIdentifiedRecovery(){
+  if((!identifiedCtx&&!identifiedBorrow)||identifiedPageInvalid||identifiedAlpineApp?.blocksOrdinary())return;
+  identifiedCtx?.gate.quarantine();identifiedRecovery=true;watching=null;
+  stopNativeTouchActions.forEach(stop=>stop());localSupplyUI.clear();sawmillUI.clear();lockControls();
+  if(book.open)book.close();if(forgeDialog.open)forgeDialog.close();discardOuvragePreview();if(finaleDialog.open)finaleDialog.close();
+  choices.hidden=map.hidden=true;closeSurvey();menu.hidden=false;saveConflict.hidden=false;
+  saveConflict.textContent='Ce carnet a changé ou son enregistrement est incertain. La dernière paire confirmée est exportable. Aucun autre enregistrement ne sera tenté.';
+  $('return-title').textContent='Abandonner la progression non enregistrée';$<HTMLButtonElement>('resume').disabled=true;$<HTMLButtonElement>('save').disabled=true;
+}
+function ordinaryAlpinePort(){
+  const ctx=identifiedCtx;if(!ctx||!started||identifiedPageInvalid||identifiedClosing||identifiedRecovery||!identifiedOwnerLive(ctx))return null;
+  const owner=ctx.gate.host.current();return owner?Object.freeze({gate:ctx.gate,owner}):null;
+}
+function acceptIdentified(result:QualifiedOrdinary,current:()=>boolean,take:()=>boolean){
+  if(!identifiedAdventureLab||!current()||identifiedPageInvalid||started||identifiedCtx||alpineTitleLock||identifiedAlpineApp?.blocksOrdinary()||!heroReady())return false;
+  const subject=result.subject,w=subject.session.world,entry=windowEntryOptions();
+  if(j6FeatureEnabled&&w.j6?.version===2&&!entry.j6LiveLabCodec)return false;
+  if(hasWindowI(w)&&!entry.modelReady){scene.requestFenetre();return false;}
+  if(hasWindowII(w)&&!entry.shuttersReady){scene.requestFenetreII();return false;}
+  const old=readIdentifiedCarnetBytes(result.row,entry,j6FeatureEnabled);if(!old.session||!old.identity||old.selectedRaw!==result.row.raw)return false;
+  let ctx:MountedIdentified;
+  const gate=createIdentifiedOrdinaryGate({subject:()=>identifiedCtx===ctx?ctx.subject:null,profile:subject.address.profile,j6Enabled:j6FeatureEnabled,entryOptions:windowEntryOptions,
+   mayFreeze:()=>started&&intro.hidden&&!blocked(true)&&!buildActive()&&!surveying&&!$<HTMLDialogElement>('carnets').open&&heroReady()&&!boatResumeOwed&&!boatSavePending,
+   pause:()=>{localSupplyUI.clear();sawmillUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=hudTime=0;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},0);},
+   checkpoint:permit=>save(false,permit),
+   resume:()=>{stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();if(!menu.hidden)modelStatus();}
+  });
+  ctx={subject,gate,lastVerified:Object.freeze({...result.row})};identifiedCtx=ctx;
+  let taken=false;
+  try{
+    const owner=gate.host.current();
+    if(!owner||owner.session!==subject.session||owner.writer!==subject.writer||owner.claim!==subject.claim||owner.lease!==subject.lease||!current()||!heroReady()||JSON.stringify(windowEntryOptions())!==JSON.stringify(entry)||subject.writer.changed(localStorage)||!take())return false;
+    taken=true;
+    // The title menu relinquished this exact claim synchronously. No await or
+    // old writer is involved before starting the actual native session.
+    slot=slots.value=subject.slotId;identifiedTitleBusy=false;windowPreserveRaw=null;saveConflict.hidden=true;
+    localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();watching=null;routeExpanded=false;followingColdHalt=false;
+    s=w;session=subject.session;lastFerrureKey='';started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
+    j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
+    boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
+    $('export').textContent='Exporter les copies enregistrées';document.body.classList.add('in-game');document.body.classList.remove('alpine-active');lockControls();last=0;saveTime=hudTime=0;
+    if(fenetreBlocked())guardLisiere();hud();return true;
+  }catch{if(taken){s=w;session=subject.session;started=true;intro.hidden=true;document.body.classList.add('in-game');enterIdentifiedRecovery();return true;}return false;}
+  finally{if(!taken&&identifiedCtx===ctx)identifiedCtx=null;}
+}
+async function closeIdentifiedToTitle(){
+  const ctx=identifiedCtx;if(!ctx||identifiedClosing||identifiedPageInvalid||menu.hidden||identifiedAlpineApp?.blocksOrdinary())return;
+  if(identifiedRecovery&&!identifiedAbandonArmed){identifiedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Exporte la dernière paire confirmée avant de quitter, si tu veux la conserver.',false);return;}
+  if(!identifiedRecovery&&!borrowedModelSaveReady()){feedback('Montage incomplet · carnet intact. Réessaie ou exporte les copies enregistrées.',false);return;}
+  identifiedClosing=true;identifiedCloseToken=Symbol();const epoch=identifiedTitleEpoch;lockControls();
+  try{
+    if(!identifiedRecovery&&!save(false,undefined,undefined,identifiedCloseToken)){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée. Carnet préservé.',false);return;}
+    ctx.subject.lease.retire();
+    const released=await ctx.subject.lease.releaseAfterRetire();
+    if(identifiedPageInvalid||identifiedCtx!==ctx||epoch!==identifiedTitleEpoch)return;
+    if(!released){enterIdentifiedRecovery();feedback('Libération non confirmée. Recharge la page pour réobserver le carnet.',false);return;}
+    identifiedResetTitle();
+  }finally{identifiedClosing=false;identifiedCloseToken=undefined;}
+}
+function exportIdentified(){
+  const ctx=identifiedCtx;if(!ctx||identifiedClosing||identifiedPageInvalid||identifiedAlpineApp?.blocksOrdinary())return;
+  if(!identifiedRecovery&&!save(true))feedback('Export de la dernière paire confirmée, sans progression non enregistrée.',false);
+  const wrapped=encodeOrdinaryPreservation(ctx.lastVerified,{namespace:'identified',profile:ctx.subject.address.profile,stage:'ordinary',slot:ctx.subject.slotId});
+  if(wrapped.kind==='encoded')download(wrapped.raw,'duskvarn-carnet-'+ctx.subject.slotId+'-a-preserver');
+  else feedback('Export de préservation indisponible.',false);
 }
 function creatureBlocked(){
   if(!started)return null;
@@ -774,8 +1043,9 @@ onOrdinaryAssetStatus('fenetre-ii-model-status',()=>{
   $('carnets').dispatchEvent(new Event('fenetre-model-status'));
 });
 function pause(){
+  if(identifiedAdventureLab&&identifiedRecovery){menu.hidden=false;return;}
   if(ordinaryUiBlocked()&&!borrowedOrdinary?.conflict())return;
-  localSupplyUI.clear();
+  localSupplyUI.clear();sawmillUI.clear();
   if(!started||!choices.hidden||!map.hidden)return;
   if(!menu.hidden&&guardLisiere())return;
   if(!menu.hidden)boatResumeOwed=false;
@@ -801,7 +1071,7 @@ function trapDialog(el:HTMLElement){
 trapDialog(menu);trapDialog(choices);trapDialog(map);
 function cancelBuild(){
   if(ordinaryUiBlocked())return;
-  stopDeckSeries();stopManualDeck();seriesButton.hidden=true;manualButton.hidden=true;
+  clearA6Aid();reflectStructureDetails();scene.setConstructionClues(s,[]);stopDeckSeries();stopManualDeck();seriesButton.hidden=true;manualButton.hidden=true;
   $<HTMLButtonElement>('place').disabled=false;$('build-placement-status').dataset.canopySocket='';
   const restoreFocus=construction.contains(document.activeElement);
   movePreview.clear();movingId=null;moveLinked=false;buildCatalogue.reset();reflectCatalogue();updateAnchorStatus(undefined,false,false);$('place').classList.add('primary');
@@ -810,10 +1080,33 @@ function cancelBuild(){
   if(restoreFocus)$('build').focus({preventScroll:true});
 }
 function occupied(id:string){
+  if(identifiedAdmission){const o=identifiedAdmission.observe('identified',id);return o.kind!=='observed'||o.pair.raw!==null||o.pair.backup!==null;}
   try{return localStorage.getItem(saveKey(id))!==null||localStorage.getItem(saveKey(id)+'-backup')!==null;}
   catch{return false;}
 }
+function clearIdentifiedTitleChoice(){identifiedReadEpoch++;identifiedReadyRow=null;identifiedReadyAlpine=null;$('continue').hidden=true;}
 function showSave(){
+  if(identifiedAdmission){
+    if(started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open)return;
+    clearIdentifiedTitleChoice();const generation=identifiedReadEpoch;
+    // Actual model prerequisites and both catalogues, never a seed/date guess.
+    for(const id of ids)getEntry(id);
+    const app=identifiedAlpineApp;if(!app){heroEntry();return;}
+    void Promise.all([readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled),app.titleCatalogue.read()]).then(([result,alpineEntries])=>{
+      if(generation!==identifiedReadEpoch||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||app!==identifiedAlpineApp||app.blocksOrdinary())return;
+      let any=true;let choice=false;
+      if(result.kind==='rows'&&alpineEntries!==null){
+        const rows=result.rows.filter(x=>x.namespace==='identified'),ordinary=rows.filter(x=>x.canResume&&x.destination),alpine=alpineEntries.filter(x=>x.resume&&x.destination);
+        const ids=new Set([...rows.filter(x=>x.stable&&x.nativeId).map(x=>x.nativeId!),...alpineEntries.flatMap(x=>x.adventureId?[x.adventureId]:[])]);
+        const uncertain=rows.some(x=>x.status==='unavailable'||x.status==='successor-unknown'||x.status==='duplicate'||x.status==='preserve'&&!x.empty)||alpineEntries.some(x=>x.namespace!=='legacy'&&x.status!=='ready'&&x.status!=='linked'&&!x.adventureId);
+        any=rows.some(x=>x.status!=='free')||result.rows.some(x=>x.namespace==='legacy'&&!x.empty)||alpineEntries.length>0;
+        if(!uncertain&&ids.size===1&&ordinary.length+alpine.length===1){const o=ordinary[0],a=alpine[0];if(o&&o.destination){slot=slots.value=o.slot;identifiedReadyRow=o;$('continue').textContent=resumeLabels[o.destination];choice=true;}else if(a?.resume&&a.destination){identifiedReadyAlpine=a.resume;$('continue').textContent=resumeLabels[a.destination];choice=true;}}
+      }
+      $('continue').hidden=!choice;$('start').classList.toggle('primary',!any&&!choice);$('manage-saves').classList.toggle('primary',any&&!choice);
+      intro.classList.toggle('has-carnets',any);heroEntry();
+    }).catch(()=>{if(generation===identifiedReadEpoch){$('start').classList.remove('primary');$('manage-saves').classList.add('primary');heroEntry();}});
+    return;
+  }
   if(transferGate.locked())return;
   const best=getSave()?slot:ids.find(id=>getSave(id));
   $('continue').hidden=!best;
@@ -822,12 +1115,12 @@ function showSave(){
   if(scene)heroEntry();
 }
 async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promise<CarnetImport|null>{
-  if(borrowedOrdinary)return null;const operation=transferGate.captureOperation();if(!operation)return null;
+  if(identifiedAdventureLab||borrowedOrdinary)return null;const operation=transferGate.captureOperation();if(!operation)return null;
   if(file.size>170_000)return {error:'Sauvegarde trop volumineuse.'};
   const source=await file.text().catch(()=>'');
   if(!transferGate.operationCurrent(operation)||!stillOpen())return null;
   if(windowShuttersModelUnavailable(source)&&!windowEntryOptions().shuttersReady){if(canvas.dataset.fenetreII==='attente')scene.requestFenetreII();return {error:'Mur à fenêtre II : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
-  if(j6FeatureEnabled&&j6LiveModelRequired(source)&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){void scene.loadJ6Lab();return {error:'Mezzanine : attends les deux modèles Blender puis importe de nouveau. Aucun carnet n’a été écrit.'};}
+  if(j6FeatureEnabled&&j6LiveModelRequired(source)&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){void scene.loadJ6Lab();return {error:'Mezzanine : attends que les deux modèles 3D soient prêts, puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   const next=readClochesSession(source,admittedJ6Codec());
   if(windowIModelRequired(source,next?.world??null)&&!windowEntryOptions().modelReady){if(canvas.dataset.fenetre==='attente')scene.requestFenetre();return {error:'Mur à fenêtre I : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
@@ -849,7 +1142,12 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   }else showSave();
   return {id:free};
 }
-const openCarnets=setupCarnets(id=>{
+const openCarnets=identifiedAdmission?setupIdentifiedCarnets({admission:identifiedAdmission,entryOptions:windowEntryOptions,j6Enabled:j6FeatureEnabled,
+  canManage:()=>!started&&!identifiedTitleBusy&&!identifiedPageInvalid&&!alpineTitleLock&&!identifiedAlpineApp?.blocksOrdinary()&&identifiedTitleUi.permits('ordinary'),
+  titleUi:identifiedTitleUi,alpine:()=>identifiedAlpineApp?.titleCatalogue,onViewOpened:()=>{clearIdentifiedTitleChoice();identifiedAlpineApp?.titleCatalogue.reset();},onViewClosed:()=>queueMicrotask(showSave),
+  resumeReady:heroReady,startSeed:chosenSeed,onQualified:(r,current,take)=>{sounds.unlock();return acceptIdentified(r,current,take);},
+  onChanged:()=>showSave(),retryWindow:v=>v==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),retryJ6:()=>void scene.loadJ6Lab()
+}):setupCarnets(id=>{
   if(borrowedOrdinary||transferGate.locked())return;
   const entry=getEntry(id);if(!entry?.state){showSave();return;}
   sounds.unlock();
@@ -860,7 +1158,24 @@ const openCarnets=setupCarnets(id=>{
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
 },importCarnet,true,heroReady,windowEntryOptions,version=>version==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),()=>!started&&!borrowedOrdinary&&!transferGate.locked(),()=>void scene.loadJ6Lab());
+function closeIdentifiedTitleManager(){if(identifiedAdmission&&'close'in openCarnets&&typeof openCarnets.close==='function')openCarnets.close();}
+function showIdentifiedResumeRefusal(scope:'title'|'manager'){
+  if(!identifiedAdmission||started||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||identifiedAlpineApp?.blocksOrdinary())return false;
+  const text='Cette suite ne peut pas être ouverte. Voir les états à préserver.';
+  if(scope==='manager'&&!$<HTMLDialogElement>('carnets').open)return false;
+  if(scope==='title')feedback(text,false);
+  if('openNotice'in openCarnets&&typeof openCarnets.openNotice==='function'){openCarnets.openNotice(text);return true;}return false;
+}
+function refreshIdentifiedTitleSurface(){if(identifiedAdmission&&$<HTMLDialogElement>('carnets').open){if('refresh'in openCarnets&&typeof openCarnets.refresh==='function')void openCarnets.refresh();}else showSave();}
 window.addEventListener('storage',e=>{
+  if(identifiedAdmission){
+    const ctx=identifiedCtx;
+    if(ctx&&ctx.subject.lease.current()&&ctx.subject.lease.slot()===ctx.subject.slotId&&ctx.subject.claim.current()&&(e.key===null||e.key===ctx.subject.address.primary||e.key===ctx.subject.address.backup)){
+      ctx.gate.quarantine();if(!identifiedAlpineApp?.blocksOrdinary())enterIdentifiedRecovery();
+    }
+    if(!started){if(identifiedTitleBusy){identifiedTitleEpoch++;identifiedAdmission.cancel();}else showSave();}
+    return;
+  }
   if(borrowedOrdinary)return;
   if(transferGate.locked()){
     if(e.key===null||e.key===storageKey()||e.key===storageKey()+'-backup'){
@@ -937,9 +1252,10 @@ function modelStatus(){
   if($('models-status').textContent!==displayModels)$('models-status').textContent=displayModels;
   $('retry-models').hidden=canvas.dataset.benchAssises!=='indisponible'&&!(floorStates.some(v=>v==='provisoire'||v==='aucun')&&canvas.dataset.floorBearingModel==='indisponible')&&!baseGearRetry&&canvas.dataset.fenetre!=='indisponible'&&canvas.dataset.fenetreII!=='indisponible'&&canvas.dataset.j3Model!=='indisponible'&&canvas.dataset.j3MountState!=='indisponible'&&canvas.dataset.j2Model!=='indisponible'&&canopyStatus!=='indisponible'&&pack!=='indisponible'&&stationStatus!=='indisponible'&&upgradeStatus!=='indisponible'&&canvas.dataset.ferrureModele!=='indisponible'&&!carreletHeldBlocked()&&(!hasCarrelet||canvas.dataset.carreletStructure==='blender'&&canvas.dataset.contrepoidsModele==='blender')&&(!s.enemy||canvas.dataset.fendSel==='blender')&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()&&constructionBois==='blender'&&rivage==='blender'&&hero==='blender'&&axeStatus()!=='indisponible'&&(!s.axe||axeStatus()==='blender')&&(!hasBench||(hasII?pack:bench)==='blender')&&(!hasDeck||pack==='blender')&&(!hasTriangles||triangles==='blender')&&(!hasCrate||casier==='blender')&&(!hasGarden||potager==='blender')&&(!hasSawmill||scierie==='blender')&&(!hasPier||ponton==='blender'&&stationsCable==='blender'&&tetherCable==='blender')&&(!hasVestiges||vestiges==='blender')&&(!hasRefuge||refugeRoche==='blender')&&(!hasQuayVisual||quayReady())&&(!hasQuay||treuilRivage==='blender')&&ressources==='blender'&&(!hasCanot||canot==='blender')&&(!hasBasket||bacCable==='blender')&&(!hasHearth||foyer==='blender')&&(!hasWall||mur==='blender')&&(!hasRoof||toit==='blender')&&(!hasRecovered||voileRefuge==='blender')&&(!hasCite||citeOuvrage!=='erreur')&&(!hasHalle||halleCite!=='erreur')&&(!hasAulnaie||aulnaieOuvrages!=='erreur')&&(!hasGestes||gouletGestes!=='erreur')&&calcaire!=='erreur'&&(!hasPoissons||poissonsVeillemer!=='erreur')&&(!hasOptique||optiqueAmers!=='erreur');
 }
-function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur',passive=false){
+function outcome(r:{ok:boolean,why:string},tone:SoundId='outil',refusedTone:SoundId='erreur',passive=false,deferSuccess=false){
   watching=null;
-  feedback(r.why,r.ok,passive);sounds.play(r.ok?tone:refusedTone);if(r.ok){if(!session.excursion)scene.presentFenetre(s);save();}hud();
+  if(r.ok&&deferSuccess){recentFeedback=rememberFeedback(recentFeedback,r.why,true);drawRecentFeedback();if(noticePassive&&note.dataset.tone==='ok'){noticePlacement.clear();noticePassive=false;noticeDirty=false;noteTime=0;note.hidden=true;}}
+  else feedback(r.why,r.ok,passive);sounds.play(r.ok?tone:refusedTone);if(r.ok){if(!session.excursion)scene.presentFenetre(s);save();}hud();
 }
 let sailclothOpener:HTMLElement|null=null;
 function openSailcloth(opener=$('gather')){
@@ -949,9 +1265,9 @@ function openSailcloth(opener=$('gather')){
 }
 function sailVisualReady(){return canvas.dataset.rivage==='blender'||canvas.dataset.voileRefuge==='blender';}
 function updateChoiceRoof(){
-  const {fireAtRefuge,missing}=sailRoofPreparation(s);
+  const {missing}=sailRoofPreparation(s),coverage=sailRoofCoverage(s);
   const needs=[missing.bois?missing.bois+' bois':'',missing.pierre?missing.pierre+' pierre'+(missing.pierre>1?'s':''):''].filter(Boolean).join(', ');
-  $('choice-roof-fire').textContent=fireAtRefuge?'Foyer déjà au refuge.':needs?'Foyer à poser : manque '+needs+' dans ton sac.':'Foyer à poser : matériel dans ton sac.';
+  $('choice-roof-fire').textContent=coverage==='already'?'Ton feu est déjà au sec.':coverage==='future'?'La toile couvrira aussi ton feu.':needs?'Foyer à poser : manque '+needs+' dans ton sac.':'Foyer à poser : matériel dans ton sac.';
   const ready=sailVisualReady();
   const choice=choices.querySelector<HTMLButtonElement>('[data-choice=toit]')!;choice.disabled=!ready;
   if(!ready)$('choice-roof-fire').textContent+=(canvas.dataset.voileRefuge==='indisponible'?' Modèle indisponible : ferme puis réessaie depuis Pause.':' Modèle en chargement…');
@@ -970,29 +1286,70 @@ const forgeDialog=$<HTMLDialogElement>('forge-dialog'),forgeCancel=$<HTMLButtonE
 function closeForge(){forgeDialog.close();lockControls();hud();$('gather').focus({preventScroll:true});}
 forgeCancel.onclick=closeForge;forgeDialog.addEventListener('cancel',e=>{e.preventDefault();closeForge();});
 forgeConfirm.onclick=()=>{if(forgeModelBlocked()){closeForge();return;}const result=useForge(session,'shelter');closeForge();outcome(result);};
-function openCiteConfirmation(){
-  const appui=s.chantierCite?.confirmation;
-  if(!appui)return;
-  $('finale-title').textContent='Fixer le caisson ?';
-  $('finale-detail').textContent=detailFixationCaisson(appui);
-  finaleBack.textContent='Revenir au chantier';finaleBack.classList.remove('primary');finaleFix.hidden=false;
-  watching=null;lockControls();finaleDialog.showModal();finaleBack.focus({preventScroll:true});hud();
+const finaleComparison=$('finale-comparison'),finaleModelStatus=$('finale-model-status');
+type OuvrageIntent={world:State;scope:typeof session;owner:object;actual:OuvrageChoice;selected:OuvrageChoice;painted:boolean};
+let ouvrageIntent:OuvrageIntent|null=null;
+const ouvrageOwner=()=>identifiedBorrow??identifiedCtx??borrowedOrdinary??writer;
+function currentOuvrageIntent(i:OuvrageIntent){
+  return !!i&&i.world===s&&i.scope===session&&session.world===s&&i.owner===ouvrageOwner()&&started&&!session.excursion&&!document.hidden&&!ordinaryUiBlocked();
+}
+function discardOuvragePreview(){
+  const i=ouvrageIntent;if(!i)return;ouvrageIntent=null;
+  annulerFixation(i.world);annulerClaie(i.world);
+  finaleComparison.hidden=true;finaleModelStatus.hidden=true;finaleFix.disabled=true;
+  if(finaleDialog.open)finaleDialog.close();
+}
+function syncOuvrageConfirm(){
+  const i=ouvrageIntent;if(!i)return;
+  if(!finaleDialog.open||!currentOuvrageIntent(i)){discardOuvragePreview();return;}
+  const model=scene.ouvrageConfirmationReady(s,i.actual),facts=ouvrageFacts(s,i.selected);
+  finaleFix.disabled=!i.painted||i.selected!==i.actual||!model||facts.blocked;
+  reflectOuvrageAdmission(finaleComparison,s,i.actual,i.selected,facts);
+  const status=model?'':'Modèles du chantier en attente. Reviens en Pause pour réessayer si nécessaire.';
+  finaleModelStatus.hidden=model;if(finaleModelStatus.textContent!==status)finaleModelStatus.textContent=status;
+}
+function showOuvrageChoice(i:OuvrageIntent,selected:OuvrageChoice,focus=false){
+  if(ouvrageIntent!==i||!currentOuvrageIntent(i)||!ouvrageOptions(i.actual).includes(selected))return;
+  i.selected=selected;finaleFix.textContent=ouvrageLabels[selected];
+  $('finale-detail').textContent='Aucun matériau. Choix définitif.';
+  i.painted=paintOuvrageComparison(finaleComparison,s,i.actual,selected,choice=>showOuvrageChoice(i,choice,true));
+  syncOuvrageConfirm();
+  if(focus)finaleComparison.querySelector<HTMLElement>('[data-ouvrage-option="'+selected+'"]')?.focus({preventScroll:true});
+}
+function openOuvrageConfirmation(kind:'cite'|'claie'){
+  const choice=kind==='cite'?s.chantierCite?.confirmation:apercuClaie(s);
+  if(!choice||finaleDialog.open)return;
+  const actual=(kind+'-'+choice) as OuvrageChoice;
+  const i:OuvrageIntent={world:s,scope:session,owner:ouvrageOwner(),actual,selected:actual,painted:false};ouvrageIntent=i;
+  finaleDialog.querySelector<HTMLElement>('.overline')!.textContent=kind==='cite'?'La halle de Duskvarn':'Veillemer · Aulnaie';
+  $('finale-title').textContent=kind==='cite'?'Fixer le caisson ?':'Fixer la claie ?';
+  finaleBack.textContent='Revenir au chantier';finaleBack.classList.remove('primary');finaleFix.hidden=false;finaleFix.disabled=true;
+  finaleComparison.hidden=false;watching=null;lockControls();finaleDialog.showModal();showOuvrageChoice(i,actual);finaleBack.focus({preventScroll:true});hud();
 }
 function closeCiteDialog(){
-  annulerFixation(s);finaleDialog.close();lockControls();hud();$('gather').focus({preventScroll:true});
+  discardOuvragePreview();if(finaleDialog.open)finaleDialog.close();lockControls();hud();$('gather').focus({preventScroll:true});
 }
 finaleBack.addEventListener('click',closeCiteDialog);
 finaleDialog.addEventListener('cancel',e=>{e.preventDefault();closeCiteDialog();});
+finaleDialog.addEventListener('close',()=>{if(!finaleDialog.open)discardOuvragePreview();});
+canvas.addEventListener('webglcontextlost',discardOuvragePreview);
 finaleFix.addEventListener('click',()=>{
-  const appui=s.chantierCite?.confirmation;
-  if(!appui)return;
-  const result=fixerCaisson(s,appui);
+  const i=ouvrageIntent;if(!i||!finaleDialog.open)return;
+  syncOuvrageConfirm();if(ouvrageIntent!==i||finaleFix.disabled)return;
+  // Recheck identity, appui, attached model, and physical landing before the single native commit.
+  if(!currentOuvrageIntent(i)||i.selected!==i.actual||!scene.ouvrageConfirmationReady(s,i.actual))return;
+  const facts=ouvrageFacts(s,i.actual),target=footInteraction(s);
+  const isCite=i.actual.startsWith('cite-'),ponton=i.actual.endsWith('-ponton');
+  ouvrageIntent=null;finaleFix.disabled=true;
+  const result=isCite?fixerCaisson(s,ponton?'ponton':'terrasses'):fixerClaie(s,ponton?'ponton':'passerelle');
+  finaleComparison.hidden=true;finaleModelStatus.hidden=true;
   if(!result.ok){closeCiteDialog();outcome(result);return;}
+  if(!isCite){const gesture=footActionGesture(s,target);if(gesture)scene.gesture(s,gesture.kind,gesture.target);closeCiteDialog();outcome(result);return;}
   $('finale-title').textContent='Chapitre de la Cité accompli';
-  $('finale-detail').textContent='Le caisson a retrouvé un usage. '+(appui==='ponton'?'Le ponton est prêt. Récupère ton canot là où tu l’as laissé pour y accoster.':
-    'Les terrasses sont asséchées. Tu peux y bâtir.')+' Ta partie continue : tes camps et tes autres explorations restent accessibles.';
+  $('finale-detail').textContent='Le caisson a retrouvé un usage. '+(ponton?'Le ponton est prêt. Récupère ton canot : '+facts.boatLabel+'.':
+    'Les terrasses sont asséchées. Tu peux y bâtir dans les jardins selon les règles de pose.')+' Le quai haut reste accessible à pied. Ta partie continue : tes camps et tes autres explorations restent accessibles.';
   finaleBack.textContent='Continuer l’exploration';finaleBack.classList.add('primary');finaleFix.hidden=true;
-  finaleBack.focus({preventScroll:true});outcome({...result,why:'Chapitre de la Cité accompli · '+(appui==='ponton'?'Ponton ouvert.':'Terrasses asséchées.')});
+  finaleBack.focus({preventScroll:true});outcome({...result,why:'Chapitre de la Cité accompli · '+(ponton?'Ponton ouvert.':'Terrasses asséchées.')});
 });
 function surveyPose(){const p=presentationCloches(session)?.player??s.player;return {p:{x:p.x,z:p.z},a:((Math.PI/2-p.a)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)};}
 function closeSurvey(){const hadSurvey=surveying;surveying=false;surveyPanel.hidden=true;if(hadSurvey)buildTool.focus({preventScroll:true});}
@@ -1017,6 +1374,7 @@ function pontonBlocked(){return started&&!session.excursion&&!buildActive()&&pon
 function pontonMessage(){return canvas.dataset.ponton==='indisponible'?'Ponton du Goulet indisponible · Pause → Recharger les modèles 3D.':'Ponton du Goulet en chargement · attends avant la manœuvre.';}
 function action(){
   if(blocked())return;
+  if(identifiedBorrow&&!buildActive()&&!surveying&&selectedNativeMassifTravel(identifiedBorrow.session)==='enter-dent'){void returnIdentifiedBorrow();return;}
   if(surveying){surveyAct('draw');return;}
   if(!buildActive()&&canotEmbarkBarrier(session,canotReady())){feedback(canvas.dataset.canot==='indisponible'?'Canot indisponible · réessaie depuis Pause.':'Canot en chargement · attends avant d’embarquer.',false);return;}
   if(session.excursion){
@@ -1031,6 +1389,7 @@ function action(){
   if(pontonBlocked()){feedback(pontonMessage(),false);return;}
   const sailed=atSea(s),target=sailed?null:footInteraction(s);
   if(target&&!allowQuay(target.kind))return;
+  if(target?.kind==='ville-aiguilles'&&(canvas.dataset.halleCite!=='blender'||canvas.dataset.citeOuvrage!=='blender')){feedback('Observation indisponible · attends les modèles de la Cité.',false);return;}
   if(target?.kind==='install-sail'&&!sailVisualReady()){scene.requestRecovered();feedback('Modèle de toile en attente · réessaie depuis Pause.',false);return;}
   // Après le treuil, dans la lisière du premier quai, expliquer seulement le geste hors de portée.
   if(target?.kind==='none'&&s.region==='home'&&s.cargo==='pris'&&!s.shoalVisited&&s.t>=900&&navigationUnlocked(s)&&
@@ -1042,11 +1401,11 @@ function action(){
   const node=target?.kind==='gather'?reach(s):undefined;
   if(node&&!allowAxe({kind:'gather',resource:node.kind}))return;
   if(target?.kind==='carrelet'&&!allowCarrelet(target.action))return;
-  const firstCarry=target?.kind==='carrelet'&&target.action==='lift'&&!s.carrelet;
+  const lift=target?.kind==='carrelet'&&target.action==='lift';
   const stock=node?.left,cargo=s.cargo,r=act(s);
   if(sailed!==atSea(s))lockControls();
   if(r==='voile'){openSailcloth();return;}
-  if(r==='fixer-caisson'){openCiteConfirmation();return;}
+  if(r==='fixer-caisson'||r==='fixer-claie'){openOuvrageConfirmation(r==='fixer-caisson'?'cite':'claie');return;}
   if(r.ok&&!sailed&&!atSea(s)){
     if(node&&node.left!==stock)scene.gesture(s,harvestGesture(node,s.axe,s.atelier?.pic),node,node.id);
     else if(cargo!==s.cargo)scene.gesture(s,'pickup',s.rack);
@@ -1056,10 +1415,9 @@ function action(){
       if(gesture)scene.gesture(s,gesture.kind,gesture.target);
     }
   }
-  const tip=firstCarry&&r.ok?counterweightCarryTip(s):undefined;
-  outcome(tip?{...r,why:tip}:r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois');
+  outcome(r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois','erreur',false,lift&&r.ok);
 }
-function blocked(){return ordinaryUiBlocked()||!!(j6FeatureEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function blocked(ignoreAlpineReservation=false){return ordinaryUiBlocked(ignoreAlpineReservation)||!!(j6FeatureEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
 function openMap(trigger?:HTMLButtonElement){
   if(session.excursion&&!session.seen)return;
   if(blocked())return;
@@ -1067,7 +1425,7 @@ function openMap(trigger?:HTMLButtonElement){
   mapReturn=trigger??(active instanceof HTMLButtonElement&&cablePanel.contains(active)?active:mapButton);
   watching=null;
   if(buildActive())cancelBuild();closeSurvey();
-  drawMap(session);
+  drawMap(session,identifiedBorrowLive()?identifiedBorrow!.session.dent?.seen===true:!!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true);
   map.hidden=false;lockControls();save();mapClose.focus();hud();
 }
 function closeMap(){
@@ -1086,6 +1444,73 @@ function getFront():P{
   return{x:Math.round(s.player.x+Math.sin(s.player.a)*2.8),z:Math.round(s.player.z+Math.cos(s.player.a)*2.8)};
 }
 let snapWalls=true,snapFurniture=true,allowCrate=false;
+const a6Aid=createConstructionAssistance(),a6Next=$<HTMLButtonElement>('build-assist-next');
+const ordinaryPrimaryClick=createConstructionPrimaryClick();
+type OrdinaryPrimaryPress={id:number;x:number;y:number;state:State;scope:ClochesSession;kind:Build;context:string;camera:string};
+let ordinaryPrimaryPress:OrdinaryPrimaryPress|undefined;
+function clearOrdinaryPrimaryClick(){ordinaryPrimaryClick.clear();ordinaryPrimaryPress=undefined;}
+type A6Survey=ReturnType<typeof a6Aid.aim>;type A6Choice=A6Survey['primary'];
+type A6State={owner:State;scope:ClochesSession;intent:ConstructionAssistanceIntent;intentKey:string;stamp:string;survey:A6Survey;choice:A6Choice;ticket?:A6Choice;index:number;stale:boolean};
+let a6Shown:A6State|undefined;
+const structureDetails=$<HTMLDetailsElement>('build-structure-details'),structureText=$('build-structure-text');
+let structureOwner:State|undefined,structureScope:ClochesSession|undefined,structurePlan='';
+function reflectStructureDetails(rows:string[]=[],plan=''){
+ if(!rows.length||construction.hidden||catalogueBrowsing()||movingId){structureDetails.hidden=true;structureDetails.open=false;structureText.textContent='';structureOwner=undefined;structureScope=undefined;structurePlan='';return;}
+ if(structureOwner!==s||structureScope!==session||structurePlan!==plan){structureDetails.open=false;structureOwner=s;structureScope=session;structurePlan=plan;}
+ const text=rows.join('\n');if(structureText.textContent!==text)structureText.textContent=text;
+ structureDetails.hidden=false;
+}
+
+function clearA6Aid(){clearOrdinaryPrimaryClick();a6Aid.clear();a6Shown=undefined;a6Next.hidden=true;a6Next.setAttribute('aria-pressed','false');delete $('build-placement-status').dataset.assistIntent;}
+function a6Intent():ConstructionAssistanceIntent|undefined{
+ if(!mode||construction.hidden||catalogueBrowsing()||movingId||manualActive||deckSeries.active()||j2Mode||isFloorMode()||useMetalFeet||session.excursion||atSea(s)||!liaisonActive()||!(furnitureLiaison(mode)||mode==='mur'||mode==='porte'||mode==='fenetre'))return;
+ const p=placement??getFront();return {kind:mode,raw:{x:p.x,z:p.z},angle,linked:true};
+}
+function a6State():A6State|undefined{
+ const intent=a6Intent();if(!intent){if(a6Shown)clearA6Aid();return;}
+ const intentKey=JSON.stringify(intent),stamp=constructionAssistanceContext(s)+':'+allowCrate+':'+Math.floor(s.t);
+ if(a6Shown?.owner===s&&a6Shown.scope===session&&a6Shown.intentKey===intentKey){
+  if(a6Shown.stale||a6Shown.stamp===stamp)return a6Shown;
+  if(a6Shown.ticket&&a6Aid.current(s,session,allowCrate,intent)===a6Shown.ticket){a6Shown.stamp=stamp;return a6Shown;}
+  if(a6Shown.index>=0){a6Shown.ticket=undefined;a6Shown.stale=true;a6Shown.stamp=stamp;return a6Shown;}
+ }
+ const survey=a6Aid.aim(s,session,intent.kind,intent.raw,intent.angle,true,allowCrate),ticket=survey.primary.inspection.result.ok?a6Aid.showPrimary(s,session,allowCrate):undefined;
+ return a6Shown={owner:s,scope:session,intent,intentKey,stamp,survey,choice:survey.primary,ticket,index:-1,stale:false};
+}
+function a6Usable(c:A6Choice){if(!mode)return false;const p=c.resolution.pose;return c.inspection.result.ok&&buildModelStatus(mode,p)==='blender'&&!cableBuildBlocked(s,cableAssetsReady(),mode,p);}
+function a6Indices(a:A6State){return a.survey.alternatives.flatMap((c,i)=>a6Usable(c)?[i]:[]);}
+function reflectA6Aid(a=a6State()){
+ const status=$('build-placement-status');
+ if(!a){a6Next.hidden=true;delete status.dataset.assistIntent;return;}
+ status.dataset.assistIntent=JSON.stringify(a.intent);
+ // The caillebotis already has its own explicit manual multi-anchor control.
+ const indices=a.intent.kind==='caillebotis'?[]:a6Indices(a);
+ a6Next.hidden=!a.stale&&!indices.length;a6Next.disabled=blocked();
+ a6Next.setAttribute('aria-pressed',String(a.index>=0&&!a.stale));
+ a6Next.textContent=a.stale?'Revoir les ancrages':a.index<0?'Autre ancrage':a.index===indices.at(-1)&&a6Usable(a.survey.primary)?'Revenir au premier':'Ancrage suivant';
+}
+function syncA6Confirm(){
+ const a=a6State();if(!a)return;
+ // Historical red ordinary previews remain tappable for their refusal reason;
+ // the exact native result, never the button, prevents payment.
+ if(!a.stale&&a.index<0&&!a.choice.inspection.result.ok){updatePlaceAppearance(false);return;}
+ const ready=!a.stale&&!!a.ticket&&ferrurePreviewValid&&a6Usable(a.choice)&&!blocked()&&scene.constructionAssistReady(s,a.ticket);
+ $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
+}
+a6Next.onclick=()=>{
+ const a=a6State();if(!a||blocked())return;
+ if(a.stale){clearA6Aid();renderGhost();hud();return;}
+ const indices=a6Indices(a);if(!indices.length)return;
+ const next=indices.find(i=>i>a.index),index=next===undefined&&a6Usable(a.survey.primary)?-1:next??indices[0];
+ const ticket=index<0?a6Aid.showPrimary(s,session,allowCrate):a6Aid.choose(s,session,allowCrate,index);
+ if(!ticket){a.ticket=undefined;a.stale=true;renderGhost();hud();return;}
+ a.choice=ticket;a.ticket=ticket;a.index=index;renderGhost();hud();
+};
+function inspectNativeBuild(kind:Build,p:Pose):ConstructionInspection{
+ if(kind==='casier'&&isFloorMode()&&!selectedFloor){const why='Pointe ou touche un caillebotis carré.';return {result:{ok:false,why},failure:{cause:'support',why},regrowth:[]};}
+ return kind==='mur'&&useMetalFeet?inspectFerrureConstruction(session,p,p.a,allowCrate):inspectConstruction(s,kind,p,p.a,allowCrate,false,floorSurfaceMode());
+}
+
 let floorMode=false,selectedFloor:string|null=null;
 const floorSurfaceMode=():PlacementSurface=>!movingId&&floorMode&&mode==='casier'?{kind:'floor',ids:selectedFloor?[selectedFloor]:[]}:{kind:'ground'};
 const isFloorMode=()=>!movingId&&floorMode&&mode==='casier';
@@ -1134,6 +1559,7 @@ function resolvePlace():JointResolution{
   const p=placement??getFront();
   if(movingId){const preview=movePreview.current();return {pose:preview?.pose??{...p,a:angle},anchor:preview?.anchor};}
   if(isFloorMode())return {pose:selectFloorPose(s,selectedFloor,{...p,a:angle},!!liaisonActive())??{...p,a:angle}};
+  if(mode&&!manualActive&&!deckSeries.active()&&!j2Mode){const assisted=a6State();if(assisted)return assisted.choice.resolution;}
   if(mode&&liaisonActive()){
     const socket=snapCanopySocket(s,mode,p,angle);if(socket)return {pose:socket,anchor:{kind:'auvent',ids:[socket.canopySocket],point:socket}};
     if(ajustable(mode))return resolveJoint(s,mode,p,angle);
@@ -1150,6 +1576,7 @@ function updateAnchorStatus(anchor:JointAnchor|undefined,valid:boolean,linked=!!
 function updatePlaceAppearance(valid:boolean){$('place').classList.toggle('primary',valid);}
 
 $('snap').onclick=()=>{
+  clearA6Aid();
   if(manualActive){manualDeck.clear();placement=null;renderGhost();hud();return;}
   if(deckSeries.active())invalidateDeckAim();
   if(movingId)moveLinked=!moveLinked;
@@ -1160,8 +1587,8 @@ surveyAlign.onclick=()=>{
   if(blocked()||!mode||isFloorMode()||movingId||deckSeries.active()||manualActive)return;const match=alignChalk(session,mode,getPlace(),allowCrate);if(!match)return;
   placement=match.point;angle=match.angle;explicitAlignment=true;highlightBuild();renderGhost();hud();
 };
-let j2CacheKey='',j2Cached:ReturnType<typeof previewJ2Kit>|undefined;
-function resetJ2Mode(){j2Mode=null;j2Target=null;construction.dataset.j2Active='false';j2CacheKey='';j2Cached=undefined;scene?.setJ2Ghost(null,false,false,false);scene?.setJ3Ghost(null,null,false);}
+let j2CacheKey='',j2Cached:ReturnType<typeof previewJ2Kit>|undefined,j2Observation:ReturnType<typeof inspectJ2Kit>|ReturnType<typeof inspectJ2Ramp>|ReturnType<typeof inspectJ3Extension>|undefined;
+function resetJ2Mode(){j2Mode=null;j2Target=null;construction.dataset.j2Active='false';j2CacheKey='';j2Cached=undefined;j2Observation=undefined;scene?.setConstructionClues(s,[]);scene?.setJ2Ghost(null,false,false,false);scene?.setJ3Ghost(null,null,false);}
 function j2Candidates(){
  return (s.j2?.kits??[]).filter(k=>!k.ramp&&dist(k,s.player)<=3.5).sort((a,b)=>dist(a,s.player)-dist(b,s.player)||a.id.localeCompare(b.id));
 }
@@ -1170,7 +1597,7 @@ function j2Pose(){const p=placement??getFront();return {...p,a:angle};}
 function currentJ2Preview(){
  const pose=j2Pose(),key=JSON.stringify([s.seed,s.serial,s.player.x,s.player.z,s.region,s.nav.mode,s.j2,s.buildings.map(b=>[b.id,b.x,b.z,b.a,b.kind,b.angleSol,b.floorBearing,b.support,b.doorOpen]),s.bag,s.atelier,j2Mode,j2Target,pose]);
  if(key!==j2CacheKey||!j2Cached){
-   j2Cached=j2Mode==='kit'?previewJ2Kit(s,pose):j2Mode==='extension'?previewJ3Extension(s,j2Target??''):previewJ2Ramp(s,j2Target??'');j2CacheKey=key;
+   j2Observation=j2Mode==='kit'?inspectJ2Kit(s,pose):j2Mode==='extension'?inspectJ3Extension(s,j2Target??''):inspectJ2Ramp(s,j2Target??'');j2Cached=j2Observation.result;j2CacheKey=key;
  }
  return j2Cached;
 }
@@ -1197,8 +1624,9 @@ function renderJ2Ghost(){
    const id=j2Target??'',check=currentJ2Preview(),d=canvas.dataset,loaded=d.j2Model==='blender'&&d.j3Model==='blender';
    const valid=check.ok&&loaded&&!blocked(),shown=j3ConfirmationReady(s,id,check,d,j2ChooserOpen());
    const prefix=(id?'Palier n° '+id.slice(5)+' · ':'')+j2CostText('kit')+' · ';
-   const label=prefix+(!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles Blender'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
-   const status=$('build-placement-status');if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(valid&&shown);
+   const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles 3D'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
+   const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
+   const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
    $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
    scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(id,check.platform??null,valid);
    ferrurePreviewValid=false;return;
@@ -1207,8 +1635,9 @@ function renderJ2Ghost(){
  const check=currentJ2Preview(),loaded=canvas.dataset.j2Model==='blender',valid=check.ok&&loaded&&!blocked();
  const ramp=j2Mode==='ramp',shown=!!check.platform&&canvas.dataset.j2PreviewKey===j2PreviewKey(check.platform,ramp,ramp)&&canvas.dataset.j2PreviewFrame==='visible'&&!j2ChooserOpen();
  const cost=j2CostText(j2Mode!),prefix=(j2Mode==='ramp'&&j2Target?'Palier n° '+j2Target.slice(5)+' · ':'')+cost+' · ';
- const label=prefix+(!loaded?(canvas.dataset.j2Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement du modèle Blender'):j2ChooserOpen()?'Réduis le catalogue pour vérifier l’aperçu.':check.ok&&canvas.dataset.j2PreviewFrame==='obscured'?'Cadrage à dégager · vise un emplacement visible.':check.why);
- const status=$('build-placement-status');if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(valid&&shown);
+ const label=prefix+(!check.ok?check.why:!loaded?(canvas.dataset.j2Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement du modèle 3D'):j2ChooserOpen()?'Réduis le catalogue pour vérifier l’aperçu.':check.ok&&canvas.dataset.j2PreviewFrame==='obscured'?'Cadrage à dégager · vise un emplacement visible.':check.why);
+ const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
+   const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
  $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
  scene.setGhost(null,null,angle,false);scene.setJ2Ghost(check.platform??null,j2Mode==='ramp',j2Mode==='ramp',valid);
  ferrurePreviewValid=false;
@@ -1269,7 +1698,7 @@ function renderGhost(inFrame=false){
   reflectSeriesControl();
   if(!construction.hidden)reflectPlanFamilies();
   if(catalogueBrowsing()){
-    reflectDeckPresentation();
+    reflectStructureDetails();scene.setConstructionClues(s,[]);reflectDeckPresentation();
     ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);scene.setJ2Ghost(null,false,false,false);scene.setJ3Ghost(null,null,false);
     if(j2Mode){$('build-placement-status').dataset.valid='false';$<HTMLButtonElement>('place').disabled=true;updatePlaceAppearance(false);}
     return;
@@ -1281,13 +1710,13 @@ function renderGhost(inFrame=false){
     reflectDeckPresentation();ferrurePreviewValid=false;scene.setGhost(null,null,angle,false);showSeriesWaiting();return;
   }
   if(movingId){
-    reflectDeckPresentation();
+    reflectStructureDetails();scene.setConstructionClues(s,[]);reflectDeckPresentation();
     if(blocked()||session.excursion||atSea(s)){cancelBuild();return;}
     const b=s.buildings.find(o=>o.id===movingId);
     if(!b||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier')||mode!==b.kind){cancelBuild();return;}
     const kind=b.kind,saw=kind==='scierie',crate=kind==='casier';
     const raw=placement??getFront();
-    const unavailable=buildModelStatus(kind)!=='blender'?buildModelMessage(kind):saw&&!scene.sawmillMoveSourceReady(s,b.id)?'Attends le vrai modèle Blender de la scierie.':crate&&!scene.crateMoveSourceReady(s,b.id)?'Attends le vrai modèle Blender du casier.':'';
+    const unavailable=buildModelStatus(kind)!=='blender'?buildModelMessage(kind):saw&&!scene.sawmillMoveSourceReady(s,b.id)?'Attends que le modèle 3D de la scierie soit prêt.':crate&&!scene.crateMoveSourceReady(s,b.id)?'Attends que le modèle 3D du casier soit prêt.':'';
     let shown=movePreview.show(s,movingId,raw,angle,!!liaisonActive(),unavailable);
     const p=shown.pose??{...raw,a:angle};
     if(!unavailable&&cableBuildBlocked(s,cableAssetsReady(),kind,p))
@@ -1306,11 +1735,12 @@ function renderGhost(inFrame=false){
     if(kind==='etabli'&&!inFrame)syncBenchMoveUI();
     return;
   }
-  const resolved=mode?resolvePlace():null,p=resolved?.pose??null;
+  const resolved=mode?resolvePlace():null,p=resolved?.pose??null,a6=mode&&!manualActive&&!deckSeries.active()&&!isFloorMode()?a6State():undefined;
   reflectDeckPresentation(construction.hidden?undefined:p?.angleSol);
-  ferrurePreviewValid=!!mode&&!!p&&checkBuild(mode,p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),mode,p);
+  ferrurePreviewValid=!!mode&&!!p&&!a6?.stale&&checkBuild(mode,p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),mode,p);
   updateAnchorStatus(resolved?.anchor,ferrurePreviewValid);if(mode)updatePlaceAppearance(ferrurePreviewValid);
-  scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined,undefined,manualTicket());
+  scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined,undefined,manualTicket(),a6?.ticket?{key:a6.ticket,choice:a6.index<0?'primary':'alternative'}:undefined);
+  if(a6&&!inFrame)syncA6Confirm();
 }
 function syncSawmillMoveUI(){
   if(!movingId||mode!=='scierie')return;
@@ -1342,7 +1772,12 @@ function prepareBuild(selected?:Build){
   if(surveying){closeSurvey();hud();return;}
   watching=null;stopOrbit();
   if(buildActive()){cancelBuild();hud();return;}
-  resetFloorMode();resetJ2Mode();buildCatalogue.reset();if(selected)buildCatalogue.select();mode=selected??'feu';placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();resetCatalogueNavigation();renderGhost();hud();
+  resetFloorMode();resetJ2Mode();buildCatalogue.reset();if(selected)buildCatalogue.select();mode=selected??'feu';placement=null;angle=0;useMetalFeet=false;explicitAlignment=false;construction.hidden=false;s.cameraMode='construction';highlightBuild();
+  if(mode!=='feu')resetCatalogueNavigation();
+  renderGhost();hud();
+  // The actual shortfall/status and measured HUD pocket change the scrollport
+  // height. Jump only after both are established, before the player scrolls.
+  if(mode==='feu')resetCatalogueNavigation();
 }
 function prepareMove(id:string){
   if(session.excursion||blocked()||!buildingMoveEligibility(s,id).ok)return;
@@ -1410,6 +1845,7 @@ function applyManualDeck(){
  outcome(r,'poser','erreur',true);renderGhost();hud();
 }
 function applyBuild(){
+  clearOrdinaryPrimaryClick();
   if(manualActive)return;
   if(deckSeries.active()){applySeriesBuild();return;}
   if(blocked()||catalogueBrowsing())return;
@@ -1419,25 +1855,39 @@ function applyBuild(){
     const shown=movePreview.current(),point=shown?.plan?.pose;
     const source=s.buildings.find(b=>b.id===movingId),kind=source?.kind;
     if(!point||(kind!=='etabli'&&kind!=='scierie'&&kind!=='casier')||mode!==kind||buildModelStatus(kind)!=='blender'||cableBuildBlocked(s,cableAssetsReady(),kind,point)||kind==='scierie'&&(document.hidden||!shown?.plan||!scene.sawmillMoveReady(s,shown.plan))||kind==='casier'&&(document.hidden||!shown?.plan||!scene.crateMoveReady(s,shown.plan))||kind==='etabli'&&(document.hidden||!shown?.plan||!scene.benchMoveReady(s,shown.plan))){movePreview.clear();renderGhost();hud();return;}
-    if(kind==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends les assises Blender de l’établi.',false);renderGhost();hud();return;}
+    if(kind==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends que les appuis de l’établi soient affichés.',false);renderGhost();hud();return;}
     const result=movePreview.confirm(s,movingId,kind==='scierie'?plan=>!document.hidden&&!blocked()&&scene.sawmillMoveReady(s,plan):kind==='casier'?plan=>!document.hidden&&!blocked()&&scene.crateMoveReady(s,plan):plan=>!document.hidden&&!blocked()&&scene.benchMoveReady(s,plan));
     if(result.ok){scene.gesture(s,'build',point);cancelBuild();}
     outcome(result,'poser');renderGhost();hud();return;
   }
-  const point=getPlace();
+  const a6=a6State();
+  if(a6&&(a6.stale||!a6.ticket||!scene.constructionAssistReady(s,a6.ticket))){
+    const p=a6.choice.resolution.pose;
+    if(a6.stale)feedback('Ancrage périmé · vise de nouveau.',false);
+    else if(!a6.choice.inspection.result.ok)feedback(a6.choice.inspection.result.why,false,true);
+    else if(buildModelStatus(mode,p)!=='blender')feedback(buildModelMessage(mode,p),false,false,mode==='fenetre'?'fenetre-model':undefined);
+    else feedback('Attends l’aperçu 3D exact.',false);
+    return;
+  }
+  const point=a6?.ticket?.resolution.pose??getPlace();
   if(isFloorMode()){const checked=checkBuild(mode,point,point.a);if(!checked.ok){feedback(checked.why,false);return;}}
   if(buildModelStatus(mode,point)!=='blender'){feedback(buildModelMessage(mode,point),false,false,mode==='fenetre'?'fenetre-model':undefined);return;}
   if(cableBuildBlocked(s,cableAssetsReady(),mode,point)){feedback(cableModelMessage(),false);return;}
-  if(mode==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends les assises Blender de l’établi.',false);return;}
+  if(mode==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends que les appuis de l’établi soient affichés.',false);return;}
 
+  if(a6?.ticket&&!a6Aid.consume(s,session,allowCrate,a6.ticket,a6.intent)){a6.ticket=undefined;a6.stale=true;feedback('Ancrage périmé · vise de nouveau.',false);renderGhost();hud();return;}
+  if(a6)clearA6Aid();
   const metal=mode==='mur'&&useMetalFeet,r=metal?placeFerrure(session,point,angle,allowCrate):place(s,mode,point,point.a,allowCrate,false,floorSurfaceMode());
   if(r.ok){allowCrate=false;useMetalFeet=false;}
   if(r.ok)scene.gesture(s,'build',point);
-  outcome(r,'poser','erreur',true);
+  if(!identifiedBorrow)outcome(r,'poser','erreur',true);
   if(r.ok&&mode==='mur'&&snapWalls&&!explicitAlignment&&!metal){
     const extension=(i:number)=>({x:point.x+i*2.6*Math.cos(angle),z:point.z+i*2.6*Math.sin(angle)});
     placement=canPlace(s,'mur',extension(1),angle).ok?extension(1):extension(-1);
   }else if(r.ok)cancelBuild();
+  // Finish the originating native action before reserving its async save;
+  // otherwise cancelBuild is correctly blocked by the new busy guard.
+  if(identifiedBorrow)outcome(r,'poser','erreur',true);
   renderGhost();hud();
 }
 function labelPoint(p:P,reach=2.65){
@@ -1523,6 +1973,7 @@ function hud(){
   if(nearAulnaie&&aulnaieFailed&&!aulnaieFailureNotified&&(note.hidden||!note.textContent)){aulnaieFailureNotified=true;feedback(aulnaieFailureMessage,false);}
   setHalleNotice(!trip&&!buildActive()&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
   if(trip){
+    $('thermal-trend').hidden=true;
     $('carrelet-model-local').hidden=true;
     $('quay-model-local').hidden=true;
     $('watch').hidden=true;voyageBar.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
@@ -1568,7 +2019,13 @@ function hud(){
   bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
   const cover=warmth(s),coverLabel=isWet(s.t)?'À l’abri de la pluie':'À couvert';
   const lee=shoalWindShelter(s,cover),shelterLabel=lee==='mur'?'Vent freiné':lee==='relief'?'Sous le vent':coverLabel;
-  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered||lee?' · '+shelterLabel:'');
+  const forecast=thermalForecast(s,SIM_DT),trend=$('thermal-trend');
+  const temperature=forecast?.temperature??0,health=forecast?.health??0;
+  const thermalDirection=temperature>0?'↑ Chaleur en hausse'+(cover.covered&&!cover.fire?' lente':''):temperature<0?'↓ Chaleur en baisse':'= Chaleur stable';
+  const thermalContext=cover.fire?'Feu allumé':cover.covered?'Au sec':atSea(s)?'En mer':isWet(s.t)?'Sous la pluie':'';
+  const thermalText=(thermalContext?thermalContext+' · ':'')+thermalDirection+(health<0?' · Le froid blesse':health>0?' · Vie en hausse':'');
+  trend.hidden=!forecast;if(trend.textContent!==thermalText)trend.textContent=thermalText;
+  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered||lee?' · '+shelterLabel:'')+(forecast?' · '+thermalText:'');
   for(const key of ['hp','stamina','temp'] as const){
     const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
     gauge.style.setProperty('--level',value+'%');
@@ -1652,7 +2109,10 @@ function hud(){
   localCargo=!blocked()&&foot?.kind==='cargo';
   const ouvrage=foot&&!blocked()&&!surveying?aideOuvrageGoulet(s,foot):null;
   const resolvedSite=manualActive?manualTicket()?.resolution:deckSeries.active()?seriesResolution():mode?resolvePlace():null,site=resolvedSite?.pose??null;
-  const check=movingId?movePreview.current():mode&&site&&checkBuild(mode,site,site.a,allowCrate);
+  const check=movingId?movePreview.current():mode&&site&&checkBuild(mode,site,site.a,allowCrate),a6=a6State();
+  const native=mode&&site&&!movingId&&!catalogueBrowsing()?a6?.choice.inspection??inspectNativeBuild(mode,site):undefined;
+  if(!j2Mode){const observed=native&&!a6?.stale&&(!native.result.ok||!!check?.ok&&!cableBuildBlocked(s,cableAssetsReady(),mode!,site!))?native:undefined;scene.setConstructionClues(s,observed?constructionClues(s,observed):[]);reflectStructureDetails(observed?constructionDetails(s,observed,resolvedSite?.anchor):[],mode??'');}
+  reflectA6Aid(a6);
   const match=!manualActive&&!deckSeries.active()&&!movingId&&mode&&site&&!isFloorMode()?alignChalk(session,mode,site,allowCrate):null;surveyAlign.hidden=!match;
   const aligned=!!match&&explicitAlignment&&match.angle===angle&&match.point.x===site?.x&&match.point.z===site?.z;surveyAlign.textContent=aligned?'Aligné':'Aligner';surveyAlign.setAttribute('aria-pressed',String(aligned));
   const campContext=!buildActive()&&settledCampContext(s);
@@ -1666,6 +2126,14 @@ function hud(){
     if(shelterAdvice==='prepare')description='Toit + feu pour le retour ?';
     else if(shelterAdvice==='prepared')description='Repli prêt pour le retour.';
   }
+  const fireSummary=$('build-fire-summary');
+  fireSummary.hidden=mode!=='feu'||!!movingId||!site||!check;
+  if(!fireSummary.hidden&&site&&check){
+    const missing=fireShortfall(constructionShortfall(s,'feu',site,allowCrate));
+    const why=check.ok?'':check.why==='Il faut '+costText(costs.feu)?'':check.why;
+    const text=[firePrice(),missing?'Manque '+missing:'',why].filter(Boolean).join(' · ');
+    if(fireSummary.textContent!==text)fireSummary.textContent=text;
+  }
   if(manualActive&&!resolvedSite)manualWaiting();
   else if(deckSeries.active()&&!resolvedSite)showSeriesWaiting();
   else if(movingId){useCrateButton.hidden=true;useCrateButton.setAttribute('aria-pressed','false');}
@@ -1675,23 +2143,25 @@ function hud(){
     if(manualActive)reflectManualCrate();else{useCrateButton.hidden=!allowCrate&&!(fromCrate&&checkBuild(mode,site,site.a,true).ok);useCrateButton.setAttribute('aria-pressed',String(allowCrate));}
     const sources=[fromCable?'dont '+fromCable+' du bac':'',allowCrate&&fromCrate?'casier : '+fromCrate:''].filter(Boolean).join(' · ');
     const manque=mode==='etabli'&&!check.ok&&check.why==='Il faut '+costText(costs.etabli)?benchBagShortfall():'';
-    const label=(manualActive?'Ancrage '+(manualDeck.index()+1)+'/'+manualDeck.count()+' · ':deckSeries.active()?'Série · ':'')+(check.ok?costText(costs[mode])+(mode==='mur'&&useMetalFeet?' + 1 paire':'')+' · '+(site.canopySocket?['Ancrage scierie–auvent aligné',sources].filter(Boolean).join(' · '):sources||(site.angleSol?'Angle '+site.angleSol+'°':'Pose possible')):
+    const a6Label=a6?.stale?'Ancrage périmé · vise de nouveau.':a6&&a6.index>=0?'Ancrage alternatif · ':'';
+    const label=(manualActive?'Ancrage '+(manualDeck.index()+1)+'/'+manualDeck.count()+' · ':deckSeries.active()?'Série · ':a6Label)+(check.ok?costText(costs[mode])+(mode==='mur'&&useMetalFeet?' + 1 paire':'')+' · '+(site.canopySocket?['Ancrage scierie–auvent aligné',sources].filter(Boolean).join(' · '):sources||(site.angleSol?'Angle '+site.angleSol+'°':'Pose possible')):
       check.why+(manque?' · Manque au sac : '+manque:''));
     const status=$('build-placement-status');
     const onFloor=isFloorMode()&&selectedFloor?floorPreview(s,selectedFloor,site):null;
-    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),visibleLabel=cableUnavailable?label+' · '+cableModelMessage():label;
+    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),warning=native?.result.ok&&check.ok&&!cableUnavailable&&!a6?.stale?constructionNotice(native):'',visibleLabel=(cableUnavailable?label+' · '+cableModelMessage():label)+(warning?' · '+warning:'');
     const floorLabel=onFloor?'Caillebotis n° '+onFloor.id.slice(5)+' · +11,24 cm · ':'';
     status.dataset.planName=mode==='caillebotis'?activeDeckIdentity(mode,site.angleSol,false).name:buildPlanIdentity(mode,!!s.atelier?.bench2).name;
     if(status.textContent!==floorLabel+visibleLabel)status.textContent=floorLabel+visibleLabel;
-    status.dataset.valid=String(check.ok&&!cableUnavailable);
+    status.dataset.valid=String(check.ok&&!cableUnavailable&&!a6?.stale);
     // La vraie prévision choisie est valide : seul son ancien refus de modèle devient caduc.
     if(mode==='fenetre'&&!catalogueBrowsing()&&menu.hidden&&!note.hidden&&
       obsoleteWindowModelNotice(noticeFromWindowModel,note.textContent,note.dataset.tone,check.ok&&!cableUnavailable&&buildModelStatus(mode,site)==='blender')){
       noticePlacement.clear();noticePassive=false;noticeDirty=false;noticePoseStamp='';note.hidden=true;noteTime=0;noticeFromWindowModel=false;
     }
-    updateAnchorStatus(resolvedSite?.anchor,check.ok&&!cableUnavailable);updatePlaceAppearance(check.ok&&!cableUnavailable);
+    updateAnchorStatus(resolvedSite?.anchor,check.ok&&!cableUnavailable&&!a6?.stale);updatePlaceAppearance(check.ok&&!cableUnavailable&&!a6?.stale);
     status.dataset.canopySocket=check.ok&&!cableUnavailable?site.canopySocket??'':'';
-    $<HTMLButtonElement>('place').disabled=manualActive&&(!check.ok||!manualTicket()||!scene.manualDeckReady(s,manualTicket()!))||deckSeries.active()&&!check.ok||cableUnavailable||isFloorMode()&&!check.ok||((mode==='caillebotis'&&site.angleSol!==undefined)||mode==='auvent'||mode==='fenetre')&&buildModelStatus(mode,site)!=='blender';
+    $<HTMLButtonElement>('place').disabled=manualActive&&(!check.ok||!manualTicket()||!scene.manualDeckReady(s,manualTicket()!))||deckSeries.active()&&!check.ok||cableUnavailable||isFloorMode()&&!check.ok||mode==='feu'&&(!check.ok||catalogueBrowsing())||((mode==='caillebotis'&&site.angleSol!==undefined)||mode==='auvent'||mode==='fenetre')&&buildModelStatus(mode,site)!=='blender';
+    if(a6)syncA6Confirm();
   }
   let direction:number|null=null;
   let otherHarvestGuide:P|null=null;
@@ -1702,11 +2172,11 @@ function hud(){
     direction=d.octant;
   }
   const fireDetersEnemy=!buildActive()&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t);
-  if(!s.axe&&!s.dawn&&s.region==='home'&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
+  if(!buildActive()&&firstNightPreparation(s)==='voile'&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
     const harvest=foot.kind==='gather'?reach(s):null;
-    const surplus=harvest&&s.bag[harvest.kind]>=toolsCost[harvest.kind];
+    const surplus=harvest&&costs.feu[harvest.kind]>0&&s.bag[harvest.kind]>=costs.feu[harvest.kind];
     if(foot.kind==='none'||surplus){
-      const nearest=s.nodes.filter(n=>n.left>0&&s.bag[n.kind]<toolsCost[n.kind])
+      const nearest=s.nodes.filter(n=>n.left>0&&s.bag[n.kind]<costs.feu[n.kind]&&dist(n,s.player)<=12)
         .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
       // Le bouton garde sa vraie cible. Ne pas promettre un autre ramassage « à portée ».
       if(nearest&&(!surplus||labelPoint(nearest).octant!==null)){
@@ -1716,6 +2186,7 @@ function hud(){
     }
   }
   if(fireDetersEnemy)description='Le feu tient le Fend-Sel à distance.';
+  const carried=buildActive()?null:carriedCounterweightPresentation(s);
   const cableGuide=buildActive()?null:worldCableGuidance(s);
   if(localCargo)description=foot?.hint??openCargoLabel;
   else if(foot?.kind==='carrelet'&&foot.action==='raise-net'&&carrelet){
@@ -1763,7 +2234,7 @@ function hud(){
     direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
   }
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
-  else if(!buildActive()&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
+  else if(!buildActive()&&firstNightPreparation(s)==='voile'&&foot?.kind==='none'&&direction===null&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
   else if(!buildActive()&&s.region==='home'&&s.sailCarried&&foot?.kind==='none'&&dist(s.shelter,s.player)>4)direct(s.shelter,'Toile à tendre au refuge · ',4);
   else if(!buildActive()&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&!s.sailCarried&&!!firstChoiceShelterId(s)&&dist(s.shelter,s.player)>2.45&&
@@ -1774,8 +2245,9 @@ function hud(){
   const underFirstStormCover=!s.dawn&&s.region==='home'&&cover.covered&&isWet(s.t);
   if(halt){localSchool=false;direct(halt,'Froid : halte sous toit · ',.65);}
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
-  else if(!blocked()&&s.axe&&!s.choice&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire)
-    description='Construire → Feu';
+  else if(!blocked()&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire){
+    description='Construire → Feu';direction=null;objectivePoint=null;
+  }
   else if(foot?.kind==='boat'&&s.dawn&&s.shoalVisited&&s.region==='home'&&isWet(s.t)&&s.player.temp<=35&&!cover.covered&&!cover.fire){
     // After landing, put the real weather risk before any suggestion to sail again.
     description='Froid : mets-toi à l’abri de la pluie';
@@ -1791,7 +2263,7 @@ function hud(){
   const threat=!wallCover&&!blocked()&&!buildActive()?nearbyCharge(s):null;
   if(threat){
     description='Fend-Sel en attaque';
-    direction=dist(threat,s.player)>.7?screenOctant(threat.x-s.player.x,threat.z-s.player.z,azimuth):null;
+    direction=!carried&&dist(threat,s.player)>.7?screenOctant(threat.x-s.player.x,threat.z-s.player.z,azimuth):null;
   }
   const patelleThreat=!blocked()&&!buildActive()&&patelleNear(s)&&(s.patelle?.phase==='redressement'||s.patelle?.phase==='souffle');
   if(patelleThreat){
@@ -1811,12 +2283,12 @@ function hud(){
   const progress=localHarvest&&(!campContext||s.shoalVisited)&&!blocked()&&calm?'Au Rivage · production prête':
     planks?'Scierie · '+planks+' planches prêtes':normalCap;
   // Seul le titre de la charge livrée change ; le repère et les gestes restent natifs.
-  const cap=progress==='Goulet noir · récupère la charge'?cableQuayTitle(cable):progress;
+  const cap=carried?.label??(progress==='Goulet noir · récupère la charge'?cableQuayTitle(cable):progress);
   if($('objective').textContent!==cap)$('objective').textContent=cap;
   if(pontonBlocked()&&!passReady){description=(voyage.atSea?'Accoster':'Rembarquer')+' · '+pontonMessage();direction=null;}
   if(cableTransitBarrier()){description='Transit conservé · '+cableTransitMessage();direction=null;}
   const refugeWaiting=creatureBlocked()==='refuge'&&canvas.dataset.refugeRoche!=='indisponible';
-  if(refugeWaiting){description='Refuge sous roche · modèle Blender en chargement';direction=null;objectivePoint=null;hint.hidden=false;}
+  if(refugeWaiting){description='Refuge sous roche · modèle 3D en cours de chargement';direction=null;objectivePoint=null;hint.hidden=false;}
   if(hintStamp.take(tick)){
     const fieldText=passReady&&!refugeWaiting?'Une passe s’ouvre au large.'+(s.bag.bois<2?' · Un peu de bois sera utile.':''):description;
     // Supplement only the calm local action strip, after all mission, danger,
@@ -1824,49 +2296,45 @@ function hud(){
     const node=foot?.kind==='gather'?reach(s):undefined;
     const cycleAllowed=!!foot&&!buildActive()&&!surveying&&!blocked()&&calm&&!passReady&&!refugeWaiting&&
       !pontonBlocked()&&!cableTransitBarrier()&&!ouvrage&&!localCargo&&direction===null&&objectivePoint===null&&
-      (!note.textContent?.trim()||note.hidden)&&!fireDetersEnemy&&!(s.enemy&&dist(s.enemy,s.player)<7)&&$('watch').hidden&&
+      (!note.textContent?.trim()||note.hidden)&&!fireDetersEnemy&&!(s.enemy&&dist(s.enemy,s.player)<7)&&
+      ($('watch').hidden||foot.kind==='production'&&!foot.canCollect&&!watching)&&
       (!node||!axeReason({kind:'gather',resource:node.kind}));
     bearing(hint,resourceCycleHud(s,fieldText,cycleAllowed),refugeWaiting||passReady?null:direction);
   }
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
-  const actionLabel=passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
+  const dentPassReady=!!identifiedBorrow&&!buildActive()&&!surveying&&selectedNativeMassifTravel(identifiedBorrow.session)==='enter-dent';
+  const actionLabel=dentPassReady?'Vers la Dent Blanche':passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
   // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
   const namedHarvest=foot?.kind==='gather'&&otherHarvestGuide!==null&&objectivePoint===otherHarvestGuide&&direction!==null;
-  const visibleActionLabel=ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
+  const visibleActionLabel=dentPassReady?actionLabel:ouvrage?.label??(namedHarvest?foot.hint.replace(' ','\n'):actionLabel);
   gatherButton.toggleAttribute('data-resource-target',namedHarvest);
   if(gatherLabel.textContent!==visibleActionLabel)gatherLabel.textContent=visibleActionLabel;
-  const actionIcon=doorActionIcon(ouvrage||passReady||voyage.atSea||buildActive()||surveying||blocked()?null:foot);
+  const actionIcon=doorActionIcon(dentPassReady||ouvrage||passReady||voyage.atSea||buildActive()||surveying||blocked()?null:foot);
   const actionUse=gatherButton.querySelector('use')!;if(actionUse.getAttribute('href')!==actionIcon)actionUse.setAttribute('href',actionIcon);
   const axeNode=foot?.kind==='gather'?reach(s):undefined;
   const invisibleCable=!!mode&&cableBuildBlocked(s,cableAssetsReady(),mode,getPlace())||foot?.kind==='carrelet'&&heavyCableCommandBlocked(s,cableAssetsReady(),foot.action);
-  gatherButton.disabled=!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||foot?.kind==='install-sail'&&!sailVisualReady()||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
-  gatherButton.classList.toggle('primary',!gatherButton.disabled&&!blocked()&&(voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot))&&!canotEmbarkBarrier(session,canotReady()));
-  const actionName=buildActive()?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
+  gatherButton.disabled=dentPassReady?!borrowedModelSaveReady():!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||foot?.kind==='ville-aiguilles'&&(canvas.dataset.halleCite!=='blender'||canvas.dataset.citeOuvrage!=='blender')||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||foot?.kind==='install-sail'&&!sailVisualReady()||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
+  gatherButton.classList.toggle('primary',!gatherButton.disabled&&!blocked()&&(dentPassReady|| (voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot)))&&!canotEmbarkBarrier(session,canotReady()));
+  const actionName=dentPassReady?actionLabel:buildActive()?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
   const describedBy=gatherButton.getAttribute('aria-describedby');
   const helpId=cargoText?voyageCargo.id:ouvrage?.actionName&&!wallCover&&description===ouvrage.hint?hint.id:null;
   if(helpId&&describedBy!==helpId)gatherButton.setAttribute('aria-describedby',helpId);
   else if(!helpId&&(describedBy===voyageCargo.id||describedBy===hint.id))gatherButton.removeAttribute('aria-describedby');
   if(surveying&&!wallCover&&!threat&&!patelleThreat&&s.player.temp>35)hint.hidden=true;
-  surveyHud();
+  surveyHud();if(identifiedBorrowBusy())syncIdentifiedBorrowButtons();
 }
 
 const stopOrbit=bindOrbitDrag(canvas,()=>!blocked()&&!buildActive(),delta=>scene.dragTurn(delta));
-const joystick=$('joystick'),knob=$('knob');
-function joymove(e:PointerEvent){
-  const b=joystick.getBoundingClientRect(),r=Math.max(22,Math.min(b.width,b.height)*.34);
-  joy=shapeTouchStick((e.clientX-b.left-b.width/2)/r,(e.clientY-b.top-b.height/2)/r);
-  knob.style.transform='translate('+joy.x*r+'px,'+joy.z*r+'px)';
-}
-joystick.addEventListener('pointerdown',e=>{
-  if(blocked()||joystickID>=0)return;
-  joystickID=e.pointerId;joystick.setPointerCapture(e.pointerId);joymove(e);e.preventDefault();
-});
-joystick.addEventListener('pointermove',e=>{if(e.pointerId===joystickID)joymove(e);});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(event,(ev)=>{
-  const e=ev as PointerEvent;if(e.pointerId!==joystickID)return;
-  joystickID=-1;joy={x:0,z:0};knob.style.transform='';
-});
+const joystick=$('joystick'),knob=$('knob'),touchGroup=document.createElement('div');touchGroup.id='ordinary-touch-group';joystick.before(touchGroup);touchGroup.append(joystick);
+const directionButtons=(['up','left','down','right'] as const).map((direction,i)=>{const b=document.createElement('button');b.type='button';b.dataset.direction=direction;b.textContent=['▲','◀','▼','▶'][i];b.setAttribute('aria-label',['Avancer','Gauche','Reculer','Droite'][i]);touchGroup.append(b);return b;});
+const ordinaryTouch=createTouchMovement(touchGroup,joystick,knob,directionButtons);
+const touchPreference=document.createElement('button');touchPreference.type='button';touchPreference.id='touch-preference';$('mute').after(touchPreference);
+function reflectTouchPreference(){const four=touchMode()==='buttons';const label=four?'Déplacement : quatre touches':'Déplacement : manche';if(touchPreference.textContent!==label)touchPreference.textContent=label;if(touchPreference.getAttribute('aria-pressed')!==String(four))touchPreference.setAttribute('aria-pressed',String(four));}
+touchPreference.onclick=()=>{stopMovement();toggleTouchMode();reflectTouchPreference();ordinaryTouch.reflect(false);};
+reflectTouchPreference();ordinaryTouch.reflect(false);
+for(const event of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])touchGroup.addEventListener(event,e=>{if(e instanceof PointerEvent){ordinaryTouch.reflect(!blocked());ordinaryTouch.handle(e);if(e.cancelable)e.preventDefault();}});
+window.addEventListener('resize',()=>{stopMovement();stopNativeTouchActions.forEach(stop=>stop());});
 function aimBuild(x:number,y:number){
   if(catalogueBrowsing())return false;
   const p=scene.aim(x,y,isFloorMode());
@@ -1892,18 +2360,56 @@ function aimBuild(x:number,y:number){
   explicitAlignment=false;placement=mode&&furnitureLiaison(mode)?{x:p.x,z:p.z}:{x:Math.round(p.x),z:Math.round(p.z)};highlightBuild();renderGhost();hud();
   return true;
 }
+function ordinaryPrimaryClickFacts(at:Readonly<{x:number;y:number}>):OrdinaryPrimaryClickFacts|undefined{
+  if(!mode||blocked()||document.hidden||catalogueBrowsing()||s.cameraMode!=='construction'||movingId||manualActive||deckSeries.active()||j2Mode||isFloorMode()||document.elementFromPoint(at.x,at.y)!==canvas)return;
+  const a=a6State();
+  if(!a||a.stale||a.index!==-1||!a.ticket||a.ticket!==a.choice||a.ticket!==a.survey.primary||!ferrurePreviewValid||!a6Usable(a.ticket)||a6Aid.current(s,session,allowCrate,a.intent)!==a.ticket)return;
+  const p=scene.aim(at.x,at.y,false),camera=scene.constructionAssistViewStamp(s);
+  if(!p||!camera)return;
+  const raw=furnitureLiaison(mode)?{x:p.x,z:p.z}:{x:Math.round(p.x),z:Math.round(p.z)};
+  if(raw.x!==a.intent.raw.x||raw.z!==a.intent.raw.z)return;
+  return {s,scope:session,ticket:a.ticket,intent:a.intent,crate:allowCrate,camera,at};
+}
+// New player input invalidates the short click reservation before any handler
+// can change a plan, camera or owner. The original trusted canvas click follows
+// the pointer release synchronously and is not a second action. Only a real
+// primary press originating on the canvas can schedule a delayed placement.
+function matchingPrimaryPress(e:PointerEvent,p=ordinaryPrimaryPress){return !!p&&e.isTrusted&&e.isPrimary&&e.pointerType==='mouse'&&e.pointerId===p.id&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<8;}
+for(const name of ['pointerdown','pointercancel','lostpointercapture','keydown','wheel','resize','pagehide'] as const)
+  window.addEventListener(name,clearOrdinaryPrimaryClick,true);
+// A genuine canvas press can move focus from a plan button to the scene.
+// Only losing the document/window focus cancels that press, not child blur.
+window.addEventListener('blur',e=>{if(e.target===window||!document.hasFocus())clearOrdinaryPrimaryClick();},true);
+window.addEventListener('pointermove',e=>{ordinaryPrimaryClick.clear();if(!matchingPrimaryPress(e))ordinaryPrimaryPress=undefined;},true);
+window.addEventListener('pointerup',e=>{ordinaryPrimaryClick.clear();if(e.target!==canvas||e.button!==0||!matchingPrimaryPress(e))ordinaryPrimaryPress=undefined;},true);
+window.addEventListener('click',e=>{if(e.target!==canvas||!e.isTrusted)clearOrdinaryPrimaryClick();},true);
+document.addEventListener('visibilitychange',clearOrdinaryPrimaryClick,true);
 const stopBuildTap=bindBuildTap(canvas,()=>buildActive()&&!blocked()&&!catalogueBrowsing(),aimBuild);
 const stopSeriesMouseTap=bindBuildTap(canvas,()=>manualContextValid()||deckSeries.active()&&seriesContextValid(),aimBuild,e=>e.pointerType==='mouse'&&e.button===0);
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')seriesPressGuard.down(e.pointerId,deckSeries.active()||manualActive);});
+canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse')seriesPressGuard.down(e.pointerId,deckSeries.active()||manualActive);
+  if(e.isTrusted&&e.isPrimary&&e.pointerType==='mouse'&&e.button===0&&mode&&buildActive()&&!blocked()&&!document.hidden&&!catalogueBrowsing()&&!manualActive&&!deckSeries.active()&&!movingId&&!j2Mode&&!isFloorMode()){
+    const camera=scene.constructionAssistViewStamp(s);
+    if(camera)ordinaryPrimaryPress={id:e.pointerId,x:e.clientX,y:e.clientY,state:s,scope:session,kind:mode,context:constructionAssistanceContext(s),camera};
+  }
+});
 for(const event of ['pointercancel','lostpointercapture'] as const)canvas.addEventListener(event,e=>{if(e.pointerType==='mouse')seriesPressGuard.cancel(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{
   if(manualActive||deckSeries.active()||!buildActive()||blocked()||e.pointerType==='touch'||isFloorMode()||j2Mode==='extension')return;
   aimBuild(e.clientX,e.clientY);
 });
 canvas.addEventListener('pointerup',e=>{
+  const press=ordinaryPrimaryPress;ordinaryPrimaryPress=undefined;
   if(e.pointerType==='mouse'&&seriesPressGuard.blocksRelease(e.pointerId))return;
   if(manualActive||deckSeries.active()||!buildActive()||blocked()||e.pointerType==='touch')return;
-  if(aimBuild(e.clientX,e.clientY)&&e.pointerType==='mouse'&&e.button===0&&!isFloorMode()&&!movingId&&!j2Mode)applyBuild();
+  if(aimBuild(e.clientX,e.clientY)&&e.pointerType==='mouse'&&e.button===0&&!isFloorMode()&&!movingId&&!j2Mode){
+    const click=press&&matchingPrimaryPress(e,press)&&press.state===s&&press.scope===session&&press.kind===mode&&press.context===constructionAssistanceContext(s)?ordinaryPrimaryClickFacts({x:e.clientX,y:e.clientY}):undefined;
+    // Already drawn tickets still pay immediately. A fresh, valid primary
+    // mouse click can wait only for its next real frame, never an invisible
+    // model, a second frame, an alternate anchor or a changed quote.
+    if(click&&click.camera===press?.camera&&!scene.constructionAssistReady(s,click.ticket)&&ordinaryPrimaryClick.reserve(click))return;
+    applyBuild();
+  }
 });
 canvas.addEventListener('wheel',e=>{if(!blocked()){scene.zoom(e.deltaY>0?1:-1);e.preventDefault();}},{passive:false});
 
@@ -1917,7 +2423,30 @@ previewIsland.onclick=()=>showIsland(!intro.classList.contains('survey'));
 seedBox.addEventListener('input',()=>showIsland(true));
 seedBox.addEventListener('input',()=>{window.clearTimeout(previewTimer);previewTimer=window.setTimeout(redrawSeed,180);});
 seedBox.addEventListener('change',redrawSeed);
+async function identifiedTitleEntry(fresh:boolean){
+  if(!identifiedAdmission||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||identifiedAlpineApp?.blocksOrdinary()||!heroReady())return;
+  const seed=chosenSeed(),displayed=identifiedReadyRow;
+  if(fresh&&seed===null){feedback('Choisis un nombre entier de 0 à 4 294 967 295.',false);return;}
+  if(!fresh&&!displayed)return;
+  sounds.unlock();identifiedTitleBusy=true;const epoch=++identifiedTitleEpoch;++identifiedReadEpoch;
+  const current=()=>identifiedTitleEpoch===epoch&&!identifiedPageInvalid&&!started&&!alpineTitleLock&&!identifiedAlpineApp?.blocksOrdinary();
+  let r:QualifiedOrdinary|null=null,taken=false,showMenu=false;
+  try{
+    let target=displayed;
+    if(fresh){const rows=await readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled);if(!current())return;target=rows.kind==='rows'?(rows.freeTargets[0]??null):null;}
+    if(!target||!isCurrentOrdinaryMenuObservation(identifiedAdmission,target.observation)){showMenu=true;return;}
+    const ticket=fresh?identifiedAdmission.prepareFresh(target.observation,seed!):identifiedAdmission.prepareResume(target.observation);
+    if(!ticket){showMenu=true;return;}
+    const result=await identifiedAdmission.confirm(ticket,true);
+    if(result.kind==='qualified'){r=result;if(current()&&acceptIdentified(r,current,()=>{if(!current())return false;taken=true;return true;})){feedback(fresh?'La nuit sera froide. Un feu à l’abri aide à tenir. Une hache peut faciliter la récolte.':'Partie reprise, au moment exact de la sauvegarde.',true,true);return;}}
+    if(current()){feedback(result.kind==='recovery'?'Enregistrement incertain. Vérifie les copies avant toute reprise.':'Carnet non disponible pour la reprise. Vérifie-le depuis le titre.',false);showMenu=true;}
+  }catch{if(current()){feedback('Carnet non vérifié. Réobserve les copies au titre.',false);showMenu=true;}}finally{
+    if(r&&!taken){r.subject.lease.retire();await r.subject.lease.releaseAfterRetire();}
+    identifiedTitleBusy=false;if(!started&&!identifiedPageInvalid){showSave();if(showMenu)openCarnets(true);}
+  }
+}
 $('start').addEventListener('click',()=>{
+  if(identifiedAdventureLab){void identifiedTitleEntry(true);return;}
   if(borrowedOrdinary||transferGate.locked())return;
   sounds.unlock();
   const seed=chosenSeed();
@@ -1925,15 +2454,16 @@ $('start').addEventListener('click',()=>{
   const free=ids.find(id=>!occupied(id));
   if(!free){openCarnets(true);return;}
   slot=slots.value=free;
-  if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
+  if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('La nuit sera froide. Un feu à l’abri aide à tenir. Une hache peut faciliter la récolte.');
 });
-$('continue').addEventListener('click',()=>{if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
-$('pause').addEventListener('click',pause);
-$('resume').addEventListener('click',pause);
+$('continue').addEventListener('click',()=>{if(identifiedAdventureLab){const a=identifiedReadyAlpine;if(a&&identifiedAlpineApp&&!identifiedTitleUi.busy()){sounds.unlock();clearIdentifiedTitleChoice();if(!identifiedAlpineApp.titleCatalogue.resume(a,'title'))showSave();}else void identifiedTitleEntry(false);return;}if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
+stopNativeTouchActions.push(bindTouchAction($<HTMLButtonElement>('pause'),pause));
+stopNativeTouchActions.push(bindTouchAction($<HTMLButtonElement>('resume'),pause));
 $('return-title').addEventListener('click',()=>{
+  if(identifiedAdventureLab){if(identifiedBorrow)void closeIdentifiedBorrowToTitle();else void closeIdentifiedToTitle();return;}
   if(borrowedOrdinary){void closeBorrowedToTitle();return;}
   if(!started||menu.hidden||!canLeaveSlot())return;
-  localSupplyUI.clear();started=false;transferGate.ownerChanged();boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
+  localSupplyUI.clear();sawmillUI.clear();started=false;transferGate.ownerChanged();boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
   sounds.update({wet:false,night:false,paused:true,shore:0},0);
@@ -1992,28 +2522,41 @@ function cardIcon(href:string,viewBox:string){
   svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   use.setAttribute('href',href);svg.append(use);return svg;
 }
+function floorModelDetail(visual:ReturnType<typeof scene.floorVisual>){
+ return visual==='porteur'||visual==='sol'?'Modèle Blender prêt.':visual==='provisoire'?'Ancien modèle Blender provisoire.':'Modèle Blender indisponible ou en chargement.';
+}
 function refreshFloorBook(){
   if(!book.open||category!==3)return;
   for(const label of book.querySelectorAll<HTMLElement>('[data-floor-bearing-visual]')){
     const id=label.dataset.floorBearingVisual!,b=s.buildings.find(o=>o.id===id&&o.kind==='caillebotis'&&o.angleSol===undefined);
     if(!b)continue;
     const visual=scene.floorVisual(s,id);
-    label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);
+    label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);const model=label.parentElement?.querySelector<HTMLElement>('[data-floor-model-detail]');if(model)model.textContent=floorModelDetail(visual);
     const retry=label.parentElement?.querySelector<HTMLButtonElement>('[data-floor-bearing-retry]');
     if(retry)retry.hidden=visual!=='aucun'&&visual!=='provisoire';
   }
 }
+function reflectMoveReason(button:HTMLButtonElement,reason:string){
+ button.title=reason;
+ const id='move-reason-'+button.dataset.moveBuilding;
+ let line=button.parentElement?.querySelector<HTMLElement>('#'+id);
+ if(!line){line=document.createElement('p');line.id=id;line.className='move-reason';button.after(line);}
+ if(line.textContent!==reason)line.textContent=reason;
+ line.hidden=!reason;
+ button.setAttribute('aria-describedby',id);
+}
 function refreshStationBook(){
   if(!book.open)return;
+  sawmillUI.check();
   for(const button of book.querySelectorAll<HTMLButtonElement>('[data-move-building]')){
     const id=button.dataset.moveBuilding!,b=s.buildings.find(x=>x.id===id);
     if(b?.kind==='casier'){
       const eligibility=buildingMoveEligibility(s,id);button.disabled=!eligibility.ok||buildModelStatus('casier')!=='blender'||!scene.crateMoveSourceReady(s,id);
-      button.title=button.disabled?(eligibility.ok?'Attends le vrai casier Blender.':eligibility.why):'';continue;
+      reflectMoveReason(button,button.disabled?(eligibility.ok?'Casier 3D indisponible ou en chargement.':eligibility.why):'');continue;
     }
-    if(b?.kind!=='scierie')continue;
-    const eligibility=buildingMoveEligibility(s,id);button.disabled=!eligibility.ok||!scene.sawmillMoveSourceReady(s,id);
-    button.title=button.disabled?(eligibility.ok?'Attends le vrai bâti Blender de la scierie.':eligibility.why):'';
+    if(b?.kind!=='scierie'&&b?.kind!=='etabli')continue;
+    const eligibility=buildingMoveEligibility(s,id);button.disabled=!eligibility.ok||buildModelStatus(b.kind,undefined,id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,id);
+    reflectMoveReason(button,button.disabled?(eligibility.ok?(b.kind==='scierie'?'Scierie 3D indisponible ou en chargement.':'Établi 3D indisponible ou en chargement.'):eligibility.why):'');
   }
   for(const button of book.querySelectorAll<HTMLButtonElement>('[data-station-upgrade-action]')){
     const reason=stationPurchaseReason(button.dataset.stationUpgradeAction!,button.dataset.stationOwner);
@@ -2023,8 +2566,8 @@ function refreshStationBook(){
   for(const label of book.querySelectorAll<HTMLElement>('[data-station-visual]')){
     const id=label.dataset.stationVisual!,b=s.buildings.find(b=>b.id===id);if(!b)continue;
     const up=!!(b.braced||b.improved||benchPhysicalII(s,b)),visual=scene.stationVisual(s,id);
-    label.textContent=stationVisualLabel(up,visual);label.dataset.visual=visual;
-    const retry=label.parentElement?.querySelector<HTMLButtonElement>('[data-station-retry]');
+    label.textContent=stationVisualLabel(up,visual);label.dataset.visual=visual;const effect=label.closest('.camp-card')?.querySelector<HTMLElement>('[data-station-effect]');if(effect)effect.textContent=stationEffect(s,b);
+    const retry=label.closest('.camp-card')?.querySelector<HTMLButtonElement>('[data-station-retry]');
     if(retry)retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
   }
 }
@@ -2049,10 +2592,10 @@ function appendCrateMoveButton(card:HTMLElement,b:State['buildings'][number]){
   const eligibility=buildingMoveEligibility(s,b.id),move=document.createElement('button');
   move.type='button';move.dataset.moveBuilding=b.id;move.textContent='Déplacer / pivoter · 0 matériau';
   move.disabled=!eligibility.ok||buildModelStatus('casier')!=='blender'||!scene.crateMoveSourceReady(s,b.id);
-  if(move.disabled)move.title=eligibility.ok?'Attends le vrai casier Blender.':eligibility.why;
+
   move.onclick=()=>{if(!book.open||session.excursion||!s.buildings.includes(b)||!buildingMoveEligibility(s,b.id).ok||buildModelStatus('casier')!=='blender'||!scene.crateMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
   const detail=document.createElement('p');detail.textContent=eligibility.ok?'Stock conservé, même chargé. Sol du Rivage.':eligibility.why;
-  card.append(move,detail);
+  card.append(move,detail);reflectMoveReason(move,move.disabled?(eligibility.ok?'Casier 3D indisponible ou en chargement.':eligibility.why):'');
 }
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
@@ -2076,7 +2619,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(b.kind==='porte'){const state=document.createElement('p');state.dataset.doorState=b.id;state.textContent=doorCampIdentity(b).label;card.append(state);}
     if(['mur','etabli','scierie','jardin'].includes(b.kind)){
       const up=!!(b.braced||b.improved||benchPhysicalII(s,b)),visual=scene.stationVisual(s,b.id);
-      const label=document.createElement('p');label.dataset.stationVisual=b.id;label.dataset.visual=visual;label.textContent=stationVisualLabel(up,visual);card.append(label);
+      const effect=document.createElement('p');effect.dataset.stationEffect=b.id;effect.textContent=stationEffect(s,b);card.append(effect);const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Détails du modèle';details.append(summary);const label=document.createElement('p');label.dataset.stationVisual=b.id;label.dataset.visual=visual;label.textContent=stationVisualLabel(up,visual);details.append(label);card.append(details);
       const retry=document.createElement('button');retry.type='button';retry.dataset.stationRetry=b.id;retry.textContent='Recharger ce bâti 3D';retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
       retry.onclick=()=>{if(book.open&&!session.excursion&&s.buildings.includes(b)){scene.retryStationModels(s,b.id);refreshStationBook();}};card.append(retry);
     }
@@ -2086,6 +2629,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(b.kind==='caillebotis'&&b.angleSol===undefined){
       const visual=scene.floorVisual(s,b.id),label=document.createElement('p');
       label.dataset.floorBearingVisual=b.id;label.dataset.visual=visual;label.textContent=floorVisualLabel(!!b.floorBearing,visual);card.append(label);
+      const technical=document.createElement('details'),summary=document.createElement('summary'),model=document.createElement('p');summary.textContent='Détails du modèle';model.dataset.floorModelDetail='';model.textContent=floorModelDetail(visual);technical.append(summary,model);card.append(technical);
       const retry=document.createElement('button');retry.type='button';retry.dataset.floorBearingRetry=b.id;
       retry.textContent=b.floorBearing?'Recharger le porteur 3D':'Recharger ce caillebotis 3D';retry.hidden=visual!=='aucun'&&visual!=='provisoire';
       retry.onclick=()=>{if(book.open&&!session.excursion&&s.buildings.includes(b)){scene.retryFloorModel(s,b.id);refreshFloorBook();}};card.append(retry);
@@ -2222,7 +2766,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         }
         card.append(actions);
         const grouped=document.createElement('div');grouped.className='crate-bulk';
-        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+n+' '+k;btn.dataset.crateBulk=k+'-'+direction;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
+        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+materialQuantity(k,n);btn.dataset.crateBulk=k+'-'+direction;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
         card.append(grouped);
         appendCrateMoveButton(card,b);
         if(total){
@@ -2234,12 +2778,13 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const current=production(b,s.t);
     if(current){
       const {remaining,progress,recipe}=current;
+      if(b.kind==='scierie'){const state=document.createElement('p');state.textContent=remaining?'3 planches · encore '+Math.ceil(remaining)+' s de jeu':'3 planches prêtes';card.append(state);}
       if(b.batch?.covered===true){const info=document.createElement('p');info.textContent='Lot commencé sous auvent · durée −10% verrouillée, même si l’auvent est retiré.';card.append(info);}
       const meter=document.createElement('progress');
       meter.value=progress;meter.max=1;card.append(meter);
       button(recipe.name+' · '+(remaining?Math.ceil(remaining)+' s':close?'Récupérer ×'+recipe.amount:'Prêt à récupérer'), 'collect',!close||remaining>0);
-      if(close){if(!remaining){const room=recipe.output==='planche'?99-stock(s).planche:1_000_000-s.bag[recipe.output];button('Retirer puis relancer · '+recipe.cost+' '+recipe.input,'collect-restart',room<recipe.amount||s.bag[recipe.input]+(recipe.input===recipe.output?recipe.amount:0)<recipe.cost);}
-        button('Abandonner le lot · '+recipe.amount+' '+(recipe.output==='planche'?'planches':recipe.output)+' perdues','cancel-production');}
+      if(close){if(!remaining){if(b.kind==='scierie')sawmillUI.attach(card,s,b,'collect-restart');else{const room=recipe.output==='planche'?99-stock(s).planche:1_000_000-s.bag[recipe.output];button('Retirer puis relancer depuis le sac · '+materialQuantity(recipe.input,recipe.cost),'collect-restart',room<recipe.amount||s.bag[recipe.input]+(recipe.input===recipe.output?recipe.amount:0)<recipe.cost);}}
+        button('Abandonner le lot · '+materialQuantity(recipe.output,recipe.amount)+(recipe.amount>1?' perdues':' perdue'),'cancel-production');}
     }else if(close){
       if(b.kind==='fenetre'&&b.windowShutters!==undefined){
         button(b.windowShutters==='open'?'Fermer les volets':'Ouvrir les volets',b.windowShutters==='open'?'close-window':'open-window',!scene.windowIIOwnedReady(s,b.id));
@@ -2254,13 +2799,10 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       }
       const options=jobs.filter(j=>j.kind===b.kind);
       for(const j of options){
-        const fromCrate=j.job==='sciage'?scierieCrateWood(s,b.id):0;
-        const covered=j.job==='sciage'&&coveredSawing(s,b);
+        if(j.job==='sciage'){sawmillUI.attach(card,s,b,'launch');continue;}
         const duration=nextProductionDuration(s,b,j.job)??j.seconds/(b.improved?2:1);
-        const timing=covered?String(duration).replace('.',',')+' s · sous auvent (−10%)':Math.ceil(duration)+' s';
-        if(covered&&canvas.dataset.auvent!=='blender'){const info=document.createElement('p');info.textContent='Auvent : attends le vrai modèle avant de débiter sous l’auvent.';card.append(info);}
-        const batchLabel=j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output==='planche'?'planches':j.output)+' · '+timing;
-        button(batchLabel+(fromCrate?' · dont '+fromCrate+' du casier':''),fromCrate?'sciage-casier':j.job,!fromCrate&&s.bag[j.input]<j.cost);
+        const batchLabel=materialQuantity(j.input,j.cost)+' → '+materialQuantity(j.output,j.amount)+' · '+Math.ceil(duration)+' s';
+        button(batchLabel,j.job,s.bag[j.input]<j.cost);
       }
       if(options.length&&!b.improved){
         button('Vitesse ×2 · 2 planches + 1 corde','improve',stock(s).planche<2||stock(s).corde<1);
@@ -2270,9 +2812,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         const eligibility=buildingMoveEligibility(s,b.id),move=document.createElement('button');
         move.type='button';move.dataset.moveBuilding=b.id;move.textContent='Déplacer / pivoter · 0 matériau';
         move.disabled=!eligibility.ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id);
-        if(move.disabled)move.title=eligibility.ok?(b.kind==='scierie'?'Attends le vrai bâti Blender de la scierie.':buildModelMessage('etabli',undefined,b.id)):eligibility.why;
         move.onclick=()=>{if(!book.open||session.excursion||!buildingMoveEligibility(s,b.id).ok||buildModelStatus(b.kind,undefined,b.id)!=='blender'||b.kind==='scierie'&&!scene.sawmillMoveSourceReady(s,b.id))return;book.close();prepareMove(b.id);};
-        card.append(move);
+        card.append(move);reflectMoveReason(move,move.disabled?(eligibility.ok?(b.kind==='scierie'?'Scierie 3D indisponible ou en chargement.':'Établi 3D indisponible ou en chargement.'):eligibility.why):'');
       }
       const recycle=document.createElement('details'),label=document.createElement('summary');
       label.textContent='Démontage';recycle.append(label);card.append(recycle);
@@ -2303,7 +2844,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(k.extension){
       const check=canRemoveJ3Extension(s,k.id),btn=document.createElement('button'),why=document.createElement('p');btn.type='button';btn.dataset.removeJ3=k.id;
       btn.disabled=!check.ok||j3Blocked()||j2Blocked();btn.title=check.why;btn.textContent='Démonter l’extension · récupérer '+j2CostText('kit');
-      why.textContent=btn.disabled?(check.ok?'Attends les modèles Blender.':check.why):'Le garde-corps du parent se referme. Retire l’extension avant la rampe ou le palier.';
+      why.textContent=btn.disabled?(check.ok?'Attends que les modèles 3D soient prêts.':check.why):'Le garde-corps du parent se referme. Retire l’extension avant la rampe ou le palier.';
       btn.onclick=()=>{if(!book.open||session.excursion||j3Blocked()||j2Blocked()||!canRemoveJ3Extension(s,k.id).ok)return;
         if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirmer · '+j2CostText('kit')+' rendus';return;}
         const r=removeJ3Extension(s,k.id);if(r.ok)scene.presentJ3(s);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};
@@ -2321,7 +2862,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
   nextFocus?.focus();
 }
 function drawBook(campFocus?:CampFocus){
-  localSupplyUI.clear();const a=stock(s);
+  localSupplyUI.clear();sawmillUI.clear();const a=stock(s);
   if(category===1&&!a.bench2&&!atSea(s)&&workshopNear(s))scene.requestBenchUpgrade();
   $('station').textContent=workshopNear(s)?(a.bench2?(s.buildings.some(b=>benchPhysicalII(s,b)&&dist(s.player,b)<=3.5)?'Établi II accessible':'Établi accessible · Plans II appris'):'Établi accessible'):'Travail à la main';
   const supplies=$('supplies');
@@ -2348,9 +2889,10 @@ function drawBook(campFocus?:CampFocus){
     const card=document.createElement('article'),text=document.createElement('div'),title=document.createElement('strong'),
       effect=document.createElement('p'),button=document.createElement('button');
     title.textContent='Poisson du carrelet · 1';
-    effect.textContent='Au foyer, rend jusqu’à '+CARRELET_FISH_HEAL+' points de vie, jusqu’à 22 de souffle et accélère sa récupération pendant 55 s.';
-    const why=carreletFishBlocker(s);
+    const preview=carreletFishPreview(s),why=preview.why;
+    effect.id='carrelet-effect';effect.textContent=preview.text+'.';
     button.type='button';button.id='carrelet-braise';button.textContent=why||'Braiser et manger';button.disabled=!!why;
+    if(!why)button.setAttribute('aria-describedby',effect.id);
     button.onclick=()=>{
       const result=eatCarreletFish(s);
       if(result.ok)scene.gesture(s,'eat');
@@ -2371,7 +2913,14 @@ function drawBook(campFocus?:CampFocus){
       (list.querySelector<HTMLButtonElement>('#carrelet-release')??tabs[category]).focus({preventScroll:true});
     };
     actions.append(button,release);
-    text.append(title,effect);card.append(engraving('fish'),text,actions);list.append(card);
+    // The native refusal is already visible on the disabled action; avoid repeating it.
+    text.append(title);if(!why)text.append(effect);
+    if(!atSea(s)&&(s.player.stamina<100||s.meal<55)){
+      const berry=document.createElement('p');berry.id='carrelet-berry';
+      berry.textContent=s.bag.baies>0?'Baie du sac : même souffle et récupération, sans soin.':'Une baie rend aussi du souffle, sans soin.';
+      text.append(berry);
+    }
+    card.append(engraving('fish'),text,actions);list.append(card);
   }
 
   const box=atSea(s)?undefined:s.buildings.find(b=>b.kind==='casier'&&b.crate&&
@@ -2387,8 +2936,8 @@ function drawBook(campFocus?:CampFocus){
     for(const part of parts){
       const label=document.createElement('span');
       label.dataset.material=part.key;
-      label.textContent=part.key+' '+part.have+'/'+part.need;
-      label.title=part.key+' · '+part.have+' en réserve, '+part.need+' requis';
+      label.textContent=materialName(part.key,part.need)+' '+part.have+'/'+part.need;
+      label.title=materialQuantity(part.key,part.have)+' en réserve · '+materialQuantity(part.key,part.need)+' pour fabriquer';
       if(nativeWhy!=='Équipé'&&part.have<part.need)label.className='short';
       label.prepend(engraving(part.key));
       price.append(label);
@@ -2400,7 +2949,7 @@ function drawBook(campFocus?:CampFocus){
     button.textContent=shownWhy||(category===2?(r.id==='meal'?'Manger':r.id==='soup'?'Boire':'Soigner'):'Fabriquer');
     if(shownWhy==='Équipé')button.className='equipped';
     button.onclick=()=>{
-      localSupplyUI.clear();if(!allowAxe({kind:'recipe',id:r.id}))return;
+      localSupplyUI.clear();sawmillUI.clear();if(!allowAxe({kind:'recipe',id:r.id}))return;
       const result=assemble(s,r.id);
       if(result.ok)scene.gesture(s,r.id==='meal'||r.id==='soup'?'eat':'craft');
       outcome(result,'silex');
@@ -2473,12 +3022,12 @@ tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
 function openBook(){
   if(session.excursion)return;
   if(blocked()||atSea(s))return;
-  localSupplyUI.clear();watching=null;lockControls();closeSurvey();cancelBuild();hud();selectTab(category);book.showModal();
+  localSupplyUI.clear();sawmillUI.clear();watching=null;lockControls();closeSurvey();cancelBuild();hud();selectTab(category);book.showModal();
 }
 const closeBookButton=$('close-book');
 closeBookButton.onclick=()=>book.close();
-book.addEventListener('cancel',()=>{localSupplyUI.clear();clearWindowUpgrade();});
-book.addEventListener('close',()=>{localSupplyUI.clear();clearWindowUpgrade();note.hidden=true;noteTime=0;});
+book.addEventListener('cancel',()=>{localSupplyUI.clear();sawmillUI.clear();clearWindowUpgrade();});
+book.addEventListener('close',()=>{localSupplyUI.clear();sawmillUI.clear();clearWindowUpgrade();note.hidden=true;noteTime=0;});
 $('craft').onclick=openBook;
 function toggleWatch(){
   if(blocked()||buildActive()||atSea(s))return;
@@ -2543,11 +3092,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b=>b.addEv
   if(kind==='toit'&&canvas.dataset.rivage!=='blender'&&canvas.dataset.voileRefuge!=='blender'){scene.requestRecovered();updateChoiceRoof();return;}
   const r=choose(s,kind);if(r.ok)scene.gesture(s,kind==='toit'?'pickup':'use',s.rack);closeSailcloth(r);
 }));
-$('change-build-plan').addEventListener('click',()=>{if(!buildActive()||movingId||blocked())return;stopBuildTap();stopDeckSeries();buildCatalogue.toggle();reflectCatalogue();resetCatalogueNavigation();renderGhost();hud();measureBuilder();});
+$('change-build-plan').addEventListener('click',()=>{if(!buildActive()||movingId||blocked())return;stopBuildTap();stopDeckSeries();buildCatalogue.toggle();reflectCatalogue();if(mode!=='feu')resetCatalogueNavigation();renderGhost();hud();if(mode==='feu')resetCatalogueNavigation();else measureBuilder();});
 $('build-family-jump').addEventListener('change',()=>{
  if(!buildActive()||movingId||blocked())return;
  const target=[...construction.querySelectorAll<HTMLElement>('[data-build-family]')].find(section=>!section.hidden&&section.dataset.buildFamily===$<HTMLSelectElement>('build-family-jump').value);
- if(target){const options=$('build-options');options.scrollTop+=target.getBoundingClientRect().top-options.getBoundingClientRect().top;}
+ if(target)scrollCatalogueFamily(target);
 });
 
 document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEventListener('click',()=>{
@@ -2555,7 +3104,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-build]').forEach(b=>b.addEve
   stopDeckSeries();
   const item=b.dataset.build;
   if(item==='j2-kit'||item==='j2-ramp'||item==='j2-extension'){prepareJ2(item==='j2-kit'?'kit':item==='j2-ramp'?'ramp':'extension');return;}
-  if(item==='auvent'||item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='fenetre'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode||j2Mode){resetJ2Mode();resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;buildCatalogue.select();highlightBuild();renderGhost();hud();if(compactPortrait.matches){$('build-options').scrollTop=0;$('change-build-plan').focus({preventScroll:true});}else{const options=$('build-options'),help=$('build-help');const bounds=options.getBoundingClientRect(),card=help.getBoundingClientRect();if(card.bottom>bounds.bottom)options.scrollTop+=card.bottom-bounds.bottom;}}
+  if(item==='auvent'||item==='caillebotis'||item==='feu'||item==='mur'||item==='porte'||item==='fenetre'||item==='toit'||item==='etabli'||item==='jardin'||item==='scierie'||item==='casier'){if(item!==mode||j2Mode){resetJ2Mode();resetFloorMode();allowCrate=false;explicitAlignment=false;useMetalFeet=false;}mode=item;buildCatalogue.select();highlightBuild();renderGhost();hud();if(compactPortrait.matches||item==='feu'){$('build-options').scrollTop=0;$('change-build-plan').focus({preventScroll:true});}else{const options=$('build-options'),help=$('build-help');const bounds=options.getBoundingClientRect(),card=help.getBoundingClientRect();if(card.bottom>bounds.bottom)options.scrollTop+=card.bottom-bounds.bottom;}}
 }));
 $('camera-left').addEventListener('click',()=>rotateCamera(-Math.PI/4));
 $('camera-right').addEventListener('click',()=>rotateCamera(Math.PI/4));
@@ -2584,8 +3133,9 @@ $('mute').addEventListener('click',e=>{
   (e.currentTarget as HTMLElement).textContent=soundMuted?'Son coupé':'Son activé';
 });
 slots.addEventListener('change',()=>{
+  if(identifiedAdventureLab){slots.value=slot;feedback('Retourne au titre pour reprendre ou copier un autre carnet.',false);return;}
   if(borrowedOrdinary||transferGate.locked()){slots.value=slot;return;}
-  localSupplyUI.clear();const selected=slots.value;
+  localSupplyUI.clear();sawmillUI.clear();const selected=slots.value;
   if((fenetreBlocked()||canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(fenetreBlocked()?windowGuardName()+' en attente : réessaie le modèle ou exporte le carnet avant de copier.':j3Blocked()?'Terrasse J3 en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier J2 en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
@@ -2596,12 +3146,14 @@ slots.addEventListener('change',()=>{
   else {save();slot=selected;trackSlot(emptySlot());if(save(true))feedback('Copie enregistrée dans l’emplacement '+slot+'.');}
 });
 $('export').addEventListener('click',()=>{
+  if(identifiedAdventureLab){if(identifiedBorrow)void exportIdentifiedBorrow();else exportIdentified();return;}
   if(borrowedOrdinary){void exportBorrowed();return;}
   if(started)download(windowPreserveRaw??saveClochesSession(session),'duskvarn-graine-'+s.seed);
 });
 $<HTMLInputElement>('import').addEventListener('change',async e=>{
   const input=e.currentTarget as HTMLInputElement,f=input.files?.[0];input.value='';
   if(!f)return;
+  if(identifiedAdventureLab){feedback('Retourne au titre pour préserver un fichier puis créer une copie indépendante.',false);return;}
   const source=writer;
   const result=await importCarnet(f,()=>!menu.hidden&&writer===source,true);
   if(!result)return;
@@ -2653,9 +3205,11 @@ window.addEventListener('keyup',e=>{
   if(k==='enter')closingBookWithEnter=false;
   keys.delete(k);
 });
-window.addEventListener('blur',()=>{if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId||deckSeries.active()||manualActive)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
-window.addEventListener('pagehide',()=>{if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}if(deckSeries.active()||manualActive)cancelBuild();localSupplyUI.clear();save();});
-document.addEventListener('visibilitychange',()=>{if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
+window.addEventListener('blur',()=>{clearA6Aid();discardOuvragePreview();if(identifiedBorrow)stopNativeTouchActions.forEach(stop=>stop());if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){identifiedAlpineApp.suspend();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId||deckSeries.active()||manualActive)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
+if(identifiedAdventureLab){for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});}
+window.addEventListener('pagehide',()=>{clearA6Aid();discardOuvragePreview();sawmillUI.clear();if(identifiedAdmission){identifiedPageInvalid=true;identifiedTitleEpoch++;identifiedReadEpoch++;identifiedAlpineApp?.pagehide();identifiedAdmission.invalidatePage();stopNativeTouchActions.forEach(stop=>stop());stopMovement();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}if(deckSeries.active()||manualActive)cancelBuild();localSupplyUI.clear();save();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)discardOuvragePreview();if(document.hidden&&identifiedBorrow)stopNativeTouchActions.forEach(stop=>stop());if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){if(document.hidden)identifiedAlpineApp.suspend();return;}if(identifiedAdventureLab&&ordinaryUiBlocked())return;if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
 try{scene=makeRenderer(canvas,{...(j6FeatureEnabled?{j6Lab:true as const}:{}),...(alpineEnabled?{alpineLab:true}:{})});}catch{
@@ -2664,17 +3218,26 @@ try{scene=makeRenderer(canvas,{...(j6FeatureEnabled?{j6Lab:true as const}:{}),..
   throw new Error('Duskvarn ne dispose pas de WebGL.');
 }
 if(j6FeatureEnabled){
-  canvas.addEventListener('j6-lab-status',()=>{showSave();heroEntry();$('carnets').dispatchEvent(new Event('j6-lab-status'));if(started){hud();if(!menu.hidden)modelStatus();}});
+  canvas.addEventListener('j6-lab-status',()=>{if(identifiedAdventureLab&&(identifiedPageInvalid||identifiedAlpineApp?.blocksOrdinary()||identifiedRecovery||identifiedClosing||identifiedBorrowBusy()))return;showSave();if(!identifiedBorrow)heroEntry();$('carnets').dispatchEvent(new Event('j6-lab-status'));if(started){hud();if(!menu.hidden)modelStatus();}});
   // The isolated existing trials retain their eager boot. The compiled
   // ordinary production waits for a V2 carnet or a real plan opening.
   if(j6LabEnabled)void scene.loadJ6Lab();
   void import('./construction-j6-live-app.ts').then(m=>{j6UI=m.createJ6LiveApp({state:()=>s,available:()=>started&&intro.hidden&&!blocked()&&buildActive()&&!construction.hidden&&!movingId&&(!compactPortrait.matches&&!j2Mode||buildCatalogue.expanded())&&!session.excursion&&s.region==='home'&&!atSea(s)&&!!s.atelier?.bench2&&!s.j2?.on&&!(s.j6?.version===2&&s.j6.on),scope:()=>session,controller:()=>scene.j6Controller(),aim:(x,y)=>scene.aim(x,y),open(){cancelBuild();lockControls();s.cameraMode='construction';},close(){s.cameraMode='joueur';lockControls();hud();},reopen(){if(!blocked()&&!buildActive())prepareBuild();},save:()=>{let ack:Promise<boolean>|undefined;const immediate=save(true,undefined,job=>{ack=job;});return ack??immediate;},canvas,lab:j6LabEnabled,launchParent:construction.querySelector<HTMLElement>('[data-build-family=structure] .build-family-grid')!,retry:()=>scene.loadJ6Lab()});});
-  const retryOwnedJ6=()=>{if(j6LabEnabled||s.j6?.version===2||ids.some(id=>getEntry(id)?.j6ModelBlocked))void scene.loadJ6Lab();};
+  const retryOwnedJ6=()=>{if(j6LabEnabled||s.j6?.version===2||!identifiedBorrow&&ids.some(id=>getEntry(id)?.j6ModelBlocked))void scene.loadJ6Lab();};
   $('hero-entry-retry').addEventListener('click',retryOwnedJ6);
   $('retry-models').addEventListener('click',retryOwnedJ6);
   $('retry-construction').addEventListener('click',retryOwnedJ6);
 }
-if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
+if(identifiedAdmission)void import('./identified-alpine-app.ts').then(({createIdentifiedAlpineApp})=>{
+  if(identifiedPageInvalid)return;
+  identifiedAlpineApp=createIdentifiedAlpineApp({ordinary:ordinaryAlpinePort,dentRepo:identifiedAdmission.dentRepo,massifRepo:identifiedAdmission.massifRepo,
+    host:()=>scene.labAlpineHost?.()??Promise.resolve(null),title:()=>!started&&!intro.hidden&&!identifiedTitleBusy&&!identifiedPageInvalid&&identifiedTitleUi.permits('alpine'),beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,
+    managedTitle:{dialog:$<HTMLDialogElement>('carnets'),host:$('identified-alpine-title-host'),gate:identifiedTitleUi,changed:refreshIdentifiedTitleSurface,mounted:closeIdentifiedTitleManager,refused:showIdentifiedResumeRefusal},
+    returnToTitle:identifiedResetTitle,ordinaryCheckpoint:()=>scene.identifiedOrdinaryCheckpoint,mountBorrowedOrdinary:mountIdentifiedBorrow,leaveBorrowedOrdinary:leaveIdentifiedBorrow,j6Enabled:j6FeatureEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),
+    viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
+  refreshIdentifiedTitleSurface();
+}).catch(()=>{feedback('Catalogue alpin identifié indisponible.',false);});
+else if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
   alpineApp=createAlpineApp({publicRelease:alpineReleaseEnabled,borrowEnabled:alpineBorrowEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
 });
 showSave();heroEntry();
@@ -2685,7 +3248,16 @@ onOrdinaryAssetStatus('ponton-status',()=>{if(started){if(session.excursion&&can
 onOrdinaryAssetStatus('cable-model-status',()=>{if(started){hintStamp.reset();guardLisiere();finishBoatRestore();hud();if(!menu.hidden)modelStatus();}});
 let last=0;
 function frame(now:number){
+  const primaryClick=ordinaryPrimaryClick.beginFrame();
+  try{
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
+  if(identifiedAdventureLab){
+    if(identifiedPageInvalid)return;
+    if(identifiedAlpineApp?.ownsFrame()||alpineTitleLock){stopMovement();lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);identifiedAlpineApp?.frame(dt);requestAnimationFrame(frame);return;}
+    if(started&&!(identifiedBorrow?identifiedBorrowLive():identifiedOwnerLive())&&!identifiedRecovery&&!identifiedClosing)enterIdentifiedRecovery();
+    if(identifiedClosing||identifiedRecovery||identifiedBorrowBusy()){stopMovement();lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);requestAnimationFrame(frame);return;}
+    identifiedAlpineApp?.ordinaryFrame();
+  }
   if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){
     lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);
     alpineApp?.frame(dt);
@@ -2693,6 +3265,7 @@ function frame(now:number){
   }
   alpineApp?.ordinaryFrame();
   if(!intro.hidden){
+    ordinaryTouch.reflect(false);reflectTouchPreference();
     if(j6FeatureEnabled)j6UI?.frame();
     if(!document.hidden&&(!openingView.dataset.presented||intro.classList.contains('survey'))&&scene.drawTitle(postcard,openingView.getBoundingClientRect())&&openingView.dataset.presented!==String(postcard.seed)){
       openingView.dataset.presented=String(postcard.seed);
@@ -2702,24 +3275,28 @@ function frame(now:number){
   }
   if(!document.hidden)guardLisiere();
   let active=!blocked()&&!document.hidden;
+  ordinaryTouch.reflect(active);if(!active)stopMovement();reflectTouchPreference();
   if(active){
-    const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;
-    const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z;
+    const joy=ordinaryTouch.vector();
+    const x=Math.max(-1,Math.min(1,(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x));
+    const z=Math.max(-1,Math.min(1,(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z));
     const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
     if(watching&&watchStop(s,undefined,{move:Math.hypot(x,z)>.1,mode:watching})){
       watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
-    let tookHit=false,tookPatelle=false;
+    let tookHit=false,tookPatelle=false,dawnCrossed=false;
     while(lag>=SIM_DT){
-      if(guardLisiere())break;
-      const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
+      if(identifiedBorrowBusy()||guardLisiere())break;
+      const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase,dayBefore=Math.floor(s.t/900);
       previousMotion=motionPose();
       const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
-      if(borrowedOrdinary)stepExpeditionSession(borrowedOrdinary.session,SIM_DT,helm,move,keys.has('shift'));
+      if(identifiedBorrow)stepExpeditionSession(identifiedBorrow.session,SIM_DT,helm,move,keys.has('shift'));
+      else if(borrowedOrdinary)stepExpeditionSession(borrowedOrdinary.session,SIM_DT,helm,move,keys.has('shift'));
       else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
+      dawnCrossed=dawnCrossed||Math.floor(s.t/900)>dayBefore;
       if((deckSeries.active()||manualActive)&&s.died!==deaths)cancelBuild();
       if(surveying&&s.died!==deaths){closeSurvey();hud();}
       // Only a charge that actually hit spends the attack during a simulation step.
@@ -2741,15 +3318,20 @@ function frame(now:number){
         if(halt){watching=null;lag=0;feedback(halt.why);save();hud();break;}
       }
     }
-    const cue=worldCue(s.condition,tookHit||tookPatelle,s.condition.includes(WALL_CHARGE_CONFIRMED));
+    const cue=worldCue(s.condition,tookHit||tookPatelle,s.condition.includes(WALL_CHARGE_CONFIRMED),dawnCrossed);
     if(cue)sounds.play(cue);
     if(s.condition){
       feedback(tookHit||tookPatelle?impactLabel.survivor+'. '+s.condition:s.condition);
       s.condition='';
     }
     if(tookHit||tookPatelle)hud();
-    if(!canotBlocked()&&!carreletHeldBlocked()&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()){saveTime+=dt;if(saveTime>4){saveTime=0;save();}}else active=false;
+    if(!canotBlocked()&&!carreletHeldBlocked()&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()){saveTime+=dt;if(saveTime>4){
+      // Only a passive borrowed save may defer across a real touch action.
+      // The press remains owned by bindTouchAction; never replay a command.
+      if(!identifiedBorrow||passiveTouchSaveGate.due(true,stopNativeTouchActions.some(stop=>stop.held()),now)){saveTime=0;passiveTouchSaveGate.reset();save();}
+    }else if(identifiedBorrow)passiveTouchSaveGate.due(false,false,now);}else active=false;
   }
+  if(identifiedBorrowBusy()){lag=0;previousMotion=undefined;requestAnimationFrame(frame);return;}
   const trip=presentationCloches(session),shelterAudio=trip?forgeWarmth(session):warmth(s);
   const hostile=!trip&&s.enemy&&s.enemy.hp>0&&s.enemy.phase!=='fuite'&&dist(s.enemy,s.player)<15;
   sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:!active,
@@ -2770,8 +3352,14 @@ function frame(now:number){
     }
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
+    if(ouvrageIntent)syncOuvrageConfirm();
     if(j6FeatureEnabled)j6UI?.frame();
-    syncSawmillMoveUI();syncCrateMoveUI();syncBenchMoveUI();
+    syncSawmillMoveUI();syncCrateMoveUI();syncBenchMoveUI();syncA6Confirm();
+    if(primaryClick){
+      const facts=ordinaryPrimaryClickFacts(primaryClick.at),drawn=!!facts&&scene.constructionAssistReady(s,facts.ticket);
+      if(ordinaryPrimaryClick.consume(primaryClick,facts,drawn))applyBuild();
+      else if(facts&&facts.ticket===primaryClick.ticket&&!drawn)feedback('Attends l’aperçu 3D exact.',false);
+    }
     if(manualActive){const t=manualTicket();if(t){const p=t.resolution.pose;const ready=checkBuild('caillebotis',p,p.a,allowCrate).ok&&!cableBuildBlocked(s,cableAssetsReady(),'caillebotis',p)&&scene.manualDeckReady(s,t);$<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);}else manualWaiting();}
     syncMountedAxeUi(); // actual mounted gear is published by the just-rendered frame
     syncGearHud(true);
@@ -2806,5 +3394,6 @@ function frame(now:number){
   }
   if(noteTime&&now>noteTime){noticePlacement.clear();noticePassive=false;noticeFromWindowModel=false;note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;}
   requestAnimationFrame(frame);
+  }finally{ordinaryPrimaryClick.endFrame();}
 }
 requestAnimationFrame(frame);

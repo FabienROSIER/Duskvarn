@@ -1,5 +1,10 @@
 # Duskvarn | Feuille de route
 
+## .145 — phase 3 du plan directeur
+
+- A0–A7/A9 intégrés sur LAB, qualifications techniques 2 290 natifs + 787 parcours standards et huit parcours ciblés verts ; A8 étude papier uniquement. Publication approuvée le 28/12/2026, recette de production et vérification publique à achever.
+- Distinguer réception humaine H0–H8 et activation ultérieure du carnet identifié, encore isolé en LAB, de la version standard.
+
 ## Candidat .144 — six lots de rectification
 
 - Six lots qualifiés sur la branche LAB : sauvegardes, construction physique, interface et gestes, Massif/Cité, progression/logistique, chargement et lisibilité.
