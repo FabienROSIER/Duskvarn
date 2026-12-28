@@ -1,0 +1,34 @@
+name: A6 exact native refusal passive notice red
+on:
+  push:
+    branches: [dot/a6-passive-native-refusal-red-28dec]
+permissions:
+  contents: read
+jobs:
+  red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          test "$(git rev-parse HEAD^)" = 22ab1009c075d8a058127e79cb321e0e0e288c18
+          test "$(git rev-parse HEAD:src)" = d1306b01e4ac18a8431774d7b4e288f8aa873b25
+          test "$(git rev-parse HEAD:tests)" = 4311e98da75bcbfec0e5045cb027c7eb7ed08693
+          git diff --exit-code HEAD^ -- src tests index.html public package.json package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - run: PLAYWRIGHT_JSON_OUTPUT_FILE=report.json npx playwright test tests/passive-notice-placement.spec.ts --grep 'avis lisible sans masquer' --reporter=json,list --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a6-passive-native-refusal-red
+          path: |
+            report.json
+            test-results
+          if-no-files-found: warn
