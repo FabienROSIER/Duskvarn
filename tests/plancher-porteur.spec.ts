@@ -82,15 +82,24 @@ for(const [width,height,touch] of [[1280,720,false],[320,480,true],[844,390,true
    // gets a bounded 30 s reserve after the persisted construction is verified.
    if(width===1280&&height===720&&!touch)test.setTimeout(110000);
    await click(p.locator('#craft'));await click(p.getByRole('button',{name:'Camp',exact:true}));
-   const floorCard=p.locator('.camp-card').filter({hasText:'Plancher porteur'}),crateCard=p.locator('.camp-card').filter({hasText:'Sur caillebotis n° 1'});
+   const floorCard=p.locator('.camp-card[data-camp-owner="'+f.id+'"]'),crateCard=p.locator('.camp-card[data-camp-owner="'+b.id+'"]');
+   await expect(floorCard).toHaveCount(1);await expect(crateCard).toHaveCount(1);
+   await expect(floorCard.locator('strong')).toContainText('Plancher porteur n° 1');
+   await expect(crateCard.locator('strong')).toContainText('Casier de repli n° 2');
+   await expect(crateCard).toContainText('Sur caillebotis n° 1');
    await expect(floorCard).toContainText('Casier n° 2 repose ici');
    await expect(floorCard.getByRole('button',{name:'Déclasser le plancher'})).toBeDisabled();
-   await click(floorCard.locator('summary'));await expect(floorCard.getByRole('button',{name:/Démonter/})).toBeDisabled();
+   // The optional model details and dismantling are separate user actions.
+   await expect(floorCard.locator('summary')).toHaveText(['Détails du modèle','Démontage']);
+   const technical=floorCard.locator('details:has([data-floor-model-detail])');
+   await expect(technical).not.toHaveAttribute('open','');await expect(technical.locator('summary')).toBeVisible();
+   await click(floorCard.locator('summary').filter({hasText:/^Démontage$/}));await expect(floorCard.getByRole('button',{name:/Démonter/})).toBeDisabled();
+   await expect(technical).not.toHaveAttribute('open','');
    await click(crateCard.getByRole('button',{name:'Déposer 1 bois',exact:true}));
    await expect.poll(async()=>(await read()).buildings[1].crate?.bois).toBe(1);
    await click(crateCard.getByRole('button',{name:'Retirer 1 bois',exact:true}));
    await expect.poll(async()=>(await read()).buildings[1].crate).toBeUndefined();
-   await click(crateCard.locator('summary'));await click(crateCard.getByRole('button',{name:/Démonter/}));await click(crateCard.getByRole('button',{name:/Confirmer/}));
+   await click(crateCard.locator('summary').filter({hasText:/^Démontage$/}));await click(crateCard.getByRole('button',{name:/Démonter/}));await click(crateCard.getByRole('button',{name:/Confirmer/}));
    await expect.poll(async()=>(await read()).buildings.length).toBe(1);
    await expect(floorCard.getByRole('button',{name:'Déclasser le plancher'})).toBeEnabled();
    expect(errors).toEqual([]);
