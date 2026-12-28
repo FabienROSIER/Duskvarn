@@ -75,16 +75,16 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
  function modelCurrent(p:ModelProof,deep=false){try{return !dead&&p.live&&p.generation===generation&&gearKey(p.binding.subject.session.cloches.world)===p.gearKey&&actualBase(p.hero,p.boat,deep)&&p.hero.validGearProof(p.gear,gear(p.binding.subject.session.cloches.world),deep);}catch{return false;}}
  async function prepare(binding:CanonicalAlpineBinding,retry=false):Promise<Receipt|null>{
   if(dead||active||!sourceCurrent(binding))return null;if(offered)offered.live=false;offered=null;const ticket=++generation;pending=binding;
-  let hero:Hero|undefined,proof:GearProof|null|undefined;const until=performance.now()+timeout;
+  let hero:Hero|undefined,proof:GearProof|null|undefined;const started=performance.now(),until=started+timeout;
   try{ports.requestModels(retry);while(performance.now()<until&&!dead&&generation===ticket&&pending===binding&&sourceCurrent(binding)){
     if(ports.modelsFailed?.())return null;
     const h=ports.hero(),boat=ports.boat();if(hero&&hero!==h)return null;
     if(h&&!hero){if(!isCanonicalLabHero(h,ports.reader))return null;hero=h;void h.prepareOwnedGear(gear(binding.subject.session.cloches.world),retry).then(p=>{if(generation===ticket&&pending===binding)proof=p;},()=>{if(generation===ticket&&pending===binding)proof=null;});}
-    if(proof===null)return null;
-    if(hero&&boat&&proof){const p:ModelProof={binding,generation:ticket,hero,boat,gear:proof,gearCheck:hero.validGearProof,gearKey:gearKey(binding.subject.session.cloches.world),claimed:false,live:true};if(!modelCurrent(p,true)||!sourceCurrent(binding))return null;const token=Object.freeze({});offered=p;records.set(token,p);return token;}
+    if(proof===null){console.log('[native-gate-trace] host negative gear proof null',binding.kind,Math.round(performance.now()-started));return null;}
+    if(hero&&boat&&proof){const p:ModelProof={binding,generation:ticket,hero,boat,gear:proof,gearCheck:hero.validGearProof,gearKey:gearKey(binding.subject.session.cloches.world),claimed:false,live:true};if(!modelCurrent(p,true)){console.log('[native-gate-trace] host negative modelCurrent',binding.kind,Math.round(performance.now()-started));return null;}if(!sourceCurrent(binding)){console.log('[native-gate-trace] host negative sourceCurrent',binding.kind,Math.round(performance.now()-started));return null;}const token=Object.freeze({});offered=p;records.set(token,p);console.log('[native-gate-trace] host prepared',binding.kind,Math.round(performance.now()-started));return token;}
     await new Promise<void>(r=>setTimeout(r,20));
-   }return null;
-  }catch{return null;}finally{if(pending===binding&&generation===ticket)pending=null;}
+   }console.log('[native-gate-trace] host loop exit',binding.kind,Math.round(performance.now()-started),timeout,{dead,generationCurrent:generation===ticket,pendingCurrent:pending===binding,hero:!!hero,proof:!!proof,expired:performance.now()>=until});return null;
+  }catch(e){console.log('[native-gate-trace] host exception',binding.kind,String(e));return null;}finally{if(pending===binding&&generation===ticket)pending=null;}
  }
  function ready(receipt:Receipt,binding:CanonicalAlpineBinding){const p=records.get(receipt);return !!p&&p===offered&&!p.claimed&&p.binding===binding&&modelCurrent(p,true)&&sourceCurrent(binding);}
  function identifiedPreparedCurrent(receipt:Receipt,binding:IdentifiedAlpineModelBinding){

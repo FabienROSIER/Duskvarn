@@ -1,0 +1,47 @@
+name: A0 paid Dent resume native diagnostic (diagnostic only)
+on:
+  push:
+    branches: [dot/a0-native-gate-cause-28dec]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        schedule: [isolated-paid, concurrent-four]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Exact identity and syntax
+        run: |
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          nproc
+          cat /sys/fs/cgroup/cpu.max
+          node --version
+          npm run typecheck
+      - name: Isolated genuine paid fixture
+        if: matrix.schedule == 'isolated-paid'
+        run: |
+          set -o pipefail
+          node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern='actual paid native mounted Massif movement' tests/identified-massif-runtime.test.ts | tee paid-diagnostic.log
+      - name: Actual concurrent four native files
+        if: matrix.schedule == 'concurrent-four'
+        run: |
+          set -o pipefail
+          node --experimental-strip-types --test --test-concurrency=4 tests/identified-massif-close-resume.test.ts tests/identified-massif-revision.test.ts tests/identified-massif-runtime.test.ts tests/identified-massif-target-commit-paid.test.ts | tee paid-diagnostic.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paid-diagnostic-${{ matrix.schedule }}
+          path: paid-diagnostic.log
+          if-no-files-found: warn

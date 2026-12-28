@@ -56,11 +56,11 @@ export function createCanonicalLabReader({urls={},timeout=12000}:{urls?:Partial<
   const resolved=new URL(raw,import.meta.url),original=new URL(url,import.meta.url);if(['http:','https:'].includes(resolved.protocol)&&original.searchParams.has('retry'))resolved.searchParams.set('retry',original.searchParams.get('retry')!);
   const controller=new AbortController();
   return new Promise<T.Object3D>((resolve,reject)=>{
-   let expired=false;
-   const timer=setTimeout(()=>{expired=true;controller.abort();reject(Error('Délai du modèle canonique dépassé.'));},timeout);
+   let expired=false;const started=performance.now();
+   const timer=setTimeout(()=>{expired=true;console.log('[native-gate-trace] canonical asset timeout',key,Math.round(performance.now()-started),timeout);controller.abort();reject(Error('Délai du modèle canonique dépassé.'));},timeout);
    void (async()=>{const response=await fetch(resolved.href,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Modèle canonique indisponible.');const bytes=await response.arrayBuffer();if(bytes.byteLength!==contract[0]||await hash(bytes)!==contract[1])throw Error('Octets GLB canoniques non attestés.');if(expired)throw Error('Chargeur canonique annulé.');
     const {scene,animations}=await new GLTFLoader().parseAsync(bytes,'');try{if(animations.length!==0)throw Error('Animations GLB canoniques inattendues.');proofs.set(scene,capture(key,scene));return scene;}catch(e){releaseStaticModel(scene);throw e;}
-   })().then(scene=>{if(expired){dispose(scene);return;}clearTimeout(timer);resolve(scene);},e=>{clearTimeout(timer);if(!expired)reject(e);});
+   })().then(scene=>{if(expired){dispose(scene);return;}clearTimeout(timer);console.log('[native-gate-trace] canonical asset ready',key,Math.round(performance.now()-started),timeout);resolve(scene);},e=>{clearTimeout(timer);if(!expired){console.log('[native-gate-trace] canonical asset error',key,String(e),Math.round(performance.now()-started));reject(e);}});
   });
  }
  const reader=Object.freeze({load,valid,sourceMeshes:(scene:T.Object3D)=>proofs.get(scene)?.live?proofs.get(scene)!.meshes.map(m=>m.mesh):[],dispose});issued.add(reader);return reader;

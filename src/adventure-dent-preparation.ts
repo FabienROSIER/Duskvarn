@@ -515,11 +515,11 @@ export function createIdentifiedDentResume(dentRepo:IdentifiedDentRepository,mas
     reason='target-routes';if(!guard()||saveIdentifiedExpedition(subject.session,()=>resumeCodec(a))!==h.row.primary||!await exactRoutes(a,h,guard))return false;
     reason='model-preparation';const binding:IdentifiedDentResumeBinding=Object.freeze({kind:'identified-dent-resume',subject,raw:h.row.primary});candidate.binding=binding;resumeBindings.set(binding,a);
     const stage=createIdentifiedDentStaticStage(host.scene,()=>((h.phase==='preparing'?resumeCandidateCurrent(a):renderCurrent(a))?subject:null),()=>h.phase==='preparing'?resumeCodec(a):targetCodec(a),stageOptions);candidate.stage=stage;
-    const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);
-    if(!receipt||!proof||!guard())return false;candidate.stageReceipt=receipt;candidate.modelReceipt=proof;
-    if(!await exactRoutes(a,h,guard)||!stage.valid(receipt)||!host.ready(proof,binding)||!guard()||!identifiedDentPreparedModelCurrent(host,proof,binding)||!identifiedDentStaticReceiptCurrent(stage,receipt))return false;
-    const model=host.claim(proof,binding);if(!model)return false;h.model=model;h.phase='installing';
-    return live()&&mountCurrent(a)&&identifiedDentStaticReceiptCurrent(stage,receipt)&&mountPrivateCurrent(a);
+    const started=performance.now(),check=(name:string,ok:boolean)=>{if(!ok)console.log('[native-gate-trace] dent negative',name,Math.round(performance.now()-started));return ok;};const [receipt,proof]=await Promise.all([stage.prepare().then(r=>{console.log('[native-gate-trace] dent static',!!r,Math.round(performance.now()-started));return r;}),host.prepare(binding).then(p=>{console.log('[native-gate-trace] dent model',!!p,Math.round(performance.now()-started));return p;})]);
+    if(!receipt||!proof||!check('guard after promises',guard()))return false;candidate.stageReceipt=receipt;candidate.modelReceipt=proof;
+    if(!check('routes',await exactRoutes(a,h,guard))||!check('stage.valid',stage.valid(receipt))||!check('host.ready',host.ready(proof,binding))||!check('guard after host',guard())||!check('private model',identifiedDentPreparedModelCurrent(host,proof,binding))||!check('private stage',identifiedDentStaticReceiptCurrent(stage,receipt)))return false;
+    const model=host.claim(proof,binding);if(!model){console.log('[native-gate-trace] dent negative model claim');return false;}h.model=model;h.phase='installing';
+    return check('live',live())&&check('mountCurrent',mountCurrent(a))&&check('stage after claim',identifiedDentStaticReceiptCurrent(stage,receipt))&&check('mountPrivateCurrent',mountPrivateCurrent(a));
    });
    if(modelPrepared!==true||!mountCurrent(a))throw Error(reason);
    const r=await installMountedTarget(a,h);if(r.kind!=='mounted'){reason=r.reason;throw Error(reason);}

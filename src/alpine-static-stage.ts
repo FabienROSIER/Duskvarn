@@ -225,8 +225,8 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
   if(live)return null;const n=++ticket;clear();const s=!dead&&capture(parent,current,serialize);if(!s){retire();return null;}
   if(!identity||!sameOwner(identity,s)){retire();identity=s;for(const k of s.keys)slots.set(k,createAlpineAssetSlot(k,{url:urls[k],timeout}));}
   const assets=new Map<AlpineAssetKey,AuthenticatedAlpineAsset>();await Promise.all(s.keys.map(async k=>{const a=await slots.get(k)!.request(retry);if(a)assets.set(k,a);}));
-  if(dead||n!==ticket)return null;const now=capture(parent,current,serialize);if(!now||!exact(s,now)){retire();return null;}
-  if(s.keys.some(k=>!isAuthenticAlpineAsset(assets.get(k),k)))return null;
+  if(dead||n!==ticket){console.log('[native-gate-trace] static negative dead/ticket',dead,n===ticket);return null;}const now=capture(parent,current,serialize);if(!now||!exact(s,now)){console.log('[native-gate-trace] static negative exact snapshot',!!now);retire();return null;}
+  if(s.keys.some(k=>!isAuthenticAlpineAsset(assets.get(k),k))){console.log('[native-gate-trace] static negative asset evidence',s.keys.filter(k=>!isAuthenticAlpineAsset(assets.get(k),k)));return null;}
   try{const actual=build(s,assets);view=actual;const receipt=Object.freeze({zone:s.zone,seed:s.seed});admission={receipt,snapshot:s,assets,generations:new Map(s.keys.map(k=>[k,slots.get(k)!.generation()])),check:recordScene(actual.group,identifiedMassif)};return valid(receipt)?receipt:(clear(),null);}catch{clear();return null;}
  }
  function show(receipt:Receipt){if(!valid(receipt)||!view)return false;if(!shown){everMounted=true;parent.add(view.group);view.group.visible=true;shown=true;}return true;}

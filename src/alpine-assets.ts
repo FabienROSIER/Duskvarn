@@ -87,10 +87,10 @@ export function createAlpineAssetSlot(key:AlpineAssetKey,{url,timeout=12000}:{ur
  function value(){if(asset&&!isAuthenticAlpineAsset(asset,key)){asset.dispose();asset=null;generation={};state='indisponible';}return asset;}
  function request(retry=false):Promise<AuthenticatedAlpineAsset|null>{
   if(dead)return Promise.resolve(null);const loaded=value();if(loaded)return Promise.resolve(loaded);if(pending)return pending;if(state==='indisponible'&&!retry)return Promise.resolve(null);
-  state='chargement';const n=++attempt;generation={};const controllerNow=new AbortController();controller=controllerNow;
+  state='chargement';const n=++attempt;generation={};const controllerNow=new AbortController();controller=controllerNow;const started=performance.now();
   const promise=constructionDeadline(async()=>{const raw=url===undefined?urls[key]:url;if(!raw)throw Error('Modèle alpin absent');const actual=new URL(raw,import.meta.url);if(n>1&&['http:','https:'].includes(actual.protocol))actual.searchParams.set('alpineAttempt',String(n));return loadAuthenticatedAlpineAsset(key,actual.href,controllerNow.signal);},timeout)
-   .then(a=>{if(dead||n!==attempt||controllerNow.signal.aborted){a.dispose();return null;}asset=a;state='blender';return a;})
-   .catch(()=>{controllerNow.abort();if(!dead&&n===attempt)state='indisponible';return null;})
+   .then(a=>{if(dead||n!==attempt||controllerNow.signal.aborted){a.dispose();return null;}asset=a;state='blender';console.log('[native-gate-trace] alpine asset ready',key,Math.round(performance.now()-started),timeout);return a;})
+   .catch((e)=>{console.log('[native-gate-trace] alpine asset error',key,String(e),Math.round(performance.now()-started),timeout);controllerNow.abort();if(!dead&&n===attempt)state='indisponible';return null;})
    .finally(()=>{if(pending===promise){pending=null;controller=null;}});
   pending=promise;return promise;
  }
