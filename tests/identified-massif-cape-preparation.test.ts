@@ -48,3 +48,29 @@ test('actual prospective cape geometry revoked during write boundary: no put or 
  await offer.cancel();assert.equal(m.current(),false);assert.equal((await m.repo.reviseMounted(p.ticket)).kind,'refused');assert.equal(P.inspectCommittedMassifRevision(r,p.ticket,m.repo),null);assert.equal(stock(m.session.cloches.world).corde,2);assert.equal(m.session.cloches.world.bag.fibre,3);assert.equal(hero.capeVisible,false);assert.equal(f.rig.witnessCount(),draws);exactRows(f,row);
  }finally{await offer.cancel();await f.close();}
 });
+
+test('actual final source provider callback mutates hidden prospective cape: no stale full proof or payment',async()=>{
+ let hook=()=>{};const f=await actualCapeBench(undefined,()=>{hook();return {};});
+ const m=f.m,row=m.row,writes=f.db.writes.length,draws=f.rig.witnessCount(),hero=f.rig.hero();
+ const A=await import('../src/adventure-massif-cape-preparation.ts'),offer=A.createIdentifiedMassifCapePreparation(m,opts).offer();assert.ok(offer);
+ try{const p=await offer.confirm(true);assert.equal(p.kind,'prepared');if(p.kind!=='prepared')return;
+ const view=A.inspectPreparedMassifCape(p.ticket,p.prepared);assert.ok(view);const mesh=hero.scene.getObjectByName('CapeDoublee') as unknown as import('three').Mesh;assert.ok(mesh?.isMesh);const attr=mesh.geometry.getAttribute('position'),x=attr.getX(0);
+ let count=0;hook=()=>{count++;};assert.ok(view.current());const total=count;assert.ok(total>0);
+ let changed=false;count=0;hook=()=>{if(++count===total){attr.setX(0,x+.25);changed=true;}};
+ const current=view.current();hook=()=>{};console.log('actual Cape last source callback',JSON.stringify({total,count,changed,current}));
+ assert.ok(changed,'actual last provider callback hit');assert.equal(current,false,'last callback must not leave stale prospective proof');
+ const r=await m.repo.reviseMounted(p.ticket);assert.equal(r.kind,'refused');assert.equal(f.db.writes.length,writes);attr.setX(0,x);assert.equal(view.current(),false);await offer.cancel();assert.ok(m.current(),'pre-begin candidate fault leaves exact old source safe');assert.equal(hero.capeVisible,false);assert.equal(f.rig.witnessCount(),draws);exactRows(f,row);
+ }finally{hook=()=>{};await offer.cancel();await f.close();}
+});
+test('actual hidden prospective cape mutation after final durable read: no ACK brand or obsolete source, true title resume one payment',async()=>{
+ const f=await actualCapeBench(),m=f.m,row=m.row,writes=f.db.writes.length,draws=f.rig.witnessCount(),hero=f.rig.hero();
+ const A=await import('../src/adventure-massif-cape-preparation.ts'),offer=A.createIdentifiedMassifCapePreparation(m,opts).offer();assert.ok(offer);let n:R.MountedIdentifiedMassifOwner|undefined;
+ try{const p=await offer.confirm(true);assert.equal(p.kind,'prepared');if(p.kind!=='prepared')return;const view=A.inspectPreparedMassifCape(p.ticket,p.prepared);assert.ok(view);
+ const mesh=hero.scene.getObjectByName('CapeDoublee') as unknown as import('three').Mesh;assert.ok(mesh?.isMesh);const attr=mesh.geometry.getAttribute('position'),x=attr.getX(0);let reads=0,changed=false;
+ f.db.afterRead=name=>{if(f.db.writes.length===writes+1&&name===f.name&&++reads===2)queueMicrotask(()=>queueMicrotask(()=>{attr.setX(0,x+.25);changed=true;}));};
+ const r=await m.repo.reviseMounted(p.ticket);assert.equal(r.kind,'recovery');assert.ok(changed);const physical=f.db.names.get(f.name)!.rows[0] as P.SealedPair;assert.equal(physical.revision,row.revision+1);assert.equal(physical.primary,view.raw);assert.equal(physical.backup,row.primary);assert.deepEqual(f.db.writes.slice(writes),[f.name]);exactRows(f,physical);
+ assert.equal(P.inspectCommittedMassifRevision(r,p.ticket,m.repo),null);assert.equal(hero.capeVisible,false);assert.equal(f.rig.witnessCount(),draws);assert.equal(stock(m.session.cloches.world).corde,2);attr.setX(0,x);await offer.cancel();assert.equal(m.current(),false);assert.equal((await m.repo.reviseMounted(p.ticket)).kind,'refused');assert.equal(await m.abandon(),true);
+ const resume=R.createIdentifiedMassifResume(m.dentRepo,m.repo,f.host,opts),out=await resume.open(physical,true);assert.equal(out.kind,'mounted');if(out.kind!=='mounted')return;n=out.owner;
+ assert.ok(n.current());assert.equal(stock(n.session.cloches.world).cape,true);assert.equal(stock(n.session.cloches.world).corde,0);assert.equal(n.session.cloches.world.bag.fibre,1);assert.equal(hero.actualGear.cape,'base');assert.equal(hero.capeVisible,true);assert.equal(f.rig.witnessCount(),draws+1);assert.deepEqual(f.db.writes.slice(writes),[f.name]);exactRows(f,physical);assert.equal(A.createIdentifiedMassifCapePreparation(n).offer(),null);
+ }finally{await offer.cancel();await n?.abandon();await f.close();}
+});

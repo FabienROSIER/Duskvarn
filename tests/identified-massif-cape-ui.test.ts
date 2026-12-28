@@ -22,3 +22,12 @@ test('identified field Cape requires exact real bench quote and confirmation, on
  const end=app.snapshot(),nw=end.session!.cloches.world;assert.equal(end.phase,'active');assert.equal(end.row!.revision,row.revision+1);assert.equal(nw.t,clock);assert.equal(stock(nw).corde,0);assert.equal(stock(nw).cape,true);assert.deepEqual(nw.bag,{...bag,fibre:bag.fibre-2});assert.equal(nw.player.hp,100);assert.notEqual(f.rig.hero().actualGear.cape,'none');assert.equal(app.actionState().cape,false);
  assert.deepEqual(f.db.writes.slice(writes),[f.name]);assert.ok(sameIdentifiedPair(f.db.names.get(f.name)!.rows[0],end.row));assert.ok(sameIdentifiedPair(f.db.names.get(f.dentDBName)!.rows[0],history));assert.equal(await app.craftCape(finalQuote,true),false);assert.equal(f.db.writes.length,writes+1);
  }finally{await app?.abandon();await f.close();}});
+
+test('Cape UI pagehide at real pre-put boundary revokes owner and preserves exact original rows',async()=>{const f=await actualCapeBench();let app:ReturnType<typeof createIdentifiedAlpineController>|undefined;try{
+ const closed=await f.m.close();assert.equal(closed.kind,'closed');let locked=false;
+ app=createIdentifiedAlpineController({ordinary:()=>null,dentRepo:f.dent,massifRepo:f.massif,host:async()=>f.host,title:()=>true,beginTitleLock:()=>{if(locked)return false;locked=true;return true;},endTitleLock:()=>{locked=false;},returnToTitle:()=>{},j6Enabled:false,viewAngle:()=>0,turn:()=>{},zoom:()=>{},urls:massifFixtureUrls,timeout:12000});
+ const entry=(await app.refreshRows()).find(e=>e.kind==='massif'&&e.resume);assert.ok(entry?.resume);assert.ok(await app.resume(entry.resume),app.snapshot().notice);
+ const row=app.snapshot().row!,parent=f.historical,writes=f.db.writes.length,q=app.capeQuote();assert.ok(q.ok);let hidden=false;
+ f.db.beforeWriteTransaction=n=>{if(n===f.name&&!hidden){hidden=true;app!.pagehide();}};
+ assert.equal(await app.craftCape(q,true),false);assert.ok(hidden,'actual pre-put boundary');assert.equal(app.snapshot().phase,'disposed');assert.equal(f.db.writes.length,writes);assert.ok(sameIdentifiedPair(f.db.names.get(f.name)!.rows[0],row));assert.ok(sameIdentifiedPair(f.db.names.get(f.dentDBName)!.rows[0],parent));assert.equal(f.rig.scene.children.length,2);
+ }finally{await app?.abandon();await f.close();}});

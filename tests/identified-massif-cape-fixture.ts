@@ -9,8 +9,8 @@ import {chantierMayUseBench} from '../src/ancien-chantier-geometry.ts';
 import {stock} from '../src/world.ts';
 import type {CanonicalLabAssetKey} from '../src/canonical-lab-assets.ts';
 const idle={steer:0,throttle:0};
-export async function actualCapeBench(gearUrls?:Partial<Record<CanonicalLabAssetKey,string|null>>){
- const route=actualCapeDentGate(),f=await actualCampPlacementReplat({...route,gearUrls});let m=f.m,steps=f.steps;
+export async function actualCapeBench(gearUrls?:Partial<Record<CanonicalLabAssetKey,string|null>>,provider?:import('../src/expedition-j6-codec.ts').ExpeditionCodecProvider){
+ const route=actualCapeDentGate(),f=await actualCampPlacementReplat({...route,gearUrls,provider});let m=f.m,steps=f.steps;
  try{
   assert.equal(stock(m.session.cloches.world).corde,2);assert.equal(stock(m.session.cloches.world).cape,false);assert.deepEqual(m.session.cloches.world.bag,{bois:11,pierre:5,fibre:3,baies:0});
   const site=f.site,shelter=site.shelters[2],g=nativeChantierGeometry(m.session)!,ramp=g.full.ramp!;

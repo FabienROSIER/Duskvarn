@@ -31,10 +31,14 @@ const tickets=new WeakMap<object,Attempt>(),gearCandidates=new WeakMap<object,At
 const ref=(v:unknown):v is object=>!!v&&typeof v==='object';
 const ready=(s:ExpeditionSession)=>previewNativeChantierCape(s).ok;
 const gear=(s:ExpeditionSession)=>{const w=s.cloches.world;return JSON.stringify([!!w.axe,!!w.atelier?.lame,!!w.atelier?.axe2,!!w.atelier?.pic,!!w.atelier?.pick2,!!w.atelier?.jacket2]);};
+/** Terminal candidate-only graph/static evidence, with no external codec or
+ * source provider callback after the last authenticated gear proof. */
+function candidateExact(a:Attempt,deep:boolean){
+ try{return !a.cancelled&&!a.invalid&&!!a.sourceRaw&&a.source.owner.row===a.source.row&&!!a.subject&&!!a.identity&&identityOf(a.subject.session)===a.identity&&!!a.facts?.()&&(!a.receipt||!!a.stage?.group()&&a.stage.group()!.parent===null&&!a.stage.group()!.visible&&(!deep||identifiedMassifStaticReceiptCurrent(a.stage,a.receipt)));}catch{return false;}
+}
 function candidateBaseCurrent(a:Attempt,deep=false){
  if(a.cancelled||a.invalid||a.checking)return false;a.checking=true;try{
- const exact=()=>!!a.sourceRaw&&a.source.owner.row===a.source.row&&!!a.subject&&!!a.identity&&identityOf(a.subject.session)===a.identity&&!!a.facts?.()&&(!a.receipt||!!a.stage?.group()&&a.stage.group()!.parent===null&&!a.stage.group()!.visible&&(!deep||identifiedMassifStaticReceiptCurrent(a.stage,a.receipt)));
- if(exact()&&a.source.current(deep)&&exact()&&!a.cancelled)return true;
+ if(candidateExact(a,deep)&&a.source.current(deep)&&candidateExact(a,deep))return true;
  }catch{}finally{a.checking=false;}a.invalid=true;return false;
 }
 /** Host may only inspect this exact privately issued candidate and exact
@@ -49,8 +53,12 @@ function candidateCurrent(a:Attempt,deep=false){
  // asset/model evidence. Shallow codec callbacks retain exact references;
  // the writer's full current() always revalidates the deep prospective asset,
  // live source and detached stage before and after the storage boundary.
- if(a.gearReceipt&&(!a.gearTicket||!a.source.gearReady(a.gearReceipt,a.gearTicket,deep))){a.invalid=true;return false;}
- return candidateBaseCurrent(a,deep);
+ if(!a.gearReceipt)return candidateBaseCurrent(a,deep);
+ if(!a.gearTicket||!a.source.gearReady(a.gearReceipt,a.gearTicket,deep)||!candidateExact(a,deep)){a.invalid=true;return false;}
+ // No provider/renderer callback may run after the actual gear evidence.
+ // The host checked the whole old presentation on both sides, the source
+ // checked its exact private binding, and the final candidate check is pure.
+ return true;
 }
 function access(ticket:unknown,repo:unknown,begin:boolean):MountedMassifCapeRevisionInspection|null{
  if(!ref(ticket))return null;const a=tickets.get(ticket);if(!a||!a.prepared||!a.receipt||!a.gearReceipt||!a.gearTicket||!a.view||a.checking||a.beginning||begin&&(a.attempted||repo!==a.view.repo))return null;

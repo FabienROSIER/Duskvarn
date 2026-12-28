@@ -124,14 +124,21 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
    return model.binding.kind==='identified-massif-mounted'&&active===a&&a.presentationNonce===nonce&&a.presented===frame&&model.hero.actualGear.cape==='none'&&!model.hero.capeVisible&&
     isCurrentIdentifiedMassifCapeCandidate(ticket,model.binding,deep)&&presentedCurrent(a,deep)&&active===a&&a.presentationNonce===nonce&&a.presented===frame&&model.hero.actualGear.cape==='none'&&!model.hero.capeVisible;
   }
+  function capeAssetCurrent(ticket:IdentifiedMassifCapeCandidate,proof:GearProof,nonce:object,frame:object,deep:boolean){
+   // Use the actually captured canonical proof checker. This is intentionally
+   // the last host check after source/provider callbacks, so a hidden part
+   // changed by the final source callback cannot pass stale prospective proof.
+   const exact=()=>active===a&&a.presentationNonce===nonce&&a.presented===frame&&model.hero.actualGear.cape==='none'&&!model.hero.capeVisible&&model.hero.validGearProof===model.gearCheck;
+   return exact()&&proof.cape==='base'&&model.gearCheck(proof,gear(ticket.subject.session.cloches.world),deep)&&exact();
+  }
   async function prepareIdentifiedCape(ticket:IdentifiedMassifCapeCandidate){
    const nonce=a.presentationNonce,frame=a.presented;if(!nonce||!frame||!capeCurrent(ticket,nonce,frame))return null;
    try{const proof=await model.hero.prepareOwnedGear(gear(ticket.subject.session.cloches.world),true);
-    if(!proof||proof.cape!=='base'||!capeCurrent(ticket,nonce,frame)||!model.hero.validGearProof(proof,gear(ticket.subject.session.cloches.world),true)||!capeCurrent(ticket,nonce,frame))return null;
+    if(!proof||!capeCurrent(ticket,nonce,frame)||!capeAssetCurrent(ticket,proof,nonce,frame,true)||!capeCurrent(ticket,nonce,frame)||!capeAssetCurrent(ticket,proof,nonce,frame,true))return null;
     const receipt=Object.freeze({});identifiedCapeProofs.set(receipt,{ticket,proof,nonce,frame});return receipt;
    }catch{return null;}
   }
-  function identifiedCapeReady(receipt:object,ticket:IdentifiedMassifCapeCandidate,deep=true){try{const r=identifiedCapeProofs.get(receipt);return !!r&&r.ticket===ticket&&r.proof.cape==='base'&&capeCurrent(ticket,r.nonce,r.frame,deep)&&model.hero.validGearProof(r.proof,gear(ticket.subject.session.cloches.world),deep)&&capeCurrent(ticket,r.nonce,r.frame,deep);}catch{return false;}}
+  function identifiedCapeReady(receipt:object,ticket:IdentifiedMassifCapeCandidate,deep=true){try{const r=identifiedCapeProofs.get(receipt);return !!r&&r.ticket===ticket&&capeCurrent(ticket,r.nonce,r.frame,deep)&&capeAssetCurrent(ticket,r.proof,r.nonce,r.frame,deep)&&capeCurrent(ticket,r.nonce,r.frame,deep)&&capeAssetCurrent(ticket,r.proof,r.nonce,r.frame,deep);}catch{return false;}}
   const campPicks=new WeakMap<CanonicalCampPick,{nonce:object;frame:object;camera:string}>();
   function campCameraStamp(){const c=ports.campCamera?.();return c&&typeof c.cameraId==='string'&&c.width>0&&c.height>0&&Number.isFinite(c.width+c.height)&&c.projection.length===16&&c.inverse.length===16&&[...c.projection,...c.inverse].every(Number.isFinite)?JSON.stringify(c):null;}
   function campFoot(){const v=a.runtime&&presentationNativeMassif(a.runtime.session);return (model.binding.kind==='massif-target'||model.binding.kind==='identified-massif-mounted')&&!!v&&!v.atSea;}
