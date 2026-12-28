@@ -3,7 +3,7 @@ import {triangleBaseAngle} from './construction-formes-ui.ts';
 
 /** What the placed object actually does, and how the player uses it. */
 export const buildHelp = {
-  auvent: ["Auvent de travail", "En mode Lié, vise la scierie ou son emplacement sous l’auvent. Garde le passage avant libre. Coupe la pluie sous la toile, sans réchauffer. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot."],
+  auvent: ["Auvent de travail", "En mode Lié, vise la scierie ou son emplacement sous l’auvent. Garde le passage avant libre. Coupe la pluie sous la toile. Au sec, tu reprends lentement de la chaleur. Aucun feu fourni. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot."],
   caillebotis: ['Caillebotis', 'Plan Établi II. Lié : vise le coin de deux murs. 25 % de froid humide en moins. N’abrite pas le feu. Carré sec et plat, appui valide : quitte-le puis active au Camp ou pose un casier (porteur sans surcoût).'],
   feu: ['Foyer', 'Réchauffe à proximité. Pose-le sous un toit pour le garder allumé sous la pluie.'],
   porte: ['Porte', 'Requiert un établi à proximité. Ouvre-la ou ferme-la depuis chaque côté.'],

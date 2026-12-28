@@ -83,7 +83,7 @@ import {detailFixationCaisson} from './cite.ts';
 import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -1194,9 +1194,9 @@ function openSailcloth(opener=$('gather')){
 }
 function sailVisualReady(){return canvas.dataset.rivage==='blender'||canvas.dataset.voileRefuge==='blender';}
 function updateChoiceRoof(){
-  const {fireAtRefuge,missing}=sailRoofPreparation(s);
+  const {missing}=sailRoofPreparation(s),coverage=sailRoofCoverage(s);
   const needs=[missing.bois?missing.bois+' bois':'',missing.pierre?missing.pierre+' pierre'+(missing.pierre>1?'s':''):''].filter(Boolean).join(', ');
-  $('choice-roof-fire').textContent=fireAtRefuge?'Foyer déjà au refuge.':needs?'Foyer à poser : manque '+needs+' dans ton sac.':'Foyer à poser : matériel dans ton sac.';
+  $('choice-roof-fire').textContent=coverage==='already'?'Ton feu est déjà au sec.':coverage==='future'?'La toile couvrira aussi ton feu.':needs?'Foyer à poser : manque '+needs+' dans ton sac.':'Foyer à poser : matériel dans ton sac.';
   const ready=sailVisualReady();
   const choice=choices.querySelector<HTMLButtonElement>('[data-choice=toit]')!;choice.disabled=!ready;
   if(!ready)$('choice-roof-fire').textContent+=(canvas.dataset.voileRefuge==='indisponible'?' Modèle indisponible : ferme puis réessaie depuis Pause.':' Modèle en chargement…');
@@ -1772,6 +1772,7 @@ function hud(){
   if(nearAulnaie&&aulnaieFailed&&!aulnaieFailureNotified&&(note.hidden||!note.textContent)){aulnaieFailureNotified=true;feedback(aulnaieFailureMessage,false);}
   setHalleNotice(!trip&&!buildActive()&&!surveying&&!blocked()&&!s.cite&&surLeChantierCite(s));
   if(trip){
+    $('thermal-trend').hidden=true;
     $('carrelet-model-local').hidden=true;
     $('quay-model-local').hidden=true;
     $('watch').hidden=true;voyageBar.hidden=true;routeExpanded=false;marker.hidden=true;objectivePoint=null;hint.hidden=false;combatCover.textContent='';
@@ -1817,7 +1818,13 @@ function hud(){
   bearing($('time'),gameTime(s.t)+' · '+(isNight(s.t)?'Nuit':isDarkening(s.t)?'Crépuscule':'Jour')+(isWet(s.t)?' · Pluie':'')+' · N',screenOctant(0,-1,azimuth));
   const cover=warmth(s),coverLabel=isWet(s.t)?'À l’abri de la pluie':'À couvert';
   const lee=shoalWindShelter(s,cover),shelterLabel=lee==='mur'?'Vent freiné':lee==='relief'?'Sous le vent':coverLabel;
-  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered||lee?' · '+shelterLabel:'');
+  const forecast=thermalForecast(s,SIM_DT),trend=$('thermal-trend');
+  const temperature=forecast?.temperature??0,health=forecast?.health??0;
+  const thermalDirection=temperature>0?'↑ Chaleur en hausse'+(cover.covered&&!cover.fire?' lente':''):temperature<0?'↓ Chaleur en baisse':'= Chaleur stable';
+  const thermalContext=cover.fire?'Feu allumé':cover.covered?'Au sec':atSea(s)?'En mer':isWet(s.t)?'Sous la pluie':'';
+  const thermalText=(thermalContext?thermalContext+' · ':'')+thermalDirection+(health<0?' · Le froid blesse':health>0?' · Vie en hausse':'');
+  trend.hidden=!forecast;if(trend.textContent!==thermalText)trend.textContent=thermalText;
+  $('vitals').textContent='Vie '+Math.round(s.player.hp)+' · Souffle '+Math.round(s.player.stamina)+' · Chaleur '+Math.round(s.player.temp)+(cover.covered||lee?' · '+shelterLabel:'')+(forecast?' · '+thermalText:'');
   for(const key of ['hp','stamina','temp'] as const){
     const gauge=$('gauge-'+key),value=Math.round(s.player[key]);
     gauge.style.setProperty('--level',value+'%');
