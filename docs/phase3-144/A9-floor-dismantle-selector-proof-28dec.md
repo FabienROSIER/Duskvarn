@@ -1,0 +1,14 @@
+# P1a — désambiguïsation du démontage réel du plancher porteur (A9 test-only)
+
+## RED historique préservé
+- Ancien cumul 9044 : [run 52309120382](https://github.com/FabienROSIER/Duskvarn/actions/runs/52309120382), shard5 job161775448620, raw artifact18059422518. Le ZIP original matérialisé a SHA-256 `4ad1735da7c362764855444b9debd6140ffca87165394c34e7246a8193fe97c5`.
+- Les **3 tests originaux × deux tentatives** de `plancher-porteur.spec.ts` (1280×720, 320×480, 844×390) atteignent le même strict locator error ligne88. Le JSON original indique qu'une *seule carte* porteur contient maintenant deux vrais summaries : `Détails du modèle` (nouveau repli A9, pure information) et `Démontage` (acte historique; groupe « DémontageDémonter · récupérer 3 bois · 1 pierre »). Le locator historique `.camp-card.filter({hasText:'Plancher porteur'}).locator('summary')` ne désignait pas l'action. Aucune preuve d'une duplication de carte, règle physique cassée, ni actual paiement incorrect. Le test avait réussi vrai GLB, coût, support, activation, reload, et garde Déclasser avant la faute de ciblage.
+
+## Delta exact
+`22a5e13dd66a71b7a1b1d514e962815dbb0d2c5a` sole `22ab1009c075d8a058127e79cb321e0e0e288c18`, arbre `143cf332b23a1614b36ba7cd2a7bb57dc79c2e76`, src `d1306b01e4ac18a8431774d7b4e288f8aa873b25` **strictement inchangé**, tests `44e5d53a40d943599840e1e77725a4b65356707a`. Un seul fichier `tests/plancher-porteur.spec.ts`, blob `b0d78a8787b6d806649027e11550fe2f566f967f`, branche `dot/a9-floor-dismantle-exact-28dec`.
+
+Cibler les propriétaires réellement natifs du carnet (`f.id`, `b.id`), vérifier unicité et vrais titres/liaison, exiger explicitement les deux summaries légitimes et état fermé/visible de `Détails du modèle`, puis utiliser seulement `Démontage` exact pour l'interaction au sol et casier. Le repli technique reste accessible et fermé après le geste de démontage. Préservation sans relaxation de tous les contrôles de budget, GLB, hauteur, support, placement, reload, coûts, casier chargé/vide, démontage bloqué si support, suppression du casier confirmée, déclasser redevenu possible et aucune erreur page. TSC0. Ce delta concerne l'introduction des détails secondaires A9, pas un rétroportage de règle avant A9.
+
+## Preuve réelle exacte
+Diagnostic `a65cfb121f4c4361bc570bfb15f203042ebf57df` sole candidat, [run 52318704850](https://github.com/FabienROSIER/Duskvarn/actions/runs/52318704850), job161807584112, SUCCESS, source/tests exacts vérifiés à la construction. Les **3 cas P1a historiques originaux** ont passé, sans retry, skip, flaky, unexpected ou erreur, 3 identités uniques fichier/ancestry/spec ID/projet. ZIP raw artifact18059866701, SHA-256 `e589cef7dd0d8813784353dc71c36b0d30abb7232cbb734a068e0582a0efecb8`, matérialisé et rapport JSON contrôlé.
+Aucun changement produit, aucun modèle ou mécanique modifié, aucun acte de fusion LAB/main/publish. Le passage d'ensemble reste au responsable du gate cumulatif.
