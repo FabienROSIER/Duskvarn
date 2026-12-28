@@ -1,0 +1,77 @@
+name: A9 exact actual presentation and native structure
+on:
+  push:
+    branches: [dot/a9-v2-browser-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: structure
+            count: 7
+          - suite: prices
+            count: 12
+          - suite: plans
+            count: 17
+          - suite: moves
+            count: 6
+          - suite: alpine
+            count: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 19d5feb11c553bf61ea01132ee61d79d829b2f3c
+          test "$(git rev-parse HEAD^^)" = c8600f308167126594ec0ccdb76330904eb615d8
+          test "$(git rev-parse HEAD^:src)" = ef814fd4f0e1f8df17c5ddbda3392db7f29d372b
+          test "$(git rev-parse HEAD:src)" = ef814fd4f0e1f8df17c5ddbda3392db7f29d372b
+          test "$(git rev-parse HEAD^:tests)" = f1fba697568d5e62d3b156a435fde462d78e1bae
+          test "$(git rev-parse HEAD:tests)" = f1fba697568d5e62d3b156a435fde462d78e1bae
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a9-browser-report.json
+        run: |
+          set -e
+          case "$SUITE" in
+            structure) files="tests/a6-construction-assistance.spec.ts" ;;
+            prices) files="tests/ui-prix-recette.spec.ts tests/floor-bearing-visual.spec.ts tests/approvisionnement-ui.spec.ts" ;;
+            plans) files="tests/plan-etabli.spec.ts tests/construction-j2-browser.spec.ts tests/construction-j3-ui.spec.ts" ;;
+            moves) files="tests/demontage-browser.spec.ts tests/casier-pose-browser.spec.ts tests/pic-planche-aide.spec.ts" ;;
+            alpine) files="tests/alpine-standard-active.spec.ts" ;;
+          esac
+          npx playwright test $files --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-$SUITE
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a9-browser-report.json','utf8')),expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.stats.skipped,0);
+          const found=[];const walk=(s,path=[])=>{const ancestry=[...path,s.title];for(const t of s.specs??[])for(const v of t.tests??[]){assert.equal(v.status,'expected');assert.equal(v.expectedStatus,'passed');assert.equal(v.results.length,1);assert.equal(v.results[0].status,'passed');assert.equal(v.results[0].retry,0);assert(t.id);found.push(JSON.stringify([t.file,ancestry,t.id,v.projectId,v.projectName]));}for(const n of s.suites??[])walk(n,ancestry);};for(const s of r.suites)walk(s);
+          assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);
+          console.log(JSON.stringify({expected,actual:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a9-v2-${{ matrix.suite }}
+          path: |
+            a9-browser-report.json
+            test-results/
+          if-no-files-found: warn
