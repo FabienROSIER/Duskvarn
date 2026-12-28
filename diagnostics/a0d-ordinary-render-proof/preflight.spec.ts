@@ -46,7 +46,7 @@ test('actual ordinary renderer issues only frozen native proof after real return
    // Deliberately no draw or current() call while context was lost.
    if(port.current(binding,contextProof))throw Error('actual WebGL loss/restore resurrected old receipt without drawing');
    const final=await port.prepare(binding);if(!final||!port.current(binding,final))throw Error('real fresh context proof');claim.retire();if(port.current(binding,final)||await port.prepare(binding))throw Error('retired claim issued proof');lease.retire();if(!await lease.releaseAfterRetire())throw Error('real lock release');
-   return {firstDraws,drawCalls,ordinary:!!F.presentationNativeAlpineOrdinary(session),same:saveIdentifiedExpedition(session)!==row.primary,source:F.sameIdentifiedPair((await F.physical(F.DENT))[0],f.source),target:F.sameIdentifiedPair((await F.physical(F.MASSIF))[0],row),lock:(await navigator.locks.query()).held.length};
+   return {firstDraws,drawCalls,realVisibility,visibilityEvents,contextRestored:true,ordinary:!!F.presentationNativeAlpineOrdinary(session),same:saveIdentifiedExpedition(session)!==row.primary,source:F.sameIdentifiedPair((await F.physical(F.DENT))[0],f.source),target:F.sameIdentifiedPair((await F.physical(F.MASSIF))[0],row),lock:(await navigator.locks.query()).held.length};
   }finally{if(lease?.current()){lease.retire();await lease.releaseAfterRetire();}gl.restore();await f.close();}
  },{path,A});
  expect(result).toMatchObject({ordinary:true,same:true,source:true,target:true,lock:0});expect(result.firstDraws).toBeGreaterThan(0);expect(result.drawCalls).toBeGreaterThan(0);console.log('identified ordinary real first draw',result);
