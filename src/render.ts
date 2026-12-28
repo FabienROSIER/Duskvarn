@@ -3052,7 +3052,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   }
   return {
     loadJ6Lab,j6Controller:()=>j6Runtime,
-    ...(labReader?{labAlpineHost,identifiedOrdinaryCheckpoint}:{}),...(alpineLab&&labReader?{labMountainView}:{}),
+    ...(labReader?{labAlpineHost}:{}),...(labReader?{identifiedOrdinaryCheckpoint}:{}),...(alpineLab&&labReader?{labMountainView}:{}),
     requestBenchAssises(retry=false){void benchAssiseAsset.request(retry);},
     benchAssisesReady(s:State,key:string){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssiseFrameKey===key;},
     benchAssisePreviewReady(s:State,p:{x:number;z:number;a:number}){return !dead&&groundState===s&&benchAssiseFrameOwner===s&&benchAssisePreviewKey===benchAssisePoseKey(p,constructionGround(s,p.x,p.z))&&ghost?.kind==='etabli'&&ghost.p.x===p.x&&ghost.p.z===p.z&&ghost.a===p.a;},
