@@ -1855,7 +1855,14 @@ function applyBuild(){
     outcome(result,'poser');renderGhost();hud();return;
   }
   const a6=a6State();
-  if(a6&&(a6.stale||!a6.ticket||!scene.constructionAssistReady(s,a6.ticket))){const p=a6.choice.resolution.pose;feedback(a6.stale?'Ancrage périmé · vise de nouveau.':!a6.choice.inspection.result.ok?a6.choice.inspection.result.why:buildModelStatus(mode,p)!=='blender'?buildModelMessage(mode,p):'Attends l’aperçu 3D exact.',false);return;}
+  if(a6&&(a6.stale||!a6.ticket||!scene.constructionAssistReady(s,a6.ticket))){
+    const p=a6.choice.resolution.pose;
+    if(a6.stale)feedback('Ancrage périmé · vise de nouveau.',false);
+    else if(!a6.choice.inspection.result.ok)feedback(a6.choice.inspection.result.why,false);
+    else if(buildModelStatus(mode,p)!=='blender')feedback(buildModelMessage(mode,p),false,false,mode==='fenetre'?'fenetre-model':undefined);
+    else feedback('Attends l’aperçu 3D exact.',false);
+    return;
+  }
   const point=a6?.ticket?.resolution.pose??getPlace();
   if(isFloorMode()){const checked=checkBuild(mode,point,point.a);if(!checked.ok){feedback(checked.why,false);return;}}
   if(buildModelStatus(mode,point)!=='blender'){feedback(buildModelMessage(mode,point),false,false,mode==='fenetre'?'fenetre-model':undefined);return;}
