@@ -57,7 +57,10 @@ test('A6 mobile actual rock refusal draws the exact native obstacle and keeps or
   const s=hacheEtMateriaux(true),n=s.nodes.find(n=>n.id==='wild-47')!;marcher(s,n,2.1);const before=W.serialize(s);
   await bootDiagnostic(p,s,true);await p.locator('#build').tap();await p.locator('[data-build=etabli]').tap();await expect(p.locator('#scene')).toHaveAttribute('data-bench-preview','blender',{timeout:30000});
   await expect(p.locator('#build-placement-status')).toContainText('Rocher sur l’emplacement.');await expect(p.locator('#scene')).toHaveAttribute('data-construction-clues',/wild-47/);const clues=JSON.parse((await p.locator('#scene').getAttribute('data-construction-clues'))!);
-  expect(clues).toContainEqual({kind:'failure',entityId:n.id,point:{x:n.x,z:n.z}});
+  const clue=clues.find((v:any)=>v.kind==='failure'&&v.entityId===n.id);expect(clue).toBeTruthy();
+  // Node and Chromium may differ by one IEEE-754 ULP in deterministic terrain trig.
+  // Preserve exact obstacle identity and machine-precision native coordinates.
+  expect(clue.point.x).toBeCloseTo(n.x,12);expect(clue.point.z).toBeCloseTo(n.z,12);
   await expect(p.locator('#place')).toBeEnabled();await p.locator('#place').tap();await expect(p.locator('#build-panel')).toBeVisible();await p.screenshot({path:info.outputPath('a6-rocher-refuse.png')});await p.locator('#cancel-build').tap();await expect(p.locator('#scene')).not.toHaveAttribute('data-construction-clues',/wild-47/);
   const actual=W.restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;expect(actual.buildings).toEqual(s.buildings);expect(actual.bag).toEqual(s.bag);expect(actual.serial).toBe(s.serial);expect(before).toBe(W.serialize(s));
  }finally{await c.close();}
