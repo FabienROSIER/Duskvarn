@@ -9,11 +9,13 @@ import {dentIsland} from '../../src/dent-terrain.ts';
 import {combeGeometry,reachNativeCombe,gatherNativeCombe} from '../../src/expedition-massif-camp.ts';
 import {presentationNativeAlpineOrdinary} from '../../src/alpine-ordinary-projection.ts';
 import {reach} from '../../src/world.ts';
+import {interactClochesSession,poseClochesSession} from '../../src/cloches-session.ts';
+import {selectedNativeMassifTravel} from '../../src/adventure-massif-travel-native.ts';
 import {encodeIdentityEnvelope,proofOfOrdinary,proofOfSealed,stageIdFor,type Identity} from '../../src/adventure-identity.ts';
 import {computeIdentifiedPairSeal,prepareIdentifiedDentGenesis,prepareIdentifiedMassifRevision,prepareIdentifiedMassifTravelRevision,readIdentifiedMassifPair,type SealedPair} from '../../src/adventure-pair-store.ts';
 import {applySelectedNativeMassifTravel,type NativeMassifTravel} from '../../src/adventure-massif-travel-native.ts';
 
-export async function returnedPair(A:string){
+export async function returnedPair(A:string,where:'reserve'|'approaching-goulet'|'dent-passage'='reserve'){
  const rec=JSON.parse(readFileSync(new URL('../../experiments/massif-native-render/fixtures.json',import.meta.url),'utf8'))['42-sea'];
  const old=JSON.parse(readFileSync(new URL('../../experiments/dent-render-lab/fixtures.json',import.meta.url),'utf8'))[0];
  const original=readNativeMassifCampSave(rec);assert.equal(original.kind,'composite');if(original.kind!=='composite')throw Error('real source');
@@ -37,8 +39,16 @@ export async function returnedPair(A:string){
  gatherN(0,5);gatherN(2,3);gatherN(3,1);assert.deepEqual(w.bag,{bois:5,pierre:3,fibre:1,baies:0});
  for(const q of[c.center,c.approaches[0],site.west[4],site.west[5],site.west[6],site.dock.land])walk(q);assert.ok(M.interactNativeMassif(s).ok);
  const d=dentIsland(w.seed);for(const q of [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z}])tow(q,()=>M.poseNativeMassif(s));tow(d.dock.berth,()=>M.poseNativeMassif(s),()=>M.nativeMassifDockTarget(s)==='dent');await cut('dock-dent');assert.ok(D.interactNativeDent(s).ok);
- const dock=w.chart.docks.shoal;for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z}])tow(q,()=>D.poseNativeDent(s));tow(dock.berth,()=>D.poseNativeDent(s),()=>D.nativeDentDockTarget(s)==='goulet');await cut('return-goulet');assert.ok(presentationNativeAlpineOrdinary(s));
- const q=w.shoal.reserve;for(let i=0;i<1000&&Math.hypot(q.x-w.player.x,q.z-w.player.z)>1.65;i++){const a=Math.atan2(q.x-w.player.x,q.z-w.player.z);tick(.1,idle,{x:Math.sin(a),z:Math.cos(a)});}assert.equal(reach(w)?.id,q.id);assert.equal(w.axe,false);assert.equal(w.died,0);
+ const dock=w.chart.docks.shoal;for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z}])tow(q,()=>D.poseNativeDent(s));tow(dock.berth,()=>D.poseNativeDent(s),()=>D.nativeDentDockTarget(s)==='goulet');if(where!=='approaching-goulet'){await cut('return-goulet');assert.ok(presentationNativeAlpineOrdinary(s));}
+ if(where==='dent-passage'){
+  for(let i=0;i<1300;i++){const gap=Math.hypot(dock.land.x-w.player.x,dock.land.z-w.player.z);if(gap<=1.2)break;const a=Math.atan2(dock.land.x-w.player.x,dock.land.z-w.player.z);tick(.1,idle,{x:Math.sin(a),z:Math.cos(a)});}
+  assert.ok(interactClochesSession(s.cloches).ok);
+  for(const q of [{x:dock.berth.x-12,z:dock.berth.z},{x:dock.berth.x-12,z:-30},{x:d.center.x,z:-30}])tow(q,()=>poseClochesSession(s.cloches));
+  assert.equal(selectedNativeMassifTravel(s),'enter-dent');
+ }
+ if(where==='reserve'){
+ const q=w.shoal.reserve;for(let i=0;i<1000&&Math.hypot(q.x-w.player.x,q.z-w.player.z)>1.65;i++){const a=Math.atan2(q.x-w.player.x,q.z-w.player.z);tick(.1,idle,{x:Math.sin(a),z:Math.cos(a)});}assert.equal(reach(w)?.id,q.id);assert.equal(w.axe,false);assert.equal(w.died,0);}
+ if(where==='approaching-goulet')assert.equal(selectedNativeMassifTravel(s),'return-goulet');
  const next=await prepareIdentifiedMassifRevision(massif,encode(),'production');assert.ok(next&&!next.unchanged);massif=next.row;assert.equal((await readIdentifiedMassifPair(massif,'production')).kind,'stable');
  return {dent,massif,steps};
 }

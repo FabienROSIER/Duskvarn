@@ -3,8 +3,8 @@
 import {createIdentifiedDentPreparation,createIdentifiedDentResume,mountPreparedIdentifiedDent,type MountedIdentifiedDentOwner} from './adventure-dent-preparation.ts';
 import {createIdentifiedDentCopyAdmission,type DentCopySelection} from './adventure-dent-copy.ts';
 import {createIdentifiedMassifPreparation} from './adventure-massif-preparation.ts';
-import {createIdentifiedMassifResume,mountPreparedIdentifiedMassif,mountCommittedMassifTravel,invalidateMountedIdentifiedMassifPage,createIdentifiedMassifOrdinaryBorrow,inspectBorrowedIdentifiedMassif,type MountedIdentifiedMassifOwner,type BorrowedIdentifiedMassifOwner} from './adventure-massif-runtime.ts';
-import {createIdentifiedMassifTravelPreparation} from './adventure-massif-commands.ts';
+import {createIdentifiedMassifResume,mountPreparedIdentifiedMassif,mountCommittedMassifTravel,mountCommittedBorrowedMassifReturn,invalidateMountedIdentifiedMassifPage,createIdentifiedMassifOrdinaryBorrow,inspectBorrowedIdentifiedMassif,type MountedIdentifiedMassifOwner,type BorrowedIdentifiedMassifOwner} from './adventure-massif-runtime.ts';
+import {createIdentifiedMassifTravelPreparation,createBorrowedIdentifiedMassifReturnPreparation} from './adventure-massif-commands.ts';
 import {selectedNativeMassifTravel} from './adventure-massif-travel-native.ts';
 import {reachNativeCombe} from './expedition-massif-camp.ts';
 import {isIdentifiedOrdinaryGate,type createIdentifiedOrdinaryGate,type IdentifiedOrdinaryOwner} from './identified-ordinary-writer.ts';
@@ -38,6 +38,7 @@ export type IdentifiedAlpinePorts={
  /** Optional actual normal game port; absent historical isolated controller keeps its native projection. */
  ordinaryCheckpoint?():IdentifiedOrdinaryRenderCheckpoint|undefined;
  mountBorrowedOrdinary?(owner:BorrowedIdentifiedMassifOwner):boolean;
+ leaveBorrowedOrdinary?(owner:BorrowedIdentifiedMassifOwner):boolean;
  j6Enabled:boolean;codec?:ExpeditionCodecProvider;ordinaryEntryOptions?:()=>WindowEntry;
  j6Status?():string|undefined;requestJ6?():Promise<boolean>;
  viewAngle():number;turn(delta:number):void;zoom(delta:number):void;
@@ -99,6 +100,31 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
    if(!accepted){exitReleased=await b.invalidatePage();borrowed=undefined;throw Error('main');}
    recoveryRow=undefined;recoveryStage=undefined;notice='';return true;
   }catch{if(alive(e)){if(!m.lease.current())exitReleased=true;recover('Retour ordinaire non confirmé · carnet Massif conservé.');}return false;}
+ }
+ /** The native Goulet passage uses a new typed revision; the existing borrowed
+  * session remains the sole source until the real target owner has been installed. */
+ async function returnBorrowed(b:BorrowedIdentifiedMassifOwner){
+  if(phase!=='borrowed'||borrowed!==b||b.busy()||inspectBorrowedIdentifiedMassif(b)!==b||selectedNativeMassifTravel(b.session)!=='enter-dent'||!ports.leaveBorrowedOrdinary)return false;
+  const e=++epoch;phase='entering';paused=true;notice='Passage vers Dent Blanche…';let local:Offer|undefined,committedCut=false;recoveryRow=b.row;recoveryStage='massif';
+  try{
+   const pending=createBorrowedIdentifiedMassifReturnPreparation(b,options).offer();if(!pending)throw Error('offer');local=offer=pending;
+   const prepared=await pending.confirm(true);if(!alive(e)||prepared.kind!=='prepared')throw Error('prepare');
+   notice='Enregistrement du passage…';const committed=await b.repo.reviseMounted(prepared.ticket);
+   if(committed.kind==='committed'){committedCut=true;recoveryRow=committed.row;}
+   if(!alive(e)||committed.kind!=='committed')throw Error('commit');
+   const mounted=await mountCommittedBorrowedMassifReturn(committed,prepared.ticket,prepared.prepared,options);
+   if(mounted.kind!=='mounted')throw Error('mount');
+   const m=mounted.owner;if(!alive(e)||!m.current()||m.lease!==b.lease||!sameIdentity(m.identity,b.identity)||m.identity.stageId!==b.identity.stageId){await invalidateMountedIdentifiedMassifPage(m);throw Error('authority');}
+   owner=m;borrowed=undefined;offer=undefined;
+   let detached=false;try{detached=ports.leaveBorrowedOrdinary(b);}catch{}
+   if(!detached){exitReleased=await invalidateMountedIdentifiedMassifPage(m);throw Error('main');}
+   recoveryRow=undefined;recoveryStage=undefined;phase='active';paused=false;notice=prepared.why;return true;
+  }catch{
+   await cleanupOffer(local);if(offer===local)offer=undefined;if(!alive(e))return false;
+   if(!committedCut&&borrowed===b&&b.current()&&!b.busy()){recoveryRow=undefined;recoveryStage=undefined;phase='borrowed';paused=false;notice='Passage indisponible · Réessayer.';return false;}
+   if(!b.lease.current())exitReleased=true;
+   recover('Passage interrompu · carnet Massif conservé.');return false;
+  }
  }
  function finishBorrowed(b:BorrowedIdentifiedMassifOwner){if(phase!=='borrowed'||borrowed!==b||b.lease.current()||b.claim.current())return false;return finished();}
  async function cleanupOffer(o:Offer|undefined){try{await o?.cancel();}catch{}}
@@ -321,7 +347,7 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  }
  async function abandon(){
   if(phase!=='recovery'&&phase!=='active')return false;if(exitReleased)return finished();const m=owner,s=source,e=++epoch;phase='abandoning';notice='Libération de l’expédition sans nouvelle sauvegarde…';
-  try{let ok=false;if(m)ok=await m.abandon();else if(s){s.owner.claim.retire();await s.owner.claim.drain();s.owner.lease.retire();ok=await s.owner.lease.releaseAfterRetire();}
+  try{let ok=false;if(m)ok=await m.abandon();else if(borrowed)ok=await borrowed.abandon();else if(s){s.owner.claim.retire();await s.owner.claim.drain();s.owner.lease.retire();ok=await s.owner.lease.releaseAfterRetire();}
    if(!alive(e))return false;if(ok)return finished();}catch{}
   if(alive(e))recover('Libération non confirmée · carnet à préserver.');return false;
  }
@@ -337,5 +363,5 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
   if(captured)void captured.owner.lease.releaseAfterRetire().catch(()=>{});
   if(m){void m.abandon().catch(()=>{});void m.lease.releaseAfterRetire().catch(()=>{});}
  }
- return Object.freeze({snapshot,finishBorrowed,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,archiveFile,exportArchive,copyDent,retryJ6,needsJ6,step,actionState,act,pause,suspend,save,close,abandon,pagehide});
+ return Object.freeze({snapshot,finishBorrowed,returnBorrowed,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,archiveFile,exportArchive,copyDent,retryJ6,needsJ6,step,actionState,act,pause,suspend,save,close,abandon,pagehide});
 }

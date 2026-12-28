@@ -18,8 +18,13 @@ for(const mobile of [false,true])test('actual compiled normal HUD borrow, gather
  await click('#gather');await expect(page.locator('#inventory')).toContainText('Pierre 4');await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).bag.pierre,{timeout:30000}).toBe(4);
  await click('#gather');await expect(page.locator('#inventory')).toContainText('Pierre 5');await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).bag.pierre,{timeout:30000}).toBe(5);
  await click('#craft');await expect(page.locator('[data-recipe="axe"]')).toBeEnabled();await click('[data-recipe="axe"]');await expect(page.locator('[data-recipe="axe"]')).toContainText('Équipé',{timeout:30000});await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).axe,{timeout:30000}).toBe(true);await click('#close-book');await expect(page.locator('#workshop')).toBeHidden();
- await click('#build');await expect(page.locator('#build-panel')).toBeVisible();await click('[data-build="feu"]');await click('#rotate');await expect(page.locator('#place')).toBeEnabled();await click('#place');await expect(page.locator('#build-panel')).toBeHidden();
- await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).buildings.some(b=>b.kind==='feu'),{timeout:30000}).toBe(true);
+ await click('#build');await expect(page.locator('#build-panel')).toBeVisible();await click('[data-build="feu"]');await click('#rotate');
+ const status=page.locator('#build-placement-status');
+ // The initial front of the survivor faces a basalt bank; use real mouse aim
+ // / touch selection over visible ground, exactly as the game's normal builder.
+ for(const yr of [.46,.40,.52,.34,.58,.28,.64]){if(await status.getAttribute('data-valid')==='true')break;for(const xr of [.50,.42,.58,.34,.66,.26,.74]){if(await status.getAttribute('data-valid')==='true')break;const {width,height}=page.viewportSize()!,x=Math.round(width*xr),y=Math.round(height*yr);if(!await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.tagName==='CANVAS',{x,y}))continue;await expect(page.locator('#save')).toBeEnabled({timeout:30000});if(mobile)await page.touchscreen.tap(x,y);else await page.mouse.move(x,y);await page.waitForTimeout(90);}}
+ console.log('real builder placement',await status.textContent());await expect(status).toHaveAttribute('data-valid','true',{timeout:15000});await expect(page.locator('#place')).toBeEnabled();await click('#place');
+ await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).buildings.some(b=>b.kind==='feu'),{timeout:30000}).toBe(true);await expect(page.locator('#build-panel')).toBeHidden();
  const before=decode((await physical(page,MASSIF))[0]);
  if(mobile){const box=(await page.locator('#joystick').boundingBox())!,cx=box.x+box.width/2,cy=box.y+box.height/2,cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+25,y:cy}]});await page.waitForTimeout(500);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else{await page.keyboard.down('d');await page.waitForTimeout(500);await page.keyboard.up('d');}
  await click('#pause');await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#save')).toBeEnabled({timeout:30000});await click('#save');
@@ -30,4 +35,32 @@ for(const mobile of [false,true])test('actual compiled normal HUD borrow, gather
  const saved=(await physical(page,MASSIF))[0],w=decode(saved);expect(saved.id).toBe(rows.massif.id);expect(w.axe).toBe(true);expect(w.buildings.some(b=>b.kind==='feu')).toBe(true);expect(w.bag).toMatchObject({bois:0,pierre:0,fibre:0});expect(sameIdentifiedPair((await physical(page,DENT))[0],rows.dent)).toBe(true);
  await borrowed(page);await click('#pause');await expect(page.locator('#return-title')).toBeEnabled({timeout:30000});await click('#return-title');await expect(page.locator('#intro')).toBeVisible({timeout:45000});expect(sameIdentifiedPair((await physical(page,DENT))[0],rows.dent)).toBe(true);expect(decode((await physical(page,MASSIF))[0]).axe).toBe(true);
  }finally{await context.close();}
+});
+
+for(const mobile of [false,true])test('actual native retained return from normal HUD to Dent and live Goulet handoff '+(mobile?'mobile':'PC'),async({browser})=>{
+ const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:720},hasTouch:mobile,isMobile:mobile,acceptDownloads:true});
+ const page=await context.newPage();
+ try{
+  const atGate=await returnedPair(A,'dent-passage');await seed(page,atGate);await borrowed(page);
+  await expect(page.locator('#gather')).toHaveAccessibleName('Vers la Dent Blanche',{timeout:30000});
+  if(mobile)await page.locator('#gather').tap();else await page.locator('#gather').click();
+  await expect(page.locator('#alpine-overlay')).toBeVisible({timeout:30000});
+  await expect.poll(async()=>{const r=(await physical(page,MASSIF))[0];const n=readIdentifiedMassifChantierSave(r.primary);return n.kind==='composite'&&!!n.session.dent?.trip&&r.id===atGate.massif.id&&r.revision===atGate.massif.revision+1;},{timeout:30000}).toBe(true);
+  await expect(page.locator('[data-alpine-action="pause"]')).toBeEnabled({timeout:45000});
+  expect(await page.evaluate(async()=>(await navigator.locks.query()).held.filter(x=>x.name.startsWith('duskvarn-identity:')).map(x=>x.name))).toEqual(['duskvarn-identity:adventure:'+A]);
+  expect(sameIdentifiedPair((await physical(page,DENT))[0],atGate.dent)).toBe(true);
+  await page.locator('[data-alpine-action="quit"]').click();await expect(page.locator('#intro')).toBeVisible({timeout:45000});
+ }finally{await context.close();}
+ const live=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:720},hasTouch:mobile,isMobile:mobile});
+ const p=await live.newPage();
+ try{
+  const before=await returnedPair(A,'approaching-goulet');await seed(p,before);
+  await expect(row(p).getByRole('button',{name:'Reprendre',exact:true})).toBeEnabled({timeout:45000});await row(p).getByRole('button',{name:'Reprendre',exact:true}).click();
+  await expect(p.getByRole('button',{name:'Retour au Goulet',exact:true})).toBeEnabled({timeout:45000});
+  if(mobile)await p.getByRole('button',{name:'Retour au Goulet',exact:true}).tap();else await p.getByRole('button',{name:'Retour au Goulet',exact:true}).click();
+  await expect(p.locator('#alpine-overlay')).toBeHidden({timeout:45000});await expect(p.locator('#gather')).toBeVisible();
+  expect(await p.evaluate(async()=>(await navigator.locks.query()).held.filter(x=>x.name.startsWith('duskvarn-identity:')).map(x=>x.name))).toEqual(['duskvarn-identity:adventure:'+A]);
+  const after=(await physical(p,MASSIF))[0];expect(after.id).toBe(before.massif.id);expect(after.revision).toBe(before.massif.revision+1);expect(sameIdentifiedPair((await physical(p,DENT))[0],before.dent)).toBe(true);
+  const dec=readIdentifiedMassifChantierSave(after.primary);expect(dec.kind).toBe('composite');if(dec.kind!=='composite')throw Error('real return');expect(dec.session.dent?.trip).toBeUndefined();expect(dec.session.cloches.world.region).toBe('shoal');
+ }finally{await live.close();}
 });

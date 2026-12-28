@@ -146,5 +146,5 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  function pagehide(){pendingCopy=null;pendingFile=null;fileInput.value='';clearControls();journalOpen=false;app.pagehide();render();}
  function dispose(){pagehide();shell.dispose();}
  render();
- return Object.freeze({ordinaryFrame,frame,input,suspend,nativeCommandDefault,pagehide,dispose,finishBorrowed:app.finishBorrowed,blocksOrdinary:app.blocksOrdinary,ownsFrame:app.ownsFrame});
+ return Object.freeze({ordinaryFrame,frame,input,suspend,nativeCommandDefault,pagehide,dispose,finishBorrowed:app.finishBorrowed,returnBorrowed:async (owner:Parameters<typeof app.returnBorrowed>[0])=>{if(launching)return false;launching=true;clearControls();try{const result=await app.returnBorrowed(owner);return result;}finally{launching=false;render();}},blocksOrdinary:app.blocksOrdinary,ownsFrame:app.ownsFrame});
 }
