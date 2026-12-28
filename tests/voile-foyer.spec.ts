@@ -15,7 +15,7 @@ for(const [label,distance] of [['foyer déjà sous la toile',2.25],['aucun foyer
     await page.goto('/');await page.locator('#continue').tap();
     await page.getByRole('button',{name:'Choisir quoi faire de la voile'}).tap();
     const card=page.locator('[data-choice="toit"]'),notice=page.locator('#notice');
-    await expect(card).toContainText(distance===2.25?'Foyer déjà au refuge.':'Foyer à poser : manque 1 bois, 1 pierre');
+    await expect(card).toContainText(distance===2.25?'La toile couvrira aussi ton feu.':'Foyer à poser : manque 1 bois, 1 pierre');
     await card.tap();
     await expect(card).toBeHidden();
     const carried=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;

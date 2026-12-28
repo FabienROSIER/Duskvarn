@@ -390,6 +390,18 @@ function carriedCarreletCap(s:State,site:CounterweightSite){
   return {target:lever,reach:CARRELET_REACH,label:'Support du carrelet',objective:'Contrepoids · monte-le au carrelet'};
 }
 
+/** Presentation of a held block. The route and optional station action are native. */
+export function carriedCounterweightPresentation(s:State){
+ if(!canHandleCable(s)||!heldCounterweight(s))return null;
+ const rel=s.carrelet!.state,guide=worldCableGuidance(s),controls=worldCableStatus(s),haul=worldCarreletStatus(s)?.haul;
+ let cableReason='';
+ if(controls.station==='source'){
+   const option=carreletCableOption(s,rel);
+   cableReason=option==='unrigged'?'Câble facultatif · bac non monté':option==='occupied'?'Bac occupé : transporte le bloc à bras':haul?.disabled?'Il manque 1 corde':haul?.action==='dispatch'?'Câble facultatif':'';
+ }
+ return {label:'Tu portes le bloc · à bras',guide,cableReason};
+}
+
 /** Global anchors and physical basket endpoints, cached with the immutable island chart. */
 export function worldCableRoute(s:State):CableRoute{
   const cached=cableGeometry.get(s.chart);
@@ -603,6 +615,11 @@ function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
     fromBag[k]-=fromCrate[k];
   }
   return {fromCable,fromBag,fromCrate,site};
+}
+/** Read only: same source selection as canPlace/place, never reserves or pays. */
+export function constructionShortfall(s:State,kind:Build,p:P,allowCrate:boolean){
+ const {fromBag}=constructionPayment(s,kind,p,allowCrate);
+ return Object.fromEntries(resources.map(k=>[k,Math.max(0,fromBag[k]-s.bag[k])])) as Bag;
 }
 export function constructionCrateText(s:State,kind:Build,p:P){
   return costText(constructionPayment(s,kind,p,true).fromCrate);
@@ -1211,8 +1228,13 @@ export function commitBuildingMove(s:State,plan:BuildingMovePlan):Result{
   return accepted(b.kind==='casier'?'Casier déplacé · stock conservé · aucun matériau consommé.':b.kind==='scierie'?'Scierie déplacée · aucun matériau consommé.':'Établi déplacé · aucun matériau consommé.');
 }
 // The sail itself is free; distinguish an existing fire sheltered by that roof from the next build.
+export function sailRoofCoverage(s:State):'already'|'future'|'none'{
+  const fires=s.buildings.filter(b=>b.kind==='feu'&&dist(b,s.shelter)<FIRE_COVER_RADIUS);
+  if(fires.some(b=>!hearthSheltered(s,b)))return 'future';
+  return fires.length?'already':'none';
+}
 export function sailRoofPreparation(s:State){
-  const fireAtRefuge=s.buildings.some(b=>b.kind==='feu'&&dist(b,s.shelter)<FIRE_COVER_RADIUS);
+  const fireAtRefuge=sailRoofCoverage(s)!=='none';
   return {fireAtRefuge,missing:{
     bois:fireAtRefuge?0:Math.max(0,costs.feu.bois-s.bag.bois),
     pierre:fireAtRefuge?0:Math.max(0,costs.feu.pierre-s.bag.pierre)
@@ -1940,12 +1962,21 @@ function stepLandThermalVitals(s:State,dt:number){
   });
   applyLandThermalVitals(s,dt,{covered:w.covered,fire:w.fire,away:s.region==='shoal',leeward,deck});
 }
+/** Read-only next thermal exchange at the current place, using the actual
+ * native thermal rules, including clamps. Not a prediction of combat or motion. */
+export function thermalForecast(s:State,dt:number){
+  if(!Number.isFinite(dt)||dt<=0||s.player.hp<=0)return null;
+  dt=Math.min(.25,dt);
+  const next={...s,t:s.t+dt,player:{...s.player}};
+  if(atSea(s))stepSeaThermalVitals(next,dt,s.chart,s.player);
+  else stepLandThermalVitals(next,dt);
+  return {temperature:next.player.temp-s.player.temp,health:next.player.hp-s.player.hp};
+}
 /** Échange thermique du prochain pas à pied, immobile à la sortie du carnet. */
 export function thermalCare(s:State,dt:number):'froid'|'feu'|null{
-  if(atSea(s)||s.player.hp<=0)return null;
-  const next={...s,t:s.t+dt,player:{...s.player}};
-  stepLandThermalVitals(next,dt);
-  return next.player.hp<s.player.hp?'froid':next.player.hp>s.player.hp?'feu':null;
+  if(atSea(s))return null;
+  const next=thermalForecast(s,dt);
+  return !next?null:next.health<0?'froid':next.health>0?'feu':null;
 }
 // Ordre fixe : centre, puis petits écarts de distance croissante. Aucun déplacement de l’ouvrage.
 const DIAGONAL=Math.SQRT1_2;
@@ -2011,7 +2042,7 @@ function advanceWorldClock(s:State,dt:number){
   const cable=activeCable(s);
   if(cable&&(cable.phase==='descente'||cable.phase==='retour'))
     s.cable=stepCable(worldCableRoute(s),cable,dt,true);
-  if(Math.floor(s.t/900)>wasDay){s.dawn=true;s.condition='Tu as tenu jusqu’à l’aube. La grève te rend le jour.';}
+  if(Math.floor(s.t/900)>wasDay){const first=!s.dawn;s.dawn=true;s.condition=first&&navigationUnlocked(s)?'Le jour se lève. Le canot peut partir.':'Le jour se lève.';}
   // The Rivage encounter ends at dawn even while the player is on another
   // shore or expedition. A legacy recurrent encounter from an earlier
   // explicitly recorded night is expired too; never guess a missing marker.
@@ -2374,19 +2405,16 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   return gather(s);
 }
 export function steleInscription(s:State){return 'Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'+(s.aiguillesCitySeen?' La cloche vient de la ville noyée. Les gardiens dont parle la stèle seraient-ils liés à Duskvarn ?':'');}
-function axeObjective(s:State){
-  const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
-  return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');
-}
 /** Preparation is inferred from real shelter, not from standing beside a fire. */
 export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
-  if(!s.axe||s.choice||s.dawn||s.region!=='home'||atSea(s)||isNight(s.t))return null;
+  if(s.dawn||s.region!=='home'||atSea(s)||isNight(s.t))return null;
   if(firstStormCold(s))return 'froid';
+  if(s.choice)return null;
   return s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b))?'camp':'voile';
 }
 /** Un vrai camp chaud et occupé passe avant les repères distants, mais pas avant la cale. */
 export function settledCampContext(s:State):boolean{
-  if((!s.dawn&&(s.axe||isNight(s.t)))||s.region!=='home'||atSea(s)||
+  if((!s.dawn&&isNight(s.t))||s.region!=='home'||atSea(s)||
     s.cargo==='enRoute'||s.cargo==='livre'||dist(s.player,s.rack)<4.4||nearCale(s))return false;
   const {covered,fire}=warmth(s);
   return covered&&fire;
@@ -2436,17 +2464,16 @@ export function objective(s:State){
     const duration=seconds>=60?Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s':seconds+' s';
     return 'Aube dans '+duration;
   }
-  if(!s.axe)return axeObjective(s);
   const preparation=firstNightPreparation(s);
   if(preparation==='froid'){
     const {covered,fire}=warmth(s);
     return !covered?'Froid · trouve un abri':fire?'Au sec · foyer allumé':'Au sec · pas de foyer allumé';
   }
   if(preparation==='camp')return 'Camp abrité · feu prêt pour la nuit';
-  if(preparation==='voile')return 'Nuit froide · option : toile de l’épave à l’est pour abriter un foyer';
+  if(preparation==='voile')return 'La nuit sera froide. Un feu à l’abri aide à tenir.';
   if(s.cargo==='enRoute'&&dist(s.player,s.rack)<11)return 'Caisse en route · '+winchETA(s)+' s';
   if(s.cargo==='livre')return 'Récupère la caisse au quai';
-  if(!s.buildings.some(b=>b.kind==='feu'))return 'Bâtis un foyer · 3 bois, 3 pierre';
+  if(!s.buildings.some(b=>b.kind==='feu'))return 'Un feu à l’abri aide à tenir · 3 bois, 3 pierres';
   if(!s.buildings.some(b=>b.kind==='toit')){
     if(!naturallyCoveredAtRefuge(s))return 'Prépare un toit ou gagne le refuge sous roche';
     return isWet(s.t)&&!warmth(s).fire?'Au sec · pas de foyer allumé':'À l’abri sous roche · reprends des forces';
