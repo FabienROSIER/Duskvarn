@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+const port='49386',baseURL='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'diagnostics/a2ae',testMatch:'preflight.spec.ts',workers:1,retries:0,forbidOnly:true,reporter:[['list'],['json',{outputFile:'a2ae-report.json'}]],timeout:120000,expect:{timeout:12000},projects:[{name:'PC',use:{viewport:{width:960,height:640}}},{name:'mobile',use:{viewport:{width:320,height:480},hasTouch:true,isMobile:true,reducedMotion:'reduce'}}],use:{baseURL,trace:'retain-on-failure',launchOptions:{args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},webServer:{command:'npm exec -- vite preview --host 127.0.0.1 --port '+port+' --strictPort',url:baseURL,reuseExistingServer:false,timeout:30000}});
