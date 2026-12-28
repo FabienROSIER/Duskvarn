@@ -32,6 +32,8 @@
 #gauge-hp {color:#f18a73}
 #gauge-stamina {color:var(--sea)}
 #gauge-temp {color:var(--coin)}
+#thermal-trend {display:block;text-align:center;font-size:11px;line-height:1.15;color:var(--linen);margin-top:3px;text-wrap:balance}
+#thermal-trend[hidden] {display:none}
 .pack-strip {margin-top:5px;border-top:1px solid #e4c18845;padding-top:4px;flex-wrap:wrap;gap:4px 11px}
 .pack-strip span {gap:3px}
 /* Pictogrammes acquis, pas de commande ni de déclaration de prise en main fictive. */
@@ -96,9 +98,10 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
 #cable-panel:not([hidden]) {width:min(330px,100%)}
 #cable-map {display:none}
 #voyage-bar {top:calc(var(--edge-top) + 78px)}
-/* La passe compacte suit le panneau de retour, sous le sac du HUD de bureau. */
+/* Le sélecteur et le comparateur suivent le bas réel des vitaux/sac, qui
+   peut grandir avec la tendance thermique et les stocks. */
 @media(min-width:851px) and (min-height:451px) and (pointer:fine){
-  #voyage-expand {top:calc(var(--edge-top) + 78px)}
+  #voyage-expand,#voyage-bar {top:max(calc(var(--edge-top) + 78px),var(--voyage-readouts-bottom,0px))}
 }
 @media (pointer:coarse),(max-width:900px),(max-height:450px){
   #tools .action {width:79px;min-height:68px;gap:0;min-width:0}
@@ -247,8 +250,14 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
     position:relative;
     inset:auto;
     grid-area:1 / 1;
-    margin:var(--edge-top) var(--edge-right) 5px var(--edge-x);
+    margin:var(--edge-top) var(--edge-right) 4px var(--edge-x);
+    gap:4px;
   }
+  /* Garder le cap nord sur la ligne de météo quand elle tient, sans
+     réduire la police, masquer la météo ou interdire un vrai retour à la ligne. */
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #hud .quest-panel {padding-right:13px}
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #hud .time-line {letter-spacing:.02em;gap:3px}
+  body:not(.aboard):has(#voyage-bar:not([hidden])) #hud .readouts {padding-block:5px}
   body:not(.aboard):has(#voyage-bar:not([hidden])) #combat-impact:not([data-placement=nearby]) {
     position:relative;
     inset:auto;
@@ -347,3 +356,32 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
 @media(pointer:coarse),(max-width:900px),(max-height:450px){#ordinary-touch-group[data-touch-mode=buttons] button:not([hidden]){display:block}}
 body.touch #ordinary-touch-group[data-touch-mode=buttons] button:not([hidden]){display:block}
 body:has(.veil:not([hidden])) #ordinary-touch-group{visibility:hidden}
+
+#build-panel[data-fire-active=true] #build-compact-bar {display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:3px}
+#build-panel[data-fire-active=true] .build-selected {display:grid;grid-template-columns:20px minmax(0,1fr);min-width:0;gap:2px 4px;align-items:center}
+#build-panel[data-fire-active=true] .build-selected .icon {width:20px;height:20px}
+#build-fire-summary:not([hidden]) {grid-column:1/-1;line-height:1.2;font-size:.76rem;overflow-wrap:anywhere;color:var(--foam)}
+#build-panel[data-fire-active=true] #change-build-plan {min-height:44px;min-width:44px;max-width:112px;white-space:normal}
+#build-panel[data-fire-active=true][data-catalogue=compact] #build-catalogue {display:none}
+/* The existing family select is a fixed sibling of the fire scrollport, not an
+   overlay: card scrolling (including browser focus navigation) cannot run underneath it. */
+#build-panel[data-fire-active=true][data-catalogue=ouvert] > .build-family-nav {position:static;background:#203638;margin:0 0 2px}
+/* Short landscape has enough horizontal room for the same readable HUD and
+   the actual 270px builder side by side. Keep the whole HUD in the measured
+   left pocket, rather than covering its last stock/equipment chip to grow
+   the fire's fixed chrome and catalogue. */
+@media (orientation:landscape) and (min-width:761px) and (max-height:450px){
+ body:has(#build-panel:not([hidden])) #hud {right:calc(var(--edge-right) + min(270px,48vw) + 6px)}
+ body:has(#build-panel:not([hidden])) #hud .quest-panel {max-width:45%}
+ body:has(#build-panel:not([hidden])) #hud .readouts {max-width:54%}
+}
+
+/* On a 320×480 catalogue the window card is taller than the separate
+   scroll row. Keep the title, selector and Fermer side by side in two
+   compact rows; the actual card may then scroll wholly into view. */
+@media(orientation:portrait) and (max-width:380px) and (max-height:520px){
+ #build-panel[data-fire-active=true][data-catalogue=ouvert] .builder-title {display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:1px 5px;align-items:end}
+ #build-panel[data-fire-active=true][data-catalogue=ouvert] #build-title {grid-column:1;grid-row:1;line-height:1.15;font-size:.81rem;padding:0}
+ #build-panel[data-fire-active=true][data-catalogue=ouvert] .builder-title > .build-family-nav {grid-column:1;grid-row:2;margin:0;gap:3px;background:#203638;min-width:0}
+ #build-panel[data-fire-active=true][data-catalogue=ouvert] #cancel-build {grid-column:2;grid-row:1/3;align-self:center;min-height:44px;min-width:44px}
+}

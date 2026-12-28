@@ -67,7 +67,7 @@ for(const height of [480,568])for(const kind of ['foyer','novice'] as const){
         await expect(w).toBeVisible();await expect(w).toBeEnabled();
         await w.tap();await expect(w).toHaveAttribute('aria-pressed','true');
         await p.clock.runFor(810);
-        await expect(p.locator('#notice')).toHaveText('Tu as tenu jusqu’à l’aube. La grève te rend le jour.');
+        await expect(p.locator('#notice')).toHaveText('Le jour se lève. Le canot peut partir.');
         await expect(w).toBeHidden();
         await expect(q).toHaveText('Première aube · camp abrité');
         // Real transition write, before the observation's non-accelerated residual ticks.

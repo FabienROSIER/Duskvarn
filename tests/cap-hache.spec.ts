@@ -5,7 +5,7 @@ import {newWorld,restore,serialize} from '../src/world.ts';
 const key='duskvarn-v1-1';
 const read=async(p:Page)=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
 test.use({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
-test('le cap passe du bois à la pierre sans désactiver la récolte de bois',async({page},info)=>{
+test('le conseil Feu passe du bois à la pierre après trois bois sans désactiver la récolte',async({page},info)=>{
   test.setTimeout(120000);
   await page.goto('/');
   await page.locator('#seed').fill('317');
@@ -27,14 +27,16 @@ test('le cap passe du bois à la pierre sans désactiver la récolte de bois',as
   await expect(page.locator('#hint')).toHaveText('Ramasser du bois');
   await press('#gather');expect((await read(page)).bag).toMatchObject({bois:2,pierre:0,fibre:0});
   await expect(act).toBeEnabled();
+  await expect(page.locator('#hint')).toHaveText('Ramasser du bois');
+  await press('#gather');expect((await read(page)).bag).toMatchObject({bois:3,pierre:0,fibre:0});
   const screenshot=await cdp.send('Page.captureScreenshot',{format:'png'});
   await info.attach('bois suffisant, pierre manquante',{body:Buffer.from(screenshot.data,'base64'),contentType:'image/png'});
   await expect(page.locator('#hint')).toContainText('Cherche : pierre');
   await expect(page.locator('#hint .direction-mark')).toBeVisible();
-  await press('#gather');expect((await read(page)).bag).toMatchObject({bois:3,pierre:0});
+  await press('#gather');expect((await read(page)).bag).toMatchObject({bois:4,pierre:0});
 });
 
-test('la fibre requise garde son action, puis la pierre reprend le cap',async({page},info)=>{
+test('la fibre facultative garde son action même si un feu demanderait des pierres',async({page},info)=>{
   const s=newWorld(317);s.bag.bois=2;
   Object.assign(s.player,{x:-2.7143694408939947,z:8.214217827218434});
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
@@ -44,8 +46,8 @@ test('la fibre requise garde son action, puis la pierre reprend le cap',async({p
   await act.tap();
   expect((await read(page)).bag).toMatchObject({bois:2,pierre:0,fibre:1});
   await page.screenshot({path:info.outputPath('fibre-suffisante.png')});
-  await expect(page.locator('#hint')).toContainText('Cherche : pierre');
-  await expect(page.locator('.world-marker')).toBeVisible();
+  await expect(page.locator('#hint')).toHaveText('Cueillir des fibres');
+  await expect(page.locator('.world-marker')).toBeHidden();
   await expect(act).toBeEnabled();
   await act.tap();expect((await read(page)).bag).toMatchObject({bois:2,pierre:0,fibre:2});
 });

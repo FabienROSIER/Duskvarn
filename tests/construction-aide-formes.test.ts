@@ -53,8 +53,8 @@ test('DOM reflet réel : angle Lié, catalogue, retour Libre et autre plan ne la
  u.help.textContent='Aide de l’établi';u.apply('etabli',90);assert.equal(u.help.textContent,'Aide de l’établi');
 });
 
-test('Auvent : protection contre la pluie sans chaleur, durée du débit aligné réduite et verrouillée au lancement',()=>{
- assert.equal(aide.buildHelp.auvent[1], 'En mode Lié, vise la scierie ou son emplacement sous l’auvent. Garde le passage avant libre. Coupe la pluie sous la toile, sans réchauffer. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot.');
+test('Auvent : protection contre la pluie et réchauffement passif, durée du débit aligné réduite et verrouillée au lancement',()=>{
+ assert.equal(aide.buildHelp.auvent[1], 'En mode Lié, vise la scierie ou son emplacement sous l’auvent. Garde le passage avant libre. Coupe la pluie sous la toile. Au sec, tu reprends lentement de la chaleur. Aucun feu fourni. Scierie bien alignée : durée du nouveau débit −10 %, fixée au lancement du lot.');
 });
 
 test('Casier : quitter seulement un carré non porteur ; activation automatique, aucun surcoût',()=>{
