@@ -1,0 +1,46 @@
+name: exact window refusal provenance recovery at three actual viewports
+on:
+  push:
+    branches: [dot/a6-window-notice-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 496ab7382c1e09392bfcec29f6e89587559a8d77
+          test "$(git rev-parse HEAD^^)" = cb105852e01b857f2316513d30a54222e3476c80
+          test "$(git rev-parse HEAD:src)" = d1306b01e4ac18a8431774d7b4e288f8aa873b25
+          test "$(git rev-parse HEAD:tests)" = 4311e98da75bcbfec0e5045cb027c7eb7ed08693
+          test "$(git rev-parse HEAD:tests/construction-window-wall-browser.spec.ts)" = 4a457c1ca788059b987ea696b837ed19a8716a02
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: window-notice-report.json
+        run: npx playwright test tests/construction-window-wall-browser.spec.ts --grep 'plan natif, aperçu réel, refus sans débit, pose et démontage exacts' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/window-notice-proof
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';const q=JSON.parse(fs.readFileSync('window-notice-report.json','utf8'));assert.equal(q.stats.expected,3);assert.equal(q.stats.unexpected,0);assert.equal(q.stats.skipped,0);assert.equal(q.stats.flaky,0);assert.equal(q.errors?.length??0,0);
+          const ids=[];const walk=(s,path=[])=>{const p=[...path,s.title];for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);assert(spec.id);ids.push(JSON.stringify([spec.file,p,spec.id,t.projectId,t.projectName]));}for(const c of s.suites??[])walk(c,p);};for(const s of q.suites)walk(s);assert.equal(ids.length,3);assert.equal(new Set(ids).size,3);for(const size of ['320×480','844×390','1280×720'])assert(ids.some(s=>s.includes(size)));console.log(JSON.stringify({stats:q.stats,ids}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a6-window-notice-proof
+          path: |
+            window-notice-report.json
+            test-results
+          if-no-files-found: warn
