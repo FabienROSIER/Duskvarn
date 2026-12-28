@@ -45,6 +45,10 @@ const css=`
 #alpine-overlay .alpine-readout{position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);background:#172326e8;padding:8px 11px;border-radius:9px;white-space:pre-line}
 #alpine-overlay .alpine-commands{position:absolute;right:8px;bottom:8px;max-width:min(236px,55vw);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;pointer-events:auto}
 #alpine-overlay .alpine-move{position:absolute;left:8px;bottom:8px;display:grid;grid-template-columns:repeat(3,44px);gap:3px;pointer-events:auto;touch-action:none}
+#alpine-overlay .alpine-stick{width:84px;height:84px;border-radius:50%;border:1px solid #ecc27d;background:radial-gradient(circle,#17324496 55%,#102839b0 56%);position:relative;touch-action:none;grid-column:1/-1}
+#alpine-overlay .alpine-knob{position:absolute;pointer-events:none;left:50%;top:50%;width:32px;height:32px;margin:-16px;border-radius:50%;background:#aebcaf;border:2px solid #ecc27d}
+#alpine-overlay .alpine-move[data-touch-mode=stick]>span{display:none}
+#alpine-overlay .alpine-move [hidden]{display:none!important}
 #alpine-overlay .alpine-move button{touch-action:none;user-select:none;padding:0}
 #alpine-overlay .alpine-cameras{position:absolute;right:8px;top:max(calc(110px + env(safe-area-inset-top)),var(--alpine-readout-bottom,110px));display:flex;gap:4px}
 @media (orientation:landscape) and (max-height:600px){
@@ -74,7 +78,7 @@ const make=(tag:string,id?:string)=>{const e=document.createElement(tag);if(id)e
 function button(label:string,action:string){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.alpineAction=action;return b;}
 // Only dedicated enabled overlay command buttons may retain the browser's
 // native tap/keyboard click synthesis. The capture gate still stops propagation.
-const nativeCommands=new Set(['act','massif','dent','pass-chenal','pass-large','repair','cape','save','pause','quit','abandon','recovery-export','cam-left','cam-right','cam-in','cam-out','mountain-view','camp-roof','camp-fire','camp-place','camp-cancel','camp-rotate','field-craft','field-close','field-strike','field-hearth','field-hearth-place','field-hearth-cancel','field-hearth-rotate','field-journal','field-journal-close','field-cite-confirm','field-cite-cancel',...ordinaryFieldRecipeIds.map(id=>'field-recipe-'+id)]);
+const nativeCommands=new Set(['act','massif','dent','pass-chenal','pass-large','repair','cape','save','pause','touch-preference','quit','abandon','recovery-export','cam-left','cam-right','cam-in','cam-out','mountain-view','camp-roof','camp-fire','camp-place','camp-cancel','camp-rotate','field-craft','field-close','field-strike','field-hearth','field-hearth-place','field-hearth-cancel','field-hearth-rotate','field-journal','field-journal-close','field-cite-confirm','field-cite-cancel',...ordinaryFieldRecipeIds.map(id=>'field-recipe-'+id)]);
 export function alpineNativeCommandDefault(event:{type:string;key?:string;repeat?:boolean},action:string|undefined){
  if(!action||!nativeCommands.has(action))return false;
  if(['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].includes(event.type))return true;
@@ -126,9 +130,9 @@ export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpin
  const target=Math.round(Math.hypot(v.player.x-v.target.x,v.player.z-v.target.z));
  return zone+(v.atSea?' · Mer':' · À pied')+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape : 2 cordes conseillées.':'')+(notice?'\n'+notice:'');
 }
-export function alpineMovement(keys:ReadonlySet<string>,pointers:ReadonlyMap<number,string>,angle:number){
+export function alpineMovement(keys:ReadonlySet<string>,pointers:ReadonlyMap<number,string>,angle:number,touch={x:0,z:0}){
  const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
- const x=direction(['d','arrowright'],'right')-direction(['a','q','arrowleft'],'left'),z=direction(['s','arrowdown'],'down')-direction(['w','z','arrowup'],'up');
+ const x=direction(['d','arrowright'],'right')-direction(['a','q','arrowleft'],'left')+touch.x,z=direction(['s','arrowdown'],'down')-direction(['w','z','arrowup'],'up')+touch.z;
  const sin=Math.sin(angle),cos=Math.cos(angle);
  return {dir:{x:x*cos+z*sin,z:z*cos-x*sin},helm:{steer:-x,throttle:-z},sprint:keys.has('shift')};
 }

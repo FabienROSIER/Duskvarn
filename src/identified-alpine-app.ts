@@ -8,6 +8,7 @@ import type {CampKind} from './expedition-massif-camp.ts';
 import type {MountedMassifCampQuote} from './adventure-massif-runtime.ts';
 import {ARCHIVE_SEALED_MAX_BYTES} from './adventure-storage.ts';
 import {download} from './carnets-accueil.ts';
+import {createTouchMovement,touchMode,toggleTouchMode} from './touch-stick.ts';
 
 export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  if(document.getElementById('alpine-overlay')||document.getElementById('alpine-entry')||document.getElementById('alpine-resume'))throw Error('Interface alpine déjà installée.');
@@ -21,6 +22,10 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  const recoveryExport=alpineButton('Exporter le dernier carnet','recovery-export');commands.append(recoveryExport);
  let expanded=false,touched=false,listed:readonly IdentifiedAlpineEntry[]|null=null,titleWas=false,lastOrdinary=0,journalOpen=false,confirmAbandon=false,uiNotice='',launching=false,refreshing=false,rendered:readonly IdentifiedAlpineEntry[]|undefined;
  const keys=new Set<string>(),pointers=new Map<number,string>();
+ const stick=document.createElement('div'),knob=document.createElement('i');stick.className='alpine-stick';stick.setAttribute('role','group');stick.setAttribute('aria-label','Manche de déplacement tactile');knob.className='alpine-knob';stick.append(knob);move.prepend(stick);
+ const directionButtons=[...move.querySelectorAll<HTMLButtonElement>('button')];for(const b of directionButtons)b.dataset.direction=b.dataset.alpineAction;
+ const touch=createTouchMovement(move,stick,knob,directionButtons);
+ const touchPreference=alpineButton('Déplacement : manche','touch-preference');commands.append(touchPreference);
  type CapeQuote=Extract<ReturnType<typeof app.capeQuote>,{ok:true}>;
  let capeDraft:CapeQuote|null=null;
  const capePrice=(q:CapeQuote)=>q.parts.map(p=>p.need+(p.key==='corde'?' cordes':' fibres')).join(' + ');
@@ -45,7 +50,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  const rowActions=new WeakMap<HTMLButtonElement,{kind:'resume'|'export'|'preserve'|'archive'|'copy';token:AlpineSelection;selected?:'primary'|'backup';sourceLabel?:string}>();
  let pendingCopy:{token:AlpineSelection;selected:'primary'|'backup';sourceLabel:string}|null=null;
  const confirmCopy=alpineButton('Confirmer la copie indépendante','confirm-dent-copy'),cancelCopy=alpineButton('Annuler la copie','cancel-dent-copy');resume.insertBefore(confirmCopy,filePanel);resume.insertBefore(cancelCopy,filePanel);
- function clearControls(){keys.clear();pointers.clear();}
+ function clearControls(){keys.clear();pointers.clear();touch.clear();}
  function rowList(entries:readonly IdentifiedAlpineEntry[]){
   if(rendered===entries)return;rendered=entries;pendingCopy=null;const children:HTMLElement[]=[];
   for(const item of entries){
@@ -74,7 +79,8 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   if(campDraft&&performance.now()-lastQuoteCheck>=300){lastQuoteCheck=performance.now();if(!app.campQuoteCurrent(campDraft)){invalidateAim();campNotice='Visée périmée · vise de nouveau.';}}
   const message=[campNotice||state.notice,uiNotice].filter(Boolean).join('\n');const summary=s?alpineReadout(s,message):message;if(readout.textContent!==summary)readout.textContent=summary;
   overlay.classList.toggle('crafting',journalOpen);overlay.classList.toggle('camp-aiming',!!campMode||repairConfirm||!!capeDraft);journalPanel.hidden=!journalOpen;shell.craftPanel.hidden=shell.citePanel.hidden=true;if(!campMode)reticle.hidden=true;
-  const fieldMode=!!campMode||repairConfirm||!!capeDraft,playable=active&&!state.paused&&!journalOpen&&!fieldMode;
+  const fieldMode=!!campMode||repairConfirm||!!capeDraft,playable=active&&!state.paused&&!journalOpen&&!fieldMode&&!launching;
+  touch.reflect(playable);label(touchPreference,touchMode()==='buttons'?'Déplacement : quatre touches':'Déplacement : manche');touchPreference.setAttribute('aria-pressed',String(touchMode()==='buttons'));
   // Do not hide then re-show visible controls on every RAF. That would
   // churn DOM/layout and could interrupt a pointer gesture.
   const visible=new Map<HTMLButtonElement,boolean>(),visibleButton=(b:HTMLButtonElement,enabled=true)=>visible.set(b,enabled);
@@ -96,7 +102,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
    if(actions.cape){label(cape,'Fabriquer cape · 2 cordes + 2 fibres');visibleButton(cape,playable);}
    if(actions.camp?.toit){label(campRoof,'Construire toit · '+campPrice(costs.toit));visibleButton(campRoof,playable);}
    if(actions.camp?.feu){label(campFire,'Construire foyer · '+campPrice(costs.feu));visibleButton(campFire,playable);}
-   visibleButton(fieldJournal,playable);visibleButton(save,!journalOpen);label(pause,state.paused?'Reprendre':'Pause');visibleButton(pause,!journalOpen);if(quit.dataset.alpineAction!=='quit')quit.dataset.alpineAction='quit';label(quit,'Sauver et quitter');visibleButton(quit,!journalOpen);confirmAbandon=false;
+   visibleButton(fieldJournal,playable);if(state.paused)visibleButton(touchPreference);visibleButton(save,!journalOpen);label(pause,state.paused?'Reprendre':'Pause');visibleButton(pause,!journalOpen);if(quit.dataset.alpineAction!=='quit')quit.dataset.alpineAction='quit';label(quit,'Sauver et quitter');visibleButton(quit,!journalOpen);confirmAbandon=false;
   }else if(recovery){
    if(quit.dataset.alpineAction!=='abandon')quit.dataset.alpineAction='abandon';label(quit,state.exitReleased?'Retour au titre':confirmAbandon?'Confirmer l’abandon sans nouvelle sauvegarde':'Abandonner la session · sans nouvelle sauvegarde');visibleButton(quit);if(state.row)visibleButton(recoveryExport);
   }
@@ -126,6 +132,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
    if(action==='cam-left'||action==='cam-right'||action==='cam-in'||action==='cam-out'){invalidateAim();const ok=app.refreshCampCamera(action);campNotice=ok?'Vise de nouveau, puis confirme.':'Caméra indisponible · annule la pose et réessaie.';render();return;}
    if(action==='camp-place'&&campDraft){const q=campDraft;if(!app.campQuoteCurrent(q)){invalidateAim();campNotice='Visée périmée · vise de nouveau.';render();return;}clearField(false);launch(()=>app.placeCamp(q,true));}return;}
   if(action==='pause'){app.pause();clearControls();render();return;}
+  if(action==='touch-preference'&&state.paused){clearControls();toggleTouchMode();render();return;}
   if(action==='save'){launch(()=>app.save());return;}if(action==='quit'){launch(()=>app.close());return;}
   if(state.paused)return;
   if(action==='repair'){beginField('repair');return;}if(action==='cape'){beginField('cape');return;}if(action==='camp-roof'){beginField('toit');return;}if(action==='camp-fire'){beginField('feu');return;}
@@ -161,7 +168,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   if(overlay.hidden)return;const b=namedButton(event),action=b?.dataset.alpineAction,state=app.snapshot();
   if(journalOpen){if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape')dispatch('field-journal-close');else if(event.type==='click'&&action==='field-journal-close'&&!b?.disabled)dispatch(action);return;}
   if(repairConfirm||capeDraft||campMode){
-   if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat){const k=event.key.toLowerCase();if(k==='escape'){cancelField();return;}if(['z','q','s','d','w','a','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k)){cancelField();if(!state.paused)keys.add(k);return;}}
+   if(event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat){const k=event.key.toLowerCase();if(k==='escape'){cancelField();return;}if(['z','q','s','d','w','a','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k)){cancelField();return;}}
    if(campMode&&event instanceof PointerEvent){const canvas=event.target instanceof HTMLCanvasElement&&event.target.id==='scene';
     if(event.type==='pointerdown'){if(canvas&&event.isPrimary&&event.button===0&&!launching){invalidateAim();campPress={id:event.pointerId,x:event.clientX,y:event.clientY};render();}else campPress=null;}
     else if(event.type==='pointermove'&&campPress&&(campPress.id!==event.pointerId||Math.hypot(event.clientX-campPress.x,event.clientY-campPress.y)>=8))campPress=null;
@@ -177,8 +184,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
     if(!event.repeat&&k==='e')dispatch('act');if(!event.repeat&&k==='escape')dispatch('pause');
    }
   }else if(event instanceof PointerEvent){
-   if(event.type==='pointerdown'&&state.phase==='active'&&!state.paused&&action&&['up','down','left','right'].includes(action)&&!b?.disabled&&!b?.hidden)pointers.set(event.pointerId,action);
-   if(['pointerup','pointercancel','lostpointercapture'].includes(event.type))pointers.delete(event.pointerId);
+   touch.handle(event);
   }
   if(event.type==='click'&&action&&b&&!b.disabled&&!b.hidden&&overlay.contains(b)&&!['up','down','left','right'].includes(action))dispatch(action);
  }
@@ -188,12 +194,12 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  }
  function frame(dt:number){
   titleWas=false;const state=app.snapshot();
-  if(state.phase==='active'&&!state.paused&&!journalOpen&&!campMode&&!repairConfirm&&!capeDraft&&!document.hidden){const {helm,dir,sprint}=alpineMovement(keys,pointers,ports.viewAngle());if(!app.step(dt,helm,dir,sprint)&&app.snapshot().phase==='recovery')clearControls();}
+  if(state.phase==='active'&&!launching&&!state.paused&&!journalOpen&&!campMode&&!repairConfirm&&!capeDraft&&!document.hidden){const {helm,dir,sprint}=alpineMovement(keys,pointers,ports.viewAngle(),touch.vector());if(!app.step(dt,helm,dir,sprint)&&app.snapshot().phase==='recovery')clearControls();}
   render();
  }
  function suspend(){journalOpen=false;clearField();clearControls();app.suspend();render();}
  function pagehide(){pendingCopy=null;pendingFile=null;fileInput.value='';clearField();clearControls();journalOpen=false;app.pagehide();render();}
- function invalidateViewport(){if(campMode||repairConfirm||capeDraft){clearField();clearControls();render();}}
+ function invalidateViewport(){clearControls();if(campMode||repairConfirm||capeDraft)clearField();render();}
  window.addEventListener('resize',invalidateViewport);
  function dispose(){window.removeEventListener('resize',invalidateViewport);pagehide();shell.dispose();}
  render();
