@@ -55,7 +55,7 @@ import './marine.css';
 import './hud.css';
 import './atelier.css';
 import {sampleMotion,type MotionPose} from './presentation.ts';
-import {shapeTouchStick} from './touch-stick.ts';
+import {createTouchMovement,touchMode,toggleTouchMode} from './touch-stick.ts';
 import {RAIN_WATCH_LABEL,WATCH_MULTIPLIER,watchAvailability,watchSnapshot,watchStop,type WatchMode} from './veille.ts';
 import {firstChoiceShelterId} from './toit-modele.ts';
 import {buildHelp,deckHelpText,buildHelpSuffix} from './construction-aide.ts';
@@ -411,7 +411,7 @@ for(const id of ['hero-entry-retry','retry-models','retry-lisiere','retry-constr
   $(id).addEventListener('click',()=>localSupplyUI.invalidate('Réessai des modèles · reprends l’aperçu.'),true);
 
 const keys=new Set<string>();
-let joy={x:0,z:0},joystickID=-1,lag=0;
+let lag=0;
 const SIM_DT=1/60;
 let previousMotion:MotionPose|undefined;
 const motionPose=():MotionPose=>{
@@ -578,7 +578,7 @@ function canLeaveSlot(){
   feedback('Ta partie reste ouverte. Exporte-la ou copie-la dans un carnet libre avant de quitter cet emplacement.',false);
   return false;
 }
-function stopMovement(){keys.clear();joy={x:0,z:0};joystickID=-1;knob.style.transform='';}
+function stopMovement(){keys.clear();ordinaryTouch.clear();}
 function lockControls(){if(deckSeries.active()||manualActive)cancelBuild();combatImpact.clear();stopOrbit();stopBuildTap();stopMovement();tick=0;hintStamp.reset();lag=0;previousMotion=undefined;}
 let followingColdHalt=false,boatResumeOwed=false,boatSavePending=false;
 function heroReady(){return canvas.dataset.hero==='blender';}
@@ -2102,21 +2102,15 @@ function hud(){
 }
 
 const stopOrbit=bindOrbitDrag(canvas,()=>!blocked()&&!buildActive(),delta=>scene.dragTurn(delta));
-const joystick=$('joystick'),knob=$('knob');
-function joymove(e:PointerEvent){
-  const b=joystick.getBoundingClientRect(),r=Math.max(22,Math.min(b.width,b.height)*.34);
-  joy=shapeTouchStick((e.clientX-b.left-b.width/2)/r,(e.clientY-b.top-b.height/2)/r);
-  knob.style.transform='translate('+joy.x*r+'px,'+joy.z*r+'px)';
-}
-joystick.addEventListener('pointerdown',e=>{
-  if(blocked()||joystickID>=0)return;
-  joystickID=e.pointerId;joystick.setPointerCapture(e.pointerId);joymove(e);e.preventDefault();
-});
-joystick.addEventListener('pointermove',e=>{if(e.pointerId===joystickID)joymove(e);});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(event,(ev)=>{
-  const e=ev as PointerEvent;if(e.pointerId!==joystickID)return;
-  joystickID=-1;joy={x:0,z:0};knob.style.transform='';
-});
+const joystick=$('joystick'),knob=$('knob'),touchGroup=document.createElement('div');touchGroup.id='ordinary-touch-group';joystick.before(touchGroup);touchGroup.append(joystick);
+const directionButtons=(['up','left','down','right'] as const).map((direction,i)=>{const b=document.createElement('button');b.type='button';b.dataset.direction=direction;b.textContent=['▲','◀','▼','▶'][i];b.setAttribute('aria-label',['Avancer','Gauche','Reculer','Droite'][i]);touchGroup.append(b);return b;});
+const ordinaryTouch=createTouchMovement(touchGroup,joystick,knob,directionButtons);
+const touchPreference=document.createElement('button');touchPreference.type='button';touchPreference.id='touch-preference';$('mute').after(touchPreference);
+function reflectTouchPreference(){const four=touchMode()==='buttons';const label=four?'Déplacement : quatre touches':'Déplacement : manche';if(touchPreference.textContent!==label)touchPreference.textContent=label;if(touchPreference.getAttribute('aria-pressed')!==String(four))touchPreference.setAttribute('aria-pressed',String(four));}
+touchPreference.onclick=()=>{stopMovement();toggleTouchMode();reflectTouchPreference();ordinaryTouch.reflect(false);};
+reflectTouchPreference();ordinaryTouch.reflect(false);
+for(const event of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])touchGroup.addEventListener(event,e=>{if(e instanceof PointerEvent){ordinaryTouch.reflect(!blocked());ordinaryTouch.handle(e);if(e.cancelable)e.preventDefault();}});
+window.addEventListener('resize',()=>{stopMovement();stopNativeTouchActions.forEach(stop=>stop());});
 function aimBuild(x:number,y:number){
   if(catalogueBrowsing())return false;
   const p=scene.aim(x,y,isFloorMode());
@@ -2201,8 +2195,8 @@ $('start').addEventListener('click',()=>{
   if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
 $('continue').addEventListener('click',()=>{if(identifiedAdventureLab){const a=identifiedReadyAlpine;if(a&&identifiedAlpineApp&&!identifiedTitleUi.busy()){sounds.unlock();clearIdentifiedTitleChoice();if(!identifiedAlpineApp.titleCatalogue.resume(a,'title'))showSave();}else void identifiedTitleEntry(false);return;}if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
-$('pause').addEventListener('click',pause);
-$('resume').addEventListener('click',pause);
+stopNativeTouchActions.push(bindTouchAction($<HTMLButtonElement>('pause'),pause));
+stopNativeTouchActions.push(bindTouchAction($<HTMLButtonElement>('resume'),pause));
 $('return-title').addEventListener('click',()=>{
   if(identifiedAdventureLab){if(identifiedBorrow)void closeIdentifiedBorrowToTitle();else void closeIdentifiedToTitle();return;}
   if(borrowedOrdinary){void closeBorrowedToTitle();return;}
@@ -2976,9 +2970,9 @@ function frame(now:number){
   const dt=last?Math.min(.075,(now-last)/1000):0;last=now;
   if(identifiedAdventureLab){
     if(identifiedPageInvalid)return;
-    if(identifiedAlpineApp?.ownsFrame()||alpineTitleLock){lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);identifiedAlpineApp?.frame(dt);requestAnimationFrame(frame);return;}
+    if(identifiedAlpineApp?.ownsFrame()||alpineTitleLock){stopMovement();lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);identifiedAlpineApp?.frame(dt);requestAnimationFrame(frame);return;}
     if(started&&!(identifiedBorrow?identifiedBorrowLive():identifiedOwnerLive())&&!identifiedRecovery&&!identifiedClosing)enterIdentifiedRecovery();
-    if(identifiedClosing||identifiedRecovery||identifiedBorrowBusy()){lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);requestAnimationFrame(frame);return;}
+    if(identifiedClosing||identifiedRecovery||identifiedBorrowBusy()){stopMovement();lag=0;previousMotion=undefined;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},dt);requestAnimationFrame(frame);return;}
     identifiedAlpineApp?.ordinaryFrame();
   }
   if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){
@@ -2988,6 +2982,7 @@ function frame(now:number){
   }
   alpineApp?.ordinaryFrame();
   if(!intro.hidden){
+    ordinaryTouch.reflect(false);reflectTouchPreference();
     if(j6FeatureEnabled)j6UI?.frame();
     if(!document.hidden&&(!openingView.dataset.presented||intro.classList.contains('survey'))&&scene.drawTitle(postcard,openingView.getBoundingClientRect())&&openingView.dataset.presented!==String(postcard.seed)){
       openingView.dataset.presented=String(postcard.seed);
@@ -2997,9 +2992,11 @@ function frame(now:number){
   }
   if(!document.hidden)guardLisiere();
   let active=!blocked()&&!document.hidden;
+  ordinaryTouch.reflect(active);if(!active)stopMovement();reflectTouchPreference();
   if(active){
-    const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;
-    const z=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z;
+    const joy=ordinaryTouch.vector();
+    const x=Math.max(-1,Math.min(1,(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x));
+    const z=Math.max(-1,Math.min(1,(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('z')||keys.has('arrowup')?1:0)+joy.z));
     const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
     if(watching&&watchStop(s,undefined,{move:Math.hypot(x,z)>.1,mode:watching})){
       watching=null;lag=0;hud();
