@@ -1,0 +1,168 @@
+name: A1 final repaired standard browser non-regression (diagnostic-only)
+on:
+  push:
+    branches: [dot/a1-final-standard-pause-28dec]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      archive_sha: ${{ steps.pack.outputs.archive_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: python3 scripts/ci/test_pilot.py
+      - run: python3 scripts/ci/test_promote.py
+      - run: python3 scripts/ci/test_planner.py
+      - name: Exact source and test trees (native disjoint gate separately on same product)
+        run: |
+          test "$(git rev-parse HEAD:src)" = 6ca3977c08810f72d8f170572287ea892854dd0d
+          test "$(git rev-parse HEAD:tests)" = 14450b5e20dac1330e26cbc27decb976271483ff
+      - run: npm run build
+      - name: Inventaire complet de référence
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: inventory.json
+        run: npx playwright test --list --forbid-only --reporter=json
+      - name: Sceller et emballer le seul build
+        id: pack
+        run: |
+          python3 scripts/ci/pilot.py seal .
+          tar -czf "$RUNNER_TEMP/pilot-build.tgz" dist inventory.json seal.json
+          hash="$(sha256sum "$RUNNER_TEMP/pilot-build.tgz" | cut -d' ' -f1)"
+          echo "archive_sha=$hash" >> "$GITHUB_OUTPUT"
+          echo "Archive commune : $hash"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duskvarn-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot-build.tgz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  shard:
+    needs: build
+    if: always() && !cancelled() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: duskvarn-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot
+      - name: Vérifier et restaurer l'archive commune
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          test -n "$ARCHIVE_SHA"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$RUNNER_TEMP/pilot/pilot-build.tgz" | sha256sum --check
+          test ! -e dist && test ! -e inventory.json && test ! -e seal.json
+          tar -xzf "$RUNNER_TEMP/pilot/pilot-build.tgz"
+          python3 scripts/ci/pilot.py verify .
+          mkdir pilot-result
+      - run: npx playwright install --with-deps chromium
+      - name: Recette navigateur (${{ matrix.part }}/5)
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: pilot-result/results.json
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: pilot-result/report.zip
+        run: python3 scripts/ci/pilot.py lane . --shard ${{ matrix.part }} --listing pilot-result/listing.json
+      - name: Contrôler que les octets testés n'ont pas changé
+        if: always()
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          python3 scripts/ci/pilot.py verify . --proof pilot-result/proof.json --shard ${{ matrix.part }} --archive-sha "$ARCHIVE_SHA" --listing pilot-result/listing.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: duskvarn-result-${{ github.run_attempt }}-${{ matrix.part }}
+          path: pilot-result/
+          if-no-files-found: error
+          retention-days: 2
+
+  verify:
+    if: always() && !cancelled() && (needs.build.result != 'skipped' || needs.shard.result != 'skipped')
+    needs: [build, shard]
+    outputs:
+      seal_sha: ${{ steps.gate.outputs.seal_sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Refuser tout statut non vert (y compris annulé)
+        env:
+          BUILD: ${{ needs.build.result }}
+          SHARDS: ${{ needs.shard.result }}
+        run: python3 scripts/ci/pilot.py require-jobs --build "$BUILD" --shards "$SHARDS"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: duskvarn-build-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot
+      - name: Restaurer le seul build
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+        run: |
+          test -n "$ARCHIVE_SHA"
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$RUNNER_TEMP/pilot/pilot-build.tgz" | sha256sum --check
+          test ! -e dist && test ! -e inventory.json && test ! -e seal.json
+          tar -xzf "$RUNNER_TEMP/pilot/pilot-build.tgz"
+          python3 scripts/ci/pilot.py verify .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: duskvarn-result-${{ github.run_attempt }}-*
+          path: pilot-results
+          merge-multiple: false
+      - name: Fusion des cinq blobs Playwright
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: merged-evidence/results.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: merged-evidence/html
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          mkdir merged-evidence merged-blobs
+          for i in 1 2 3 4 5; do
+            test -s "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip"
+            cp "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip" "merged-blobs/shard-$i.zip"
+          done
+          npx playwright merge-reports --reporter=json merged-blobs
+          npx playwright merge-reports --reporter=html merged-blobs
+      - name: Recouper l'inventaire exact, les preuves et les résultats
+        id: gate
+        env:
+          ARCHIVE_SHA: ${{ needs.build.outputs.archive_sha }}
+          BUILD: ${{ needs.build.result }}
+          SHARDS: ${{ needs.shard.result }}
+        run: python3 scripts/ci/pilot.py gate . pilot-results merged-evidence/results.json --build "$BUILD" --shards "$SHARDS" --archive-sha "$ARCHIVE_SHA" --github-output "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: duskvarn-preuves-${{ github.run_attempt }}
+          path: merged-evidence/
+          if-no-files-found: warn
+          retention-days: 2
+
