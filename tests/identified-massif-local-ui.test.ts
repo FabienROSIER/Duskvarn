@@ -38,3 +38,9 @@ test('identified field exact canonical quote, explicit confirmation, stale refus
  assert.equal(await app.placeCamp(ready,true),false);const hearth=quote('feu');assert.ok(await app.placeCamp(hearth,true),app.snapshot().notice);const end=app.snapshot();assert.equal(end.row!.revision,row.revision+2);assert.deepEqual(end.session!.cloches.world.bag,{bois:4,pierre:2,fibre:0,baies:0});assert.equal(end.session!.cloches.world.player.hp,100);assert.ok(f.rig.scene.getObjectByName('massif-hearth'));
  assert.deepEqual(f.db.writes.slice(writes),[f.name,f.name]);assert.ok(sameIdentifiedPair(f.db.names.get(f.name)!.rows[0],end.row));assert.ok(sameIdentifiedPair(f.db.names.get(f.dentDBName)!.rows[0],origin));
  }finally{await app?.abandon();await f.close();}});
+
+test('identified repair UI pagehide during actual pre-put transaction terminates exact owner without new payment',async()=>{const f=await actualRepairRamp();let app:Awaited<ReturnType<typeof controller>>|undefined;try{
+ app=await controller(f,repairFixtureOptions);const name=catalogueDatabase('identified','massif',f.massif.profile)!,row=app.snapshot().row!,parent=f.db.names.get(f.dentDBName)!.rows[0],writes=f.db.writes.length;let hidden=false;
+ f.db.beforeWriteTransaction=n=>{if(n===name&&!hidden){hidden=true;app!.pagehide();}};
+ assert.equal(await app.repair(true),false);assert.ok(hidden,'real write boundary');assert.equal(app.snapshot().phase,'disposed');assert.equal(f.db.writes.length,writes);assert.ok(sameIdentifiedPair(f.db.names.get(name)!.rows[0],row));assert.ok(sameIdentifiedPair(f.db.names.get(f.dentDBName)!.rows[0],parent));assert.equal(f.rig.scene.children.length,2,'actual mounted stage detached');
+ }finally{await app?.abandon();await f.close();}});
