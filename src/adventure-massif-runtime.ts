@@ -291,7 +291,7 @@ export function quoteMountedMassifCape(owner:unknown){
   return Object.freeze({ok:true as const,why:quote.why,parts:Object.freeze(quote.parts.map(p=>Object.freeze({...p})))});
  }catch{return denied('Cape indisponible.');}finally{if(a.busy===token)a.busy=undefined;}
 }
-export type HeldMassifCapeSource=Readonly<{owner:MountedIdentifiedMassifOwner;host:CanonicalAlpineHost;row:SealedPair;dentSourceRow:SealedPair;current(deep?:boolean):boolean;codec:ExpeditionCodecProvider;checkpointLive():string|null;verifyRoutes():Promise<boolean>;matchesBinding(binding:IdentifiedMassifModelBinding):boolean;prepareGear(ticket:IdentifiedMassifCapeCandidate):Promise<object|null>;gearReady(receipt:object,ticket:IdentifiedMassifCapeCandidate):boolean;sealForPersistence():boolean;cancel(preserveRecovery?:boolean):Promise<boolean>}>;
+export type HeldMassifCapeSource=Readonly<{owner:MountedIdentifiedMassifOwner;host:CanonicalAlpineHost;row:SealedPair;dentSourceRow:SealedPair;current(deep?:boolean):boolean;codec:ExpeditionCodecProvider;checkpointLive():string|null;verifyRoutes():Promise<boolean>;matchesBinding(binding:IdentifiedMassifModelBinding):boolean;prepareGear(ticket:IdentifiedMassifCapeCandidate):Promise<object|null>;gearReady(receipt:object,ticket:IdentifiedMassifCapeCandidate,deep?:boolean):boolean;sealForPersistence():boolean;cancel(preserveRecovery?:boolean):Promise<boolean>}>;
 type CapeReservation=Readonly<{kind:'held';source:HeldMassifCapeSource}>|Readonly<{kind:'refused'|'recovery'}>;
 export function reserveMountedMassifCapeSource(owner:unknown,explicit:boolean):CapeReservation{
  const refused=Object.freeze({kind:'refused' as const}),recovery=Object.freeze({kind:'recovery' as const});
@@ -308,9 +308,13 @@ export function reserveMountedMassifCapeSource(owner:unknown,explicit:boolean):C
  async function verifyRoutes(){try{const result=await readExactMassif(a.identity,row,historical,a.dentRepo,a.repo,held);if(result&&held())return true;}catch{}routeUnsafe=true;return false;}
  function cancel(preserveRecovery=false){if(cleanup)return cleanup;cleanup=(async()=>{try{if(preserveRecovery||attempted||routeUnsafe||!held())return recover();const ok=await claim.run(async live=>live()&&await verifyRoutes()&&live()&&held());if(ok!==true||!held())return recover();a.busy=undefined;revoked=true;return true;}catch{return recover();}})();return cleanup;}
  if(!held()){recover();return recovery;}
- const source:HeldMassifCapeSource=Object.freeze({owner:o,host:a.host,row,dentSourceRow:historical,current:held,codec:liveCodec,checkpointLive,verifyRoutes,matchesBinding:binding=>binding===a.binding&&held(),
-  async prepareGear(ticket){if(!held())return null;const receipt=await model.prepareIdentifiedCape(ticket);return receipt&&held()&&model.identifiedCapeReady(receipt,ticket)&&held()?receipt:null;},
-  gearReady(receipt,ticket){return held()&&model.identifiedCapeReady(receipt,ticket)&&held();},
+ const source:HeldMassifCapeSource=Object.freeze({owner:o,host:a.host,row,dentSourceRow:historical,current:held,codec:liveCodec,checkpointLive,verifyRoutes,matchesBinding:binding=>binding===a.binding&&exact(),
+  async prepareGear(ticket){if(!held())return null;const receipt=await model.prepareIdentifiedCape(ticket);return receipt&&held()&&model.identifiedCapeReady(receipt,ticket,true)&&held()?receipt:null;},
+  // The actual host's Cape proof independently invokes the issuer base guard
+  // (which includes held(deep)) on both sides of prospective asset evidence.
+  // Exact binding/native references bracket it without repeating that whole
+  // nested presentation proof yet again for every codec callback.
+  gearReady(receipt,ticket,deep=true){return exact()&&model.identifiedCapeReady(receipt,ticket,deep)&&exact();},
   sealForPersistence:()=>{if(attempted||sourceRaw===undefined||routeUnsafe||!held()||!quoteReady(sourceRaw)||!held())return false;attempted=true;return true;},cancel});
  return Object.freeze({kind:'held',source});
 }

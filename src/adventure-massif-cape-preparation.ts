@@ -40,12 +40,16 @@ function candidateBaseCurrent(a:Attempt,deep=false){
 /** Host may only inspect this exact privately issued candidate and exact
  * actual identified source binding. The base guard intentionally omits the
  * prospective proof, avoiding recursion when validating that very proof. */
-export function isCurrentIdentifiedMassifCapeCandidate(ticket:IdentifiedMassifCapeCandidate,binding:IdentifiedMassifModelBinding):boolean{
- try{const a=gearCandidates.get(ticket);return !!a&&a.gearTicket===ticket&&ticket.subject===a.subject&&ticket.raw===a.raw&&!!a.receipt&&candidateBaseCurrent(a,true)&&a.source.matchesBinding(binding)&&candidateBaseCurrent(a,true);}catch{return false;}
+export function isCurrentIdentifiedMassifCapeCandidate(ticket:IdentifiedMassifCapeCandidate,binding:IdentifiedMassifModelBinding,deep=true):boolean{
+ try{const a=gearCandidates.get(ticket);return !!a&&a.gearTicket===ticket&&ticket.subject===a.subject&&ticket.raw===a.raw&&!!a.receipt&&a.source.matchesBinding(binding)&&candidateBaseCurrent(a,deep)&&a.source.matchesBinding(binding);}catch{return false;}
 }
 function candidateCurrent(a:Attempt,deep=false){
- if(!candidateBaseCurrent(a,deep))return false;
- if(a.gearReceipt&&(!a.gearTicket||!a.source.gearReady(a.gearReceipt,a.gearTicket))){a.invalid=true;return false;}
+ if(a.cancelled||a.invalid||a.checking)return false;
+ // The actual prospective proof executes the base guard on both sides of
+ // asset/model evidence. Shallow codec callbacks retain exact references;
+ // the writer's full current() always revalidates the deep prospective asset,
+ // live source and detached stage before and after the storage boundary.
+ if(a.gearReceipt&&(!a.gearTicket||!a.source.gearReady(a.gearReceipt,a.gearTicket,deep))){a.invalid=true;return false;}
  return candidateBaseCurrent(a,deep);
 }
 function access(ticket:unknown,repo:unknown,begin:boolean):MountedMassifCapeRevisionInspection|null{
