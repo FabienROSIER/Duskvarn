@@ -1,0 +1,115 @@
+name: A3 exact cumulative actual17 qualification
+on:
+  push:
+    branches: ['dot/a3-cumulative-actual-17-28dec']
+permissions:
+  contents: read
+jobs:
+  default:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          git rev-parse HEAD HEAD:src HEAD:tests
+          test "$(git rev-parse HEAD:src)" = 2eb6285e91f380fa0ea4af0f66c69d927b396c51
+          test "$(git rev-parse HEAD:tests)" = 87dc8168788199e7b7c0d98ae1a5e409b3da566a
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          set +e
+          npx playwright test --config playwright.a3-payment.config.ts
+          rc=$?
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path='a3-default-report.json',expected=12,r=JSON.parse(fs.readFileSync(path,'utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);console.log(JSON.stringify({path,stats:r.stats,errors:r.errors}));
+          for(const x of s)for(const t of x.tests){console.log(x.title,t.status);for(const q of t.results){for(const e of q.errors??[])console.log(e.message);for(const o of q.stdout??[])console.log(o.text);}}
+          if(s.length!==expected||r.stats.expected!==expected||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict '+path);
+          JS
+          check=$?
+          test "$rc" = 0 && test "$check" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-cumulative-default
+          path: |
+            a3-default-report.json
+            test-results/a3-default
+          if-no-files-found: error
+  covered:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          git rev-parse HEAD HEAD:src HEAD:tests
+          test "$(git rev-parse HEAD:src)" = 2eb6285e91f380fa0ea4af0f66c69d927b396c51
+          test "$(git rev-parse HEAD:tests)" = 87dc8168788199e7b7c0d98ae1a5e409b3da566a
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          set +e
+          A3_COVERED_ONLY=1 npx playwright test --config playwright.a3-payment.config.ts
+          rc=$?
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path='a3-covered-report.json',expected=1,r=JSON.parse(fs.readFileSync(path,'utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);console.log(JSON.stringify({path,stats:r.stats,errors:r.errors}));
+          for(const x of s)for(const t of x.tests){console.log(x.title,t.status);for(const q of t.results){for(const e of q.errors??[])console.log(e.message);for(const o of q.stdout??[])console.log(o.text);}}
+          if(s.length!==expected||r.stats.expected!==expected||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict '+path);
+          JS
+          check=$?
+          test "$rc" = 0 && test "$check" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-cumulative-covered
+          path: |
+            a3-covered-report.json
+            test-results/a3-covered
+          if-no-files-found: error
+  identified:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          git rev-parse HEAD HEAD:src HEAD:tests
+          test "$(git rev-parse HEAD:src)" = 2eb6285e91f380fa0ea4af0f66c69d927b396c51
+          test "$(git rev-parse HEAD:tests)" = 87dc8168788199e7b7c0d98ae1a5e409b3da566a
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck && VITE_DUSKVARN_IDENTIFIED_LAB=1 npx vite build --mode duskvarn-union-candidate --outDir dist-a3-identified
+      - run: |
+          set +e
+          A3_IDENTIFIED=1 npx playwright test --config playwright.a3-payment.config.ts
+          rc=$?
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path='a3-identified-report.json',expected=4,r=JSON.parse(fs.readFileSync(path,'utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);console.log(JSON.stringify({path,stats:r.stats,errors:r.errors}));
+          for(const x of s)for(const t of x.tests){console.log(x.title,t.status);for(const q of t.results){for(const e of q.errors??[])console.log(e.message);for(const o of q.stdout??[])console.log(o.text);}}
+          if(s.length!==expected||r.stats.expected!==expected||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict '+path);
+          JS
+          check=$?
+          test "$rc" = 0 && test "$check" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-cumulative-identified
+          path: |
+            a3-identified-report.json
+            test-results/a3-identified
+          if-no-files-found: error
