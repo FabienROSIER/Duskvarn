@@ -15,7 +15,9 @@ const contracts={
 export type CanonicalLabAssetKey=keyof typeof contracts;
 type Attr=T.BufferAttribute|T.InterleavedBufferAttribute;
 const version=(a:Attr)=>a instanceof T.InterleavedBufferAttribute?a.data.version:a.version;
-const equalNumbers=(a:ArrayLike<number>,b:ArrayLike<number>)=>a.length===b.length&&Array.prototype.every.call(a,(v:number,i:number)=>v===b[i]);
+// Dense GLB vertex buffers: the same exact numeric equality, without the
+// generic typed-array callback overhead. Plain/pose arrays keep their old path.
+const equalNumbers=(a:ArrayLike<number>,b:ArrayLike<number>)=>{if(a.length!==b.length)return false;if(ArrayBuffer.isView(a)&&!(a instanceof DataView)){for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;}return Array.prototype.every.call(a,(v:number,i:number)=>v===b[i]);};
 const lineage=(o:T.Object3D,root:T.Object3D)=>{const a:T.Object3D[]=[];for(let p:T.Object3D|null=o;p;p=p.parent){a.push(p);if(p===root)return a;}return [];};
 const pose=(o:T.Object3D)=>[...o.position.toArray(),...o.quaternion.toArray(),...o.scale.toArray()];
 const texProps=(m:T.Material)=>Object.entries(m).filter(([,v])=>v instanceof T.Texture) as [string,T.Texture][];

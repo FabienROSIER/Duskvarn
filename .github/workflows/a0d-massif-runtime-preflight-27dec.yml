@@ -1,7 +1,7 @@
 name: A0d Massif same-owner native runtime preflight (diagnostic only)
 on:
   push:
-    branches: [dot/a0d-massif-runtime-preflight-27dec]
+    branches: [dot/a0d-massif-indexed-preflight-28dec]
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,7 @@ jobs:
         run: |
           git rev-parse HEAD
           git rev-parse HEAD^{tree}
-          sha256sum src/adventure-massif-runtime.ts src/adventure-massif-preparation.ts src/adventure-dent-preparation.ts src/adventure-pair-store.ts src/identified-ordinary-writer.ts src/alpine-static-stage.ts src/canonical-alpine-host.ts src/render.ts src/adventure-ownership.ts
+          sha256sum src/adventure-massif-runtime.ts src/adventure-massif-preparation.ts src/adventure-dent-preparation.ts src/adventure-pair-store.ts src/identified-ordinary-writer.ts src/alpine-static-stage.ts src/canonical-alpine-host.ts src/render.ts src/adventure-ownership.ts src/canonical-lab-assets.ts
           npx playwright --version
       - name: Run real isolated Chromium native movement and revision diagnostics
         run: npx playwright test --config=playwright.a0d-massif-runtime.config.ts --forbid-only --retries=0

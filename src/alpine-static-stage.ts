@@ -166,7 +166,10 @@ const localPose=(o:T.Object3D)=>[...o.position.toArray(),...o.quaternion.toArray
 function stageMaterialSignature(m:T.Material){return m instanceof T.MeshStandardMaterial?JSON.stringify([m.color.toArray(),m.emissive.toArray(),m.roughness,m.metalness,m.opacity,m.transparent,m.side,m.vertexColors,m.depthWrite,m.depthTest,m.visible]):JSON.stringify([m.opacity,m.transparent,m.side,m.visible]);}
 function shapeSignature(g:T.BufferGeometry){return JSON.stringify([Object.keys(g.attributes).sort(),g.groups,g.drawRange]);}
 const attrVersion=(a:T.BufferAttribute|T.InterleavedBufferAttribute)=>a instanceof T.InterleavedBufferAttribute?a.data.version:a.version;
-function recordScene(root:T.Group){
+// Exactly the same numeric equality as sameNumbers on dense vertex arrays.
+// Keep every length/value check; never reuse evidence across a callback.
+function sameIndexedVertexNumbers(a:ArrayLike<number>,b:ArrayLike<number>){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;}
+function recordScene(root:T.Group,indexed=false){
  const records:{o:T.Object3D;parent:T.Object3D|null;children:T.Object3D[];pose:number[];visible:boolean;name:string;unit:unknown;flags:boolean[];layers:number;geometry?:T.BufferGeometry;material?:T.Material|T.Material[];attrs?:[string,T.BufferAttribute|T.InterleavedBufferAttribute,number[],number][]}[]=[];
  root.traverse(o=>{o.updateMatrix();const r:typeof records[number]={o,parent:o.parent,children:o.children.slice(),pose:localPose(o),visible:o.visible,name:o.name,unit:o.userData.assetUnit,flags:[o.matrixAutoUpdate,o.matrixWorldAutoUpdate,o.castShadow,o.receiveShadow,o.frustumCulled],layers:o.layers.mask};if(o instanceof T.Mesh){r.geometry=o.geometry;r.material=o.material;}records.push(r);});
  // Vertex data of the same shared geometry is captured only once.
@@ -176,7 +179,7 @@ function recordScene(root:T.Group){
   if(root.parent!==(shown?parent:null)||root.visible!==shown)return false;
   for(const r of records){const o=r.o;if(!sameObjects([o.matrixAutoUpdate,o.matrixWorldAutoUpdate,o.castShadow,o.receiveShadow,o.frustumCulled],r.flags)||o.layers.mask!==r.layers)return false;o.updateMatrix();if(o!==root&&(o.parent!==r.parent||o.visible!==r.visible)||o.name!==r.name||o.userData.assetUnit!==r.unit||!sameObjects(o.children,r.children)||!sameNumbers(localPose(o),r.pose))return false;
    if(r.geometry&&(!(o instanceof T.Mesh)||o.geometry!==r.geometry||o.material!==r.material||!massifSurfaceMeshCurrent(o)))return false;}
-  for(const [g,{attrs,shape}] of geometries)if(shapeSignature(g)!==shape||attrs.some(([name,a,values,ver])=>(name==='$index'?g.index:g.getAttribute(name))!==a||attrVersion(a)!==ver||a.array.length!==values.length||deep&&!sameNumbers(a.array,values)))return false;
+  for(const [g,{attrs,shape}] of geometries)if(shapeSignature(g)!==shape||attrs.some(([name,a,values,ver])=>(name==='$index'?g.index:g.getAttribute(name))!==a||attrVersion(a)!==ver||a.array.length!==values.length||deep&&!(indexed&&ArrayBuffer.isView(a.array)?sameIndexedVertexNumbers(a.array,values):sameNumbers(a.array,values))))return false;
   for(const [m,sig] of materials)if(stageMaterialSignature(m)!==sig||!massifMaterialCurrent(m,deep))return false;
   return true;
  };
@@ -224,7 +227,7 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
   const assets=new Map<AlpineAssetKey,AuthenticatedAlpineAsset>();await Promise.all(s.keys.map(async k=>{const a=await slots.get(k)!.request(retry);if(a)assets.set(k,a);}));
   if(dead||n!==ticket)return null;const now=capture(parent,current,serialize);if(!now||!exact(s,now)){retire();return null;}
   if(s.keys.some(k=>!isAuthenticAlpineAsset(assets.get(k),k)))return null;
-  try{const actual=build(s,assets);view=actual;const receipt=Object.freeze({zone:s.zone,seed:s.seed});admission={receipt,snapshot:s,assets,generations:new Map(s.keys.map(k=>[k,slots.get(k)!.generation()])),check:recordScene(actual.group)};return valid(receipt)?receipt:(clear(),null);}catch{clear();return null;}
+  try{const actual=build(s,assets);view=actual;const receipt=Object.freeze({zone:s.zone,seed:s.seed});admission={receipt,snapshot:s,assets,generations:new Map(s.keys.map(k=>[k,slots.get(k)!.generation()])),check:recordScene(actual.group,identifiedMassif)};return valid(receipt)?receipt:(clear(),null);}catch{clear();return null;}
  }
  function show(receipt:Receipt){if(!valid(receipt)||!view)return false;if(!shown){everMounted=true;parent.add(view.group);view.group.visible=true;shown=true;}return true;}
  function inspect(l:Live,deep=false,retireInvalid=true){if(dead||live!==l||!view)return null;try{const rev=l.revision(),c=context(parent,current);if(live!==l||!view)return null;if(!c||!sameOwner(l.admission.snapshot,c.identity)||!sameParent(l.admission.snapshot,c.identity)||!Number.isSafeInteger(rev)||rev<l.lastRevision||c.identity.session.cloches.world.t<l.lastTime||!shown||!assetCurrent(l.admission,deep)||!l.check(parent,true,deep)){if(retireInvalid)retire();return null;}return {c,rev,stamp:stamp(c.identity,rev),visualKey:visualKey(c.identity,c.projection),structure:structuralKey(c.identity)};}catch{if(retireInvalid&&live===l)retire();return null;}}
@@ -244,7 +247,7 @@ function createStaticStage(parent:T.Object3D,current:()=>Subject|null,serializeN
     const actualView=view,changed=actualView.sync(now.c.identity.session,now.c.projection);
     if(live!==l||view!==actualView)return false;
     if(changed&&!visualChanged){retire();return false;}
-    if(changed)l.check=recordScene(actualView.group);
+    if(changed)l.check=recordScene(actualView.group,identifiedMassif);
     // Geometry attachment is synchronous but may dispatch scene listeners;
     // revalidate actual owner/parent/revision after every visual transition.
     if(visualChanged){const after=inspect(l);if(!after||after.rev!==now.rev||after.stamp!==now.stamp||after.visualKey!==now.visualKey){if(live===l)retire();return false;}}
