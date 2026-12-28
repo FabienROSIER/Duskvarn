@@ -512,3 +512,16 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 #build-manual-anchor[aria-pressed=true] {border-color:var(--coin);color:var(--coin)}
 
 .crate-bulk{display:flex;flex-wrap:wrap;gap:4px}.crate-bulk button{min-height:44px;min-width:44px;flex:1 1 auto}
+
+/* Identified common catalogue only: legacy title and standalone shell unchanged. */
+#carnets .adventure-card { margin:12px 0; padding:10px; border:1px solid var(--line); border-radius:8px; overflow-wrap:anywhere; }
+#carnets .adventure-card h3 { margin:0 0 8px; font-size:1.04rem; color:var(--light); }
+#carnets .adventure-card details { margin-top:8px; max-width:100%; }
+#carnets .adventure-card summary { min-height:44px; cursor:pointer; padding:8px 0; }
+#carnets .alpine-row { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+#carnets .alpine-row span,#carnets .alpine-row details { flex-basis:100%; min-width:0; }
+#carnets #alpine-resume.managed-alpine-title { position:static; z-index:auto; left:auto; top:auto; max-width:100%; max-height:none; overflow:visible; margin:12px 0; background:transparent; color:inherit; border:1px solid var(--line); }
+#carnets #alpine-resume.managed-alpine-title input,#carnets #alpine-resume.managed-alpine-title select { max-width:100%; box-sizing:border-box; }
+#carnets #alpine-resume.managed-alpine-title button { max-width:100%; margin-top:5px; white-space:normal; }
+#carnets #alpine-resume.managed-alpine-title p { overflow-wrap:anywhere; }
+#carnets.identified-managed-title #carnet-list button { min-height:44px; white-space:normal; }
