@@ -32,16 +32,17 @@ for(const mode of ['sea','land'] as const)test('T1c '+mode+' genuine native moun
   const cap=chart.locator('[data-chart-heading]');await expect(cap).toHaveCount(1);expect(Number(await cap.getAttribute('data-chart-heading'))).toBeCloseTo(proof.azimuth,1);
   await expect(chart.locator('[data-chart-north]')).toHaveCount(1);
   const buttons=panel.locator('button[data-journal-mark]');await expect(buttons).toHaveCount(mode==='land'?7:0);
-  if(mode==='land'){for(const mark of proof.map.marks){const pin=chart.locator('[data-chart-pin="'+mark.id+'"]');await expect(pin).toHaveAttribute('data-native-x',String(mark.x));await expect(pin).toHaveAttribute('data-native-y',String(mark.y));}
+  if(mode==='land'){if(!touch){await expect(panel.getByRole('button',{name:'Fermer',exact:true})).toBeFocused();await p.keyboard.press('Tab');await expect(panel.locator('button[data-journal-mark]').first()).toBeFocused();}for(const mark of proof.map.marks){const pin=chart.locator('[data-chart-pin="'+mark.id+'"]');await expect(pin).toHaveAttribute('data-native-x',String(mark.x));await expect(pin).toHaveAttribute('data-native-y',String(mark.y));}
    const shelter=panel.getByRole('button',{name:/Abri du Massif 2/});if(touch)await shelter.tap();else{await shelter.focus();await p.keyboard.press('Enter');}await expect(shelter).toHaveAttribute('aria-pressed','true');await expect(chart.locator('[data-chart-pin="refuge-1"]')).toHaveAttribute('data-selected','true');await expect(panel.locator('.alpine-chart-selection')).toContainText('Abri du Massif 2');await expect(panel.locator('.alpine-chart-selection')).toContainText(/\d+ m · /);
    const original=await shelter.elementHandle();await p.waitForTimeout(350);expect(await original!.evaluate(el=>el.isConnected&&document.activeElement===el)).toBe(true);await expect(shelter).toHaveAttribute('aria-pressed','true');
    const boat=panel.getByRole('button',{name:/Canot amarré/});await boat.focus();await p.keyboard.press('Space');await expect(boat).toHaveAttribute('aria-pressed','true');await expect(shelter).toHaveAttribute('aria-pressed','false');await expect(chart.locator('[data-chart-pin="canot"]')).toHaveAttribute('data-selected','true');
   }else{await expect(chart.locator('[data-chart-pin="quai"],[data-chart-pin="canot"],[data-chart-pin^="refuge-"]')).toHaveCount(0);}
   if(touch){for(const [width,height] of [[320,568],[320,480],[844,390]]){await p.setViewportSize({width,height});await p.waitForTimeout(300);await measure(p,panel,mode+'-'+width+'x'+height);}}else await measure(p,panel,mode+'-desktop');
-  expect(await p.locator('#scene').getAttribute('data-alpine-pose')).toBe(pose);expect(sameIdentifiedPair((await readRows(p,MASSIF))[0],rows.row)).toBe(true);expect(sameIdentifiedPair((await readRows(p,DENT))[0],rows.parent)).toBe(true);
+  await p.keyboard.press('w');await p.waitForTimeout(150);expect(await p.locator('#scene').getAttribute('data-alpine-pose')).toBe(pose);expect(sameIdentifiedPair((await readRows(p,MASSIF))[0],rows.row)).toBe(true);expect(sameIdentifiedPair((await readRows(p,DENT))[0],rows.parent)).toBe(true);
   // Keyboard closure and ordinary simulated movement return after journal close, no leaked movement.
   await p.keyboard.press('Escape');await expect(panel).toBeHidden();await expect(p.locator('#alpine-overlay').getByRole('button',{name:'Carnet',exact:true})).toBeVisible();
  }
  await verify(page,true);
  if(mode==='land'){const pc=await browser.newContext({viewport:{width:1280,height:800}});try{await verify(await pc.newPage(),false);}finally{await pc.close();}}
 });
+
