@@ -171,7 +171,7 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
  const {admission}=ports;
  const dialog=document.querySelector<HTMLDialogElement>('#carnets')!,list=document.getElementById('carnet-list')!,message=document.getElementById('carnet-message')!,manage=document.getElementById('manage-saves')!,input=document.querySelector<HTMLInputElement>('#carnet-import')!,closeButton=document.getElementById('close-carnets')!,fileButton=input.closest('label')!;
  if(ports.alpine){dialog.classList.add('identified-managed-title');if(fileButton.firstChild?.nodeType===Node.TEXT_NODE)fileButton.firstChild.textContent='Importer un carnet ordinaire';}
- const handoff=createOrdinaryMenuHandoff();let version=0,busy=false,closed=true,display:Extract<OrdinaryMenu,{kind:'rows'}>|null=null,operation:TitleUiReservation|null=null,viewNotice:string|null=null;
+ const handoff=createOrdinaryMenuHandoff();let version=0,busy=false,closed=true,catalogueReading:number|null=null,display:Extract<OrdinaryMenu,{kind:'rows'}>|null=null,operation:TitleUiReservation|null=null,viewNotice:string|null=null;
  const ensureOperation=()=>!ports.titleUi||(operation?ports.titleUi.current(operation):!!(operation=ports.titleUi.reserve('ordinary','manager')));
  const releaseOperation=()=>{if(operation)ports.titleUi?.release(operation);operation=null;};
  const refreshCancelled=(text:string)=>{releaseOperation();void refresh(text);};
@@ -180,17 +180,21 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
  const ready=()=>{try{return ports.resumeReady();}catch{return false;}};
  const options=()=>{try{return ports.entryOptions();}catch{return null;}};
  const mayAct=(v:number)=>live(v)&&!busy&&manageable()&&(!operation||ports.titleUi?.current(operation)===true);
+ // Joint ordinary + alpine catalogue publication. A completed half-read is
+ // not an interactive catalogue; only the current view generation may clear it.
+ function reflectBusy(){if(dialog.open)dialog.setAttribute('aria-busy',String(catalogueReading!==null||busy||!!ports.titleUi&&!ports.titleUi.permits('ordinary')));}
+ function setCatalogueReading(v:number|null){catalogueReading=v;reflectBusy();ports.alpine?.()?.setManagerReading?.(v!==null);}
  const foreignControls=new Map<HTMLInputElement|HTMLButtonElement,boolean>();
  function syncForeign(){const foreign=!!ports.titleUi&&!ports.titleUi.permits('ordinary');
   if(foreign){for(const b of [...list.querySelectorAll<HTMLButtonElement>('[data-title-ordinary-action]'),input]){if(!foreignControls.has(b))foreignControls.set(b,b.disabled);b.disabled=true;}}
   else{for(const [b,was]of foreignControls)b.disabled=was;foreignControls.clear();}
-  if(dialog.open)dialog.setAttribute('aria-busy',String(foreign||busy));
+  if(catalogueReading!==null)input.disabled=true;reflectBusy();
  }
  ports.titleUi?.subscribe(syncForeign);
- function busyState(value:boolean){busy=value;dialog.setAttribute('aria-busy',String(value));input.disabled=value;for(const b of list.querySelectorAll<HTMLButtonElement>('button'))if(value)b.disabled=true;}
- function cancel(){if(closed)return;closed=true;version++;display=null;viewNotice=null;admission.cancel();handoff.cancel();ports.titleUi?.cancelView('manager');if(!busy)releaseOperation();ports.alpine?.()?.reset();ports.onViewClosed?.();}
+ function busyState(value:boolean){busy=value;reflectBusy();input.disabled=value||catalogueReading!==null;for(const b of list.querySelectorAll<HTMLButtonElement>('button'))if(value)b.disabled=true;}
+ function cancel(){if(closed)return;closed=true;version++;display=null;viewNotice=null;setCatalogueReading(null);admission.cancel();handoff.cancel();ports.titleUi?.cancelView('manager');if(!busy)releaseOperation();ports.alpine?.()?.reset();ports.onViewClosed?.();}
  function close(){cancel();if(dialog.open)dialog.close();}
- function button(label:string,fn:()=>void,v:number,disabled=false){const b=document.createElement('button');b.type='button';b.dataset.titleOrdinaryAction='true';b.textContent=label;b.style.minHeight='44px';b.style.minWidth='44px';b.disabled=disabled;b.onclick=()=>{if(mayAct(v)){viewNotice=null;fn();}};return b;}
+ function button(label:string,fn:()=>void,v:number,disabled=false){const b=document.createElement('button');b.type='button';b.dataset.titleOrdinaryAction='true';b.textContent=label;b.style.minHeight='44px';b.style.minWidth='44px';b.disabled=disabled;b.onclick=()=>{if(catalogueReading===null&&mayAct(v)){viewNotice=null;fn();}};return b;}
  function heading(label:string){const h=document.createElement('h3');h.textContent=label;h.style.gridColumn='1 / -1';list.append(h);}
  function note(parent:HTMLElement,text:string){if(text){const n=document.createElement('p');n.textContent=text;parent.append(n);}}
  function focusFirst(){list.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();}
@@ -313,15 +317,16 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
   if(history.length){heading('Historique et fichiers originaux');for(const item of history)renderItem(list,item,false);}
  }
  async function refresh(text='Reprends un carnet identifié ou crée une copie indépendante. Rien n’est écrasé.'){if(!dialog.open||closed||busy||operation||!manageable())return;
-  const v=++version;display=null;list.replaceChildren();fileButton.hidden=true;input.disabled=true;dialog.setAttribute('aria-busy','true');message.textContent='Lecture des carnets et des verrous…';
-  try{const [menu,alpineEntries]=await Promise.all([readIdentifiedMenu(admission,options(),ports.j6Enabled),ports.alpine?.()?.read()??Promise.resolve(null)]);if(!mayAct(v))return;dialog.setAttribute('aria-busy','false');
+  const v=++version;display=null;list.replaceChildren();fileButton.hidden=true;input.disabled=true;setCatalogueReading(v);message.textContent='Lecture des carnets et des verrous…';
+  try{const [menu,alpineEntries]=await Promise.all([readIdentifiedMenu(admission,options(),ports.j6Enabled),ports.alpine?.()?.read()??Promise.resolve(null)]);if(!mayAct(v))return;
    if(menu.kind==='stale'){message.textContent='Les carnets ont changé pendant la lecture. Actualise avant toute action.';list.append(button('Actualiser',()=>void refresh(text),v));return;}
    renderRows(menu,text,v,alpineEntries);
-  }catch{if(live(v)){dialog.setAttribute('aria-busy','false');message.textContent='Stockage non vérifié. Aucune place libre supposée.';list.append(button('Actualiser',()=>void refresh(text),v));}}
+  }catch{if(live(v)){message.textContent='Stockage non vérifié. Aucune place libre supposée.';list.append(button('Actualiser',()=>void refresh(text),v));}}
+  finally{if(catalogueReading===v)setCatalogueReading(null);}
  }
  function open(full=false,notice?:string){if(!manageable())return;if(notice)viewNotice=notice;if(!dialog.open){closed=false;ports.onViewOpened?.();dialog.showModal();}if(busy){message.textContent='Une opération est encore en cours. Attends sa vérification.';return;}void refresh(viewNotice??(full?'Choisis un emplacement vérifié ; les carnets historiques ne sont jamais écrasés.':undefined));}
  input.addEventListener('change',async()=>{
-  const file=input.files?.[0];input.value='';const v=version;if(!file||!mayAct(v)||fileButton.hidden)return;
+  const file=input.files?.[0];input.value='';const v=version;if(!file||catalogueReading!==null||!mayAct(v)||fileButton.hidden)return;
   if(file.size===0||file.size>MAX_PRESERVATION_BYTES){message.textContent='Fichier vide ou trop volumineux. Aucun original n’a été modifié.';return;}
   if(!ensureOperation())return;busyState(true);message.textContent='Lecture et préservation du fichier original…';let text='Import interrompu. Le fichier original reste intact.';
   try{

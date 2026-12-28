@@ -25,5 +25,7 @@ export type AlpineTitleAdapter=Readonly<{
  read():Promise<readonly IdentifiedAlpineEntry[]|null>;
  row(entry:IdentifiedAlpineEntry,allowResume?:boolean):HTMLElement;
  reset():void;
+ /** Joint manager read barrier only; never an admission/lease authority. */
+ setManagerReading?(reading:boolean):void;
  resume(token:AlpineSelection,scope:TitleUiScope):boolean;
 }>;
