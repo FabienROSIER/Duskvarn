@@ -1,0 +1,41 @@
+name: A7 final exact actual value and retained native mechanisms
+on:
+  push:
+    branches: [dot/a7-final-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  actual:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [core, historical]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      A7_PROOF_GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - if: matrix.group == 'core'
+        run: node --experimental-strip-types --test tests/a7-native-value.test.ts tests/resource-cycle-info.test.ts tests/relais-lots-native.test.ts tests/production-retrait.test.ts tests/production-lot-a-portee.test.ts tests/production-comparison.test.ts tests/premier-poisson.test.ts tests/poissons-veillemer.test.ts tests/axe-display.test.ts tests/axe-ui-native.test.ts tests/fend-sel*.test.ts tests/patelle*.test.ts tests/lisiere*.test.ts tests/pic-contrepoids.test.ts tests/a6-construction-quote.test.ts
+      - run: npx playwright test --config playwright.a7-final-proof.config.ts
+      - run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';const group=process.env.A7_PROOF_GROUP,n=group==='core'?11:19,r=JSON.parse(fs.readFileSync('a7-'+group+'-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);if(s.length!==n||r.stats.expected!==n||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict inventory');console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a7-final-${{ matrix.group }}-28dec
+          path: |
+            a7-${{ matrix.group }}-report.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 3
