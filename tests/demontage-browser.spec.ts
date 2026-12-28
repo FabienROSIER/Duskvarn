@@ -37,12 +37,12 @@ test('le carnet tactile distingue la voile gratuite et les matériaux réellemen
     await roof.getByRole('button',{name:'Confirmer · aucun matériau rendu'}).tap();
     await expect(roof).toHaveCount(0);
     await expect.poll(async()=>(await load()).bag).toEqual(paid);
-    const fire=p.locator('.camp-card').filter({hasText:'Foyer n° 2'});
+    const fire=p.locator('.camp-card').filter({hasText:'Feu n° 2'});
     await fire.locator('summary').tap();
     await fire.getByRole('button',{name:/Démonter · récupérer 3 bois/}).tap();
-    await expect(fire.getByRole('button',{name:/Confirmer · 3 bois.*3 pierre.*rendus/})).toBeVisible();
+    await expect(fire.getByRole('button',{name:/Confirmer · 3 bois.*3 pierres.*rendus/})).toBeVisible();
     await p.screenshot({path:info.outputPath('02-materiaux.png')});
-    await fire.getByRole('button',{name:/Confirmer · 3 bois.*3 pierre.*rendus/}).tap();
+    await fire.getByRole('button',{name:/Confirmer · 3 bois.*3 pierres.*rendus/}).tap();
     await expect.poll(async()=>(await load()).bag).toEqual(before);
     await p.reload();
     await p.locator('#continue').tap();await waitRefugeReady(p);

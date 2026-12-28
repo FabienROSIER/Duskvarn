@@ -4,6 +4,12 @@ import type {Node,Resource,State} from './world.ts';
 
 export const MATERIAL_LIMIT=1_000_000;
 export const resourceNames:Record<Resource,string>={bois:'bois',pierre:'pierre',fibre:'fibre',baies:'baie'};
+export type MaterialName=Resource|'planche'|'corde';
+const materialSingular:Record<MaterialName,string>={...resourceNames,planche:'planche',corde:'corde'};
+export function materialName(kind:MaterialName,amount:number):string{
+ return materialSingular[kind]+(kind!=='bois'&&amount>1?'s':'');
+}
+export function materialQuantity(kind:MaterialName,amount:number):string{return amount+' '+materialName(kind,amount);}
 export function usesPick(s:State,n:Node):boolean{return n.kind==='pierre'&&s.atelier?.pic===true;}
 export function regrowDelay(n:Node):number{
   if(n.kind==='fibre'||n.kind==='baies')return 900;
@@ -33,5 +39,5 @@ export function applySelectedResourceGather(s:State,plan:GatherPlan):Result{
   s.player.stamina-=staminaCost;
   n.left-=amount;s.bag[n.kind]+=amount;
   const delay=regrowDelay(n);if(!n.left&&delay&&n.id!==s.shoal.reserve.id)n.regrowAt=s.t+delay;
-  return {ok:true,why:'+'+amount+' '+resourceNames[n.kind]};
+  return {ok:true,why:'+'+materialQuantity(n.kind,amount)};
 }

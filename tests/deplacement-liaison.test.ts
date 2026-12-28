@@ -24,7 +24,7 @@ const find=(prefix:string)=>{
  const j=source.indexOf(end,i+1);assert.ok(j>=0,prefix);return source.slice(i+1,j+end.length);
 };
 const pieces=[
- 'let j2Mode','const buildActive=','const compactJ2Menu=','const j2ChooserOpen=','let j2CacheKey','function resetJ2Mode','let movingId','let snapWalls','const catalogueBrowsing=','function liaisonActive','function prepareMove','function prepareBuild','function cancelBuild','function stopDeckSeries','function aimBuild','function pivoter',
+ 'let j2Mode','const buildActive=','const compactJ2Menu=','const j2ChooserOpen=','let j2CacheKey','function resetJ2Mode','let movingId','let snapWalls','const catalogueBrowsing=','function liaisonActive','function prepareMove','function prepareBuild','function cancelBuild','function reflectStructureDetails','function stopDeckSeries','function aimBuild','function pivoter',
  "$('snap').onclick=","canvas.addEventListener('pointermove'","canvas.addEventListener('pointerup'"
 ].map(find).join('\n');
 const harness=stripTypeScriptTypes(`(function(input){
@@ -35,6 +35,7 @@ const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session
 const compactPortrait={matches:true},compactJ2Query={matches:true}; // Actual guard still returns false while movingId exists.
 const elements=new Map(),element=()=>{const attrs=new Map();return {hidden:false,dataset:{},focus(){},classList:{add(){}},textContent:'',disabled:false,setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}};
 const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
+const structureDetails=$('build-structure-details'),structureText=$('build-structure-text');let structureOwner,structureScope,structurePlan='';
 const clearA6Aid=()=>{}; // Separate optional A6 view absent in this old isolated controller fixture.
  const manualActive=false,manualButton=$('build-manual-anchor'),manualTicket=()=>undefined,manualContextValid=()=>false,reflectManualControl=()=>{},stopManualDeck=()=>{};
  const deckSeries=createDeckSeries(),seriesPressGuard=createSeriesPressGuard(),seriesButton=$('build-series');let seriesOwner;
