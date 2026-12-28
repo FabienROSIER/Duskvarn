@@ -27,12 +27,19 @@ async function hit(e:Locator){
  await e.scrollIntoViewIfNeeded();
  // One actual IntersectionObserver sample (including ancestor clipping), bounds and five
  // hit points in the same callback. No force-click, no weaker ratio or target size.
- await expect.poll(()=>e.evaluate(node=>new Promise(resolve=>{
+ try{await expect.poll(()=>e.evaluate(node=>new Promise(resolve=>{
   const observer=new IntersectionObserver(([entry])=>{
    observer.disconnect();const b=node.getBoundingClientRect();
    resolve({ratio:entry.intersectionRatio,wide:b.width>=44,tall:b.height>=44,hits:[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]].map(([x,y])=>node.contains(document.elementFromPoint(b.left+x*b.width,b.top+y*b.height)))});
   },{threshold:[0,1]});observer.observe(node);
- }))).toEqual({ratio:1,wide:true,tall:true,hits:[true,true,true,true,true]});
+ }))).toEqual({ratio:1,wide:true,tall:true,hits:[true,true,true,true,true]});}catch(error){
+  const geometry=await e.evaluate(node=>new Promise(resolve=>{
+   const rect=(r:DOMRectReadOnly|null)=>r&&({x:r.x,y:r.y,width:r.width,height:r.height,top:r.top,bottom:r.bottom,left:r.left,right:r.right});
+   const observer=new IntersectionObserver(([entry])=>{observer.disconnect();const parents=[];for(let p=node.parentElement;p;p=p.parentElement){const css=getComputedStyle(p);parents.push({tag:p.tagName,id:p.id,cls:p.className,rect:rect(p.getBoundingClientRect()),scrollTop:p.scrollTop,scrollHeight:p.scrollHeight,clientHeight:p.clientHeight,overflow:css.overflow,scrollPaddingBlock:css.scrollPaddingBlock,paddingBlock:css.paddingBlock});}
+    resolve({text:node.textContent,ratio:entry.intersectionRatio,target:rect(entry.boundingClientRect),intersection:rect(entry.intersectionRect),root:rect(entry.rootBounds),parents,scrollMarginBlock:getComputedStyle(node).scrollMarginBlock,window:{w:innerWidth,h:innerHeight,dpr:devicePixelRatio},active:document.activeElement?.textContent?.slice(0,100)});
+   },{threshold:[0,1]});observer.observe(node);
+  }));console.log('WINDOW-II-CLIP '+JSON.stringify(geometry));throw error;
+ }
 }
 async function exportRaw(page:Page,raw:string){
  const waiting=page.waitForEvent('download');await page.locator('#export').click();const d=await waiting;expect(readFileSync((await d.path())!,'utf8')).toBe(raw);
