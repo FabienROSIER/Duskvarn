@@ -1,0 +1,72 @@
+name: A3 native paid icon I and II fixture, actual touch and desktop
+on:
+  push:
+    branches: [dot/a3-ui-pictos-native-paid-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: touch
+            config: playwright.config.ts
+            path: tests/ui-pictos.spec.ts
+            count: 4
+          - suite: desktop
+            config: playwright.a3-ui-pictos-desktop.config.ts
+            path: diagnostics/a3-ui-pictos-desktop/pictos.spec.ts
+            count: 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Exact product identity
+        run: |
+          git rev-parse HEAD HEAD^{tree} HEAD:src HEAD:tests
+          test "$(git rev-parse HEAD^)" = e9c154f6061e04cf77f387d511167f6fd04f4698
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse HEAD^:src)"
+          test "$(git rev-parse HEAD:tests/ui-pictos.spec.ts)" = cc1e63d82adf2d4e31c39568853863ac7a4d5f2a
+          git diff --exit-code HEAD^ -- src tests index.html public package.json package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - name: Genuine paid native fixture and actual UI
+        env:
+          CONFIG: ${{ matrix.config }}
+          TEST_PATH: ${{ matrix.path }}
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: report.json
+        run: |
+          if [ "$SUITE" = desktop ]; then
+            npx playwright test "$TEST_PATH" --config "$CONFIG" --grep 'Potager et Scierie II' --reporter=json,list --forbid-only --retries=0
+          else
+            npx playwright test "$TEST_PATH" --config "$CONFIG" --reporter=json,list --forbid-only --retries=0
+          fi
+      - name: Strict unique full suite inventory
+        env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync('report.json','utf8')),n=Number(process.env.EXPECTED),a=[];
+          function walk(s,parents=[]){const path=[...parents,s.title??''];for(const p of s.specs??[])for(const t of p.tests??[])a.push({t,key:JSON.stringify([p.file??s.file,...path,p.title,t.projectName??t.projectId??'']),id:p.id});for(const c of s.suites??[])walk(c,path);}
+          for(const s of r.suites)walk(s);
+          if(a.length!==n||new Set(a.map(x=>x.key)).size!==n||a.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0||r.errors?.length)throw Error(JSON.stringify({stats:r.stats,count:a.length,keys:a.map(x=>x.key)}));
+          console.log(JSON.stringify({diagnostics:n,stats:r.stats,keys:a.map(x=>x.key)}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a3-ui-pictos-${{ matrix.suite }}
+          path: |
+            report.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
