@@ -150,14 +150,15 @@ function jointSolve(s:State,kind:Build,p:P,a:number,collected?:Array<{score:numb
 }
 export function resolveJoint(s:State,kind:Build,p:P,a:number):JointResolution{return jointSolve(s,kind,p,a);}
 /** Same authentic solver and tolerance; stable ties retain historical enumeration order. */
-export function resolveCaillebotisJointCandidates(s:State,p:P,a:number):JointResolution[]{
+export function resolveJointCandidates(s:State,kind:Build,p:P,a:number):JointResolution[]{
  const candidates:Array<{score:number;resolution:JointResolution}>=[];
  if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||!Number.isFinite(a))return [];
- jointSolve(s,'caillebotis',p,a,candidates);
+ jointSolve(s,kind,p,a,candidates);
  const seen=new Set<string>();
  return candidates.sort((u,v)=>u.score-v.score).flatMap(({resolution:r})=>{
    const key=JSON.stringify([r.pose,r.anchor?.kind,r.anchor?.ids,r.anchor?.point]);
    if(seen.has(key))return [];seen.add(key);return [r];
  });
 }
+export function resolveCaillebotisJointCandidates(s:State,p:P,a:number):JointResolution[]{return resolveJointCandidates(s,'caillebotis',p,a);}
 export function joindre(s:State,kind:Build,p:P,a:number):Pose{return resolveJoint(s,kind,p,a).pose;}
