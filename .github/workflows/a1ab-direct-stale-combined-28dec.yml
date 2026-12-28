@@ -1,0 +1,37 @@
+name: A1AB direct shortcut stale on exact combined (diagnostic)
+on:
+  push:
+    branches: [dot/a1ab-direct-stale-combined-28dec]
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact combined source unchanged
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          git diff --exit-code 8c52442973ee70d23481a3909e06fefdd1d5829c -- src index.html public package.json package-lock.json
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - name: Actual direct shortcut and stale preservation
+        run: npx playwright test --config=playwright.a1ab-direct-stale-combined.config.ts --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a1ab-direct-stale-combined
+          path: |
+            a1ab-direct-stale-report.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
