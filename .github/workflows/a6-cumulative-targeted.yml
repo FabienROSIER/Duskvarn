@@ -1,0 +1,81 @@
+name: A6 exact cumulative actual targeted gate
+on:
+  push:
+    branches: [dot/a6-cumulative-targeted-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - id: alternative
+            spec: tests/a6-construction-assistance.spec.ts
+            filter: 'A6 assistance'
+            expected: 2
+          - id: ground-clues
+            spec: tests/a6-construction-assistance.spec.ts
+            filter: 'A6 mobile actual rock|A6 actual renewable'
+            expected: 2
+          - id: elevated-clues
+            spec: tests/a6-construction-assistance.spec.ts
+            filter: 'A6 drawn J2|A6 J6 actual paid'
+            expected: 2
+          - id: seam
+            spec: tests/jonctions-parois-contigues-browser.spec.ts
+            filter: ''
+            expected: 2
+          - id: manual
+            spec: tests/construction-manual-anchor.spec.ts
+            filter: ''
+            expected: 5
+          - id: old-refusal
+            spec: tests/construction-rocher.spec.ts
+            filter: ''
+            expected: 2
+          - id: a2-pocket
+            spec: tests/construction-hud-pocket.spec.ts
+            filter: ''
+            expected: 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          test "$(git rev-parse HEAD^)" = b2fe61ba1fc61e4edc933027b7f9c0aa2d3adb84
+          test "$(git rev-parse HEAD^^{tree})" = 366a83b4652138a97623b154e4d141c86931b3f6
+          test "$(git rev-parse HEAD:src)" = 45f10415a2fdad35e5d3cfebf3847f3bb53c85c5
+          test "$(git rev-parse HEAD:tests)" = 26aa44406375772fea19f02e62681d744f5acc46
+          npm run typecheck
+          npm run build
+      - name: Real Chromium
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a6-report.json
+          SPEC: ${{ matrix.spec }}
+          FILTER: ${{ matrix.filter }}
+        run: |
+          if [[ -n "$FILTER" ]]; then npx playwright test "$SPEC" --grep "$FILTER" --workers=1 --retries=0 --forbid-only --reporter=list,json; else npx playwright test "$SPEC" --workers=1 --retries=0 --forbid-only --reporter=list,json; fi
+      - name: Strict inventory with exact describe ancestry
+        env:
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a6-report.json','utf8')),tests=[];function walk(s,path=[]){const full=[...path,s.title];for(const p of s.specs??[])for(const t of p.tests)tests.push({key:JSON.stringify([full,p.file,p.title,t.projectName,t.projectId]),t});for(const q of s.suites??[])walk(q,full);}for(const s of r.suites)walk(s);const n=Number(process.env.EXPECTED);if(tests.length!==n||new Set(tests.map(t=>t.key)).size!==n||tests.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors.length)throw Error(JSON.stringify({stats:r.stats,keys:tests.map(t=>t.key)}));console.log(JSON.stringify({actual:tests.length,stats:r.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a6-exact-${{ matrix.id }}
+          path: |
+            a6-report.json
+            test-results
