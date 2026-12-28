@@ -1,0 +1,35 @@
+name: A1 linked Dent exact post-copy detail UI
+on:
+  push:
+    branches: [dot/a1-title-dent-detail-fixture-28dec]
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          test "$(git rev-parse HEAD^)" = ac22cd1d06ca3235d83a78de51cc54be6587ddb1
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse HEAD^:src)"
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          npx playwright test --config=playwright.a0e-dent-copy-main.config.ts --grep 'actual linked identified Dent remains unavailable' --forbid-only --retries=0
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a0e-dent-copy-main-report.json','utf8'));if(r.stats.expected!==1||r.stats.unexpected||r.stats.skipped||r.stats.flaky||r.errors.length)throw Error(JSON.stringify(r.stats));console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-dent-detail
+          path: |
+            a0e-dent-copy-main-report.json
+            test-results
