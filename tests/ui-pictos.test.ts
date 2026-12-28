@@ -102,8 +102,8 @@ test('ingredients are the six exact native recipeState quantities, with decorati
  const body=main.slice(main.indexOf('function drawBook('),main.indexOf('function selectTab('));
  assert.match(body,/price\.className='recipe-price'/);
  assert.match(body,/label\.dataset\.material=part\.key/);
- assert.match(body,/label\.textContent=part\.key\+' '\+part\.have\+'\/'\+part\.need/);
- assert.match(body,/label\.title=part\.key\+' · '\+part\.have\+' en réserve, '\+part\.need\+' requis'/);
+ assert.match(body,/label\.textContent=materialName\(part\.key,part\.need\)\+' '\+part\.have\+'\/'\+part\.need/);
+ assert.match(body,/label\.title=materialQuantity\(part\.key,part\.have\)\+' en réserve · '\+materialQuantity\(part\.key,part\.need\)\+' pour fabriquer'/);
  assert.match(body,/if\(nativeWhy!=='Équipé'&&part\.have<part\.need\)label\.className='short'/);
  // The historical price stays exact after a real acquisition, but a spent
  // ingredient is not a shortfall on an already owned tool.

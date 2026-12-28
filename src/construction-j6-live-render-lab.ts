@@ -51,13 +51,13 @@ export function createJ6LiveRenderLab(stage:T.Scene,urls={dl:new URL('./assets/c
   return true;
  }
  function prepare(s:State,intent:AuthorityIntent){
-  clearSelection();if(dead||state!=='ready'||!seals()||!sync(s)||s.region!=='home')return refuse('Modèles Blender J6 indisponibles.');
+  clearSelection();if(dead||state!=='ready'||!seals()||!sync(s)||s.region!=='home')return refuse('Modèles 3D de la mezzanine indisponibles.');
   let diagnostic:AssemblyFailure|undefined;const q=previewJ6LiveLab(s,intent,d=>{diagnostic=d;});if(!q.ok){clues.reflect(a6AssemblyFailureClues(s,diagnostic),(x,z)=>constructionGround(s,x,z));return {...q,...(diagnostic?{diagnostic}:{})};}const v=readJ6LiveVisualPlans(s),plan=q.ticket.preview.plans.find(p=>p.refId===q.ticket.refId)?.plan;
   if(!v){cancelJ6LiveLab(s,q.ticket);return refuse('Terrain J6 indisponible.');}
   const actual=mounts.get(q.ticket.refId);let root:Mount|undefined,borrowed=false;
   if(plan){const mesh=createJ6FullProjection(dl?.model,bh?.model,s,plan,v.terrain,v.options(plan));if(mesh){stage.add(mesh);root={root:mesh,plan,refId:q.ticket.refId};}}
   else if(q.ticket.direction==='refund'&&actual){root=actual;borrowed=true;}
-  if(!root||!mounted(root,s)){if(root&&!borrowed)root.root.removeFromParent();cancelJ6LiveLab(s,q.ticket);return refuse('Aperçu Blender J6 indisponible.');}
+  if(!root||!mounted(root,s)){if(root&&!borrowed)root.root.removeFromParent();cancelJ6LiveLab(s,q.ticket);return refuse('L’aperçu 3D de la mezzanine est indisponible.');}
   if(actual&&!borrowed)actual.root.visible=false;
   selection={owner:s,ticket:q.ticket,raw:serialize(s),root,borrowed,presented:null,generation};
   if(plan&&q.ticket.direction==='debit'){

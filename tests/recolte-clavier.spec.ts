@@ -20,7 +20,7 @@ for(const [seed,width,height] of [[42,1280,720],[233,844,390]] as const){
     const harvested=await read();
     expect(harvested.bag.fibre).toBe(5);
     expect(harvested.buildings.find(o=>o.kind==='jardin')?.batch).toBeUndefined();
-    const plant=card.getByRole('button',{name:/1 fibre → 5 fibre/});
+    const plant=card.getByRole('button',{name:/1 fibre → 5 fibres/});
     await expect(plant).toBeFocused({timeout:1500});
     await expect(plant).toBeInViewport();
     await page.screenshot({path:info.outputPath("apres-recolte-camp.png")});
