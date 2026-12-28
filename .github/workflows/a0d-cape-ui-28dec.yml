@@ -49,7 +49,8 @@ jobs:
           const report=JSON.parse(fs.readFileSync('a0d-cape-ui-report.json','utf8')),specs=[];
           function walk(s){specs.push(...(s.specs??[]));for(const q of s.suites??[])walk(q);}
           for(const s of report.suites)walk(s);
-          if(specs.length!==2||specs.some(s=>s.tests.length!==1||s.tests[0].status!=='expected'||s.tests[0].results.length!==1||s.tests[0].results[0].status!=='passed')||report.errors?.length||report.stats.expected!==2||report.stats.unexpected!==0||report.stats.skipped!==0||report.stats.flaky!==0)throw Error(JSON.stringify(report.stats));
+          const tests=specs.flatMap(s=>s.tests),projects=tests.map(t=>t.projectName).sort();
+          if(tests.length!==2||projects.join(',')!=='PC,mobile'||tests.some(t=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||report.errors?.length||report.stats.expected!==2||report.stats.unexpected!==0||report.stats.skipped!==0||report.stats.flaky!==0)throw Error(JSON.stringify(report.stats));
           console.log(JSON.stringify({diagnostics:2,stats:report.stats}));
           JS
       - uses: actions/upload-artifact@v4
