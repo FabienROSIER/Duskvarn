@@ -6,6 +6,7 @@ import {stageIdFor,parseIdentityEnvelope,proofOfSealed,encodeIdentityEnvelope,ty
 import {readIdentifiedDentSave,readIdentifiedMassifChantierSave,identityOf,sameIdentity} from './adventure-codec.ts';
 import {expeditionCodecCurrent,expeditionCodecOptions,expeditionNeedsJ6,expeditionJ6Forward,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
+import {inspectDentCopy,beginDentCopy} from './adventure-dent-copy.ts';
 import {inspectPreparedDentTransition,beginPreparedDentCommit,inspectMountedDentSave,beginMountedDentSave} from './adventure-dent-preparation.ts';
 import {claimBelongsToLease} from './adventure-ownership.ts';
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
@@ -361,7 +362,7 @@ function reviseExisting(db:IDBDatabase,info:DriverInfo,expected:SealedPair,candi
 export type DentRevisionResult=Readonly<{kind:'committed';row:SealedPair;unchanged:boolean}>|Readonly<{kind:'refused'|'recovery';reason:'authority'|'codec'|'occupied'|StorageUnknown['reason']}>;
 
 export type DentGenesisResult=Readonly<{kind:'committed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:'authority'|'codec'|'occupied'|StorageUnknown['reason']}>;
-export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveOrdinary:(ticket:unknown,prepared:unknown)=>Promise<DentGenesisResult>;reviseMounted:(ticket:unknown)=>Promise<DentRevisionResult>}>;
+export type IdentifiedDentRepository=Readonly<{stage:'dent';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;copyDent:(ticket:unknown)=>Promise<DentGenesisResult>;deriveOrdinary:(ticket:unknown,prepared:unknown)=>Promise<DentGenesisResult>;reviseMounted:(ticket:unknown)=>Promise<DentRevisionResult>}>;
 export type MassifGenesisResult=DentGenesisResult;
 export type MassifRevisionResult=DentRevisionResult;
 export type IdentifiedMassifRepository=Readonly<{stage:'massif';profile:StorageProfile;lookup:(id:string)=>Promise<PairLookup>;list:()=>Promise<PairList>;exportExact:(row:SealedPair)=>Promise<string|null>;deriveDent:(ticket:unknown,prepared:unknown)=>Promise<MassifGenesisResult>;reviseMounted:(ticket:unknown)=>Promise<MassifRevisionResult>}>;
@@ -424,6 +425,9 @@ export function identifiedReposShareCatalogue(dent:unknown,massif:unknown):boole
  const a=dentRepos.get(dent)!,b=massifRepos.get(massif)!;
  return a.factory!==undefined&&a.factory===b.factory&&a.profile===b.profile;
 }
+/** Copy admission must use the exact same genuine database factory/profile
+ * for historical observations, source routes and the new Dent writer. */
+export function identifiedDentCopyCatalogueMatches(dent:unknown,massif:unknown,factory:IDBFactory|undefined){return factory!==undefined&&isIdentifiedDentRepository(dent)&&identifiedReposShareCatalogue(dent,massif)&&dentRepos.get(dent)?.factory===factory;}
 function observationRepo(info:DriverInfo,provider:ExpeditionCodecProvider){
  async function observe(adventureId:string):Promise<StorageUnknown|Absent|Preserve|{kind:'observed';row:SealedPair}>{
   let id:string;try{id=stageIdFor(adventureId,info.stage);}catch{return unknown('shape');}
@@ -462,7 +466,42 @@ function driverInfo(driver:IdentifiedPairDriver,stage:AlpineKind):DriverInfo{
 export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provider:ExpeditionCodecProvider=legacyExpeditionCodec):IdentifiedDentRepository{
  const info=driverInfo(driver,'dent'),reads=observationRepo(info,provider);
  const repo:IdentifiedDentRepository=Object.freeze({stage:'dent' as const,profile:info.profile,lookup:reads.lookup,list:reads.list,
- async deriveOrdinary(ticket:unknown,prepared:unknown):Promise<DentGenesisResult>{
+ /** A separate add-only branch from an explicitly qualified historical or
+  * identified source. This result never issues the transfer mount receipt. */
+ async copyDent(ticket:unknown):Promise<DentGenesisResult>{
+  let attempted=false;const failure=(reason:Extract<DentGenesisResult,{kind:'refused'|'recovery'}>['reason']):DentGenesisResult=>Object.freeze({kind:attempted?'recovery':'refused',reason});
+  try{
+   const first=inspectDentCopy(ticket,repo);if(!first||!identifiedReposShareCatalogue(repo,first.massifRepo)||first.identity.stage!=='dent'||first.identity.parent?.relation!=='copy'||!first.current())return failure('authority');
+   const {claim,lease,identity,raw,session,writerRef,massifRepo}=first;
+   if(!claimBelongsToLease(claim,lease)||!claim.matches(identity.stageId,session,writerRef)||lease.slot()!==null||!sameIdentity(identityOf(session),identity))return failure('authority');
+   let outerCurrent=()=>false;
+   const done=await claim.run(async live=>{
+    let receipt=first,revoked=false;const requires=expeditionNeedsJ6(raw);
+    const authority=()=>{try{if(revoked||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()||lease.slot()!==null||!receipt.current()||!live()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
+    const codec:ExpeditionCodecProvider=()=>{if(!authority())return {};const options=expeditionCodecOptions(provider);if(!authority()||requires&&options.j6LiveLabCodec!==true){revoked=true;return {};}return options;};
+    const current=()=>authority()&&(!requires||codec().j6LiveLabCodec===true);outerCurrent=current;
+    const verify=async()=>current()&&await receipt.verifySource(codec)&&current();
+    if(!current())return failure('authority');const candidate=await prepareIdentifiedDentGenesis(raw,info.profile,codec);
+    if(!candidate||!current())return failure('codec');
+    const d=await reads.observe(identity.adventureId);if(!current())return failure('authority');if(d.kind!=='absent')return failure(d.kind==='unknown'?d.reason:'occupied');
+    const m=await massifRepo.lookup(identity.adventureId);if(!current())return failure('authority');if(m.kind!=='absent')return failure(m.kind==='unknown'?m.reason:'occupied');
+    if(!await verify())return failure('authority');const begun=beginDentCopy(ticket,repo);if(!begun)return failure('authority');attempted=true;receipt=begun;
+    if(receipt!==first||!current())return failure('authority');
+    const opened=await openGenesis(info,current);if(opened.kind!=='open')return failure(opened.kind==='unknown'?opened.reason:'error');
+    if(!current()||!await verify()){close(opened.db);return failure('authority');}
+    // Legacy storage has no shared lock/transaction with this database. The
+    // exact observed source is checked as late as possible, then the two
+    // target keys are CAS-tested in one add-only transaction. No old write.
+    const wrote=await insertGenesis(opened.db,info,candidate,current);if(wrote.kind!=='inserted'){/* Read-only recovery observation; never infer a successful copy or retry add. */if(current())await reads.observe(identity.adventureId);return failure(wrote.reason);}
+    if(!await verify())return failure('authority');const read=await reads.lookup(identity.adventureId);if(!current())return failure('authority');
+    if(read.kind!=='stable'||!sameIdentifiedPair(read.row,candidate)||!sameIdentity(read.identity,identity))return failure(read.kind==='unknown'?read.reason:'codec');
+    const sister=await massifRepo.lookup(identity.adventureId);if(!current()||sister.kind!=='absent')return failure(sister.kind==='unknown'?sister.reason:'occupied');
+    if(!await verify())return failure('authority');const final=await reads.observe(identity.adventureId);if(!current()||final.kind!=='observed'||!sameIdentifiedPair(final.row,candidate))return failure(final.kind==='unknown'?final.reason:'authority');
+    return Object.freeze({kind:'committed' as const,row:final.row});
+   });
+   if(done?.kind==='committed'&&!outerCurrent())return failure('authority');return done??failure('authority');
+  }catch{return failure('error');}
+ }, async deriveOrdinary(ticket:unknown,prepared:unknown):Promise<DentGenesisResult>{
   let attempted=false,confirmCurrent=()=>false;
   const failure=(reason:Extract<DentGenesisResult,{kind:'refused'|'recovery'}>['reason']):DentGenesisResult=>Object.freeze({kind:attempted?'recovery':'refused',reason});
   try{

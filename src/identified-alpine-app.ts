@@ -18,16 +18,19 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  const recoveryExport=alpineButton('Exporter le dernier carnet','recovery-export');commands.append(recoveryExport);
  let expanded=false,touched=false,listed:readonly IdentifiedAlpineEntry[]|null=null,titleWas=false,lastOrdinary=0,journalOpen=false,confirmAbandon=false,uiNotice='',launching=false,refreshing=false,rendered:readonly IdentifiedAlpineEntry[]|undefined;
  const keys=new Set<string>(),pointers=new Map<number,string>();
- const rowActions=new WeakMap<HTMLButtonElement,{kind:'resume'|'export'|'preserve'|'archive';token:AlpineSelection}>();
+ const rowActions=new WeakMap<HTMLButtonElement,{kind:'resume'|'export'|'preserve'|'archive'|'copy';token:AlpineSelection;selected?:'primary'|'backup';sourceLabel?:string}>();
+ let pendingCopy:{token:AlpineSelection;selected:'primary'|'backup';sourceLabel:string}|null=null;
+ const confirmCopy=alpineButton('Confirmer la copie indépendante','confirm-dent-copy'),cancelCopy=alpineButton('Annuler la copie','cancel-dent-copy');resume.insertBefore(confirmCopy,filePanel);resume.insertBefore(cancelCopy,filePanel);
  function clearControls(){keys.clear();pointers.clear();}
  function rowList(entries:readonly IdentifiedAlpineEntry[]){
-  if(rendered===entries)return;rendered=entries;const children:HTMLElement[]=[];
+  if(rendered===entries)return;rendered=entries;pendingCopy=null;const children:HTMLElement[]=[];
   for(const item of entries){
    const line=document.createElement('div');line.className='alpine-row';const label=document.createElement('span');label.textContent=item.label;line.append(label);
    if(item.kind!=='catalogue'){
     const b=alpineButton(item.resume?'Reprendre':'Reprise indisponible','identified-resume');b.disabled=!item.resume;if(item.resume)rowActions.set(b,{kind:'resume',token:item.resume});line.append(b);
     if(item.export){const x=alpineButton('Exporter','identified-export');rowActions.set(x,{kind:'export',token:item.export});line.append(x);}
     if(item.archive){const x=alpineButton('Télécharger le fichier original','identified-archive');rowActions.set(x,{kind:'archive',token:item.archive});line.append(x);}
+    for(const c of item.copies??[]){const x=alpineButton(c.selected==='primary'?'Copier la version principale':'Copier la copie de secours','identified-copy');rowActions.set(x,{kind:'copy',token:c.token,selected:c.selected,sourceLabel:item.label});line.append(x);}
     if(item.preserve){const x=alpineButton('Exporter l’observation à préserver','identified-preserve');rowActions.set(x,{kind:'preserve',token:item.preserve});line.append(x);}
    }
    children.push(line);
@@ -40,7 +43,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   const state=app.snapshot(),idle=state.phase==='idle',active=state.phase==='active',recovery=state.phase==='recovery',show=!idle&&state.phase!=='disposed',s=state.session;
   entry.hidden=!idle||!app.entryAvailable();entryButton.disabled=!idle;entryButton.textContent=idle&&state.notice&&!ports.title()?state.notice:'Vers la Dent Blanche';
   resume.hidden=!idle||!ports.title();
-  if(!resume.hidden){rowList(state.entries);if(!touched&&state.entries.length)expanded=true;shell.reflectPanel(expanded,!!ports.requestJ6&&app.needsJ6());filePanel.hidden=!expanded;fileInput.disabled=archiveStage.disabled=launching||refreshing;fileConfirm.disabled=launching||refreshing||!pendingFile||archiveStage.value!=='dent'&&archiveStage.value!=='massif';fileStatus.hidden=!expanded;fileStatus.textContent=uiNotice||state.notice;refresh.disabled=launching||refreshing;for(const b of rows.querySelectorAll<HTMLButtonElement>('button')){const a=rowActions.get(b);b.disabled=launching||refreshing||!a;}retryJ6.disabled=launching||refreshing;}
+  if(!resume.hidden){rowList(state.entries);if(!touched&&state.entries.length)expanded=true;shell.reflectPanel(expanded,!!ports.requestJ6&&app.needsJ6());filePanel.hidden=!expanded;confirmCopy.hidden=cancelCopy.hidden=!expanded||!pendingCopy;confirmCopy.disabled=cancelCopy.disabled=launching||refreshing||!pendingCopy;fileInput.disabled=archiveStage.disabled=launching||refreshing;fileConfirm.disabled=launching||refreshing||!pendingFile||archiveStage.value!=='dent'&&archiveStage.value!=='massif';fileStatus.hidden=!expanded;fileStatus.textContent=uiNotice||state.notice;refresh.disabled=launching||refreshing;for(const b of rows.querySelectorAll<HTMLButtonElement>('button')){const a=rowActions.get(b);b.disabled=launching||refreshing||!a;}retryJ6.disabled=launching||refreshing;}
   overlay.hidden=!show;document.body.classList.toggle('alpine-active',show);
   if(!active)journalOpen=false;
   const message=[state.notice,uiNotice].filter(Boolean).join('\n');const summary=s?alpineReadout(s,message):message;if(readout.textContent!==summary)readout.textContent=summary;
@@ -68,7 +71,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   if(journalOpen&&s){drawAlpineJournal(s,journalCopy,journalMaps);journalClose.disabled=false;}
  }
  function launch(work:()=>Promise<unknown>){
-  if(launching)return;launching=true;clearControls();journalOpen=false;uiNotice='';let pending:Promise<unknown>;
+  if(launching)return;launching=true;pendingCopy=null;clearControls();journalOpen=false;uiNotice='';let pending:Promise<unknown>;
   try{pending=work();}catch{launching=false;uiNotice='Action indisponible.';render();return;}
   render();void pending.catch(()=>{uiNotice='Action indisponible · carnet conservé.';}).finally(()=>{launching=false;if(!app.blocksOrdinary()&&ports.title()&&app.snapshot().entries!==listed)titleWas=false;render();});
  }
@@ -98,6 +101,9 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
  resume.addEventListener('click',e=>{
   const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;if(!b||b.disabled||launching||refreshing||app.snapshot().phase!=='idle')return;
   const selected=rowActions.get(b);
+  if(selected?.kind==='copy'&&selected.selected&&selected.sourceLabel){pendingCopy={token:selected.token,selected:selected.selected,sourceLabel:selected.sourceLabel};uiNotice='Créer une aventure indépendante depuis '+(selected.selected==='primary'?'la version principale':'la copie de secours')+' de « '+selected.sourceLabel+' » ? L’original et ses suites resteront intacts. Reprise distincte depuis le titre.';render();return;}
+  if(b===cancelCopy){pendingCopy=null;uiNotice='Copie annulée.';render();return;}
+  if(b===confirmCopy){const c=pendingCopy;if(!c)return;launch(async()=>{const r=await app.copyDent(c.token,true);uiNotice=r?.kind==='committed'?'Copie indépendante enregistrée. Choisis Reprendre pour la jouer.':r?.kind==='recovery'?'Écriture non confirmée. Vérifie les carnets avant toute nouvelle copie ; aucun essai automatique.':'Copie refusée · carnet original conservé. Actualise les carnets.';});return;}
   if(selected?.kind==='resume'){launch(()=>app.resume(selected.token));return;}
   if(selected?.kind==='export'){launch(async()=>{const raw=await app.exportSelection(selected.token);if(raw&&ports.title())download(raw,'duskvarn-carnet-alpin-identifie');else uiNotice='Export exact indisponible · actualise les carnets.';});return;}
   if(selected?.kind==='archive'){launch(async()=>{const a=await app.exportArchive(selected.token);if(a&&ports.title()){const url=URL.createObjectURL(new Blob([Uint8Array.from(a.bytes).buffer],{type:'application/octet-stream'})),link=document.createElement('a');link.href=url;link.download='duskvarn-original-'+a.stage+'-'+a.id.slice(0,12)+'.bin';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);uiNotice='Fichier original téléchargé, octets vérifiés.';}else uiNotice='Archive indisponible · actualise les carnets.';});return;}
@@ -137,7 +143,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   render();
  }
  function suspend(){journalOpen=false;clearControls();app.suspend();render();}
- function pagehide(){pendingFile=null;fileInput.value='';clearControls();journalOpen=false;app.pagehide();render();}
+ function pagehide(){pendingCopy=null;pendingFile=null;fileInput.value='';clearControls();journalOpen=false;app.pagehide();render();}
  function dispose(){pagehide();shell.dispose();}
  render();
  return Object.freeze({ordinaryFrame,frame,input,suspend,nativeCommandDefault,pagehide,dispose,blocksOrdinary:app.blocksOrdinary,ownsFrame:app.ownsFrame});
