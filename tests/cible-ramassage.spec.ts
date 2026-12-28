@@ -1,6 +1,6 @@
 import {expect,test,type Browser,type Page,type TestInfo} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
-import {gather,manage,newWorld,place,production,reach,restore,serialize} from '../src/world.ts';
+import {costs,footInteraction,gather,manage,newWorld,place,production,reach,restore,serialize} from '../src/world.ts';
 import {avancer,marcher} from './premiere-nuit-fixture.ts';
 
 const key='duskvarn-v1-1';
@@ -83,7 +83,7 @@ async function rectangles(p:Page){
   });
 }
 
-test.describe('Cible du ramassage et orientation pour la hache',()=>{
+test.describe('Cible du ramassage et priorité du feu libre',()=>{
   for(const client of clients)test(client.name,async({browser},info)=>{
     const {c,p,raw,read,agir,errors}=await jeu(browser,client,'/');
     try{
@@ -91,16 +91,23 @@ test.describe('Cible du ramassage et orientation pour la hache',()=>{
       await expect(g).toHaveAccessibleName('Ramasser des pierres');
       await expect(hint).toHaveText('Ramasser des pierres');
       await expect(g.locator('span')).toHaveText('Ramasser');
+      const initial=await read(),stone=reach(initial)!;expect(stone.kind).toBe('pierre');expect(initial.bag.pierre).toBe(1);
       await agir();
-      await expect(hint).toContainText('Cherche : bois');
-      await expect(hint.locator('.direction-mark')).toBeVisible();
+      const one=await read(),local=reach(one)!;
+      expect(one.bag).toEqual({bois:0,pierre:2,fibre:1,baies:0});
+      expect(costs.feu.pierre).toBe(3);expect(one.bag.pierre).toBeLessThan(costs.feu.pierre);
+      expect(local.id).toBe(stone.id);expect(local.left).toBe(stone.left-1);
+      expect(footInteraction(one)).toMatchObject({kind:'gather',label:'Ramasser',hint:'Ramasser des pierres'});
+      // The free fire option still needs this stone: do not redirect the
+      // ready local action to a mandatory axe or a different resource.
+      await expect(hint).toHaveText('Ramasser des pierres');
+      await expect(hint.locator('.direction-mark')).toHaveCount(0);
       await expect(g).toHaveAccessibleName('Ramasser des pierres');
-      expect((await read()).bag).toEqual({bois:0,pierre:2,fibre:1,baies:0});
       const target=await g.locator('span').innerText();
       const layout=await rectangles(p);
       await writeFile(info.outputPath('01-carnet.json'),await raw());
       await writeFile(info.outputPath('02-geometrie.json'),JSON.stringify({target,...layout},null,2));
-      await photo(p,info,'03-bois-fleche-pierre-action.png');
+      await photo(p,info,'03-pierre-priorite-locale.png');
 
       await agir();
       expect((await read()).bag).toEqual({bois:0,pierre:3,fibre:1,baies:0});
@@ -120,8 +127,8 @@ test.describe('Cible du ramassage et orientation pour la hache',()=>{
       await writeFile(info.outputPath('06-carnet.json'),await raw());
       expect(errors).toEqual([]);
 
-      // Après de vrais gestes, le texte du bouton doit distinguer sa pierre de la flèche vers le bois.
-      expect(target).toMatch(/ramasser\s+.*pierre/i);
+      // La cible locale est nommée dans le hint et l'accessibilité ; le bouton compact garde son vrai verbe.
+      expect(target).toBe('Ramasser');
       expect(layout.hit&&layout.visibleActions).toBe(true);
       const gBox=layout.boxes['#gather'];
       for(const id of ['#attack','#craft','#build','#joystick','.cameras','#hint']){
@@ -139,8 +146,14 @@ test.describe('Cible du ramassage et orientation pour la hache',()=>{
   test('un potager plein ne prend pas la place de la pierre',async({browser})=>{
     const {c,p,read,agir}=await jeu(browser,clients[0],'/',true);
     try{
+      const initial=await read(),stone=reach(initial)!;
       await agir();
-      await expect(p.locator('#hint')).toContainText('Cherche : bois');
+      const one=await read(),local=reach(one)!;
+      expect(one.bag.pierre).toBe(2);expect(one.bag.pierre).toBeLessThan(costs.feu.pierre);
+      expect(local.id).toBe(stone.id);expect(local.left).toBe(stone.left-1);
+      expect(footInteraction(one)).toMatchObject({kind:'gather',hint:'Ramasser des pierres'});
+      await expect(p.locator('#hint')).toHaveText('Ramasser des pierres');
+      await expect(p.locator('#hint .direction-mark')).toHaveCount(0);
       await expect(p.locator('#gather')).toHaveAccessibleName('Ramasser des pierres');
       await agir();
       await agir();

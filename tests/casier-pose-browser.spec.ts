@@ -26,10 +26,16 @@ test('le casier finance la pose seulement après accord, et annuler réinitialis
     await p.locator('#build').tap();
     await expect(use).toHaveAttribute('aria-pressed','false');
     await expect(status).toHaveAttribute('data-valid','false');
-    await p.locator('#place').tap();
+    const pose=p.locator('#place'),refused=await read();
+    await expect(pose).toBeDisabled();await expect(pose).toBeInViewport({ratio:1});
+    const box=(await pose.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(await pose.evaluate(button=>{const r=button.getBoundingClientRect();return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
+    await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    expect((await read()).bag).toEqual(refused.bag);expect((await read()).buildings).toEqual(refused.buildings);
     await expect(p.locator('#build-panel')).toBeVisible();
     await use.tap();
     await expect(status).toHaveAttribute('data-valid','true');
+    await expect(pose).toBeEnabled();
     await expect(status).toContainText('casier : 2 bois · 3 pierre');
     await expect(p.locator('#notice')).toBeHidden();
     await p.screenshot({path:info.outputPath('casier-appoint-portrait.png')});
@@ -38,7 +44,7 @@ test('le casier finance la pose seulement après accord, et annuler réinitialis
     await p.locator('#build').tap();
     await expect(use).toHaveAttribute('aria-pressed','false');
     await use.tap();
-    await p.locator('#place').tap();
+    await expect(pose).toBeEnabled();await pose.tap();
     await expect(p.locator('#build-panel')).toBeHidden();
     await expect.poll(async()=>{const v=await read();return [v.bag.bois,v.bag.pierre,v.buildings[0].crate,v.buildings.at(-1)?.kind];}).toEqual([0,0,{bois:2,pierre:1,fibre:0},'feu']);
     await p.reload();await p.locator('#continue').tap();

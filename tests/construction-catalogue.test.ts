@@ -13,7 +13,7 @@ test('le retour de construction garde la fenêtre de lecture existante 9–18 se
  assert.equal(feedbackDuration(Array(100).fill('mot').join(' ')),18000);
 });
 
-import {catalogueFamilies,planCard} from '../src/construction-catalogue.ts';
+import {catalogueFamilies,planCard,firePrice} from '../src/construction-catalogue.ts';
 import {costs,costText,j2CostText} from '../src/world.ts';
 import {readFileSync} from 'node:fs';
 test('familles de vrais plans : exhaustivité, prix natifs et aucune section vide avant Établi II',()=>{
@@ -23,7 +23,7 @@ test('familles de vrais plans : exhaustivité, prix natifs et aucune section vid
  assert.equal(ids(initial).length,9);assert.equal(new Set(ids(initial)).size,9);assert(!ids(initial).includes('auvent'));assert(!ids(initial).includes('caillebotis'));
  assert.deepEqual([...ids(late)].sort(),Object.keys(costs).sort());assert.equal(new Set(ids(late)).size,11);
  assert(initial.every(g=>g.plans.length>0));assert(late.every(g=>g.plans.length>0));
- for(const family of late)for(const card of family.plans)assert.equal(card.cost,costText(costs[card.kind]));
+ for(const family of late)for(const card of family.plans)assert.equal(card.cost,card.kind==='feu'?firePrice():costText(costs[card.kind]));
  assert.equal(planCard('etabli',false).detail,'I · II au carnet');assert.equal(planCard('etabli',true).detail,'Plans II appris');
  assert.equal(planCard('porte',true).detail,'Établi à proximité');assert.equal(planCard('caillebotis',true).detail,'Plan Établi II');
  assert.equal(planCard('auvent',false).unlocked,false);assert.equal(planCard('auvent',true).unlocked,true);

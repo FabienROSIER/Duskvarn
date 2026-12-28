@@ -16,12 +16,12 @@ test('un vrai foyer sous roche fait reconnaître le camp avant la hache',()=>{
   marcher(reprise,bouche(reprise,5),.44);
   assert.ok(dist(reprise.player,reprise.shelter)>4.4);
   assert.equal(settledCampContext(reprise),false);
-  assert.match(objective(reprise),/^Fabrique une hache/);
+  assert.equal(objective(reprise),'Camp abrité · feu prêt pour la nuit');
 });
 
 test('un camp sans hache ne remplace ni le premier conseil ni le vrai compteur de nuit',()=>{
   const s=premierFoyerSansHache();
-  assert.match(objective(newWorld(42)),/^Fabrique une hache/);
+  assert.equal(objective(newWorld(42)),'La nuit sera froide. Un feu à l’abri aide à tenir.');
   jusqua(s,696);
   assert.deepEqual(warmth(s),{covered:true,fire:true});
   assert.match(objective(s),/^Aube dans/);

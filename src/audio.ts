@@ -9,10 +9,10 @@ export function swingCue(result:{ok:boolean;why:string},swing:boolean,touched:bo
   return 'erreur';
 }
 
-export function worldCue(condition:string,chargeHit:boolean,wallConfirmed:boolean):SoundId|undefined{
+export function worldCue(condition:string,chargeHit:boolean,wallConfirmed:boolean,dawnCrossed=false):SoundId|undefined{
   if(chargeHit)return 'impact-joueur';
-  if(condition.includes('aube'))return 'aube';
   if(condition.includes('caisse'))return 'caisse';
+  if(dawnCrossed)return 'aube';
   if(condition&&!wallConfirmed)return 'signal';
 }
 

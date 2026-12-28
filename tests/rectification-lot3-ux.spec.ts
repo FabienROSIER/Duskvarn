@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {newWorld,serialize,restore} from '../src/world.ts';
+import {costs,firstNightPreparation,newWorld,objective,serialize,restore,toolsCost} from '../src/world.ts';
 import {waitRefugeReady} from './refuge-ready.ts';
 const key='duskvarn-v1-1';
 async function hit(page:Page,selector:string){
@@ -13,11 +13,15 @@ for(const [width,height] of [[320,480],[360,640],[844,390],[1280,720]])test(`nou
  await press('#start');await expect(page.locator('#intro')).toBeHidden();await press('#build');
  const panel=page.locator('#build-panel'),jump=page.locator('#build-family-jump');await expect(panel).toBeVisible();
  if(width===360){
-   const notice=page.locator('#notice');await expect(notice).toContainText('Tu reprends pied');await expect(notice).toBeVisible();
+   const raw=await page.evaluate(k=>localStorage.getItem(k),key);expect(raw).not.toBeNull();
+   const native=restore(raw!)!,fresh=newWorld(native.seed);expect(native.bag).toEqual(fresh.bag);expect(native.axe).toBe(false);expect(native.buildings).toEqual([]);expect(native.choice).toBeNull();expect(native.dawn).toBe(false);
+   expect(firstNightPreparation(native)).toBe('voile');expect(objective(native)).toBe('La nuit sera froide. Un feu à l’abri aide à tenir.');
+   expect(costs.feu).toEqual({bois:3,pierre:3,fibre:0,baies:0});expect(toolsCost).toEqual({bois:2,pierre:2,fibre:1,baies:0});
+   const notice=page.locator('#notice');await expect(notice).toHaveText(objective(native)+' Une hache peut faciliter la récolte.');await expect(notice).toBeVisible();
    await expect.poll(()=>notice.evaluate(el=>{const r=el.getBoundingClientRect(),p=document.querySelector('#build-panel')!.getBoundingClientRect(),j=document.querySelector('#joystick')!.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(el);const within=[...range.getClientRects()].every(t=>t.left>=r.left-.5&&t.right<=r.right+.5&&t.top>=r.top-.5&&t.bottom<=r.bottom+.5);const separate=(a:DOMRect)=>r.right<=a.left+.5||r.left>=a.right-.5||r.bottom<=a.top+.5||r.top>=a.bottom-.5;return r.top>=0&&r.bottom<=innerHeight&&within&&separate(p)&&(!j.width||separate(j));})).toBe(true);
  }
  if(width===320){await expect(page.locator('#build-title')).toHaveText('Choisir un plan');await jump.selectOption('parois');}
- else{await expect(jump).toHaveValue('parois');const status=page.locator('#build-placement-status');await expect(status).toHaveAttribute('data-plan-name','Foyer');await expect(status).toBeVisible();expect(await status.evaluate(n=>getComputedStyle(n,'::before').content)).toContain('Foyer');await jump.selectOption('parois');}
+ else{await expect(jump).toHaveValue('camp');const status=page.locator('#build-placement-status');await expect(status).toHaveAttribute('data-plan-name','Feu');await expect(status).toBeVisible();expect(await status.evaluate(n=>getComputedStyle(n,'::before').content)).toContain('Feu');await jump.selectOption('parois');}
  const wall=page.locator('[data-build=mur]');await press('[data-build=mur]');if(width===320)await press('#change-build-plan');
  await jump.selectOption('parois');await wall.scrollIntoViewIfNeeded();
  const metrics=await page.locator('[data-build=mur],[data-build=porte]').evaluateAll(nodes=>nodes.flatMap(n=>{const lum=(rgb:string)=>{const a=rgb.match(/[\d.]+/g)!.slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2];};const cssBg=getComputedStyle(n).backgroundColor,bg=lum(cssBg),opaque=(cssBg.match(/[\d.]+/g)?.length===3||Number(cssBg.match(/[\d.]+/g)?.[3])===1);return [n,...n.querySelectorAll('[data-build-cost],[data-build-detail]:not([hidden])')].map(e=>{const s=getComputedStyle(e),l=lum(s.color);return {opaque,ratio:(Math.max(l,bg)+.05)/(Math.min(l,bg)+.05),size:parseFloat(s.fontSize)};});}));
