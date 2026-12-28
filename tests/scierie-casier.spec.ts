@@ -24,11 +24,11 @@ test('le débit tactile prend seulement le bois manquant au casier du camp, puis
     };
     const read=async()=>restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
     await run(serialize(s));await camp();
-    const debit=p.getByRole('button',{name:'3 bois → 3 planches · 45 s · dont 2 du casier'});
+    await p.locator('[data-sawmill-source=pose-1]').selectOption('pose-2');const debit=p.locator('[data-sawmill-preview=pose-1]');
     await expect(debit).toBeEnabled();
-    await expect(debit).toBeInViewport({ratio:1});
+    await debit.scrollIntoViewIfNeeded();await expect(debit).toBeInViewport({ratio:1});
     await p.screenshot({path:info.outputPath('debit-depuis-casier-320.png')});
-    await debit.tap();
+    await debit.tap();await p.locator('[data-sawmill-confirm=pose-1]').tap();
     await expect(p.locator('#book-note')).toContainText('2 bois pris dans le casier');
     const running=await read();
     expect(running.bag.bois).toBe(0);

@@ -52,7 +52,7 @@ test('pose et débit en tactile : lame active, lot mûr immobile puis planches r
     await expect(canvas).toHaveAttribute('data-scierie-lame','immobile');
     await p.screenshot({path:info.outputPath('02-scierie-vide-portrait.png')});
     await camp(p);
-    await p.getByRole('button',{name:/3 bois → 3 planche/}).tap();
+    await p.getByRole('button',{name:/3 bois → 3 planche/}).tap();await p.locator('[data-sawmill-confirm]').tap();
     await expect(p.getByRole('button',{name:/Débit · /})).toBeDisabled();
     await p.locator('#close-book').tap();
     await expect(canvas).toHaveAttribute('data-scierie-lame','active');
@@ -118,7 +118,7 @@ test('GLB refusé : aucune pose ni débit sans modèle, vraie scierie en mouveme
   await test.step('Construction et débit réel en mouvement réduit',async()=>{
     await page.locator('#build').click();await page.locator('[data-build=scierie]').click();await page.locator('#rotate').click();
     await page.locator('#place').click();await expect(page.locator('#build-panel')).toBeHidden();
-    await camp(page);await page.getByRole('button',{name:/3 bois → 3 planche/}).click();
+    await camp(page);await page.getByRole('button',{name:/3 bois → 3 planche/}).click();await page.locator('[data-sawmill-confirm]').click();
     await expect(page.getByRole('button',{name:/Débit · /})).toBeDisabled();
     await page.locator('#close-book').click();await expect(canvas).toHaveAttribute('data-scierie-lame','immobile');
     const after=restore(await current(page))!;expect(after.buildings[0].batch?.job).toBe('sciage');expect(after.bag.bois).toBe(17);

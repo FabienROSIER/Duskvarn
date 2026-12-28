@@ -15,6 +15,7 @@ import {j3Candidates,j3ConfirmationReady} from './construction-j3-ui.ts';
 import {j3AssetBarrier,j3MountKey} from './construction-j3-render.ts';
 import {previewJ3Extension,attachJ3Extension,canRemoveJ3Extension,removeJ3Extension,previewJ2Kit,previewJ2Ramp,placeJ2Kit,attachJ2Ramp,removeJ2,canRemoveJ2,j2CostText} from './world.ts';
 import {j2AssetBarrier,j2MountKey,j2PreviewKey} from './construction-j2-render.ts';
+import {makeSawmillUI} from './scierie-ui.ts';
 import {makeLocalSupplyUI,createLocalSupplyFooter} from './approvisionnement-ui.ts';
 import {selectedSquare,selectFloorPose,floorPreview} from './construction-floor-display.ts';
 import {floorContains,supportDependents} from './construction-support.ts';
@@ -75,7 +76,7 @@ import {harvestGesture} from "./hero-action.ts";
 import {axeUnavailable,type AxeUse} from './axe-display.ts';
 import {isHeroUpgradeRecipe,desiredAxeUpgrade,effectiveAxeStatus} from './hero-upgrade-native.ts';
 import {axeUiPresentation,axeUiRecipeLabel,type GearUiContext} from './axe-ui.ts';
-import {stationUpgradeReason,stationVisualLabel} from './station-upgrades.ts';
+import {stationUpgradeReason,stationVisualLabel,stationEffect} from './station-upgrades.ts';
 import type {HeroStatus} from './hero-strict-slot.ts';
 import {carreletAssetBlocked,carreletHeldBarrier,type CarreletAction} from './carrelet-display.ts';
 import {quayRivageBlocked,nearReturnQuay as nearNativeReturnQuay} from './quai-rivage-display.ts';
@@ -83,7 +84,7 @@ import {detailFixationCaisson} from './cite.ts';
 import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -414,9 +415,16 @@ const localSupplyUI=makeLocalSupplyUI({status:localSupplyFooter,session:()=>sess
  completed:(r,id)=>{scene.gesture(s,'craft');outcome(r,'silex');drawBook();$('book-note').textContent=r.why;
    const next=book.querySelector<HTMLButtonElement>('[data-local-supply="'+id+'"]');(next??tabs[category]).focus({preventScroll:true});}
 });
+const sawmillUI=makeSawmillUI({session:()=>session,assets:(sawId,crateId)=>scene?.sawmillPaymentAssets(s,sawId,crateId)??{saw:false,crate:false,floor:false,canopy:false},
+ guard:()=>ordinaryUiBlocked()||!started||!book.open||!menu.hidden||!choices.hidden||!map.hidden||finaleDialog.open||forgeDialog.open||session.world!==s||session.excursion||atSea(s)||document.hidden?'Reprends le carnet de fabrication sur cette rive.':
+   constructionBlocked()||lisiereBlocked()||cableTransitBarrier()||canotBlocked()||carreletHeldBlocked()?'Modèles du camp en attente · réessaie en Pause.':'',
+ completed:(r,id)=>{const b=s.buildings.find(o=>o.id===id);if(b)scene.gesture(s,'build',b);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;const title=book.querySelector<HTMLElement>('[data-camp-owner="'+id+'"] strong');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}
+});
+document.addEventListener('visibilitychange',()=>sawmillUI.invalidate());
+for(const event of ['webglcontextlost','webglcontextrestored','station-upgrades-status','station-mounted-status','auvent-model-status','floor-bearing-status','floor-bearing-mounted-status'])canvas.addEventListener(event,()=>sawmillUI.invalidate());
 // Capture before every historical retry handler; no new model-loading path.
 for(const id of ['hero-entry-retry','retry-models','retry-lisiere','retry-construction','retry-canot'])
-  $(id).addEventListener('click',()=>localSupplyUI.invalidate('Réessai des modèles · reprends l’aperçu.'),true);
+  $(id).addEventListener('click',()=>{localSupplyUI.invalidate('Réessai des modèles · reprends l’aperçu.');sawmillUI.invalidate();},true);
 
 const keys=new Set<string>();
 let lag=0;
@@ -474,7 +482,7 @@ const transferGate=createCanonicalTransferLock({
   pause:()=>{
     historicalOrdinarySource={slotId:slot,session,writer};
     for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});
-    localSupplyUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=0;hudTime=0;
+    localSupplyUI.clear();sawmillUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=0;hudTime=0;
     sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},0);
   },
   checkpoint:permit=>save(false,permit),
@@ -659,7 +667,7 @@ onOrdinaryAssetStatus('floor-bearing-mounted-status',refreshFloorUI);
 function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlocked()&&!boatResumeOwed&&menu.hidden&&!(cablePreserveEntry&&cableTransitBarrier())){boatSavePending=false;save();}}
  function mountBorrowedOrdinary(lease:OrdinaryCompositeLease){
   if(!isOrdinaryCompositeLease(lease)||!lease.active()||borrowedOrdinary||!alpineBorrowEnabled||!heroReady())return false;
-  borrowedOrdinary=lease;borrowedClosing=false;borrowedAbandonArmed=false;$('return-title').textContent='Retour au titre';localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
+  borrowedOrdinary=lease;borrowedClosing=false;borrowedAbandonArmed=false;$('return-title').textContent='Retour au titre';localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
   s=lease.session.cloches.world;session=lease.session.cloches;lastFerrureKey='';started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
   j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
@@ -672,7 +680,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   if(!identifiedAdventureLab||identifiedPageInvalid||identifiedBorrow||inspectBorrowedIdentifiedMassif(owner)!==owner||owner.lease.slot()!==null||!owner.current()||!heroReady())return false;
   passiveTouchSaveGate.reset();identifiedBorrow=owner;identifiedCtx=null;identifiedBorrowSave=null;identifiedClosing=false;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedReadEpoch++;
   s=owner.session.cloches.world;session=owner.session.cloches;started=true;lastFerrureKey='';watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
-  localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
+  localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
   j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
   slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet Massif';$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
@@ -686,7 +694,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   else {for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();}
   $<HTMLButtonElement>('save').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('resume').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('return-title').disabled=busy;$<HTMLButtonElement>('export').disabled=busy;
  }
- function freezeIdentifiedBorrow(){passiveTouchSaveGate.reset();stopNativeTouchActions.forEach(stop=>stop());stopMovement();stopOrbit();stopBuildTap();localSupplyUI.clear();lag=0;previousMotion=undefined;watching=null;}
+ function freezeIdentifiedBorrow(){passiveTouchSaveGate.reset();stopNativeTouchActions.forEach(stop=>stop());stopMovement();stopOrbit();stopBuildTap();localSupplyUI.clear();sawmillUI.clear();lag=0;previousMotion=undefined;watching=null;}
  function queueIdentifiedBorrowSave(visible:boolean):Promise<boolean>{
   const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedRecovery||identifiedClosing||!identifiedBorrowLive(owner))return Promise.resolve(false);
   if(identifiedBorrowSave)return identifiedBorrowSave;
@@ -721,7 +729,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   // Target owner has already been installed under the retained lease. This old
   // handle must never step, save, close, or invalidate the replacement.
   for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();
-  identifiedBorrow=null;identifiedClosing=false;identifiedRecovery=false;watching=null;lag=0;previousMotion=undefined;localSupplyUI.clear();
+  identifiedBorrow=null;identifiedClosing=false;identifiedRecovery=false;watching=null;lag=0;previousMotion=undefined;localSupplyUI.clear();sawmillUI.clear();
   stopMovement();stopOrbit();stopBuildTap();cancelBuild();closeSurvey();menu.hidden=true;choices.hidden=map.hidden=true;
   document.body.classList.add('alpine-active');return true;
  }
@@ -749,7 +757,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  }
  async function detachBorrowedForRoute(lease:OrdinaryCompositeLease){
   if(borrowedOrdinary!==lease||borrowedClosing||!lease.active()||blocked()||buildActive()||!borrowedModelSaveReady())return null;
-  borrowedClosing=true;stopOrbit();stopBuildTap();stopMovement();watching=null;localSupplyUI.clear();
+  borrowedClosing=true;stopOrbit();stopBuildTap();stopMovement();watching=null;localSupplyUI.clear();sawmillUI.clear();
   try{const acknowledged=await lease.close();if(!acknowledged)return null;
    if(borrowedOrdinary!==lease)return null;
    borrowedOrdinary=null;alpineTitleLock=true;lag=0;previousMotion=undefined;document.body.classList.add('alpine-active');return acknowledged;
@@ -765,7 +773,7 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
   if(w.buildings.some(b=>b.kind==='fenetre'&&b.windowShutters!==undefined)&&!windowEntryOptions().shuttersReady){scene.requestFenetreII();feedback('Mur à fenêtre II : attends le vrai modèle. Carnet intact.',false);return false;}
   if(hasWindowI(w)&&!windowEntryOptions().modelReady){scene.requestFenetre();feedback('Mur à fenêtre I : attends le vrai modèle. Carnet intact.',false);return false;}
   const entry=getEntry();windowPreserveRaw=(windowWallModelUnavailable(bytes.raw)||windowWallModelUnavailable(bytes.backup)||w.buildings.some(b=>b.kind==='fenetre'))&&entry?.bytes.raw===bytes.raw&&entry?.bytes.backup===bytes.backup?entry.selectedRaw:null;
-  localSupplyUI.clear();if(!trackSlot(bytes,canRotate))return false;
+  localSupplyUI.clear();sawmillUI.clear();if(!trackSlot(bytes,canRotate))return false;
   recentFeedback=[];recentPanel.open=false;drawRecentFeedback();
   watching=null;routeExpanded=false;followingColdHalt=false;
   s=w;session=qualified??clochesSession(w);lastFerrureKey="";started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
@@ -776,7 +784,7 @@ function identifiedResetTitle(){
   passiveTouchSaveGate.reset();
   if(identifiedAdventureLab){for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();slots.disabled=false;slots.parentElement!.hidden=false;$<HTMLInputElement>('import').disabled=false;$('import').parentElement!.hidden=false;$<HTMLButtonElement>('return-title').disabled=false;$<HTMLButtonElement>('export').disabled=false;$<HTMLButtonElement>('resume').disabled=false;}
   identifiedBorrow=null;identifiedBorrowSave=null;identifiedCtx=null;identifiedClosing=false;identifiedCloseToken=undefined;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedTitleEpoch++;identifiedReadEpoch++;
-  localSupplyUI.clear();started=false;boatResumeOwed=false;boatSavePending=false;windowPreserveRaw=null;$('canot-loading-notice').hidden=true;
+  localSupplyUI.clear();sawmillUI.clear();started=false;boatResumeOwed=false;boatSavePending=false;windowPreserveRaw=null;$('canot-loading-notice').hidden=true;
   closeSurvey();cancelBuild();lockControls();menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game','alpine-active');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
   $('return-title').textContent='Retour au titre';saveConflict.hidden=true;$<HTMLButtonElement>('save').disabled=false;
@@ -787,7 +795,7 @@ function identifiedResetTitle(){
 function enterIdentifiedRecovery(){
   if((!identifiedCtx&&!identifiedBorrow)||identifiedPageInvalid||identifiedAlpineApp?.blocksOrdinary())return;
   identifiedCtx?.gate.quarantine();identifiedRecovery=true;watching=null;
-  stopNativeTouchActions.forEach(stop=>stop());localSupplyUI.clear();lockControls();
+  stopNativeTouchActions.forEach(stop=>stop());localSupplyUI.clear();sawmillUI.clear();lockControls();
   if(book.open)book.close();if(forgeDialog.open)forgeDialog.close();if(finaleDialog.open)finaleDialog.close();
   choices.hidden=map.hidden=true;closeSurvey();menu.hidden=false;saveConflict.hidden=false;
   saveConflict.textContent='Ce carnet a changé ou son enregistrement est incertain. La dernière paire confirmée est exportable. Aucun autre enregistrement ne sera tenté.';
@@ -807,7 +815,7 @@ function acceptIdentified(result:QualifiedOrdinary,current:()=>boolean,take:()=>
   let ctx:MountedIdentified;
   const gate=createIdentifiedOrdinaryGate({subject:()=>identifiedCtx===ctx?ctx.subject:null,profile:subject.address.profile,j6Enabled:j6FeatureEnabled,entryOptions:windowEntryOptions,
    mayFreeze:()=>started&&intro.hidden&&!blocked(true)&&!buildActive()&&!surveying&&!$<HTMLDialogElement>('carnets').open&&heroReady()&&!boatResumeOwed&&!boatSavePending,
-   pause:()=>{localSupplyUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=hudTime=0;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},0);},
+   pause:()=>{localSupplyUI.clear();sawmillUI.clear();watching=null;stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();saveTime=hudTime=0;sounds.update({wet:isWet(s.t),night:isNight(s.t),paused:true,shore:0},0);},
    checkpoint:permit=>save(false,permit),
    resume:()=>{stopNativeTouchActions.forEach(stop=>stop());closingBookWithEnter=false;lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();if(!menu.hidden)modelStatus();}
   });
@@ -820,7 +828,7 @@ function acceptIdentified(result:QualifiedOrdinary,current:()=>boolean,take:()=>
     // The title menu relinquished this exact claim synchronously. No await or
     // old writer is involved before starting the actual native session.
     slot=slots.value=subject.slotId;identifiedTitleBusy=false;windowPreserveRaw=null;saveConflict.hidden=true;
-    localSupplyUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();watching=null;routeExpanded=false;followingColdHalt=false;
+    localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();watching=null;routeExpanded=false;followingColdHalt=false;
     s=w;session=subject.session;lastFerrureKey='';started=true;scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
     j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
     boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
@@ -992,7 +1000,7 @@ onOrdinaryAssetStatus('fenetre-ii-model-status',()=>{
 function pause(){
   if(identifiedAdventureLab&&identifiedRecovery){menu.hidden=false;return;}
   if(ordinaryUiBlocked()&&!borrowedOrdinary?.conflict())return;
-  localSupplyUI.clear();
+  localSupplyUI.clear();sawmillUI.clear();
   if(!started||!choices.hidden||!map.hidden)return;
   if(!menu.hidden&&guardLisiere())return;
   if(!menu.hidden)boatResumeOwed=false;
@@ -2235,7 +2243,7 @@ $('return-title').addEventListener('click',()=>{
   if(identifiedAdventureLab){if(identifiedBorrow)void closeIdentifiedBorrowToTitle();else void closeIdentifiedToTitle();return;}
   if(borrowedOrdinary){void closeBorrowedToTitle();return;}
   if(!started||menu.hidden||!canLeaveSlot())return;
-  localSupplyUI.clear();started=false;transferGate.ownerChanged();boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
+  localSupplyUI.clear();sawmillUI.clear();started=false;transferGate.ownerChanged();boatResumeOwed=false;boatSavePending=false;$('canot-loading-notice').hidden=true;closeSurvey();cancelBuild();lockControls();
   menu.hidden=true;intro.hidden=false;document.body.classList.remove('in-game');
   marker.hidden=true;note.hidden=true;pauseNote.hidden=true;introNote.hidden=true;noteTime=0;
   sounds.update({wet:false,night:false,paused:true,shore:0},0);
@@ -2307,6 +2315,7 @@ function refreshFloorBook(){
 }
 function refreshStationBook(){
   if(!book.open)return;
+  sawmillUI.check();
   for(const button of book.querySelectorAll<HTMLButtonElement>('[data-move-building]')){
     const id=button.dataset.moveBuilding!,b=s.buildings.find(x=>x.id===id);
     if(b?.kind==='casier'){
@@ -2325,8 +2334,8 @@ function refreshStationBook(){
   for(const label of book.querySelectorAll<HTMLElement>('[data-station-visual]')){
     const id=label.dataset.stationVisual!,b=s.buildings.find(b=>b.id===id);if(!b)continue;
     const up=!!(b.braced||b.improved||benchPhysicalII(s,b)),visual=scene.stationVisual(s,id);
-    label.textContent=stationVisualLabel(up,visual);label.dataset.visual=visual;
-    const retry=label.parentElement?.querySelector<HTMLButtonElement>('[data-station-retry]');
+    label.textContent=stationVisualLabel(up,visual);label.dataset.visual=visual;const effect=label.closest('.camp-card')?.querySelector<HTMLElement>('[data-station-effect]');if(effect)effect.textContent=stationEffect(s,b);
+    const retry=label.closest('.camp-card')?.querySelector<HTMLButtonElement>('[data-station-retry]');
     if(retry)retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
   }
 }
@@ -2378,7 +2387,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(b.kind==='porte'){const state=document.createElement('p');state.dataset.doorState=b.id;state.textContent=doorCampIdentity(b).label;card.append(state);}
     if(['mur','etabli','scierie','jardin'].includes(b.kind)){
       const up=!!(b.braced||b.improved||benchPhysicalII(s,b)),visual=scene.stationVisual(s,b.id);
-      const label=document.createElement('p');label.dataset.stationVisual=b.id;label.dataset.visual=visual;label.textContent=stationVisualLabel(up,visual);card.append(label);
+      const effect=document.createElement('p');effect.dataset.stationEffect=b.id;effect.textContent=stationEffect(s,b);card.append(effect);const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Détails du modèle';details.append(summary);const label=document.createElement('p');label.dataset.stationVisual=b.id;label.dataset.visual=visual;label.textContent=stationVisualLabel(up,visual);details.append(label);card.append(details);
       const retry=document.createElement('button');retry.type='button';retry.dataset.stationRetry=b.id;retry.textContent='Recharger ce bâti 3D';retry.hidden=visual!=='aucun'&&!visual.startsWith('provisoire')&&canvas.dataset.stationUpgrades!=='indisponible'&&!(b.kind==='mur'&&canvas.dataset.constructionBois==='indisponible')&&!(b.kind==='etabli'&&canvas.dataset.ateliers==='indisponible');
       retry.onclick=()=>{if(book.open&&!session.excursion&&s.buildings.includes(b)){scene.retryStationModels(s,b.id);refreshStationBook();}};card.append(retry);
     }
@@ -2536,11 +2545,12 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const current=production(b,s.t);
     if(current){
       const {remaining,progress,recipe}=current;
+      if(b.kind==='scierie'){const state=document.createElement('p');state.textContent=remaining?'3 planches · encore '+Math.ceil(remaining)+' s de jeu':'3 planches prêtes';card.append(state);}
       if(b.batch?.covered===true){const info=document.createElement('p');info.textContent='Lot commencé sous auvent · durée −10% verrouillée, même si l’auvent est retiré.';card.append(info);}
       const meter=document.createElement('progress');
       meter.value=progress;meter.max=1;card.append(meter);
       button(recipe.name+' · '+(remaining?Math.ceil(remaining)+' s':close?'Récupérer ×'+recipe.amount:'Prêt à récupérer'), 'collect',!close||remaining>0);
-      if(close){if(!remaining){const room=recipe.output==='planche'?99-stock(s).planche:1_000_000-s.bag[recipe.output];button('Retirer puis relancer · '+recipe.cost+' '+recipe.input,'collect-restart',room<recipe.amount||s.bag[recipe.input]+(recipe.input===recipe.output?recipe.amount:0)<recipe.cost);}
+      if(close){if(!remaining){if(b.kind==='scierie')sawmillUI.attach(card,s,b,'collect-restart');else{const room=recipe.output==='planche'?99-stock(s).planche:1_000_000-s.bag[recipe.output];button('Retirer puis relancer depuis le sac · '+recipe.cost+' '+recipe.input,'collect-restart',room<recipe.amount||s.bag[recipe.input]+(recipe.input===recipe.output?recipe.amount:0)<recipe.cost);}}
         button('Abandonner le lot · '+recipe.amount+' '+(recipe.output==='planche'?'planches':recipe.output)+' perdues','cancel-production');}
     }else if(close){
       if(b.kind==='fenetre'&&b.windowShutters!==undefined){
@@ -2556,13 +2566,10 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       }
       const options=jobs.filter(j=>j.kind===b.kind);
       for(const j of options){
-        const fromCrate=j.job==='sciage'?scierieCrateWood(s,b.id):0;
-        const covered=j.job==='sciage'&&coveredSawing(s,b);
+        if(j.job==='sciage'){sawmillUI.attach(card,s,b,'launch');continue;}
         const duration=nextProductionDuration(s,b,j.job)??j.seconds/(b.improved?2:1);
-        const timing=covered?String(duration).replace('.',',')+' s · sous auvent (−10%)':Math.ceil(duration)+' s';
-        if(covered&&canvas.dataset.auvent!=='blender'){const info=document.createElement('p');info.textContent='Auvent : attends le vrai modèle avant de débiter sous l’auvent.';card.append(info);}
-        const batchLabel=j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output==='planche'?'planches':j.output)+' · '+timing;
-        button(batchLabel+(fromCrate?' · dont '+fromCrate+' du casier':''),fromCrate?'sciage-casier':j.job,!fromCrate&&s.bag[j.input]<j.cost);
+        const batchLabel=j.cost+' '+(j.input==='baies'?'baie':j.input)+' → '+j.amount+' '+(j.output)+' · '+Math.ceil(duration)+' s';
+        button(batchLabel,j.job,s.bag[j.input]<j.cost);
       }
       if(options.length&&!b.improved){
         button('Vitesse ×2 · 2 planches + 1 corde','improve',stock(s).planche<2||stock(s).corde<1);
@@ -2623,7 +2630,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
   nextFocus?.focus();
 }
 function drawBook(campFocus?:CampFocus){
-  localSupplyUI.clear();const a=stock(s);
+  localSupplyUI.clear();sawmillUI.clear();const a=stock(s);
   if(category===1&&!a.bench2&&!atSea(s)&&workshopNear(s))scene.requestBenchUpgrade();
   $('station').textContent=workshopNear(s)?(a.bench2?(s.buildings.some(b=>benchPhysicalII(s,b)&&dist(s.player,b)<=3.5)?'Établi II accessible':'Établi accessible · Plans II appris'):'Établi accessible'):'Travail à la main';
   const supplies=$('supplies');
@@ -2702,7 +2709,7 @@ function drawBook(campFocus?:CampFocus){
     button.textContent=shownWhy||(category===2?(r.id==='meal'?'Manger':r.id==='soup'?'Boire':'Soigner'):'Fabriquer');
     if(shownWhy==='Équipé')button.className='equipped';
     button.onclick=()=>{
-      localSupplyUI.clear();if(!allowAxe({kind:'recipe',id:r.id}))return;
+      localSupplyUI.clear();sawmillUI.clear();if(!allowAxe({kind:'recipe',id:r.id}))return;
       const result=assemble(s,r.id);
       if(result.ok)scene.gesture(s,r.id==='meal'||r.id==='soup'?'eat':'craft');
       outcome(result,'silex');
@@ -2775,12 +2782,12 @@ tabs.forEach((tab,i)=>tab.onclick=()=>selectTab(i));
 function openBook(){
   if(session.excursion)return;
   if(blocked()||atSea(s))return;
-  localSupplyUI.clear();watching=null;lockControls();closeSurvey();cancelBuild();hud();selectTab(category);book.showModal();
+  localSupplyUI.clear();sawmillUI.clear();watching=null;lockControls();closeSurvey();cancelBuild();hud();selectTab(category);book.showModal();
 }
 const closeBookButton=$('close-book');
 closeBookButton.onclick=()=>book.close();
-book.addEventListener('cancel',()=>{localSupplyUI.clear();clearWindowUpgrade();});
-book.addEventListener('close',()=>{localSupplyUI.clear();clearWindowUpgrade();note.hidden=true;noteTime=0;});
+book.addEventListener('cancel',()=>{localSupplyUI.clear();sawmillUI.clear();clearWindowUpgrade();});
+book.addEventListener('close',()=>{localSupplyUI.clear();sawmillUI.clear();clearWindowUpgrade();note.hidden=true;noteTime=0;});
 $('craft').onclick=openBook;
 function toggleWatch(){
   if(blocked()||buildActive()||atSea(s))return;
@@ -2888,7 +2895,7 @@ $('mute').addEventListener('click',e=>{
 slots.addEventListener('change',()=>{
   if(identifiedAdventureLab){slots.value=slot;feedback('Retourne au titre pour reprendre ou copier un autre carnet.',false);return;}
   if(borrowedOrdinary||transferGate.locked()){slots.value=slot;return;}
-  localSupplyUI.clear();const selected=slots.value;
+  localSupplyUI.clear();sawmillUI.clear();const selected=slots.value;
   if((fenetreBlocked()||canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(fenetreBlocked()?windowGuardName()+' en attente : réessaie le modèle ou exporte le carnet avant de copier.':j3Blocked()?'Terrasse J3 en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier J2 en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
@@ -2961,7 +2968,7 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{if(identifiedBorrow)stopNativeTouchActions.forEach(stop=>stop());if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){identifiedAlpineApp.suspend();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId||deckSeries.active()||manualActive)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
 if(identifiedAdventureLab){for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});}
-window.addEventListener('pagehide',()=>{if(identifiedAdmission){identifiedPageInvalid=true;identifiedTitleEpoch++;identifiedReadEpoch++;identifiedAlpineApp?.pagehide();identifiedAdmission.invalidatePage();stopNativeTouchActions.forEach(stop=>stop());stopMovement();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}if(deckSeries.active()||manualActive)cancelBuild();localSupplyUI.clear();save();});
+window.addEventListener('pagehide',()=>{sawmillUI.clear();if(identifiedAdmission){identifiedPageInvalid=true;identifiedTitleEpoch++;identifiedReadEpoch++;identifiedAlpineApp?.pagehide();identifiedAdmission.invalidatePage();stopNativeTouchActions.forEach(stop=>stop());stopMovement();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}if(deckSeries.active()||manualActive)cancelBuild();localSupplyUI.clear();save();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&identifiedBorrow)stopNativeTouchActions.forEach(stop=>stop());if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){if(document.hidden)identifiedAlpineApp.suspend();return;}if(identifiedAdventureLab&&ordinaryUiBlocked())return;if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
