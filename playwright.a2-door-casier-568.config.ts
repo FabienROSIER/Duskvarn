@@ -1,0 +1,1 @@
+import base from './playwright.config';import {defineConfig} from '@playwright/test';export default defineConfig({...base,testDir:'diagnostics/a2-door-casier-568',testMatch:'*.spec.ts',workers:1,retries:0});
