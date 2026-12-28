@@ -86,7 +86,7 @@ test('vrai paiement de construction depuis casier, remboursement et remise du bo
 
 test('vrai sciage avec casier chargé : débit du déficit, remise du stock et aperçu périmé, lot récupéré une fois',()=>{
  const {s,box}=camp();assert.ok(W.place(s,'scierie',{x:-6.5,z:20.5},0).ok);const saw=s.buildings.at(-1)!;s.bag.bois=1;
- const p=prepare(s,box),ref=box.crate,stock={...ref!};assert.equal(W.scierieCrateWood(s,saw.id),2);assert.ok(W.manage(s,saw.id,'sciage-casier').ok);assert.equal(box.crate?.bois,3);assert.equal(s.bag.bois,0);
+ const p=prepare(s,box),ref=box.crate,stock={...ref!};assert.equal(W.scierieCrateWood(s,saw.id,box.id),2);const q=W.previewSawmill(s,saw.id,'launch',box.id);assert.ok(q.plan,q.why);assert.ok(W.commitSawmill(s,q.plan).ok);assert.equal(box.crate?.bois,3);assert.equal(s.bag.bois,0);
  s.bag.bois=2; // declared material for the subsequent real transfer
  for(let i=0;i<2;i++)assert.ok(W.transferCrate(s,box.id,'bois','deposit').ok);assert.equal(box.crate,ref);assert.deepEqual(box.crate,stock);stale(s,p);
  const fresh=prepare(s,box);assert.ok(W.commitBuildingMove(s,fresh).ok);tick(s,180);assert.ok(W.manage(s,saw.id,'collect').ok);assert.equal(W.stock(s).planche,3);assert.equal(W.manage(s,saw.id,'collect').ok,false);
