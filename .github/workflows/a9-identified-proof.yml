@@ -1,0 +1,68 @@
+name: A9 actual identified manager and historical details
+on:
+  push:
+    branches: [dot/a9-identified-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: title
+            count: 4
+          - suite: history
+            count: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 3327a98fe5921ee211f9693a13191da5295597ea
+          test "$(git rev-parse HEAD^^)" = d87e77e7759994039e13d3c414fd64b664d74163
+          test "$(git rev-parse HEAD:src)" = ef814fd4f0e1f8df17c5ddbda3392db7f29d372b
+          test "$(git rev-parse HEAD:tests)" = 14e46f38ef381c7b20e5898add59e2058dbf663d
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a9-identified-report.json
+        run: |
+          set -e
+          case "$SUITE" in
+            title) pattern='genuine Massif row returned|same seed independent adventures|independent Dent copy confirmation' ;;
+            history) pattern='historical Dent and Massif distinct|explicit file archive preserves' ;;
+          esac
+          npx playwright test --config playwright.a9-identified-proof.config.ts --grep "$pattern" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-$SUITE
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a9-identified-report.json','utf8')),expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.stats.skipped,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=(s,path=[])=>{const ancestry=[...path,s.title];for(const t of s.specs??[])for(const v of t.tests??[]){assert.equal(v.status,'expected');assert.equal(v.expectedStatus,'passed');assert.equal(v.results.length,1);assert.equal(v.results[0].status,'passed');assert.equal(v.results[0].retry,0);assert(t.id);found.push(JSON.stringify([t.file,ancestry,t.id,v.projectId,v.projectName]));}for(const n of s.suites??[])walk(n,ancestry);};for(const s of r.suites)walk(s);
+          assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);
+          console.log(JSON.stringify({expected,actual:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a9-identified-${{ matrix.suite }}
+          path: |
+            a9-identified-report.json
+            test-results/
+          if-no-files-found: warn
