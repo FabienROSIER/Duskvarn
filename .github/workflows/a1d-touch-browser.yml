@@ -1,0 +1,30 @@
+name: A1d actual main movement (diagnostic only)
+on:
+  push:
+    branches: [dot/a1d-touch-browser-28dec]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          npx playwright test --config=playwright.a1d-touch.config.ts --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a1d-touch-browser
+          path: |
+            a1d-touch-report.json
+            test-results
