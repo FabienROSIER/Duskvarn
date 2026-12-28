@@ -1,0 +1,61 @@
+name: A1 combined strict14 title and A0 owner regression (diagnostic only)
+on:
+  push:
+    branches: [dot/a1ab-combined-strict14-28dec]
+permissions:
+  contents: read
+jobs:
+  red:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact candidate source and compiled main
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          git diff --exit-code 26539d45e563a59580c567f625879add6d3df63d -- src index.html public package.json package-lock.json
+          sha256sum src/main.ts src/identified-alpine-controller.ts src/identified-alpine-app.ts src/identified-carnets-accueil.ts
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - name: Actual compiled title manager and native destination
+        run: npx playwright test --config=playwright.a1-title-owner-red.config.ts --forbid-only --retries=0
+      - name: Strict exact inventory
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a1-title-owner-red-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);
+          if(s.length!==14||s.some(x=>x.tests.length!==1||x.tests[0].status!=='expected'||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed')||r.errors?.length||r.stats.expected!==14||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
+          console.log(JSON.stringify({diagnostics:14,stats:r.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a1-title-owner-red
+          path: |
+            a1-title-owner-red-report.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
+  focused-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Native exact title reservation and destination fixtures
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types --test tests/identified-title-ui.test.ts tests/verified-resume-destination.test.ts
