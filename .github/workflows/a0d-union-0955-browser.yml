@@ -1,0 +1,94 @@
+name: A0d larger combined candidate actual browser qualification (diagnostic only)
+on:
+  push:
+    branches: [dot/a0-intermediate-browser-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - id: massif-app
+            config: a0d-massif-app-main
+            report: a0d-massif-app-main-report.json
+            expected: 4
+          - id: history
+            config: a0e-history-main
+            report: a0e-history-main-report.json
+            expected: 3
+          - id: dent-copy
+            config: a0e-dent-copy-main
+            report: a0e-dent-copy-main-report.json
+            expected: 8
+          - id: travel
+            config: a0d-massif-travel-cut
+            report: a0d-massif-travel-cut-preflight-report.json
+            expected: 4
+          - id: repair
+            config: a0d-massif-repair-browser
+            report: a0d-massif-repair-browser-report.json
+            expected: 1
+          - id: camp
+            config: a0d-massif-camp-browser
+            report: a0d-massif-camp-browser-report.json
+            expected: 1
+          - id: refresh
+            config: a0d-massif-refresh-browser
+            report: a0d-massif-refresh-browser-report.json
+            expected: 1
+          - id: borrow
+            config: a0d-ordinary-borrow-entry
+            report: a0d-ordinary-borrow-entry-report.json
+            expected: 6
+          - id: lifecycle
+            config: a0d-ordinary-render-proof
+            report: a0d-ordinary-render-proof-report.json
+            expected: 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact source and compiled actual main
+        run: |
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          test "$(git rev-parse HEAD:src)" = e150bda373316dc9bd8282b27235c3729e06c4cc
+          test "$(git rev-parse HEAD:tests)" = 7b5eb2beb1410d0fb246f56944d6529012d9c7f8
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - name: Real isolated Chromium
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: npx playwright test --config="playwright.$CONFIG.config.ts" --forbid-only --retries=0
+      - name: Strict inventory
+        env:
+          REPORT: ${{ matrix.report }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const expected=Number(process.env.EXPECTED),report=JSON.parse(fs.readFileSync(process.env.REPORT,'utf8')),specs=[];
+          function walk(suite){specs.push(...(suite.specs??[]));for(const s of suite.suites??[])walk(s);}
+          for(const s of report.suites)walk(s);
+          if(specs.length!==expected||specs.some(s=>s.tests.length!==1||s.tests[0].status!=='expected'||s.tests[0].results.length!==1||s.tests[0].results[0].status!=='passed')||report.errors?.length||report.stats.expected!==expected||report.stats.unexpected!==0||report.stats.flaky!==0||report.stats.skipped!==0)throw Error(JSON.stringify(report.stats));
+          console.log(JSON.stringify({diagnostics:expected,stats:report.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: intermediate-fixed-${{ matrix.id }}
+          path: |
+            a0d-*-report.json
+            a0e-*-report.json
+            test-results
+          if-no-files-found: warn
