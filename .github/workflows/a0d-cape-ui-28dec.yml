@@ -1,0 +1,62 @@
+name: A0d identified Massif Cape field UI (diagnostic only)
+on:
+  push:
+    branches: [dot/a0d-cape-ui-28dec]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Exact source and true native UI
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          sha256sum src/identified-alpine-controller.ts src/identified-alpine-app.ts src/adventure-massif-runtime.ts src/adventure-massif-cape-preparation.ts tests/identified-massif-cape-ui.test.ts
+          npm run typecheck
+          node --experimental-strip-types --test --test-concurrency=1 tests/identified-massif-cape-ui.test.ts
+  actual-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Actual compiled main
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          sha256sum src/identified-alpine-controller.ts src/identified-alpine-app.ts src/adventure-massif-runtime.ts src/adventure-massif-cape-preparation.ts
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright test --config=playwright.a0d-cape-ui.config.ts --forbid-only --retries=0
+      - name: Strict result
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const report=JSON.parse(fs.readFileSync('a0d-cape-ui-report.json','utf8')),specs=[];
+          function walk(s){specs.push(...(s.specs??[]));for(const q of s.suites??[])walk(q);}
+          for(const s of report.suites)walk(s);
+          if(specs.length!==1||specs.some(s=>s.tests.length!==1||s.tests[0].status!=='expected'||s.tests[0].results.length!==1||s.tests[0].results[0].status!=='passed')||report.errors?.length||report.stats.expected!==1||report.stats.unexpected!==0||report.stats.skipped!==0||report.stats.flaky!==0)throw Error(JSON.stringify(report.stats));
+          console.log(JSON.stringify({diagnostics:1,stats:report.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a0d-cape-ui-preflight
+          path: |
+            a0d-cape-ui-report.json
+            test-results
+          if-no-files-found: warn

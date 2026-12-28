@@ -16,6 +16,7 @@ import {applySelectedNativeMassifTravel,type NativeMassifTravel} from './adventu
 import {prepareIdentifiedMassifLocalRevision} from './adventure-massif-local-native.ts';
 import type {MountedMassifRepairRevisionInspection} from './adventure-massif-repair-preparation.ts';
 import type {MountedMassifCampRevisionInspection} from './adventure-massif-camp-preparation.ts';
+import type {MountedMassifCapeRevisionInspection} from './adventure-massif-cape-preparation.ts';
 import {readNativeMassifChantierSave,saveExpedition} from './expedition-save.ts';
 
 export type PairSeal=Readonly<{revision:number;parent:string|null;digest:string}>;
@@ -409,7 +410,7 @@ export function inspectCommittedMassifGenesis(result:unknown,ticket:unknown,prep
 export function consumeCommittedMassifGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedMassifGenesisInspection|null{return accessCommittedMassifGenesis(result,ticket,prepared,repo,true);}
 /** Actual mounted-save receipt; a public row or lookup cannot mint it. */
 type CommittedMassifRevisionBase=Readonly<{repo:IdentifiedMassifRepository;ticket:unknown;identity:Identity;previous:SealedPair;row:SealedPair;unchanged:boolean;owner:MountedIdentifiedMassifOwner;sourceSession:ExpeditionSession;session:ExpeditionSession;dentSourceRow:SealedPair}>;
-export type CommittedMassifRevisionInspection=(CommittedMassifRevisionBase&Readonly<{kind:'save'}>)|(CommittedMassifRevisionBase&Readonly<{kind:'command';command:NativeMassifTravel;unchanged:false}>)|(CommittedMassifRevisionBase&Readonly<{kind:'local';command:MountedMassifRepairRevisionInspection['command']|MountedMassifCampRevisionInspection['command'];unchanged:false}>);
+export type CommittedMassifRevisionInspection=(CommittedMassifRevisionBase&Readonly<{kind:'save'}>)|(CommittedMassifRevisionBase&Readonly<{kind:'command';command:NativeMassifTravel;unchanged:false}>)|(CommittedMassifRevisionBase&Readonly<{kind:'local';command:MountedMassifRepairRevisionInspection['command']|MountedMassifCampRevisionInspection['command']|MountedMassifCapeRevisionInspection['command'];unchanged:false}>);
 const committedMassifRevisions=new WeakMap<object,{view:CommittedMassifRevisionInspection;current:()=>boolean;checking:boolean}>();
 function accessCommittedMassifRevision(result:unknown,ticket:unknown,repo:unknown,consume:boolean):CommittedMassifRevisionInspection|null{
  if(typeof result!=='object'||result===null)return null;const state=committedMassifRevisions.get(result);if(!state||state.checking||state.view.ticket!==ticket||state.view.repo!==repo)return null;
@@ -706,7 +707,7 @@ export function makeIdentifiedMassifRepository(driver:IdentifiedPairDriver,provi
    const failure=(reason:Extract<MassifRevisionResult,{kind:'refused'|'recovery'}>['reason']):MassifRevisionResult=>Object.freeze({kind:attempted?'recovery':'refused',reason});
    try{
     const initial=inspectMountedMassifRevision(ticket);
-    if(!initial||(initial.kind!=='save'&&initial.kind!=='command'&&(initial.kind!=='local'||initial.command.kind!=='repair-chantier'&&initial.command.kind!=='place-toit'&&initial.command.kind!=='place-feu'))||initial.repo!==repo||!identifiedReposShareCatalogue(initial.dentRepo,repo)||!initial.current())return failure('authority');
+    if(!initial||(initial.kind!=='save'&&initial.kind!=='command'&&(initial.kind!=='local'||initial.command.kind!=='repair-chantier'&&initial.command.kind!=='place-toit'&&initial.command.kind!=='place-feu'&&initial.command.kind!=='craft-cape'))||initial.repo!==repo||!identifiedReposShareCatalogue(initial.dentRepo,repo)||!initial.current())return failure('authority');
     const {owner,claim,lease,writerRef,identity,row,raw,sourceRaw,session,sourceSession,dentRepo,dentSourceRow}=initial;
     // Freeze both actual historical rows before any asynchronous operation.
     const expected=snapshot(row),historical=snapshot(dentSourceRow);
