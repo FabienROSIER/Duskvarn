@@ -1095,8 +1095,8 @@ const openCarnets=identifiedAdmission?setupIdentifiedCarnets({admission:identifi
   feedback('Carnet '+id+' supprimé. Tu peux lancer une nouvelle partie.');
   $('start').focus();
 },importCarnet,true,heroReady,windowEntryOptions,version=>version==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),()=>!started&&!borrowedOrdinary&&!transferGate.locked(),()=>void scene.loadJ6Lab());
-function closeIdentifiedTitleManager(){if(identifiedAdmission&&'close'in openCarnets)openCarnets.close();}
-function refreshIdentifiedTitleSurface(){if(identifiedAdmission&&$<HTMLDialogElement>('carnets').open){if('refresh'in openCarnets)void openCarnets.refresh();}else showSave();}
+function closeIdentifiedTitleManager(){if(identifiedAdmission&&'close'in openCarnets&&typeof openCarnets.close==='function')openCarnets.close();}
+function refreshIdentifiedTitleSurface(){if(identifiedAdmission&&$<HTMLDialogElement>('carnets').open){if('refresh'in openCarnets&&typeof openCarnets.refresh==='function')void openCarnets.refresh();}else showSave();}
 window.addEventListener('storage',e=>{
   if(identifiedAdmission){
     const ctx=identifiedCtx;
