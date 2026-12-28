@@ -1,22 +1,25 @@
+import {createConstructionDiagnosticDisplay} from './construction-diagnostic-render.ts';
+import {a6AssemblyFailureClues,type ConstructionClue} from './construction-diagnostic-presentation.ts';
+import {worldPoint} from './construction-mezzanine.ts';
 /** J6 DEV renderer bridge. All geometry and payment originate in the native
  * paid assembly authority. It does not own a RAF, world, save or renderer. */
 import * as T from 'three';
 import {makeJ6DLPack} from './construction-j6-dl-loader.ts';
 import {makeJ6BHPack,createJ6FullProjection,mountedJ6FullProjection} from './construction-j6-bh-loader.ts';
 import {createJ6DLContentSeal,createJ6BHContentSeal} from './construction-j6-dl-content-lab.ts';
-import {readJ6LiveVisualPlans,previewJ6LiveLab,commitJ6LiveLab,cancelJ6LiveLab,serialize,type State,type J6LiveTicket} from './world.ts';
+import {readJ6LiveVisualPlans,previewJ6LiveLab,commitJ6LiveLab,cancelJ6LiveLab,serialize,constructionGround,type State,type J6LiveTicket} from './world.ts';
 import type {AuthorityIntent} from './construction-mezzanine-authority.ts';
-import type {AssemblyPlan} from './construction-mezzanine-assembly.ts';
+import {assemblyRampMarkers,type AssemblyPlan,type AssemblyFailure} from './construction-mezzanine-assembly.ts';
 type DL=Awaited<ReturnType<typeof makeJ6DLPack>>;type BH=Awaited<ReturnType<typeof makeJ6BHPack>>;
 type Mount={root:T.Group;plan:AssemblyPlan;refId:string};
 type Selection={owner:State;ticket:J6LiveTicket;raw:string;root:Mount;borrowed:boolean;presented:object|null;generation:number};
 const refuse=(why:string)=>({ok:false as const,why});
 export function createJ6LiveRenderLab(stage:T.Scene,urls={dl:new URL('./assets/construction-j6-dl.glb',import.meta.url).href,bh:new URL('./assets/construction-j6-bh.glb',import.meta.url).href}){
  let dl:DL|undefined,bh:BH|undefined,sealDL:ReturnType<typeof createJ6DLContentSeal>,sealBH:ReturnType<typeof createJ6BHContentSeal>,owner:State|undefined,selection:Selection|undefined,generation=0,dead=false,state:'waiting'|'loading'|'ready'|'error'='waiting';
- const mounts=new Map<string,Mount>();
+ const mounts=new Map<string,Mount>(),clues=createConstructionDiagnosticDisplay(stage);
  let framePaid:State|undefined;
  function clearSelection(){
-  const old=selection;selection=undefined;if(old){cancelJ6LiveLab(old.owner,old.ticket);if(!old.borrowed)old.root.root.removeFromParent();}
+  clues.clear();const old=selection;selection=undefined;if(old){cancelJ6LiveLab(old.owner,old.ticket);if(!old.borrowed)old.root.root.removeFromParent();}
   for(const p of mounts.values())p.root.visible=true;framePaid=undefined;
  }
  function clear(){clearSelection();for(const p of mounts.values())p.root.removeFromParent();mounts.clear();owner=undefined;}
@@ -49,14 +52,20 @@ export function createJ6LiveRenderLab(stage:T.Scene,urls={dl:new URL('./assets/c
  }
  function prepare(s:State,intent:AuthorityIntent){
   clearSelection();if(dead||state!=='ready'||!seals()||!sync(s)||s.region!=='home')return refuse('Modèles Blender J6 indisponibles.');
-  const q=previewJ6LiveLab(s,intent);if(!q.ok)return q;const v=readJ6LiveVisualPlans(s),plan=q.ticket.preview.plans.find(p=>p.refId===q.ticket.refId)?.plan;
+  let diagnostic:AssemblyFailure|undefined;const q=previewJ6LiveLab(s,intent,d=>{diagnostic=d;});if(!q.ok){clues.reflect(a6AssemblyFailureClues(s,diagnostic),(x,z)=>constructionGround(s,x,z));return {...q,...(diagnostic?{diagnostic}:{})};}const v=readJ6LiveVisualPlans(s),plan=q.ticket.preview.plans.find(p=>p.refId===q.ticket.refId)?.plan;
   if(!v){cancelJ6LiveLab(s,q.ticket);return refuse('Terrain J6 indisponible.');}
   const actual=mounts.get(q.ticket.refId);let root:Mount|undefined,borrowed=false;
   if(plan){const mesh=createJ6FullProjection(dl?.model,bh?.model,s,plan,v.terrain,v.options(plan));if(mesh){stage.add(mesh);root={root:mesh,plan,refId:q.ticket.refId};}}
   else if(q.ticket.direction==='refund'&&actual){root=actual;borrowed=true;}
   if(!root||!mounted(root,s)){if(root&&!borrowed)root.root.removeFromParent();cancelJ6LiveLab(s,q.ticket);return refuse('Aperçu Blender J6 indisponible.');}
   if(actual&&!borrowed)actual.root.visible=false;
-  selection={owner:s,ticket:q.ticket,raw:serialize(s),root,borrowed,presented:null,generation};return {ok:true as const,why:q.why,ticket:q.ticket};
+  selection={owner:s,ticket:q.ticket,raw:serialize(s),root,borrowed,presented:null,generation};
+  if(plan&&q.ticket.direction==='debit'){
+   const marks:ConstructionClue[]=plan.feet.map(f=>({kind:'support',point:worldPoint(plan.pose,f.x,f.z),y:f.tipY+f.embedMin})),ramp=assemblyRampMarkers(plan);
+   if(ramp)for(const p of [ramp.foot,ramp.top,ramp.exit])marks.push({kind:'route',point:{x:p.x,z:p.z},y:p.y});
+   clues.reflect(marks,(x,z)=>constructionGround(s,x,z));
+  }
+  return {ok:true as const,why:q.why,ticket:q.ticket};
  }
  function current(s:State,ticket:J6LiveTicket,deep:boolean){
   const r=selection;return !!r&&r.owner===s&&owner===s&&r.ticket===ticket&&r.generation===generation&&r.raw===serialize(s)&&mounted(r.root,s)&&(!deep||seals());
@@ -75,8 +84,8 @@ export function createJ6LiveRenderLab(stage:T.Scene,urls={dl:new URL('./assets/c
  }
  function ready(s:State,ticket:J6LiveTicket){return !!selection?.presented&&current(s,ticket,true);}
  function confirm(s:State,ticket:J6LiveTicket){if(!ready(s,ticket)){clearSelection();return refuse('Aperçu exact J6 non rendu ou périmé.');}
-  const r=selection!;selection=undefined;if(!r.borrowed)r.root.root.removeFromParent();for(const p of mounts.values())p.root.visible=true;
+  const r=selection!;selection=undefined;clues.clear();if(!r.borrowed)r.root.root.removeFromParent();for(const p of mounts.values())p.root.visible=true;
   const result=commitJ6LiveLab(s,ticket);framePaid=undefined;if(result.ok)sync(s);return result;
  }
- return Object.freeze({load,sync,prepare,ready,presented:(s:State,ticket:J6LiveTicket)=>!!selection?.presented&&current(s,ticket,false),confirm,beginFrame,paidDrawn:(s:State)=>framePaid===s,clearSelection,clear,status:()=>state,authenticated:()=>state==='ready'&&seals(),dispose(){if(dead)return;dead=true;generation++;clear();dl?.dispose();bh?.dispose();dl=bh=undefined;}});
+ return Object.freeze({load,sync,prepare,ready,presented:(s:State,ticket:J6LiveTicket)=>!!selection?.presented&&current(s,ticket,false),confirm,beginFrame,paidDrawn:(s:State)=>framePaid===s,clearSelection,clear,status:()=>state,authenticated:()=>state==='ready'&&seals(),dispose(){if(dead)return;dead=true;generation++;clear();clues.dispose();dl?.dispose();bh?.dispose();dl=bh=undefined;}});
 }

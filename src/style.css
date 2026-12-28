@@ -558,3 +558,7 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 .ouvrage-key span {display:inline-flex;align-items:center;gap:4px}
 .ouvrage-key-symbol {display:inline-block;width:10px;height:10px;flex:none;border-radius:50%;border:1px solid #142b30}
 .ouvrage-key-symbol.player {background:#fff4d8}.ouvrage-key-symbol.boat {background:#37d9ed}.ouvrage-key-symbol.berth {border:2px solid #ffcf77;background:#263f4c}.ouvrage-key-symbol.landing {background:#ffd177}.ouvrage-key-symbol.garden {border-radius:1px;background:#72bf69}
+
+/* A6: optional native alternative; no modal and no additional pose action. */
+#build-assist-next {min-height:44px;min-width:44px;max-width:100%;padding:4px 8px;white-space:normal}
+#build-assist-next[aria-pressed=true] {border-color:var(--coin);color:var(--coin)}

@@ -34,10 +34,11 @@ export function inspectConstructionAssistance(s:State,kind:Build,raw:P,angle:num
 }
 /** Optional explicit alternate only. No placement/payment/model authority here:
  * caller must still validate actual drawn model and exact native action at confirmation. */
+export const constructionAssistanceContext=(s:State)=>JSON.stringify([s.seed,s.region,s.player.x,s.player.z,s.nav.mode,s.died,s.serial,s.bag,s.atelier,s.cable,s.buildings,s.j2,s.j6,s.choice,s.sailCarried,s.cite,s.carrelet,s.veillemerPonton]);
 export function createConstructionAssistance(){
  type Aim=Readonly<{owner:State;scope:object;kind:Build;raw:Readonly<P>;angle:number;linked:boolean;crate:boolean;context:string;survey:Survey}>;
  let aimed:Aim|undefined,selected:Choice|undefined,selectedKind:'primary'|'alternative'|undefined;
- const key=(s:State)=>JSON.stringify([s.seed,s.region,s.player.x,s.player.z,s.nav.mode,s.died,s.serial,s.bag,s.atelier,s.cable,s.buildings,s.j2,s.j6,s.choice,s.sailCarried,s.cite,s.carrelet,s.veillemerPonton]);
+ const key=constructionAssistanceContext;
  function clear(){aimed=undefined;selected=undefined;selectedKind=undefined;}
  function aim(s:State,scope:object,kind:Build,raw:P,angle:number,linked:boolean,crate:boolean){
   clear();const survey=inspectConstructionAssistance(s,kind,raw,angle,linked,crate);
