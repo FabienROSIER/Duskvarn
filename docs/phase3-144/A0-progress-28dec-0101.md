@@ -1,0 +1,20 @@
+# A0 — point de reprise du 28 décembre 2026 à 01 h 01
+
+## État du dépôt
+Version publique 0.1.144, commit `cd4a17d61e99df5f0142d5013cbc7f3f53e385a3` inchangé. Dernier LAB qualifié : `5791badfda8d883cece22028cf90ffc5dac78035` (arbre `15a3326d0fa0c4227eee42c6b6b05e717da94a2c`). 2 066/2 066 tests natifs, compilation et 65 gardes CI réussis, inventaire de 762 tests navigateur, non assimilé à leur exécution intégrale. Aucune fusion ni publication en production.
+
+## Preuves réelles de l'interface et de l'entrée du jeu
+- [Chromium ciblé 10/10](https://github.com/FabienROSIER/Duskvarn/actions/runs/52187908871) : 6 scénarios du menu des carnets et 4 de la Dent ; vraie navigation, interactions, rendu WebGL, verrouillage multi-onglets, sauvegarde et reprise, récupération explicite.
+- [Jeu compilé 6/6](https://github.com/FabienROSIER/Duskvarn/actions/runs/52188768529) : 2 contrôles historiques en mode normal et 4 scénarios via l'entrée réelle du jeu en mode LAB ; création et reprise du même carnet sans réécriture initiale, copie explicite de l'ancienne sauvegarde choisie, conflit entre onglets sans écrasement, passage natif jusqu'à la Dent blanche et retour au titre.
+- [Requalification exacte 6/6](https://github.com/FabienROSIER/Duskvarn/actions/runs/52189453163) après ajout des protections de préparation du Massif : mêmes cas, une tentative, zéro échec/instable/ignoré. Le mode normal n'active pas ces nouveautés.
+
+## Qualification cumulative en cours
+- Première suite native cumulative sur l'entrée intégrée : 2 075 réussites, 10 échecs. Les dix ont été reproduits dans huit fichiers de tests historiques dont les extracteurs de fonctions attendaient d'anciennes signatures et du code sur une ligne. Correction uniquement dans les tests pour extraire les vrais contrôleurs et vérifier ensemble l'ancien et le nouveau contrôle d'accès ; 30/30 tests ciblés réussis. Revue indépendante favorable, aucune assertion native ni seuil relâché, aucune modification fonctionnelle en guise de correction. La suite intégrale corrigée doit encore être exécutée (en cours), avec la création durable Massif. Les résultats RED initiaux restent conservés.
+- D2 préparation Massif : vrai checkpoint de la Dent, preuve complète de la paire, scène Blender hors scène, vrai reçu lié à la capacité et au propriétaire. Deux erreurs de classement d'une révocation tardive reproduites et corrigées ; 10 scénarios natifs non payés et deux scénarios authentiques J6 de révocation vérifiés. Aucune écriture du Massif à cette étape.
+- D3 création durable : vraie transaction atomique (deux clés absentes puis insertion sans écrasement), sauvegarde exacte du parent à nouveau observée, relecture native et accusé de réception unique. 9 scénarios natifs et les scénarios réels J6/réentrance/révocation ont réussi, y compris révocation au début de la transaction sans insertion, confirmation perdue et conflit physique. Revue indépendante favorable. Intégration cumulative en cours ; ne pas assimiler cette preuve au montage du Massif.
+- Premier montage réel : tests natifs de transfert (même verrou d'aventure, retrait définitif ancien propriétaire, nouvelle scène et vrai premier rendu), y compris parcours J6 authentique, conflit physique et annulation. Un dernier contrôle de révocation/modification de modèle au rappel final est en reproduction causale ; candidat non scellé.
+
+## Reste à faire
+1. Achever le test cumulatif corrigé de la création durable, puis qualifier le montage exact et les scénarios Chromium avec vrai WebGL.
+2. Raccorder mouvements, actions, commandes structurelles, révisions et reprise Massif sur le véritable propriétaire actif. Les règles et coûts natifs du jeu sont préservés, aucune écriture générique ni retour automatique vers l'ancienne source.
+3. Vérifier les retours, la fermeture, les anciennes données conservées, les états opaques, le mode PC/mobile et tous les critères T0a–f. Rejouer la suite intégrale native et navigateur avant de clore A0 et passer au lot A1. Les observations ciblées n'établissent ni le plaisir de jeu ni les FPS sur smartphone.
