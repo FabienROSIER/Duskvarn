@@ -2,7 +2,7 @@
  * One rear module independently supported by four 060s, at the parent datum.
  * Predicate belongs to the caller: external obstacles/reserves, excluding only
  * the exact contact with this parent. No engineering load claim. */
-import {J2,validatePlatform,worldPoint,advancePlatform,footHeight,type Platform,type Ground,type Walker} from './construction-elevation.ts';
+import {J2,validatePlatform,worldPoint,advancePlatform,footHeight,type Platform,type Ground,type Walker,type ElevationFailure,type ElevationFailureSink} from './construction-elevation.ts';
 import {frame,rectangle,occupied,sweep,PLAYER_CLEARANCE,type FootPoint as P} from './solides.ts';
 export const J3={offset:2*J2.half,seam:J2.half,rearCenter:2*J2.half+J2.deckCenter} as const;
 export type TerraceWalker=Omit<Walker,'surface'>&{surface:Walker['surface']|'extension'};
@@ -22,20 +22,23 @@ function grid(x0:number,x1:number,z0:number,z1:number,fn:(x:number,z:number)=>bo
  return true;
 }
 /** No new datum, no independent ramp and no selectable child angle. */
-export function planExtension(p:Platform,g:Ground,options:Opt={}):Result{
- if('extension' in p||!validatePlatform(p,g))return fail('Palier parent invalide');
+export function planExtension(p:Platform,g:Ground,options:Opt={},observe?:ElevationFailureSink):Result{
+ const deny=(cause:ElevationFailure['cause'],why:string,point?:P)=>{observe?.({cause,why,...(point?{point}:{})});return fail(why);};
+ if('extension' in p||!validatePlatform(p,g))return deny('authority','Palier parent invalide');
  const pose=childPose(p),socketY=p.datum+J2.socket,tipY=socketY-.60,feet:Platform['feet']=[];
  const ground=(x:number,z:number)=>{const q=worldPoint(pose,x,z);return g(q.x,q.z);};
+ let failedPoint:P|undefined;
+ const checkedGrid=(x0:number,x1:number,z0:number,z1:number,fn:(x:number,z:number)=>boolean)=>grid(x0,x1,z0,z1,(x,z)=>{const ok=fn(x,z);if(!ok&&observe)failedPoint=worldPoint(pose,x,z);return ok;});
  for(const x of [-J2.footOffset,J2.footOffset])for(const z of [-J2.footOffset,J2.footOffset]){
   let lo=Infinity,hi=-Infinity;
-  if(!grid(x-J2.footHalf,x+J2.footHalf,z-J2.footHalf,z+J2.footHalf,(u,v)=>{const h=ground(u,v);lo=Math.min(lo,h);hi=Math.max(hi,h);return dry(h);}))return fail('Pied d’extension dans l’eau');
+  if(!checkedGrid(x-J2.footHalf,x+J2.footHalf,z-J2.footHalf,z+J2.footHalf,(u,v)=>{const h=ground(u,v);lo=Math.min(lo,h);hi=Math.max(hi,h);return dry(h);}))return deny('foot','Pied d’extension dans l’eau',failedPoint);
   const embedMin=lo-tipY,embedMax=hi-tipY;
-  if(embedMin<J2.embedMin-EPS||embedMax>J2.embedMax+EPS)return fail('Un des quatre pieds d’extension ne porte pas');
+  if(embedMin<J2.embedMin-EPS||embedMax>J2.embedMax+EPS)return deny('foot','Un des quatre pieds d’extension ne porte pas',worldPoint(pose,x,z));
   feet.push({...worldPoint(pose,x,z),variant:'Pilotis060',socketY,tipY,embedMin,embedMax});
  }
- if(!grid(-J2.half,J2.half,-J2.half,J2.half,(x,z)=>{const h=ground(x,z);return dry(h)&&h<=socketY-.02+EPS;}))return fail('Assise sous l’extension invalide');
+ if(!checkedGrid(-J2.half,J2.half,-J2.half,J2.half,(x,z)=>{const h=ground(x,z);return dry(h)&&h<=socketY-.02+EPS;}))return deny('terrain','Assise sous l’extension invalide',failedPoint);
  const r=PLAYER_CLEARANCE;
- if(options.protectedArea&&!grid(-J2.half-r,J2.half+r,-J2.half-r,J2.half+r,(x,z)=>{const q=worldPoint(pose,x,z);return !options.protectedArea!(q.x,q.z);}))return fail('Zone protégée ou accès d’extension obstrué');
+ if(options.protectedArea&&!checkedGrid(-J2.half-r,J2.half+r,-J2.half-r,J2.half+r,(x,z)=>{const q=worldPoint(pose,x,z);return !options.protectedArea!(q.x,q.z);}))return deny('access','Zone protégée ou accès d’extension obstrué',failedPoint);
  return {ok:true,why:'',platform:{pose,datum:p.datum,top:p.top,feet,extension:true}};
 }
 /** Recompute exact plan when loading or mutating a structure; traversal of
