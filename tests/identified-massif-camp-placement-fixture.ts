@@ -12,7 +12,8 @@ import * as P from '../src/adventure-pair-store.ts';
 import {createCanonicalAlpineHost} from '../src/canonical-alpine-host.ts';
 import {readNativeMassifCampSave,saveExpedition} from '../src/expedition-save.ts';
 import {nativeMassifPassage,nativeMassifDockTarget,poseNativeMassif,presentationNativeMassif} from '../src/expedition-massif.ts';
-import {encodeIdentityEnvelope,stageIdFor,type Identity} from '../src/adventure-identity.ts';
+import {encodeIdentityEnvelope,proofOfOrdinary,stageIdFor,type Identity} from '../src/adventure-identity.ts';
+import type {CanonicalLabAssetKey} from '../src/canonical-lab-assets.ts';
 import {canonicalTestRig} from './canonical-alpine-test-rig.ts';
 import {installAlpineImageShim} from './alpine-image-shim.ts';
 import {PairBoundary,U} from './identified-dent-mount-fixture.ts';
@@ -24,18 +25,18 @@ import {pickMountainTerrain} from '../src/massif-camera-overview.ts';
 const idle={steer:0,throttle:0};
 export const campPlacementOptions={urls:massifFixtureUrls,timeout:12000};
 const fixtures=JSON.parse(readFileSync(new URL('../experiments/massif-native-render/fixtures.json',import.meta.url),'utf8'));
-export async function actualCampPlacementReplat(){
+export async function actualCampPlacementReplat(options:{dentRaw?:string;ordinaryRaw?:string;gearUrls?:Partial<Record<CanonicalLabAssetKey,string|null>>;provider?:import('../src/expedition-j6-codec.ts').ExpeditionCodecProvider}={}){
  const db=new PairBoundary(),r=readNativeMassifCampSave(fixtures['42-sea']);assert.equal(r.kind,'composite');assert.ok('session'in r);
- const raw=saveExpedition({...r.session,massif:undefined,massifCamp:undefined,massifChantier:undefined}),uuid=U[0],identity:Identity={adventureId:uuid,stage:'dent',stageId:stageIdFor(uuid,'dent'),parent:{relation:'dent',adventureId:uuid,stageId:stageIdFor(uuid,'ordinary'),evidence:{kind:'ordinary-pair',digest:'a'.repeat(64),selected:'primary',revision:null}}};
- const historical=await P.prepareIdentifiedDentGenesis(encodeIdentityEnvelope(identity,raw),'production');assert.ok(historical);
+ assert.equal(options.dentRaw===undefined,options.ordinaryRaw===undefined);const raw=options.dentRaw??saveExpedition({...r.session,massif:undefined,massifCamp:undefined,massifChantier:undefined}),uuid=U[0],identity:Identity={adventureId:uuid,stage:'dent',stageId:stageIdFor(uuid,'dent'),parent:{relation:'dent',adventureId:uuid,stageId:stageIdFor(uuid,'ordinary'),evidence:options.ordinaryRaw?await proofOfOrdinary({raw:options.ordinaryRaw,backup:options.ordinaryRaw},'primary'):{kind:'ordinary-pair',digest:'a'.repeat(64),selected:'primary',revision:null}}};
+ const provider=options.provider??(()=>({})),historical=await P.prepareIdentifiedDentGenesis(encodeIdentityEnvelope(identity,raw),'production',provider);assert.ok(historical);
  const dentDBName=catalogueDatabase('identified','dent','production')!,name=catalogueDatabase('identified','massif','production')!;db.putFixture(dentDBName,[historical]);
- const dent=P.makeIdentifiedDentRepository(P.createIdentifiedPairDriver(db.factory,'production','dent')),massif=P.makeIdentifiedMassifRepository(P.createIdentifiedPairDriver(db.factory,'production','massif'));
- const shim=installAlpineImageShim(),rig=await canonicalTestRig(),camera=new T.OrthographicCamera(-12,12,8,-8,.1,176),rect={left:0,top:0,width:844,height:390};
+ const dent=P.makeIdentifiedDentRepository(P.createIdentifiedPairDriver(db.factory,'production','dent'),provider),massif=P.makeIdentifiedMassifRepository(P.createIdentifiedPairDriver(db.factory,'production','massif'),provider);
+ const shim=installAlpineImageShim(),rig=await canonicalTestRig(options.gearUrls),camera=new T.OrthographicCamera(-12,12,8,-8,.1,176),rect={left:0,top:0,width:844,height:390};
  const host=createCanonicalAlpineHost({...rig,
   draw(...args:Parameters<typeof rig.draw>){const [,v]=args,y=v.height(v.player.x,v.player.z);camera.position.set(v.player.x,y+44,v.player.z+44);camera.lookAt(v.player.x,y+.39,v.player.z);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);return rig.draw(...args);},
   campCamera:()=>({cameraId:camera.uuid,projection:camera.projectionMatrix.toArray(),inverse:camera.matrixWorldInverse.toArray(),width:rect.width,height:rect.height}),
   campHit:(x:number,y:number)=>{const terrain=rig.scene.getObjectByName('massif-terrain-layer');return terrain?pickMountainTerrain(terrain,camera,rect,x,y):null;}
- },{timeout:12000}),resume=createIdentifiedDentResume(dent,massif,host,campPlacementOptions);
+ },{timeout:12000}),resume=createIdentifiedDentResume(dent,massif,host,{...campPlacementOptions,codec:provider});
  let m:R.MountedIdentifiedMassifOwner|undefined,initial:R.MountedIdentifiedMassifOwner|undefined,dOwner:any;
  const close=async()=>{await m?.abandon();await initial?.abandon();await dOwner?.abandon();resume.cancel();host.dispose();rig.dispose();shim.restore();};
  try{

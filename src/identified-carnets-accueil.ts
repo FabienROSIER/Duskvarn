@@ -2,13 +2,13 @@
  * mutations and ownership are delegated to the actual ordinary admission. */
 import type {createOrdinaryAdmission,OrdinaryArchiveObservation,OrdinaryAdmissionResult,OrdinaryAdmissionTicket} from './adventure-ordinary-admission.ts';
 import {parseIdentityEnvelope,type Selected} from './adventure-identity.ts';
-import {ARCHIVE_ORDINARY_MAX_BYTES,type StorageNamespace} from './adventure-storage.ts';
+import {ARCHIVE_ORDINARY_MAX_BYTES,ARCHIVE_ORDINARY_IDENTIFIED_MAX_BYTES,type StorageNamespace} from './adventure-storage.ts';
 import {encodeOrdinaryPreservation,inspectPreservation,MAX_PRESERVATION_BYTES} from './adventure-preservation.ts';
 import {download,gameTime,readCarnetBytes,readIdentifiedCarnetBytes,type WindowEntry} from './carnets-accueil.ts';
 import {nomsExcursion} from './cloches-session.ts';
 import {isOwnerLease,isStageClaim,claimBelongsToLease} from './adventure-ownership.ts';
 import {isIdentifiedSlotWriter} from './identified-ordinary-writer.ts';
-import {identityOf} from './adventure-codec.ts';
+import {identityOf,sameIdentity} from './adventure-codec.ts';
 
 type Admission=ReturnType<typeof createOrdinaryAdmission>;
 type Observation=ReturnType<Admission['observe']>;
@@ -41,6 +41,20 @@ function oneCopy(raw:string|null,namespace:StorageNamespace,entry:WindowEntry,j6
  const parsed=parseIdentityEnvelope(raw,'ordinary');if(parsed.kind!==(namespace==='identified'?'identified':'legacy'))return null;
  const pair={raw,backup:null};const q=namespace==='identified'?readIdentifiedCarnetBytes(pair,entry,j6):readCarnetBytes(pair,true,entry,j6);
  return q.session&&!q.future&&!q.divergent&&q.selectedRaw===raw&&q.canRotate(raw)?q.session.world.seed:null;
+}
+/** Explicit selected-snapshot transport, not the preservation-only pair file.
+ * Both physical copies must currently be native-qualified with one identity;
+ * the selected canonical v12 envelope alone is exported unchanged. */
+export function exportVerifiedOrdinarySnapshot(admission:Admission,observation:Observation,selected:Selected,entry:WindowEntry,j6:boolean):string|null{
+ try{
+  if(selected!=='primary'&&selected!=='backup'||!isCurrentOrdinaryMenuObservation(admission,observation)||observation.address.namespace!=='identified')return null;
+  const pair=observation.pair;if(pair.raw===null||pair.backup===null)return null;
+  const first=parseIdentityEnvelope(pair.raw,'ordinary'),second=parseIdentityEnvelope(pair.backup,'ordinary');if(first.kind!=='identified'||second.kind!=='identified'||!sameIdentity(first.identity,second.identity))return null;
+  const both=readIdentifiedCarnetBytes(pair,entry,j6);if(both.preserve||both.future||both.divergent||!both.session||both.selectedRaw!==pair.raw||!both.canRotate(pair.raw))return null;
+  const chosen=selected==='primary'?pair.raw:pair.backup;
+  if(oneCopy(chosen,'identified',entry,j6)===null||!isCurrentOrdinaryMenuObservation(admission,observation))return null;
+  return chosen;
+ }catch{return null;}
 }
 function probe(namespace:StorageNamespace,slot:Slot,observation:Observation,entry:WindowEntry|null,j6:boolean):Probe{
  const base={namespace,slot,observation,empty:false,identities:[] as string[],nativeId:null,stable:false,copyChoices:[] as CopyChoice[],detail:'',model:null};
@@ -103,15 +117,17 @@ export async function readIdentifiedMenu(admission:Admission,entry:WindowEntry|n
  });
  const freeTargets=rows.filter(r=>r.canFresh);return {kind:'rows',rows,freeTargets};
 }
-export type OrdinaryFileClass='preservation'|'legacy'|'opaque'|'oversized';
+export type OrdinaryFileClass='preservation'|'legacy'|'identified'|'opaque'|'oversized';
 /** A preservation-only wrapper is never forwarded to native copy/admission.
  * Original file bytes remain the archive input, not a decoded/re-encoded copy. */
 export function classifyOrdinaryFile(bytes:Uint8Array):{kind:OrdinaryFileClass}{
  if(!bytes.length||bytes.length>MAX_PRESERVATION_BYTES)return {kind:'oversized'};
  let raw:string|null=null;try{raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{}
  if(raw!==null&&inspectPreservation(raw))return {kind:'preservation'};
+ const kind=raw===null?'opaque':parseIdentityEnvelope(raw,'ordinary').kind;
+ if(kind==='identified')return {kind:bytes.length<=ARCHIVE_ORDINARY_IDENTIFIED_MAX_BYTES?'identified':'oversized'};
  if(bytes.length>ARCHIVE_ORDINARY_MAX_BYTES)return {kind:'oversized'};
- return {kind:raw!==null&&parseIdentityEnvelope(raw,'ordinary').kind==='legacy'?'legacy':'opaque'};
+ return {kind:kind==='legacy'?'legacy':'opaque'};
 }
 
 type Qualified=Extract<OrdinaryAdmissionResult,{kind:'qualified'}>;
@@ -168,6 +184,14 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
   if(!isCurrentOrdinaryMenuObservation(admission,row.observation)){void refresh('Ce carnet a changé. Vérifie ses copies.');return;}
   const o=row.observation,p=o.address;const out=encodeOrdinaryPreservation(o.pair,{namespace:p.namespace,profile:p.profile,stage:'ordinary',slot:p.slot});
   if(out.kind==='encoded'&&out.complete){download(out.raw,'duskvarn-'+p.namespace+'-carnet-'+p.slot+'-preservation');message.textContent='Export de préservation non jouable : les deux copies exactes sont incluses.';}else message.textContent='Export de préservation impossible. Aucun original n’a été modifié.';
+ }
+ function exportSnapshot(row:OrdinaryMenuRow,selected:Selected,v:number){
+  if(!mayAct(v))return;const entry=options(),snapshot=entry?exportVerifiedOrdinarySnapshot(admission,row.observation,selected,entry,ports.j6Enabled):null;
+  if(snapshot===null){void refresh('Version exportable non confirmée. Les deux originaux restent à préserver.');return;}
+  // Recheck the live admission options before offering a playable selected
+  // snapshot. A preservation pair remains a separate nonplayable export.
+  const fresh=options();if(!fresh||snapshot!==exportVerifiedOrdinarySnapshot(admission,row.observation,selected,fresh,ports.j6Enabled)){void refresh('Version exportable non confirmée. Les deux originaux restent à préserver.');return;}
+  download(snapshot,'duskvarn-carnet-'+row.slot+'-'+selected+'-copie-independante');message.textContent='Version '+(selected==='primary'?'principale':'de secours')+' exportée pour une copie indépendante. L’autre version reste dans le carnet original ; exporte les deux copies séparément pour les préserver.';
  }
  function updateMain(slot:Slot){try{ports.onChanged?.(slot);}catch{/* observations on next render still use actual storage */}}
  function selectView(text:string){if(!display)return null;version++;const v=version;message.textContent=text;list.replaceChildren();fileButton.hidden=true;return v;}
@@ -243,6 +267,7 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
    if(row.canFresh&&ports.startSeed){const start=button('Nouvelle partie',()=>{let seed:number|null=null;try{seed=ports.startSeed!();}catch{}if(seed===null){message.textContent='Choisis une graine valide.';return;}void execute(v,'fresh',row,()=>admission.prepareFresh(row.observation,seed!));},v,!ready());actions.append(start);}
    if(row.canResume){const resume=button('Reprendre',()=>void execute(v,'resume',row,()=>admission.prepareResume(row.observation)),v,!ready());resume.dataset.heroResume='true';actions.append(resume);}
    if(row.canPreserve)actions.append(button('Exporter les deux copies',()=>preserve(row,v),v));
+   if(row.namespace==='identified'&&row.stable&&row.observation.kind==='observed'&&row.observation.pair.raw!==null&&row.observation.pair.backup!==null)for(const choice of row.copyChoices)actions.append(button(choice.selected==='primary'?'Exporter la version principale pour copie indépendante':'Exporter la copie de secours pour copie indépendante',()=>exportSnapshot(row,choice.selected,v),v));
    if(row.canCopy)for(const choice of row.copyChoices){note(section,choice.label);actions.append(button(choice.selected==='primary'?'Copier la version principale':'Copier la copie de secours',()=>chooseCopy(row,choice.selected,choice.label,v),v,!menu.freeTargets.length));}
    if(row.canDelete){const del=button('Supprimer',()=>confirmDelete(row,v),v);del.className='delete-save';actions.append(del);}
   }
@@ -268,7 +293,8 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
    const archived=await admission.archiveFile(bytes,true);if(!live(v)||!manageable())return;
    if(archived.kind!=='archived'){text='Préservation du fichier non confirmée. Conserve l’original ; aucun carnet créé.';return;}
    text=archived.repeated?'Fichier déjà préservé.':'Fichier original préservé.';
-   const freshOptions=options();if(type!=='legacy'||!freshOptions||oneCopy(archived.raw,'legacy',freshOptions,ports.j6Enabled)===null){text+=' Le contenu n’est pas qualifié pour une copie jouable.';return;}
+   const freshOptions=options(),namespace=type==='identified'?'identified':type==='legacy'?'legacy':null;if(!namespace||!freshOptions||oneCopy(archived.raw,namespace,freshOptions,ports.j6Enabled)===null){text+=' Le contenu n’est pas qualifié pour une copie jouable.';return;}
+   if(namespace==='identified')text+=' Version identifiée reconnue ; seule une nouvelle copie indépendante sera créée.';
    const menu=await readIdentifiedMenu(admission,freshOptions,ports.j6Enabled);if(!live(v)||!manageable())return;
    if(menu.kind==='stale'){text+=' Les carnets ont changé. Vérifie-les avant de choisir une copie.';return;}
    busyState(false);display=menu;chooseCopy(archived,'primary',text,v);return;

@@ -1,7 +1,7 @@
 /** Identified ordinary TITLE admission. Never activates the simulation. The
  * eventual UI/model admission must separately bind the genuine returned subject
  * to its own gate and recheck the still-live claim before installing input/RAF. */
-import {slotAddress,readSlotAddress,archiveDigest,archiveLegacyFile,lookupLegacyArchive,ARCHIVE_ORDINARY_MAX_BYTES,type StorageProfile,type StorageNamespace,type SlotAddress,type StorageUnknown} from './adventure-storage.ts';
+import {slotAddress,readSlotAddress,archiveDigest,archiveLegacyFile,lookupLegacyArchive,ARCHIVE_ORDINARY_MAX_BYTES,ARCHIVE_ORDINARY_IDENTIFIED_MAX_BYTES,type OrdinaryArchiveFormat,type StorageProfile,type StorageNamespace,type SlotAddress,type StorageUnknown} from './adventure-storage.ts';
 import {stageIdFor,encodeIdentityEnvelope,parseIdentityEnvelope,proofOfOrdinary,type Selected,type Identity} from './adventure-identity.ts';
 import {createAdventureOwnership,claimBelongsToLease,type OwnerLease,type StageClaim} from './adventure-ownership.ts';
 import {createIdentifiedPairDriver,makeIdentifiedDentRepository,makeIdentifiedMassifRepository} from './adventure-pair-store.ts';
@@ -16,7 +16,7 @@ import type {SlotBytes} from './carnet-ecriture.ts';
 type ObservedSlot=Readonly<{kind:'observed';address:SlotAddress;pair:Readonly<SlotBytes>}>;
 type SlotObservation=ObservedSlot|StorageUnknown;
 export type OrdinaryArchiveObservation=Readonly<{kind:'archived';id:string;byteLength:number;repeated:boolean;raw:string|null}>;
-type ArchiveSnapshot=Readonly<{bytes:Uint8Array;pair:Readonly<SlotBytes>}>;
+type ArchiveSnapshot=Readonly<{bytes:Uint8Array;format:OrdinaryArchiveFormat;pair:Readonly<SlotBytes>}>;
 type CopySource=ObservedSlot|OrdinaryArchiveObservation;
 export type OrdinaryArchiveOutcome=OrdinaryArchiveObservation|StorageUnknown|Readonly<{kind:'refused'}>;
 type OperationKind='fresh'|'resume'|'copy'|'delete';
@@ -76,22 +76,27 @@ export function createOrdinaryAdmission(config:{profile:StorageProfile;j6Enabled
   * promise that a lost previous import target is identifiable from a hash. */
  async function archiveFile(raw:Uint8Array,explicit:boolean):Promise<OrdinaryArchiveOutcome>{
   const unavailable=():StorageUnknown=>({kind:'unknown',reason:'error'});
-  if(!valid||pending||explicit!==true||!(raw instanceof Uint8Array)||raw.byteLength===0||raw.byteLength>ARCHIVE_ORDINARY_MAX_BYTES)return {kind:'refused'};
+  if(!valid||pending||explicit!==true||!(raw instanceof Uint8Array)||raw.byteLength===0||raw.byteLength>ARCHIVE_ORDINARY_IDENTIFIED_MAX_BYTES)return {kind:'refused'};
   epoch={};const p:Pending={cancelled:false,attempted:false,persisted:false};pending=p;
   try{
    const bytes=Uint8Array.from(raw),current=()=>valid&&pending===p&&!p.cancelled&&actualFactory()===factory&&factory!==undefined;
-   if(!current())return unavailable();const id=await archiveDigest('ordinary',bytes);if(!current())return unavailable();
-   let archive=await lookupLegacyArchive(factory,profile,'ordinary',id);if(!current())return unavailable();
+   let decoded:string|null=null;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{/* exact archive is still preserved */}
+   // The existing canonical v12 envelope is the selected-snapshot file format.
+   // Its internal archive namespace allows the bounded wrapper size; unknown
+   // and historical bytes retain the existing legacy size cap.
+   const format:OrdinaryArchiveFormat=parseIdentityEnvelope(decoded,'ordinary').kind==='identified'?'ordinary-identified':'ordinary';
+   if(format==='ordinary'&&bytes.byteLength>ARCHIVE_ORDINARY_MAX_BYTES)return {kind:'refused'};
+   if(!current())return unavailable();const id=await archiveDigest(format,bytes);if(!current())return unavailable();
+   let archive=await lookupLegacyArchive(factory,profile,format,id);if(!current())return unavailable();
    const repeated=archive.kind==='preserved';
    if(archive.kind==='unknown')return archive;
    if(archive.kind==='absent'){
-    const result=await archiveLegacyFile(factory,profile,'ordinary',bytes,true);if(!current())return unavailable();
+    const result=await archiveLegacyFile(factory,profile,format,bytes,true);if(!current())return unavailable();
     if(result.kind==='unknown'||result.kind==='refused')return result;archive=result;
    }
-   if(archive.kind!=='preserved'||archive.id!==id||archive.format!=='ordinary'||!equalBytes(archive.bytes,bytes))return {kind:'unknown',reason:'collision'};
-   let decoded:string|null=null;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{/* exact archive is still preserved */}
+   if(archive.kind!=='preserved'||archive.id!==id||archive.format!==format||!equalBytes(archive.bytes,bytes))return {kind:'unknown',reason:'collision'};
    if(!current())return unavailable();const a=Object.freeze({kind:'archived' as const,id,byteLength:bytes.length,repeated,raw:decoded});
-   archives.set(a,{bytes,pair:Object.freeze({raw:decoded,backup:null})});return a;
+   archives.set(a,{bytes,format,pair:Object.freeze({raw:decoded,backup:null})});return a;
   }catch{return unavailable();}finally{if(pending===p)pending=null;}
  }
  function prepareCopy(source:unknown,selected:Selected,target:unknown):OrdinaryAdmissionTicket|null{
@@ -99,7 +104,7 @@ export function createOrdinaryAdmission(config:{profile:StorageProfile;j6Enabled
   const a=archives.get(source),from=source as CopySource;
   if(entries.has(source)&&from.kind==='observed'){
    if(from.address.namespace==='identified'&&from.address.slot===target.address.slot||from.pair[selected==='primary'?'raw':'backup']===null)return null;
-  }else if(!a||from.kind!=='archived'||selected!=='primary'||parseIdentityEnvelope(a.pair.raw,'ordinary').kind!=='legacy')return null;
+  }else if(!a||from.kind!=='archived'||selected!=='primary'||parseIdentityEnvelope(a.pair.raw,'ordinary').kind!==(a.format==='ordinary-identified'?'identified':'legacy'))return null;
   const t=Object.freeze({kind:'copy' as const,target}) as OrdinaryAdmissionTicket;tickets.set(t,{epoch,kind:'copy',target,source:from,selected});return t;
  }
  function prepareDelete(target:unknown):OrdinaryAdmissionTicket|null{
@@ -124,14 +129,15 @@ export function createOrdinaryAdmission(config:{profile:StorageProfile;j6Enabled
   const target=intent.target,address=target.address,source=intent.source,sourceSlot=source?.kind==='observed'?source:null,sourceArchive=source?.kind==='archived'?archives.get(source):undefined;let expected=target.pair,sourceReleased=false;
   const opCurrent=()=>valid&&pending===p&&!p.cancelled&&liveStorage();
   function physical(){requireAdmission(opCurrent(),'cancelled');
-   if(sourceSlot&&!sourceReleased){const check=read(sourceSlot.address);requireAdmission(check,'unknown');requireAdmission(exactPair(check,sourceSlot.pair),'changed');if(p.sourceLease)requireAdmission(p.sourceLease.current()&&p.sourceLease.slot()===sourceSlot.address.slot,'lock');}
+   if(sourceSlot&&!sourceReleased){const check=read(sourceSlot.address);requireAdmission(check,'unknown');requireAdmission(exactPair(check,sourceSlot.pair),'changed');}
+   if(p.sourceLease&&!sourceReleased)requireAdmission(p.sourceLease.current()&&p.sourceLease.slot()===(sourceSlot?.address.slot??null),'lock');
    // Observe the mutation target LAST. A source-read callback can alter the
    // target; never let a stale target observation authorize a physical write.
    const actual=read(address);requireAdmission(actual,'unknown');requireAdmission(exactPair(actual,expected),'changed');requireAdmission(opCurrent(),'cancelled');} 
   async function checkArchive(){
    if(!sourceArchive)return;requireAdmission(source?.kind==='archived','authority');physical();
-   const a=await lookupLegacyArchive(factory,profile,'ordinary',source.id);physical();
-   requireAdmission(a.kind==='preserved'&&a.id===source.id&&a.format==='ordinary'&&equalBytes(a.bytes,sourceArchive.bytes),a.kind==='unknown'?'unknown':'changed');
+   const a=await lookupLegacyArchive(factory,profile,sourceArchive.format,source.id);physical();
+   requireAdmission(a.kind==='preserved'&&a.id===source.id&&a.format===sourceArchive.format&&equalBytes(a.bytes,sourceArchive.bytes),a.kind==='unknown'?'unknown':'changed');
   }
   const creates=intent.kind==='fresh'||intent.kind==='copy',deleting=intent.kind==='delete';
   try{
@@ -140,35 +146,49 @@ export function createOrdinaryAdmission(config:{profile:StorageProfile;j6Enabled
    if(intent.kind==='copy'){
     requireAdmission(source&&intent.selected,'authority');const sourcePair=sourceSlot?.pair??sourceArchive?.pair;requireAdmission(sourcePair,'authority');selectedRaw=intent.selected==='primary'?sourcePair.raw:sourcePair.backup;requireAdmission(selectedRaw,'codec');
     const from=parseIdentityEnvelope(selectedRaw,'ordinary');
-    if(sourceSlot?.address.namespace==='identified'){
+    if(sourceSlot?.address.namespace==='identified'||sourceArchive?.format==='ordinary-identified'){
      requireAdmission(from.kind==='identified','codec');sourceIdentity=from.identity;
-     p.sourceLease=await ownership.acquire(sourceIdentity.adventureId,sourceSlot.address.slot)??undefined;requireAdmission(p.sourceLease?.current(),'lock');physical();
+     // A raw v12 file is an independent selected snapshot; never join or
+     // overwrite a local source slot. Its old UUID lock is still respected.
+     p.sourceLease=await ownership.acquire(sourceIdentity.adventureId,sourceSlot?.address.slot)??undefined;requireAdmission(p.sourceLease?.current(),'lock');physical();
     }else requireAdmission(from.kind==='legacy','codec');
     if(sourceArchive){await checkArchive();physical();}
     const evidence=await proofOfOrdinary(sourcePair,intent.selected);physical();
     parent=Object.freeze({relation:'copy',adventureId:sourceIdentity?.adventureId??null,stageId:sourceIdentity?.stageId??null,evidence});
    }
    const id:Identity=creates?(()=>{const adventureId=crypto.randomUUID();return Object.freeze({adventureId,stage:'ordinary',stageId:stageIdFor(adventureId,'ordinary'),parent});})():parsed.kind==='identified'?parsed.identity: (()=>{throw new AdmissionFailure('codec');})();
-   if(creates)requireAdmission(emptyPair(expected),'occupied');
+   if(creates){requireAdmission(emptyPair(expected),'occupied');requireAdmission(!sourceIdentity||id.adventureId!==sourceIdentity.adventureId,'duplicate');}
    p.lease=await ownership.acquire(id.adventureId,address.slot)??undefined;
    requireAdmission(opCurrent(),'cancelled');const lease=p.lease;requireAdmission(lease?.current()&&lease.slot()===address.slot,'lock');
    const ownedLease=lease!;
    const before=()=>{requireAdmission(ownedLease.current()&&ownedLease.slot()===address.slot,'lock');physical();requireAdmission(ownedLease.current(),'lock');};
    before();const entry=readOptions();before();
-   let payload:string|null=null;
+   let payload:string|null=null,copyCanonical:string|null=null;
    if(intent.kind==='copy'){
     // Explicit selected primary/backup copy: qualify that native state alone,
     // never select another member through an implicit fallback. The untouched
     // exact source pair supplies parent evidence; only the NEW copy is encoded.
     const one={raw:selectedRaw,backup:null};const chosen=sourceIdentity?readIdentifiedCarnetBytes(one,entry,j6):readCarnetBytes(one,true,entry,j6);
     requireAdmission(chosen.session&&!chosen.future&&!chosen.divergent&&chosen.selectedRaw===selectedRaw&&chosen.canRotate(selectedRaw!),'codec');
-    payload=saveClochesPayload(chosen.session);before();
+    copyCanonical=saveClochesPayload(chosen.session);payload=copyCanonical;
+    if(sourceArchive?.format==='ordinary-identified'){
+     // A raw v12 export is already the chosen transport snapshot. The
+     // existing native reader may compute derived facts during restoration
+     // (e.g. discover nearby terrain); retain the original payload bytes and
+     // require that its unchanged native session still serializes to that
+     // exact source envelope. The destination must decode to the same native
+     // canonical state, not silently rewrite the chosen snapshot.
+     const original=parseIdentityEnvelope(selectedRaw,'ordinary');requireAdmission(original.kind==='identified'&&sameIdentity(original.identity,sourceIdentity),'codec');
+     requireAdmission(saveIdentifiedClochesSession(chosen.session,()=>{before();const now=readOptions();before();requireAdmission(entryTuple(now)===entryTuple(entry),'codec');return codec(now,j6);})===selectedRaw,'codec');
+     payload=original.payload;
+    }
+    before();
    }
    const next=intent.kind==='fresh'?encodeIdentityEnvelope(id,saveClochesPayload(clochesSession(newWorld(intent.seed!)))):intent.kind==='copy'?encodeIdentityEnvelope(id,payload):target.pair.raw!;
    const candidatePair:Readonly<SlotBytes>=creates?Object.freeze({raw:next,backup:next}):target.pair;
    const q=readIdentifiedCarnetBytes(candidatePair,entry,j6);
    requireAdmission(!q.preserve&&!q.future&&!q.divergent&&q.selectedRaw===next&&q.canRotate(next)&&q.session&&sameIdentity(q.identity,id),'codec');
-   const session:ClochesSession=q.session!,exactId=identityOf(session);requireAdmission(exactId&&sameIdentity(exactId,id)&&(payload===null||saveClochesPayload(session)===payload),'codec');
+   const session:ClochesSession=q.session!,exactId=identityOf(session);requireAdmission(exactId&&sameIdentity(exactId,id)&&(payload===null||saveClochesPayload(session)===copyCanonical),'codec');
    // A provisional session is private and not mounted. Full graph observation
    // also covers native facts not roundtripped by serialization; no callbacks
    // can replace or mutate it during this exact admission operation.

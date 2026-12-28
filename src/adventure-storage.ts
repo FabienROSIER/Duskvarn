@@ -1,9 +1,11 @@
 /** A0b3: names, historical read-only observations and immutable file archive.
  * No native codec, owner, migration, gameplay, or authority to promote an import. */
+import {OUTER_ORDINARY_MAX} from './adventure-identity.ts';
 export type StorageProfile='production'|'j6-lab';
 export type StorageNamespace='legacy'|'identified';
 export type AlpineKind='dent'|'massif';
-export type ArchiveFormat='ordinary'|AlpineKind;
+export type OrdinaryArchiveFormat='ordinary'|'ordinary-identified';
+export type ArchiveFormat=OrdinaryArchiveFormat|AlpineKind;
 type Slot='1'|'2'|'3';
 export type SlotAddress=Readonly<{namespace:StorageNamespace;profile:StorageProfile;slot:Slot;primary:string;backup:string}>;
 export type StorageUnknown={kind:'unknown';reason:'blocked'|'error'|'timeout'|'shape'|'collision'|'unavailable'};
@@ -13,7 +15,7 @@ const isProfile=(p:unknown):p is StorageProfile=>p==='production'||p==='j6-lab';
 const isNamespace=(n:unknown):n is StorageNamespace=>n==='legacy'||n==='identified';
 const isSlot=(s:unknown):s is Slot=>s==='1'||s==='2'||s==='3';
 const isAlpine=(k:unknown):k is AlpineKind=>k==='dent'||k==='massif';
-const isFormat=(f:unknown):f is ArchiveFormat=>f==='ordinary'||isAlpine(f);
+const isFormat=(f:unknown):f is ArchiveFormat=>f==='ordinary'||f==='ordinary-identified'||isAlpine(f);
 export function slotAddress(namespace:StorageNamespace,profile:StorageProfile,slot:string):SlotAddress|null{
   if(!isNamespace(namespace)||!isProfile(profile)||!isSlot(slot))return null;
   const prefix=namespace==='legacy'?(profile==='production'?'duskvarn-v1-':'duskvarn-j6-lab-v2-'):
@@ -149,9 +151,9 @@ export async function readLegacyCatalogue(factory:IDBFactory|undefined,kind:Alpi
   return {kind:'present',rows:read.value.map(record=>({kind:historicalShape(record,kind)?'shape':'opaque',record}))};
 }
 
-export const ARCHIVE_ORDINARY_MAX_BYTES=170_000,ARCHIVE_SEALED_MAX_BYTES=3_000_000;
+export const ARCHIVE_ORDINARY_MAX_BYTES=170_000,ARCHIVE_ORDINARY_IDENTIFIED_MAX_BYTES=OUTER_ORDINARY_MAX,ARCHIVE_SEALED_MAX_BYTES=3_000_000;
 const encoder=new TextEncoder();
-const maxArchive=(format:ArchiveFormat)=>format==='ordinary'?ARCHIVE_ORDINARY_MAX_BYTES:ARCHIVE_SEALED_MAX_BYTES;
+const maxArchive=(format:ArchiveFormat)=>format==='ordinary'?ARCHIVE_ORDINARY_MAX_BYTES:format==='ordinary-identified'?ARCHIVE_ORDINARY_IDENTIFIED_MAX_BYTES:ARCHIVE_SEALED_MAX_BYTES;
 function bytesAllowed(format:unknown,bytes:unknown):bytes is Uint8Array{
   return isFormat(format)&&bytes instanceof Uint8Array&&bytes.byteLength>0&&bytes.byteLength<=maxArchive(format);
 }
@@ -229,6 +231,6 @@ export async function listLegacyAlpineArchives(factory:IDBFactory|undefined,prof
  const name=archiveDatabase(profile);if(!name)return unknown('shape');const opened=await openDatabase(factory,name,false,ms);if(opened.kind!=='open')return opened;
  const result=await transaction<unknown[]>(opened.db,ARCHIVE_STORE,'readonly',ms,(store,record,fail)=>{const q=store.getAll();q.onerror=fail;q.onsuccess=()=>{if(!Array.isArray(q.result)){fail();return;}record(q.result);};});
  if(result.kind!=='committed')return result;const entries:Array<{id:string;format:AlpineKind;byteLength:number}>=[];let unreadable=0;
- for(const row of result.value){try{if(object(row)&&row.format==='ordinary')continue;if(!object(row)||!isAlpine(row.format)||!validDigest(row.id)||!archiveRecord(row,row.format,row.id)||await archiveDigest(row.format,row.bytes)!==row.id){unreadable++;continue;}entries.push(Object.freeze({id:row.id,format:row.format,byteLength:row.byteLength}));}catch{unreadable++;}}
+ for(const row of result.value){try{if(object(row)&&(row.format==='ordinary'||row.format==='ordinary-identified'))continue;if(!object(row)||!isAlpine(row.format)||!validDigest(row.id)||!archiveRecord(row,row.format,row.id)||await archiveDigest(row.format,row.bytes)!==row.id){unreadable++;continue;}entries.push(Object.freeze({id:row.id,format:row.format,byteLength:row.byteLength}));}catch{unreadable++;}}
  return {kind:'present',entries:Object.freeze(entries),unreadable};
 }

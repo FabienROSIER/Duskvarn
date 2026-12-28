@@ -3,10 +3,14 @@
 import {createIdentifiedDentPreparation,createIdentifiedDentResume,mountPreparedIdentifiedDent,type MountedIdentifiedDentOwner} from './adventure-dent-preparation.ts';
 import {createIdentifiedDentCopyAdmission,type DentCopySelection} from './adventure-dent-copy.ts';
 import {createIdentifiedMassifPreparation} from './adventure-massif-preparation.ts';
-import {createIdentifiedMassifResume,mountPreparedIdentifiedMassif,mountCommittedMassifTravel,invalidateMountedIdentifiedMassifPage,type MountedIdentifiedMassifOwner} from './adventure-massif-runtime.ts';
+import {createIdentifiedMassifResume,mountPreparedIdentifiedMassif,mountCommittedMassifTravel,mountCommittedMassifRepair,mountCommittedMassifCamp,mountCommittedMassifCape,quoteMountedMassifCape,quoteMountedMassifCamp,inspectMountedMassifCampQuote,cancelMountedMassifCampQuote,refreshMountedMassifPresentation,invalidateMountedIdentifiedMassifPage,type MountedIdentifiedMassifOwner,type MountedMassifCampQuote} from './adventure-massif-runtime.ts';
 import {createIdentifiedMassifTravelPreparation} from './adventure-massif-commands.ts';
 import {selectedNativeMassifTravel} from './adventure-massif-travel-native.ts';
-import {reachNativeCombe} from './expedition-massif-camp.ts';
+import {reachNativeCombe,previewNativeChantierRepair,nativeChantierGeometry,type CampKind} from './expedition-massif-camp.ts';
+import {createIdentifiedMassifRepairPreparation} from './adventure-massif-repair-preparation.ts';
+import {chantierMayUseBench} from './ancien-chantier-geometry.ts';
+import {createIdentifiedMassifCapePreparation} from './adventure-massif-cape-preparation.ts';
+import {createIdentifiedMassifCampPreparation} from './adventure-massif-camp-preparation.ts';
 import {isIdentifiedOrdinaryGate,type createIdentifiedOrdinaryGate,type IdentifiedOrdinaryOwner} from './identified-ordinary-writer.ts';
 import {isIdentifiedDentRepository,isIdentifiedMassifRepository,identifiedReposShareCatalogue,sameIdentifiedPair,type IdentifiedDentRepository,type IdentifiedMassifRepository,type SealedPair} from './adventure-pair-store.ts';
 import {readLegacyCatalogue,archiveLegacyFile,lookupLegacyArchive,listLegacyAlpineArchives,ARCHIVE_SEALED_MAX_BYTES,type StorageNamespace} from './adventure-storage.ts';
@@ -23,7 +27,7 @@ import {expeditionCodecOptions,expeditionNeedsJ6,legacyExpeditionCodec,type Expe
 import type {WindowEntry} from './carnets-accueil.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
 import type {Helm} from './navigation.ts';
-import type {P} from './world.ts';
+import {stock,type P} from './world.ts';
 
 type Gate=ReturnType<typeof createIdentifiedOrdinaryGate>;
 export type IdentifiedAlpineOrdinary=Readonly<{gate:Gate;owner:IdentifiedOrdinaryOwner}>;
@@ -61,6 +65,14 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  const legacyRead=(stage:Stage)=>readLegacyCatalogue(historicalFactory,stage,ports.timeout);
  const copyAdmission=createIdentifiedDentCopyAdmission(dentRepo,massifRepo,historicalFactory,codec,ports.timeout);
  let phase:Phase='idle',archiving=false,copying=false,epoch=0,paused=false,notice='',source:IdentifiedAlpineOrdinary|undefined,owner:Owner|undefined,offer:Offer|undefined,resumer:Resume|undefined,titleLocked=false,exitReleased=false,recoveryRow:SealedPair|undefined,recoveryStage:Stage|undefined;
+ // Local field quote is owned by the exact real Massif owner; no UI point
+ // or copied quote can acquire an independent payment capability.
+ let campSelection:{owner:MountedIdentifiedMassifOwner;quote:MountedMassifCampQuote}|undefined;
+ type CapeQuote=Extract<ReturnType<typeof quoteMountedMassifCape>,{ok:true}>;
+ let capeSelection:{owner:MountedIdentifiedMassifOwner;quote:CapeQuote;clock:number}|undefined;
+ function cancelCape(){capeSelection=undefined;}
+ function cancelFieldQuotes(){cancelCamp();cancelCape();}
+ function cancelCamp(){const c=campSelection;campSelection=undefined;if(c)cancelMountedMassifCampQuote(c.owner,c.quote);}
  let catalogueGeneration=Object.freeze({}),entries:readonly IdentifiedAlpineEntry[]=Object.freeze([]);const selections=new WeakMap<object,Selection>();
  function invalidateCatalogue(){catalogueGeneration=Object.freeze({});entries=Object.freeze([]);}
  function alive(e:number){return epoch===e&&phase!=='disposed';}
@@ -69,9 +81,9 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  function exactOrdinary(selected:IdentifiedAlpineOrdinary){try{const current=ports.ordinary();return !!current&&current.gate===selected.gate&&sameOrdinary(current.owner,selected.owner)&&isIdentifiedOrdinaryGate(selected.gate)&&claimBelongsToLease(selected.owner.claim,selected.owner.lease)&&selected.owner.claim.current()&&sameOrdinary(selected.gate.host.current(),selected.owner);}catch{return false;}}
  function selectOrdinary(){try{const selected=ports.ordinary();return selected&&isIdentifiedOrdinaryGate(selected.gate)&&!selected.gate.locked()&&nativeDentPassage(expeditionSession(selected.owner.session))&&exactOrdinary(selected)?Object.freeze({gate:selected.gate,owner:selected.owner}):null;}catch{return null;}}
  function entryAvailable(){return phase==='idle'&&!ports.title()&&!!selectOrdinary()&&phase==='idle';}
- function recover(message:string){phase='recovery';paused=true;notice=message;}
+ function recover(message:string){cancelFieldQuotes();phase='recovery';paused=true;notice=message;}
  function unlockTitle(){if(titleLocked){titleLocked=false;ports.endTitleLock();}}
- function finished(){const e=epoch;owner=undefined;source=undefined;offer=undefined;resumer=undefined;recoveryRow=undefined;recoveryStage=undefined;exitReleased=true;paused=false;invalidateCatalogue();
+ function finished(){const e=epoch;cancelFieldQuotes();owner=undefined;source=undefined;offer=undefined;resumer=undefined;recoveryRow=undefined;recoveryStage=undefined;exitReleased=true;paused=false;invalidateCatalogue();
   try{unlockTitle();if(!alive(e))return false;ports.returnToTitle();if(!alive(e))return false;phase='idle';exitReleased=false;notice='';return true;}
   catch{if(alive(e))recover('Expédition libérée · retour au titre indisponible.');return false;}
  }
@@ -121,7 +133,7 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  /** Structural travel uses the real native selected command, never local UI mutation. */
  async function travel(){
   const m=owner;if(phase!=='active'||paused||!m||!isMassif(m)||!selectedNativeMassifTravel(m.session))return false;
-  phase='entering';const e=++epoch;notice='Préparation du passage…';let local:Offer|undefined;
+  cancelFieldQuotes();phase='entering';const e=++epoch;notice='Préparation du passage…';let local:Offer|undefined;
   try{
    const pending=createIdentifiedMassifTravelPreparation(m,options).offer();if(!pending)throw Error('offer');offer=local=pending;
    const prepared=await pending.confirm(true);if(!alive(e)||prepared.kind!=='prepared')throw Error('preparation');
@@ -132,6 +144,74 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
    if(mounted.kind!=='mounted')throw Error('mount');if(!alive(e)||!mounted.owner.current()){await invalidateMountedIdentifiedMassifPage(mounted.owner);throw Error('current');}
    owner=mounted.owner;offer=undefined;recoveryRow=undefined;recoveryStage=undefined;phase='active';notice=prepared.why;return true;
   }catch{await cleanupOffer(local);if(offer===local)offer=undefined;if(!alive(e))return false;if(!recoveryRow&&m.current()){phase='active';notice='Passage indisponible · Réessayer.';}else recover('Passage interrompu · carnets conservés. Si la libération échoue, recharge la page.');return false;}
+ }
+ /** Local field actions have the same strict durable boundary as a travel.
+  * Each branch consumes only its own actual private issuer/ACK, never an
+  * arbitrary native action or a coordinate supplied by a caller. */
+ async function repair(explicit=false){
+  const m=owner;if(explicit!==true||phase!=='active'||paused||!m||!isMassif(m)||!previewNativeChantierRepair(m.session).ok)return false;
+  cancelFieldQuotes();phase='entering';const e=++epoch;notice='Préparation de la réparation…';let local:Offer|undefined;
+  try{
+   const pending=createIdentifiedMassifRepairPreparation(m,options).offer();if(!pending)throw Error('offer');local=offer=pending;
+   const p=await pending.confirm(true);if(!alive(e)||p.kind!=='prepared')throw Error('preparation');
+   notice='Enregistrement de la réparation…';const committed=await m.repo.reviseMounted(p.ticket);
+   if(committed.kind==='committed'){recoveryRow=committed.row;recoveryStage='massif';}
+   if(!alive(e)||committed.kind!=='committed')throw Error('commit');
+   const mounted=await mountCommittedMassifRepair(committed,p.ticket,p.prepared,options);
+   if(mounted.kind!=='mounted')throw Error('mount');if(!alive(e)||!mounted.owner.current()){await invalidateMountedIdentifiedMassifPage(mounted.owner);throw Error('current');}
+   owner=mounted.owner;offer=undefined;recoveryRow=undefined;recoveryStage=undefined;phase='active';notice=p.why;return true;
+  }catch{await cleanupOffer(local);if(offer===local)offer=undefined;if(!alive(e))return false;if(!recoveryRow&&m.current()){phase='active';notice='Réparation indisponible · Réessayer.';}else recover('Réparation interrompue · carnet conservé. Si la libération échoue, recharge la page.');return false;}
+ }
+ function quoteCamp(kind:CampKind,x:number,y:number,angle=0){
+  const m=owner;cancelFieldQuotes();if(phase!=='active'||paused||!m||!isMassif(m))return Object.freeze({ok:false as const,why:'Approche le chantier à pied.'});
+  const q=quoteMountedMassifCamp(m,kind,x,y,angle);if(q.ok){if(owner!==m||phase!=='active'||paused){cancelMountedMassifCampQuote(m,q.quote);return Object.freeze({ok:false as const,why:'Visée périmée.'});}campSelection={owner:m,quote:q.quote};}notice=q.why;return q;
+ }
+ function campQuoteCurrent(q:unknown){
+  const c=campSelection;if(!c||q!==c.quote||phase!=='active'||paused||owner!==c.owner)return false;
+  if(inspectMountedMassifCampQuote(c.owner,c.quote)&&campSelection===c&&owner===c.owner&&phase==='active'&&!paused)return true;
+  if(campSelection===c)cancelFieldQuotes();return false;
+ }
+ /** Existing view controls issue a real presentation-only refresh. The
+  * preceding exact quote is cancelled before any renderer callback. */
+ function refreshCampCamera(action:'cam-left'|'cam-right'|'cam-in'|'cam-out'){
+  const m=owner;if(phase!=='active'||paused||!m||!isMassif(m)||!actionState().camp||!['cam-left','cam-right','cam-in','cam-out'].includes(action))return false;
+  cancelFieldQuotes();try{if(action==='cam-left'||action==='cam-right')ports.turn(action==='cam-left'?-Math.PI/4:Math.PI/4);else ports.zoom(action==='cam-in'?-1:1);
+   if(phase==='active'&&!paused&&owner===m&&refreshMountedMassifPresentation(m)&&phase==='active'&&!paused&&owner===m){notice='Vise de nouveau, puis confirme.';return true;}
+  }catch{}
+  if(phase==='active'&&owner===m&&!m.current())recover('Présentation ou propriété perdue · carnet à préserver.');else if(phase==='active')notice='Caméra indisponible · annule la pose et réessaie.';return false;
+ }
+ async function placeCamp(q:unknown,explicit=false){
+  const c=campSelection;if(explicit!==true||!c||q!==c.quote||!campQuoteCurrent(q))return false;
+  const m=c.owner,quote=c.quote;cancelCape();campSelection=undefined;phase='entering';const e=++epoch;notice='Préparation de la pose…';let local:Offer|undefined;
+  try{
+   const pending=createIdentifiedMassifCampPreparation(m,quote,options).offer();if(!pending)throw Error('offer');local=offer=pending;
+   const p=await pending.confirm(true);if(!alive(e)||p.kind!=='prepared')throw Error('preparation');
+   notice='Enregistrement de la pose…';const committed=await m.repo.reviseMounted(p.ticket);
+   if(committed.kind==='committed'){recoveryRow=committed.row;recoveryStage='massif';}
+   if(!alive(e)||committed.kind!=='committed')throw Error('commit');
+   const mounted=await mountCommittedMassifCamp(committed,p.ticket,p.prepared,options);
+   if(mounted.kind!=='mounted')throw Error('mount');if(!alive(e)||!mounted.owner.current()){await invalidateMountedIdentifiedMassifPage(mounted.owner);throw Error('current');}
+   owner=mounted.owner;offer=undefined;recoveryRow=undefined;recoveryStage=undefined;phase='active';notice=p.why;return true;
+  }catch{cancelMountedMassifCampQuote(m,quote);await cleanupOffer(local);if(offer===local)offer=undefined;if(!alive(e))return false;if(!recoveryRow&&m.current()){phase='active';notice='Pose indisponible · Vise de nouveau.';}else recover('Pose interrompue · carnet conservé. Si la libération échoue, recharge la page.');return false;}
+ }
+ function capeQuote(){
+  const m=owner;cancelFieldQuotes();if(phase!=='active'||paused||!m||!isMassif(m)||!actionState().cape)return Object.freeze({ok:false as const,why:'Approche l’établi restauré.'});
+  const q=quoteMountedMassifCape(m);notice=q.why;if(q.ok){if(owner!==m||phase!=='active'||paused)return Object.freeze({ok:false as const,why:'Devis périmé.'});capeSelection={owner:m,quote:q,clock:m.session.cloches.world.t};}return q;
+ }
+ async function craftCape(q:unknown,explicit=false){
+  const c=capeSelection;if(explicit!==true||!c||q!==c.quote||phase!=='active'||paused||owner!==c.owner||c.clock!==c.owner.session.cloches.world.t)return false;
+  const m=c.owner,fresh=quoteMountedMassifCape(m);if(!fresh.ok||capeSelection!==c||owner!==m||phase!=='active'||paused||c.clock!==m.session.cloches.world.t||JSON.stringify(fresh.parts)!==JSON.stringify(c.quote.parts)){cancelCape();notice='Devis périmé · réessaie à l’établi.';return false;}
+  cancelFieldQuotes();phase='entering';const e=++epoch;notice='Préparation de la cape…';let local:Offer|undefined;
+  try{
+   const pending=createIdentifiedMassifCapePreparation(m,options).offer();if(!pending)throw Error('offer');local=offer=pending;
+   const p=await pending.confirm(true);if(!alive(e)||p.kind!=='prepared')throw Error('preparation');
+   notice='Enregistrement de la cape…';const committed=await m.repo.reviseMounted(p.ticket);
+   if(committed.kind==='committed'){recoveryRow=committed.row;recoveryStage='massif';}
+   if(!alive(e)||committed.kind!=='committed')throw Error('commit');
+   const mounted=await mountCommittedMassifCape(committed,p.ticket,p.prepared,options);
+   if(mounted.kind!=='mounted')throw Error('mount');if(!alive(e)||!mounted.owner.current()){await invalidateMountedIdentifiedMassifPage(mounted.owner);throw Error('current');}
+   owner=mounted.owner;offer=undefined;recoveryRow=undefined;recoveryStage=undefined;phase='active';notice=p.why;return true;
+  }catch{await cleanupOffer(local);if(offer===local)offer=undefined;if(!alive(e))return false;if(!recoveryRow&&m.current()){phase='active';notice='Cape indisponible · Réessayer.';}else recover('Fabrication interrompue · carnet conservé. Si la libération échoue, recharge la page.');return false;}
  }
  function issued(stage:Stage,row:SealedPair,playable:boolean,generation:object){const token=Object.freeze({}) as AlpineSelection;selections.set(token,{kind:'stable',stage,row,playable,generation});return token;}
  async function copyChoices(source:Parameters<NonNullable<typeof copyAdmission>['offer']>[0],generation:object){if(!copyAdmission)return undefined;const choices=await copyAdmission.offer(source);if(!choices.length||catalogueGeneration!==generation||phase!=='idle')return undefined;return Object.freeze(choices.map(selected=>{const token=Object.freeze({}) as AlpineSelection;selections.set(token,{kind:'copy',generation,selected});return Object.freeze({token,selected:selected.selected});}));}
@@ -270,38 +350,44 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
   const m=owner;let direction=dir;
   if(dir){const x=dir.x,z=dir.z;if(!Number.isFinite(x)||!Number.isFinite(z))return false;const length=Math.hypot(x,z);if(!Number.isFinite(length))return false;direction=length>1?{x:x/length,z:z/length}:{x,z};}
   if(phase!=='active'||paused||owner!==m)return false;
-  if(!m.step(dt,helm,direction,sprint)){recover('Présentation ou propriété perdue · carnet à préserver.');return false;}return true;
+  cancelFieldQuotes();if(!m.step(dt,helm,direction,sprint)){recover('Présentation ou propriété perdue · carnet à préserver.');return false;}return true;
  }
  function actionState(){const m=owner,s=m?.session,v=s&&canonicalAlpineProjection(s),massifOwner=!!m&&isMassif(m),travel=massifOwner&&s?selectedNativeMassifTravel(s):null,ordinary=!!s&&!!presentationNativeAlpineOrdinary(s),resource=massifOwner&&s&&presentationNativeMassif(s)&&!travel?reachNativeCombe(s):undefined;
   const local=!!s&&!!v&&!travel&&!ordinary&&(massifOwner?!!resource||!!v.action:!!v.action&&!!presentationNativeDent(s)&&nativeDentDockTarget(s)!=='goulet');
-  return Object.freeze({atSea:!!v?.atSea,allowed:phase==='active'&&!paused&&(!!travel||local),travel,gather:resource?Object.freeze({id:resource.id,kind:resource.kind}):null,goulet:!!s&&nativeDentDockTarget(s)==='goulet',massif:!!s&&nativeMassifPassage(s),ordinary,massifOwner});}
- function act(){const a=actionState(),m=owner;if(!m||!a.allowed||a.travel){if(!a.travel&&(a.goulet||a.ordinary))notice='Action du rivage non raccordée · carnet conservé.';return false;}const r=isMassif(m)?a.gather?m.gather(a.gather.id):m.interact():m.interactDent();notice=r.why;if(!m.current())recover('Présentation ou propriété perdue · carnet à préserver.');return r.ok;}
- function pause(){if(phase!=='active')return;paused=!paused;notice=paused?'Expédition en pause.':'';}
- function suspend(){if(phase==='active'){paused=true;notice='Expédition en pause.';}}
+  const foot=massifOwner&&s&&!!presentationNativeMassif(s)&&!v?.atSea&&!travel&&!ordinary&&s.massifCamp?.nodes;
+  const rq=foot&&s.massifChantier?.phase==='ruine'?previewNativeChantierRepair(s):null;
+  const repair=rq?.ok?Object.freeze({ok:true,cost:rq.cost,why:rq.why}):rq?.code==='materials'?Object.freeze({ok:false,cost:3,why:rq.why}):null;
+  const camp=foot?Object.freeze({toit:!s.massifCamp?.roof,feu:!s.massifCamp?.fire}):null;
+  const mv=foot?presentationNativeMassif(s):null,g=foot&&s.massifChantier?.phase==='restaure'?nativeChantierGeometry(s):null;
+  const cape=!!(g&&mv&&!stock(s!.cloches.world).cape&&chantierMayUseBench(mv.site,g,mv.player));
+  return Object.freeze({atSea:!!v?.atSea,allowed:phase==='active'&&!paused&&(!!travel||local),travel,gather:resource?Object.freeze({id:resource.id,kind:resource.kind}):null,goulet:!!s&&nativeDentDockTarget(s)==='goulet',massif:!!s&&nativeMassifPassage(s),ordinary,massifOwner,repair,camp,cape});}
+ function act(){const a=actionState(),m=owner;if(!m||!a.allowed||a.travel){if(!a.travel&&(a.goulet||a.ordinary))notice='Action du rivage non raccordée · carnet conservé.';return false;}cancelFieldQuotes();const r=isMassif(m)?a.gather?m.gather(a.gather.id):m.interact():m.interactDent();notice=r.why;if(!m.current())recover('Présentation ou propriété perdue · carnet à préserver.');return r.ok;}
+ function pause(){if(phase!=='active')return;cancelFieldQuotes();paused=!paused;notice=paused?'Expédition en pause.':'';}
+ function suspend(){if(phase==='active'){cancelFieldQuotes();paused=true;notice='Expédition en pause.';}}
  async function save(){
-  if(phase!=='active'||!owner)return false;const m=owner,e=++epoch;phase='saving';notice='Sauvegarde en cours…';
+  if(phase!=='active'||!owner)return false;cancelFieldQuotes();const m=owner,e=++epoch;phase='saving';notice='Sauvegarde en cours…';
   try{const r=await m.save();if(!alive(e)||owner!==m)return false;if((r.kind==='saved'||r.kind==='unchanged')&&m.current()){phase='active';notice='Carnet alpin sauvegardé.';return true;}}
   catch{}
   if(alive(e))recover('Sauvegarde non confirmée · carnet à préserver.');return false;
  }
  async function close(){
-  if(phase!=='active'||!owner)return false;const m=owner,e=++epoch;phase='closing';notice='Sauvegarde finale et fermeture…';
+  if(phase!=='active'||!owner)return false;cancelFieldQuotes();const m=owner,e=++epoch;phase='closing';notice='Sauvegarde finale et fermeture…';
   try{const r=await m.close();if(!alive(e)||owner!==m)return false;if(r.kind==='closed')return finished();}catch{}
   if(alive(e))recover('Fermeture non confirmée · carnet à préserver.');return false;
  }
  async function abandon(){
-  if(phase!=='recovery'&&phase!=='active')return false;if(exitReleased)return finished();const m=owner,s=source,e=++epoch;phase='abandoning';notice='Libération de l’expédition sans nouvelle sauvegarde…';
+  if(phase!=='recovery'&&phase!=='active')return false;cancelFieldQuotes();if(exitReleased)return finished();const m=owner,s=source,e=++epoch;phase='abandoning';notice='Libération de l’expédition sans nouvelle sauvegarde…';
   try{let ok=false;if(m)ok=await m.abandon();else if(s){s.owner.claim.retire();await s.owner.claim.drain();s.owner.lease.retire();ok=await s.owner.lease.releaseAfterRetire();}
    if(!alive(e))return false;if(ok)return finished();}catch{}
   if(alive(e))recover('Libération non confirmée · carnet à préserver.');return false;
  }
  function pagehide(){
-  if(phase==='disposed')return;++epoch;phase='disposed';paused=true;invalidateCatalogue();copyAdmission?.invalidatePage();
+  if(phase==='disposed')return;cancelFieldQuotes();++epoch;phase='disposed';paused=true;invalidateCatalogue();copyAdmission?.invalidatePage();
   // Retire actual exact leases immediately; no page-exit durable-save promise.
   const captured=source,m=owner;captured?.owner.lease.retire();if(m&&isMassif(m))void invalidateMountedIdentifiedMassifPage(m).catch(()=>{});m?.lease.retire();resumer?.invalidatePage();
   if(offer)void cleanupOffer(offer);
   if(captured)void captured.owner.lease.releaseAfterRetire().catch(()=>{});
   if(m){void m.abandon().catch(()=>{});void m.lease.releaseAfterRetire().catch(()=>{});}
  }
- return Object.freeze({snapshot,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,archiveFile,exportArchive,copyDent,retryJ6,needsJ6,step,actionState,act,pause,suspend,save,close,abandon,pagehide});
+ return Object.freeze({snapshot,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,archiveFile,exportArchive,copyDent,retryJ6,needsJ6,step,actionState,act,repair,capeQuote,craftCape,cancelCape,quoteCamp,campQuoteCurrent,cancelCamp,refreshCampCamera,placeCamp,pause,suspend,save,close,abandon,pagehide});
 }
