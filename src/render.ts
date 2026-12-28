@@ -3063,6 +3063,9 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;
   }
+  // Loss and restoration of the real page/GL surface are irreversible for
+  // any earlier frame receipt, even if no caller checks while interrupted.
+  if(labReader){window.addEventListener('pagehide',invalidateOrdinaryRenderProof);window.addEventListener('pageshow',invalidateOrdinaryRenderProof);document.addEventListener('visibilitychange',invalidateOrdinaryRenderProof);canvas.addEventListener('webglcontextlost',invalidateOrdinaryRenderProof);canvas.addEventListener('webglcontextrestored',invalidateOrdinaryRenderProof);}
   return {
     loadJ6Lab,j6Controller:()=>j6Runtime,
     ...(labReader?{labAlpineHost,identifiedOrdinaryCheckpoint}:{}),...(alpineLab&&labReader?{labMountainView}:{}),
@@ -3094,7 +3097,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     setGhost(kind:Kind|null,p:Point|null,a:number,valid:boolean,floorId?:string|null,move?:{owner:State;id:string;plan?:BuildingMovePlan},manualDeck?:object){clearManualDeckFrame();sawmillMoveWitness.clear();delete canvas.dataset.scierieMovePreview;crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;benchMoveFrame=undefined;ghost=kind&&p&&Number.isFinite(p.x+p.z+a)?{kind,p:{...p},a,valid,...(floorId?{floorId}:{}),...(move?{move}:{}),...(manualDeck?{manualDeck}:{})}:null;},
     stats(){return {drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles, width:canvas.width, height:canvas.height};},
     dispose(){
-      if(dead)return;invalidateOrdinaryRenderProof();dead=true;labHost?.dispose();clearAlpineDisplay();
+      if(dead)return;invalidateOrdinaryRenderProof();dead=true;if(labReader){window.removeEventListener('pagehide',invalidateOrdinaryRenderProof);window.removeEventListener('pageshow',invalidateOrdinaryRenderProof);document.removeEventListener('visibilitychange',invalidateOrdinaryRenderProof);canvas.removeEventListener('webglcontextlost',invalidateOrdinaryRenderProof);canvas.removeEventListener('webglcontextrestored',invalidateOrdinaryRenderProof);}labHost?.dispose();clearAlpineDisplay();
       benchAssiseDisplay.clear();benchAssiseAsset.dispose();
       if(j6Lab)j6Runtime?.dispose();
       sawmillMoveWitness.dispose();crateMoveWitness.dispose();
