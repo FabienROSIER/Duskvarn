@@ -8,6 +8,7 @@ import {selectedNativeMassifTravel} from './adventure-massif-travel-native.ts';
 import {reachNativeCombe} from './expedition-massif-camp.ts';
 import {isIdentifiedOrdinaryGate,type createIdentifiedOrdinaryGate,type IdentifiedOrdinaryOwner} from './identified-ordinary-writer.ts';
 import {isIdentifiedDentRepository,isIdentifiedMassifRepository,identifiedReposShareCatalogue,sameIdentifiedPair,type IdentifiedDentRepository,type IdentifiedMassifRepository,type SealedPair} from './adventure-pair-store.ts';
+import {readLegacyCatalogue,archiveLegacyFile,lookupLegacyArchive,listLegacyAlpineArchives,ARCHIVE_SEALED_MAX_BYTES,type StorageNamespace} from './adventure-storage.ts';
 import {encodeAlpinePreservation} from './adventure-preservation.ts';
 import {parseIdentityEnvelope,proofOfSealed} from './adventure-identity.ts';
 import {sameIdentity} from './adventure-codec.ts';
@@ -36,15 +37,17 @@ export type IdentifiedAlpinePorts={
  j6Status?():string|undefined;requestJ6?():Promise<boolean>;
  viewAngle():number;turn(delta:number):void;zoom(delta:number):void;
  urls?:Partial<Record<AlpineAssetKey,string|null>>;timeout?:number;
+ /** Read-only historical catalogue and separate immutable archive transport. */
+ historicalFactory?:IDBFactory;
 };
 type Phase='idle'|'entering'|'resuming'|'active'|'saving'|'closing'|'abandoning'|'recovery'|'disposed';
 declare const selectionBrand:unique symbol;
 export type AlpineSelection=Readonly<{[selectionBrand]:true}>;
-export type IdentifiedAlpineEntry=Readonly<{kind:'dent'|'massif'|'catalogue';label:string;status:'ready'|'preserve'|'linked'|'unavailable';resume?:AlpineSelection;export?:AlpineSelection;preserve?:AlpineSelection;needsJ6?:boolean}>;
+export type IdentifiedAlpineEntry=Readonly<{kind:'dent'|'massif'|'catalogue';namespace?:StorageNamespace;label:string;status:'ready'|'preserve'|'linked'|'unavailable';resume?:AlpineSelection;export?:AlpineSelection;preserve?:AlpineSelection;archive?:AlpineSelection;needsJ6?:boolean}>;
 type Stage='dent'|'massif';
 type Owner=MountedIdentifiedDentOwner|MountedIdentifiedMassifOwner;
 const isMassif=(m:Owner):m is MountedIdentifiedMassifOwner=>'interact' in m;
-type Selection={kind:'stable';stage:Stage;generation:object;row:SealedPair;playable:boolean}|{kind:'preservation';generation:object;stage:'dent'|'massif';raw:string;complete:boolean};
+type Selection={kind:'stable';stage:Stage;generation:object;row:SealedPair;playable:boolean}|{kind:'preservation';generation:object;namespace:StorageNamespace;stage:'dent'|'massif';raw:string;complete:boolean}|{kind:'archive';generation:object;stage:Stage;id:string;byteLength:number};
 type Offer={cancel():Promise<void>};
 type Resume=ReturnType<typeof createIdentifiedDentResume>|ReturnType<typeof createIdentifiedMassifResume>;
 const sameOrdinary=(a:IdentifiedOrdinaryOwner|null|undefined,b:IdentifiedOrdinaryOwner)=>!!a&&a.epoch===b.epoch&&a.session===b.session&&a.identity===b.identity&&a.claim===b.claim&&a.lease===b.lease&&a.writer===b.writer&&a.slotId===b.slotId&&a.address.primary===b.address.primary&&a.address.backup===b.address.backup;
@@ -53,7 +56,9 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  if(!isIdentifiedDentRepository(ports.dentRepo)||!isIdentifiedMassifRepository(ports.massifRepo)||!identifiedReposShareCatalogue(ports.dentRepo,ports.massifRepo))throw Error('Catalogue alpin identifié non émis.');
  // Captured genuine repos; a later UI observation cannot switch the catalogue.
  const dentRepo=ports.dentRepo,massifRepo=ports.massifRepo,codec=ports.codec??legacyExpeditionCodec,options={codec,j6Enabled:ports.j6Enabled===true,ordinaryEntryOptions:ports.ordinaryEntryOptions,urls:ports.urls,timeout:ports.timeout};
- let phase:Phase='idle',epoch=0,paused=false,notice='',source:IdentifiedAlpineOrdinary|undefined,owner:Owner|undefined,offer:Offer|undefined,resumer:Resume|undefined,titleLocked=false,exitReleased=false,recoveryRow:SealedPair|undefined,recoveryStage:Stage|undefined;
+ const historicalFactory=(()=>{try{return ports.historicalFactory??globalThis.indexedDB;}catch{return undefined;}})();
+ const legacyRead=(stage:Stage)=>readLegacyCatalogue(historicalFactory,stage,ports.timeout);
+ let phase:Phase='idle',archiving=false,epoch=0,paused=false,notice='',source:IdentifiedAlpineOrdinary|undefined,owner:Owner|undefined,offer:Offer|undefined,resumer:Resume|undefined,titleLocked=false,exitReleased=false,recoveryRow:SealedPair|undefined,recoveryStage:Stage|undefined;
  let catalogueGeneration=Object.freeze({}),entries:readonly IdentifiedAlpineEntry[]=Object.freeze([]);const selections=new WeakMap<object,Selection>();
  function invalidateCatalogue(){catalogueGeneration=Object.freeze({});entries=Object.freeze([]);}
  function alive(e:number){return epoch===e&&phase!=='disposed';}
@@ -70,7 +75,7 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  }
  async function cleanupOffer(o:Offer|undefined){try{await o?.cancel();}catch{}}
  async function enterDent(){
-  if(phase!=='idle')return false;
+  if(phase!=='idle'||archiving)return false;
   // Reserve before any UI/subject callback can reenter the same entry.
   phase='entering';paused=false;notice='Préparation de la Dent Blanche…';const e=++epoch;invalidateCatalogue();
   let selected:IdentifiedAlpineOrdinary|null=null;
@@ -128,17 +133,17 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  }
  function issued(stage:Stage,row:SealedPair,playable:boolean,generation:object){const token=Object.freeze({}) as AlpineSelection;selections.set(token,{kind:'stable',stage,row,playable,generation});return token;}
  function selection(token:AlpineSelection){return token&&typeof token==='object'?selections.get(token):undefined;}
- function preservation(row:unknown,stage:'dent'|'massif',generation:object){
-  const encoded=encodeAlpinePreservation(row,{namespace:'identified',profile:dentRepo.profile,stage});if(encoded.kind!=='encoded')return null;
-  const token=Object.freeze({}) as AlpineSelection;selections.set(token,{kind:'preservation',generation,stage,raw:encoded.raw,complete:encoded.complete});return {token,complete:encoded.complete};
+ function preservation(row:unknown,stage:'dent'|'massif',generation:object,namespace:StorageNamespace='identified'){
+  const encoded=encodeAlpinePreservation(row,{namespace,profile:namespace==='legacy'?null:dentRepo.profile,stage});if(encoded.kind!=='encoded')return null;
+  const token=Object.freeze({}) as AlpineSelection;selections.set(token,{kind:'preservation',generation,namespace,stage,raw:encoded.raw,complete:encoded.complete});return {token,complete:encoded.complete};
  }
  async function refreshRows():Promise<readonly IdentifiedAlpineEntry[]>{
-  if(phase!=='idle'||!ports.title())return entries;if(phase!=='idle')return entries;
+  if(phase!=='idle'||archiving||!ports.title())return entries;if(phase!=='idle')return entries;
   const g=Object.freeze({});catalogueGeneration=g;entries=Object.freeze([]);const result:IdentifiedAlpineEntry[]=[];
   const current=()=>phase==='idle'&&ports.title()&&catalogueGeneration===g;
   const unavailable=(label:string)=>Object.freeze({kind:'catalogue' as const,label,status:'unavailable' as const});
   try{
-   const [ds,ms]=await Promise.all([dentRepo.list(),massifRepo.list()]);if(!current())return entries;
+   const [ds,ms,oldDent,oldMassif,archives]=await Promise.all([dentRepo.list(),massifRepo.list(),legacyRead('dent'),legacyRead('massif'),listLegacyAlpineArchives(historicalFactory,dentRepo.profile,ports.timeout)]);if(!current())return entries;
    if(ds.kind==='unknown')result.push(unavailable('Carnets Dent indisponibles · aucun octet modifié.'));
    if(ms.kind==='unknown')result.push(unavailable('Catalogue Massif indisponible · reprises Dent suspendues.'));
    for(const row of ds.kind==='present'?ds.observations:[]){
@@ -181,11 +186,27 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
     if(!entry.export){const p=preservation(row,'massif',g);if(p)entry=Object.freeze({...entry,label:entry.label+(!p.complete?' · Métadonnées incomplètes':''),preserve:p.token});}
     result.push(entry);
    }
+   // Historical rows are a separate read-only catalogue; neither their origin,
+   // seed nor time is used as the new adventure's identity or resume token.
+   for(const [stage,old] of [['dent',oldDent],['massif',oldMassif]] as const){
+    const place=stage==='dent'?'Dent Blanche':'Massif enneigé';
+    if(old.kind==='unknown'){result.push(Object.freeze({kind:'catalogue',namespace:'legacy',label:'Historique '+place+' indisponible · aucun octet modifié.',status:'unavailable'}));continue;}
+    for(const observed of old.kind==='present'?old.rows:[]){
+     if(!current())return entries;
+     const p=preservation(observed.record,stage,g,'legacy');
+     result.push(Object.freeze({kind:stage,namespace:'legacy',label:place+' · Aventure historique séparée · À préserver'+(p&&!p.complete?' · Métadonnées incomplètes':''),status:'preserve',...(p?{preserve:p.token}:{})}));
+    }
+   }
+   if(archives.kind==='unknown')result.push(Object.freeze({kind:'catalogue',namespace:'legacy',label:'Archives de fichiers indisponibles · aucun octet modifié.',status:'unavailable'}));
+   if(archives.kind==='present'){
+    for(const a of archives.entries){const token=Object.freeze({}) as AlpineSelection;selections.set(token,{kind:'archive',generation:g,stage:a.format,id:a.id,byteLength:a.byteLength});result.push(Object.freeze({kind:a.format,namespace:'legacy',label:(a.format==='dent'?'Dent Blanche':'Massif enneigé')+' · Fichier original préservé · '+a.id.slice(0,12)+' · '+a.byteLength+' octets',status:'preserve',archive:token}));}
+    if(archives.unreadable)result.push(Object.freeze({kind:'catalogue',namespace:'legacy',label:archives.unreadable+' archive(s) illisible(s) à préserver · aucun octet modifié.',status:'unavailable'}));
+   }
   }catch{if(current())result.push(unavailable('Carnets alpins indisponibles · aucun octet modifié.'));}
   if(current())entries=Object.freeze(result);return entries;
  }
  async function resume(token:AlpineSelection){
-  const selected=selection(token);if(phase!=='idle'||selected?.kind!=='stable'||!selected.playable||selected.generation!==catalogueGeneration)return false;
+  const selected=selection(token);if(phase!=='idle'||archiving||selected?.kind!=='stable'||!selected.playable||selected.generation!==catalogueGeneration)return false;
   phase='resuming';const e=++epoch;notice='Reprise du carnet alpin…';invalidateCatalogue();let openedOwner:Owner|undefined;
   try{
    if(!ports.title()||!alive(e)||!ports.beginTitleLock())throw Error('title');titleLocked=true;if(!alive(e)){unlockTitle();return false;}
@@ -209,12 +230,27 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
  async function exportPreservation(token:AlpineSelection){
   const s=selection(token);if(phase!=='idle'||!ports.title()||s?.kind!=='preservation'||s.generation!==catalogueGeneration)return null;
   const e=epoch,g=catalogueGeneration;let captured=true;
-  try{const fresh=await (s.stage==='dent'?dentRepo:massifRepo).list();
-   if(s.complete&&fresh.kind==='present')captured=!fresh.observations.some(row=>{const p=encodeAlpinePreservation(row,{namespace:'identified',profile:dentRepo.profile,stage:s.stage});return p.kind==='encoded'&&p.complete&&p.raw===s.raw;});
+  try{
+   const fresh=s.namespace==='legacy'?await legacyRead(s.stage):await (s.stage==='dent'?dentRepo:massifRepo).list();
+   if(s.complete&&fresh.kind==='present'){
+    const observations='rows' in fresh?fresh.rows.map(row=>row.record):fresh.observations;
+    captured=!observations.some(row=>{const p=encodeAlpinePreservation(row,{namespace:s.namespace,profile:s.namespace==='legacy'?null:dentRepo.profile,stage:s.stage});return p.kind==='encoded'&&p.complete&&p.raw===s.raw;});
+   }
   }catch{/* only explicitly captured bytes, not a fictional current row */}
   return alive(e)&&phase==='idle'&&ports.title()&&g===catalogueGeneration?Object.freeze({raw:s.raw,complete:s.complete,captured}):null;
  }
  async function exportRecovery(){const row=recoveryRow??owner?.row,stage=recoveryStage??owner?.identity.stage;if(phase!=='recovery'||!row||stage!=='dent'&&stage!=='massif')return null;const e=epoch,raw=await (stage==='massif'?massifRepo:dentRepo).exportExact(row);return alive(e)&&phase==='recovery'?raw:null;}
+ /** File preservation is independent of every gameplay ticket. The archive
+  * writer verifies the exact committed bytes; a file cannot activate a row. */
+ async function archiveFile(bytes:Uint8Array,stage:Stage,explicit:boolean){
+  if(phase!=='idle'||archiving||!ports.title()||explicit!==true||stage!=='dent'&&stage!=='massif'||!(bytes instanceof Uint8Array)||!bytes.byteLength||bytes.byteLength>ARCHIVE_SEALED_MAX_BYTES)return null;
+  archiving=true;const e=++epoch;invalidateCatalogue();let preserved:null|{id:string;byteLength:number}=null;
+  try{const source=Uint8Array.from(bytes),r=await archiveLegacyFile(historicalFactory,dentRepo.profile,stage,source,true,ports.timeout);if(alive(e)&&ports.title()&&r.kind==='preserved'&&r.format===stage&&r.bytes.length===source.length&&source.every((v,i)=>v===r.bytes[i]))preserved={id:r.id,byteLength:r.bytes.length};}catch{}finally{archiving=false;}
+  if(alive(e)&&ports.title())await refreshRows();return alive(e)&&ports.title()?preserved:null;
+ }
+ async function exportArchive(token:AlpineSelection){const s=selection(token);if(phase!=='idle'||!ports.title()||s?.kind!=='archive'||s.generation!==catalogueGeneration)return null;const e=epoch,g=catalogueGeneration;
+  try{const a=await lookupLegacyArchive(historicalFactory,dentRepo.profile,s.stage,s.id,ports.timeout);return alive(e)&&phase==='idle'&&ports.title()&&g===catalogueGeneration&&a.kind==='preserved'&&a.bytes.length===s.byteLength?Object.freeze({id:a.id,stage:s.stage,bytes:a.bytes}):null;}catch{return null;}
+ }
  async function retryJ6(){if(phase!=='idle'||!ports.title()||!ports.requestJ6)return false;const e=epoch;try{const ok=await ports.requestJ6();if(!alive(e)||phase!=='idle')return false;await refreshRows();return ok;}catch{return false;}}
  function needsJ6(){return entries.some(x=>x.needsJ6)&&!expeditionCodecOptions(codec).j6LiveLabCodec&&ports.j6Status?.()!=='disabled';}
  function step(dt:number,helm:Helm,dir?:P,sprint=false){
@@ -258,5 +294,5 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
   if(captured)void captured.owner.lease.releaseAfterRetire().catch(()=>{});
   if(m){void m.abandon().catch(()=>{});void m.lease.releaseAfterRetire().catch(()=>{});}
  }
- return Object.freeze({snapshot,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,retryJ6,needsJ6,step,actionState,act,pause,suspend,save,close,abandon,pagehide});
+ return Object.freeze({snapshot,blocksOrdinary,ownsFrame:blocksOrdinary,entryAvailable,enterDent,enterMassif,travel,refreshRows,resume,exportSelection,exportPreservation,exportRecovery,archiveFile,exportArchive,retryJ6,needsJ6,step,actionState,act,pause,suspend,save,close,abandon,pagehide});
 }

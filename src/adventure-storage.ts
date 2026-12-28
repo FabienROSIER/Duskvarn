@@ -221,3 +221,14 @@ export async function archiveLegacyFile(factory:IDBFactory|undefined,profile:Sto
   if(verified.kind==='preserved')return sameBytes(verified.bytes,bytes)?verified:unknown('collision');
   return verified.kind==='unknown'?verified:unknown(result.kind==='unknown'?result.reason:'error');
 }
+
+export type AlpineArchiveCatalogue=StorageUnknown|Absent|{kind:'present';entries:ReadonlyArray<{id:string;format:AlpineKind;byteLength:number}>;unreadable:number};
+/** Read-only list for existing immutable Alpine archives. Never create an
+ * archive DB by opening the title, never promote an entry to gameplay. */
+export async function listLegacyAlpineArchives(factory:IDBFactory|undefined,profile:StorageProfile,ms=DEFAULT_TIMEOUT):Promise<AlpineArchiveCatalogue>{
+ const name=archiveDatabase(profile);if(!name)return unknown('shape');const opened=await openDatabase(factory,name,false,ms);if(opened.kind!=='open')return opened;
+ const result=await transaction<unknown[]>(opened.db,ARCHIVE_STORE,'readonly',ms,(store,record,fail)=>{const q=store.getAll();q.onerror=fail;q.onsuccess=()=>{if(!Array.isArray(q.result)){fail();return;}record(q.result);};});
+ if(result.kind!=='committed')return result;const entries:Array<{id:string;format:AlpineKind;byteLength:number}>=[];let unreadable=0;
+ for(const row of result.value){try{if(object(row)&&row.format==='ordinary')continue;if(!object(row)||!isAlpine(row.format)||!validDigest(row.id)||!archiveRecord(row,row.format,row.id)||await archiveDigest(row.format,row.bytes)!==row.id){unreadable++;continue;}entries.push(Object.freeze({id:row.id,format:row.format,byteLength:row.byteLength}));}catch{unreadable++;}}
+ return {kind:'present',entries:Object.freeze(entries),unreadable};
+}
