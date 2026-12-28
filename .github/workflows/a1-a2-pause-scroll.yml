@@ -1,0 +1,42 @@
+name: A1 A2 Pause viewport causal diagnosis
+on:
+  push:
+    branches: [diagnostics/a1-a2-pause-scroll-28dec]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [a176e78c3ff33936c19d40fd10b13e9c6e8af412, 8b98277e44ea74a5cf2f6ac581651884205566e8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: diagnosis
+          persist-credentials: false
+      - run: |
+          git rev-parse HEAD
+          cp diagnosis/diagnostics/a1-a2-pause-scroll/gear-observed.spec.ts tests/gear-observed.spec.ts
+          rm -rf diagnosis
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm exec -- vite build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/gear-observed.spec.ts --workers=1 --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: gear-scroll-${{ matrix.source }}
+          path: test-results/
+          retention-days: 7
