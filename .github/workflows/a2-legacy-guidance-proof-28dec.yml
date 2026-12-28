@@ -1,0 +1,39 @@
+name: A2 historical guidance and Goulet proof (test-only)
+on:
+  push:
+    branches: [dot/a2-guidage-goulet-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  native-and-chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Exact source and test inventory
+        run: |
+          git rev-parse HEAD HEAD:src HEAD:tests HEAD:index.html
+          test "$(git rev-parse HEAD:src)" = c320003776d7b8c63ee36dc8a0b046ded46b17a5
+          test "$(git rev-parse HEAD:tests)" = b385bfcc64f8fe72a2339c5e97455c9f24b4e6a3
+      - run: node --experimental-strip-types --test tests/a2bc-fire-portage.test.ts tests/hud-directions.test.ts
+      - run: npm run build
+      - run: npx playwright test --config playwright.a2-legacy-guidance.config.ts
+      - name: Exact strict inventory
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a2-legacy-guidance-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);if(s.length!==3||r.stats.expected!==3||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict inventory');console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-legacy-guidance-proof
+          path: |
+            a2-legacy-guidance-report.json
+            test-results/a2-legacy-guidance
+          if-no-files-found: warn
