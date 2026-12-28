@@ -3,7 +3,7 @@
 **État : en qualification, pas un verdict de publication.** Aucun changement LAB/main ni publication de version. Le code candidat cumulé exact `9044eca0a2e5d31e9fb3c2f408c45409216c7df1` (arbre `1dee026638bde37bd57ab2a599d33f305df51f94`, parent `497bbcee0ed6370c9e26af42189c54534ea8dde4`, src `d13d5dae1ff0f3e9a62f990cb56e80ebc4ae4a1d`, tests `c9a8a8075506c99a5b8c078700cab8f55f149133`) inclut A2 CSS et le delta A9. La différence vérifiée localement depuis A9 `57da5545073377c471e38d29faffc7f22c8fa9a0` est uniquement `src/hud.css`.
 
 ## Implémentation
-- Quantités natives typées, singulier/pluriel exacts des matériaux; coûts, clé `data-material`, achats, reçus, stocks, paiement, règles des ressources et production inchangés. Casque de son expose initialement son état réel, sans nouvelle persistance.
+- Quantités natives typées, singulier/pluriel exacts des matériaux; coûts, clé `data-material`, achats, reçus, stocks, paiement, règles des ressources et production inchangés. La commande de son expose initialement son état réel, sans nouvelle persistance.
 - Blocages de déplacement visibles et liés à la commande par `aria-describedby`, sans remplacer le garde d'autorité/du modèle/physique. Ligne du plancher séparée du détail technique, état provisoire/absent/prêt et réessai conservés.
 - Détails de structure T6 facultatifs, fermés par défaut, attachés à la pose/au véritable propriétaire; ancrages existants, appuis réellement observés, sortie de rampe native, raisons de refus, et aucun second solveur ni nouveau coût.
 - Carnets identifiés : façade humaine, détails techniques accessibles, actions explicites de reprise/export/copie/préservation et import intactes. Le diagnostic technique de Pause reste volontairement détaillé.
@@ -21,3 +21,26 @@ Le premier essai complet local préliminaire s'est terminé à 2281 cas, 2267 r�
 
 ## Reprise
 Vérifier le run final et l'ancien lot plans17, analyser toute nouvelle anomalie à partir des traces réelles avant correction source. Archiver les artefacts finaux, noter le commit final du produit et le bilan natif/browser complet, et distinguer les cas humains H8 et FPS des checks Chromium logiciel. Ne pas fusionner dans main sans l'autorisation explicite du propriétaire.
+
+## Mise à jour après clôture du scoped gate 9044 et complément T9
+
+Le run exact final `52308958464` est **15/15 vert**, quatre jobs SUCCESS. Aucun retry, skip, flaky, erreur ou doublon. Artéfacts originaux tous téléchargés et SHA-256 vérifiés au lieu d'inférer à partir d'un statut :
+- structure 7, job 161774391667, artifact 18056136728, `5fb97cf961c47f490f4420dac8bafc75d51578712bc2ed9cb0db1b62569cbf13` ; scénarios anciens réels + ouverture et fermeture facultative, ratio d'intersection 1, cinq points et 44×44 réellement atteignables, prévisualisation native, choix d'ancrage exact, aucun changement de paiement/stock.
+- floor 2, job 161774391640, artifact 18053864658, `0fe1709ee9e20725749a79b2b8c2a3753f1303ae13919ce513e3cfcd437f94c7` ; réel 320×480 et 844×390, état provisoire, détail exact 44px, octets bruts stables, reçu et réessai.
+- titre 4, job 161774391379, artifact 18056381046, `27a1b04852a4d18e73a40325eff8db255e1cd264892d92f1e9991d91d68a0a9d`.
+- historique 2, job 161774391619, artifact 18056381134, `aed5209aa8adf750a66baf0c845d80fdf610698f2c5c60dfa30c76f3df9dfc15`.
+Vérification des rapports : identifiant de spec, chemin complet/ancestry, project, résultat unique retry 0 et attendu.
+
+Ancienne matrice v2 52305056483 **46/47**, seul RED prix=état visuel attendu obsolète, résolu par floor 2/2 ci-dessus. Plans17 strict artifact 18055257542 `8d1999f169e9b42f850b5c7ebefbcfa2cb968bdfd98ccb2c912b7d3b7f704fd6`, moves6 18054288276 `2e8da4be877284d61b2159907dce8b112b0686dcbd87e3f5c7c5da2afd506d8b`, alpine5 18054198446 `2a121b9d5cd60e13635ff8e1505d51dafe94aaef5339e90c250475d17c9be856`; les fichiers originaux ont été téléchargés, SHA et identités uniques contrôlés. Ne pas qualifier l'ancien workflow global de vert.
+
+### Complément T9 exceptionnel après le scoped gate
+
+Le responsable a demandé d'appliquer strictement « Pas de Blender/révision en gameplay ordinaire », y compris les refus/chargements rares. Nouveau delta **b87699c30e7098a1007149e2c37e9ec987701777**, sole 9044, arbre `aa7257f50667941eab0f4f8855f78dd6b983f4ad`, src `b145799233728cd31c2fb9c700529fd78e5b95d5`, tests `c114ae553f9a6bd8bbc448790b22e9302f1ba707`, branche `dot/a9-t9-visible-copy-28dec`. 
+- Messages effectivement affichés : canot suspendu, câble et contrepoids, appuis/chargement J2/J3, attente exacte de pose/déplacement de la scierie/casier/établi, refuge, J6 et refus de rendu alpin. Les états et gardes restent identiques; la Pause et les détails conservent les informations techniques.
+- Comparateurs optionnels : « Aperçus en studio des modèles 3D · pas un ouvrage posé ni une preuve de disponibilité. » (même studio et même limite probatoire). Aucun nom d'asset, modèle, logs, statut développeur, seuil ou paiement modifié.
+- Le **chemin historique de production**, distinct du gestionnaire identifié candidat, affichait encore ID/révision dans une ligne et le retour d'import. La ligne présente maintenant l'état réellement qualifié (prêt à reprendre, reprise indisponible, à préserver, suite au Massif); ID/révision exacts dans un détail fermé, 44px; mêmes actions Importer/Reprendre/Exporter, mêmes lecteurs et conditions. L'import annonce le succès réel sans jargon, l'ID reste dans le détail.
+- Cas de **confirmation de copie identifiée** : ancien texte de confirmation reprenait le label technique brut. Maintenant confirmation par titre naturel du carnet et détail exact de la source dans un repli dédié consultable, fermé initialement, 44px; token/réservation de copie et source exacte inchangés. Aucun masque ni activation arbitraire.
+- 4 nouveaux cas natifs RED→GREEN, contrôle concerné 17/17 après conservation du caractère studio de l'ancien test, TSC0. Inventaire exact 412 fichiers natifs (+1 et +4 cas, attendu 2286 avant autres deltas), 786 tests Playwright /245 fichiers inchangés.
+- Qualification réelle ciblée **15 cas** [52312425508](https://github.com/FabienROSIER/Duskvarn/actions/runs/52312425508), diagnostic `dd934a5b6a22ea43bf4c74a782c4fb36442dc687` sole b87699 : 2 legacy reprise/import, 7 chargements/refus canot/refuge/contrepoids, 5 comparateurs, 1 copie identifiée réelle avec contrôle du repli, source technique et octets. En cours à cette mise à jour. A3 travaille en parallèle les autres anomalies, hors de cette qualification.
+
+Ne pas extrapoler le verdict strict des sources 9044 sur ce nouveau delta ni déclarer publication avant les nouvelles preuves et l'intégration cumulative.
