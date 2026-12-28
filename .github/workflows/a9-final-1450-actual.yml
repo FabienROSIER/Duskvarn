@@ -1,0 +1,79 @@
+name: A9 final cumulative actual structure, floor and identified UX
+on:
+  push:
+    branches: [dot/a9-final-1450-actual-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: structure
+            count: 7
+          - suite: floor
+            count: 2
+          - suite: title
+            count: 4
+          - suite: history
+            count: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 9044eca0a2e5d31e9fb3c2f408c45409216c7df1
+          test "$(git rev-parse HEAD^^)" = 497bbcee0ed6370c9e26af42189c54534ea8dde4
+          test "$(git rev-parse HEAD^:src)" = d13d5dae1ff0f3e9a62f990cb56e80ebc4ae4a1d
+          test "$(git rev-parse HEAD:src)" = d13d5dae1ff0f3e9a62f990cb56e80ebc4ae4a1d
+          test "$(git rev-parse HEAD:tests)" = c9a8a8075506c99a5b8c078700cab8f55f149133
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 5
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/preflight.spec.ts)" = 4d69d2210832b678819154757abac73f87dfeeca
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/fixture.ts)" = 9cebad3c9db160c5303643089ccc3bf9256258c0
+          test "$(git rev-parse HEAD:diagnostics/a0e-alpine-history-main/preflight.spec.ts)" = 02a6e1628dc4bc761646562f4f9282a911e1e599
+          test "$(git rev-parse HEAD:playwright.a9-identified-proof.config.ts)" = a478ecb173dd12be60a7ae41af4d81d0f0127dba
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - if: matrix.suite == 'structure' || matrix.suite == 'floor'
+        run: npm run build
+      - if: matrix.suite == 'title' || matrix.suite == 'history'
+        run: |
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a9-final-report.json
+        run: |
+          set -e
+          case "$SUITE" in
+            structure) npx playwright test tests/a6-construction-assistance.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-final-structure ;;
+            floor) npx playwright test tests/floor-bearing-visual.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-final-floor ;;
+            title) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'genuine Massif row returned|same seed independent adventures|independent Dent copy confirmation' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-final-title ;;
+            history) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'historical Dent and Massif distinct|explicit file archive preserves' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-final-history ;;
+          esac
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a9-final-report.json','utf8')),expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.skipped,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=(s,path=[])=>{const p=[...path,s.title];for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);assert(spec.id);found.push(JSON.stringify([spec.file,p,spec.id,t.projectId,t.projectName]));}for(const q of s.suites??[])walk(q,p);};for(const s of r.suites)walk(s);assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);console.log(JSON.stringify({stats:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a9-final-1450-${{ matrix.suite }}
+          path: |
+            a9-final-report.json
+            test-results
+          if-no-files-found: warn
