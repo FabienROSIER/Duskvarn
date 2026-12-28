@@ -1096,6 +1096,13 @@ const openCarnets=identifiedAdmission?setupIdentifiedCarnets({admission:identifi
   $('start').focus();
 },importCarnet,true,heroReady,windowEntryOptions,version=>version==='II'?scene.requestFenetreII(true):scene.requestFenetre(true),()=>!started&&!borrowedOrdinary&&!transferGate.locked(),()=>void scene.loadJ6Lab());
 function closeIdentifiedTitleManager(){if(identifiedAdmission&&'close'in openCarnets&&typeof openCarnets.close==='function')openCarnets.close();}
+function showIdentifiedResumeRefusal(scope:'title'|'manager'){
+  if(!identifiedAdmission||started||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||identifiedAlpineApp?.blocksOrdinary())return false;
+  const text='Cette suite ne peut pas être ouverte. Voir les états à préserver.';
+  if(scope==='manager'&&!$<HTMLDialogElement>('carnets').open)return false;
+  if(scope==='title')feedback(text,false);
+  if('openNotice'in openCarnets&&typeof openCarnets.openNotice==='function'){openCarnets.openNotice(text);return true;}return false;
+}
 function refreshIdentifiedTitleSurface(){if(identifiedAdmission&&$<HTMLDialogElement>('carnets').open){if('refresh'in openCarnets&&typeof openCarnets.refresh==='function')void openCarnets.refresh();}else showSave();}
 window.addEventListener('storage',e=>{
   if(identifiedAdmission){
@@ -2951,7 +2958,7 @@ if(identifiedAdmission)void import('./identified-alpine-app.ts').then(({createId
   if(identifiedPageInvalid)return;
   identifiedAlpineApp=createIdentifiedAlpineApp({ordinary:ordinaryAlpinePort,dentRepo:identifiedAdmission.dentRepo,massifRepo:identifiedAdmission.massifRepo,
     host:()=>scene.labAlpineHost?.()??Promise.resolve(null),title:()=>!started&&!intro.hidden&&!identifiedTitleBusy&&!identifiedPageInvalid&&identifiedTitleUi.permits('alpine'),beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,
-    managedTitle:{dialog:$<HTMLDialogElement>('carnets'),host:$('identified-alpine-title-host'),gate:identifiedTitleUi,changed:refreshIdentifiedTitleSurface,mounted:closeIdentifiedTitleManager},
+    managedTitle:{dialog:$<HTMLDialogElement>('carnets'),host:$('identified-alpine-title-host'),gate:identifiedTitleUi,changed:refreshIdentifiedTitleSurface,mounted:closeIdentifiedTitleManager,refused:showIdentifiedResumeRefusal},
     returnToTitle:identifiedResetTitle,ordinaryCheckpoint:()=>scene.identifiedOrdinaryCheckpoint,mountBorrowedOrdinary:mountIdentifiedBorrow,leaveBorrowedOrdinary:leaveIdentifiedBorrow,j6Enabled:j6FeatureEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),
     viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
   refreshIdentifiedTitleSurface();

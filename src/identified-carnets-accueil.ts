@@ -171,7 +171,7 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
  const {admission}=ports;
  const dialog=document.querySelector<HTMLDialogElement>('#carnets')!,list=document.getElementById('carnet-list')!,message=document.getElementById('carnet-message')!,manage=document.getElementById('manage-saves')!,input=document.querySelector<HTMLInputElement>('#carnet-import')!,closeButton=document.getElementById('close-carnets')!,fileButton=input.closest('label')!;
  if(ports.alpine){dialog.classList.add('identified-managed-title');if(fileButton.firstChild?.nodeType===Node.TEXT_NODE)fileButton.firstChild.textContent='Importer un carnet ordinaire';}
- const handoff=createOrdinaryMenuHandoff();let version=0,busy=false,closed=true,display:Extract<OrdinaryMenu,{kind:'rows'}>|null=null,operation:TitleUiReservation|null=null;
+ const handoff=createOrdinaryMenuHandoff();let version=0,busy=false,closed=true,display:Extract<OrdinaryMenu,{kind:'rows'}>|null=null,operation:TitleUiReservation|null=null,viewNotice:string|null=null;
  const ensureOperation=()=>!ports.titleUi||(operation?ports.titleUi.current(operation):!!(operation=ports.titleUi.reserve('ordinary','manager')));
  const releaseOperation=()=>{if(operation)ports.titleUi?.release(operation);operation=null;};
  const refreshCancelled=(text:string)=>{releaseOperation();void refresh(text);};
@@ -188,9 +188,9 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
  }
  ports.titleUi?.subscribe(syncForeign);
  function busyState(value:boolean){busy=value;dialog.setAttribute('aria-busy',String(value));input.disabled=value;for(const b of list.querySelectorAll<HTMLButtonElement>('button'))if(value)b.disabled=true;}
- function cancel(){if(closed)return;closed=true;version++;display=null;admission.cancel();handoff.cancel();ports.titleUi?.cancelView('manager');if(!busy)releaseOperation();ports.alpine?.()?.reset();ports.onViewClosed?.();}
+ function cancel(){if(closed)return;closed=true;version++;display=null;viewNotice=null;admission.cancel();handoff.cancel();ports.titleUi?.cancelView('manager');if(!busy)releaseOperation();ports.alpine?.()?.reset();ports.onViewClosed?.();}
  function close(){cancel();if(dialog.open)dialog.close();}
- function button(label:string,fn:()=>void,v:number,disabled=false){const b=document.createElement('button');b.type='button';b.dataset.titleOrdinaryAction='true';b.textContent=label;b.style.minHeight='44px';b.style.minWidth='44px';b.disabled=disabled;b.onclick=()=>{if(mayAct(v))fn();};return b;}
+ function button(label:string,fn:()=>void,v:number,disabled=false){const b=document.createElement('button');b.type='button';b.dataset.titleOrdinaryAction='true';b.textContent=label;b.style.minHeight='44px';b.style.minWidth='44px';b.disabled=disabled;b.onclick=()=>{if(mayAct(v)){viewNotice=null;fn();}};return b;}
  function heading(label:string){const h=document.createElement('h3');h.textContent=label;h.style.gridColumn='1 / -1';list.append(h);}
  function note(parent:HTMLElement,text:string){if(text){const n=document.createElement('p');n.textContent=text;parent.append(n);}}
  function focusFirst(){list.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();}
@@ -282,7 +282,7 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
    if(row.canDelete){const del=button('Supprimer',()=>confirmDelete(row,v),v);del.className='delete-save';actions.append(del);}
  }
  function renderRows(menu:Extract<OrdinaryMenu,{kind:'rows'}>,text:string,v:number,alpineEntries:readonly IdentifiedAlpineEntry[]|null=null){
-  display=menu;list.replaceChildren();list.dataset.identifiedCarnets='true';fileButton.hidden=false;input.disabled=false;message.textContent=text;
+  display=menu;list.replaceChildren();list.dataset.identifiedCarnets='true';fileButton.hidden=false;input.disabled=false;message.textContent=viewNotice??text;
   // The legacy isolated controller tests and callers retain the same list.
   if(!ports.alpine){heading('Carnets d’aventure');let history=false;for(const row of menu.rows){if(row.namespace==='legacy'&&!history){history=true;heading('Historique · originaux conservés');}ordinaryRow(list,row,v,menu);}return;}
   const adapter=ports.alpine();
@@ -319,7 +319,7 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
    renderRows(menu,text,v,alpineEntries);
   }catch{if(live(v)){dialog.setAttribute('aria-busy','false');message.textContent='Stockage non vérifié. Aucune place libre supposée.';list.append(button('Actualiser',()=>void refresh(text),v));}}
  }
- function open(full=false){if(!manageable())return;if(!dialog.open){closed=false;ports.onViewOpened?.();dialog.showModal();}if(busy){message.textContent='Une opération est encore en cours. Attends sa vérification.';return;}void refresh(full?'Choisis un emplacement vérifié ; les carnets historiques ne sont jamais écrasés.':undefined);}
+ function open(full=false,notice?:string){if(!manageable())return;if(notice)viewNotice=notice;if(!dialog.open){closed=false;ports.onViewOpened?.();dialog.showModal();}if(busy){message.textContent='Une opération est encore en cours. Attends sa vérification.';return;}void refresh(viewNotice??(full?'Choisis un emplacement vérifié ; les carnets historiques ne sont jamais écrasés.':undefined));}
  input.addEventListener('change',async()=>{
   const file=input.files?.[0];input.value='';const v=version;if(!file||!mayAct(v)||fileButton.hidden)return;
   if(file.size===0||file.size>MAX_PRESERVATION_BYTES){message.textContent='Fichier vide ou trop volumineux. Aucun original n’a été modifié.';return;}
@@ -345,5 +345,5 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
  for(const event of ['fenetre-model-status','j6-lab-status'])dialog.addEventListener(event,()=>{if(dialog.open&&!busy&&!fileButton.hidden)void refresh('État des modèles actualisé ; les copies restent intactes.');});
  window.addEventListener('storage',e=>{if(!dialog.open||closed)return;if(e.key!==null&&!/^duskvarn-(?:identity-|v1-|j6-lab-v2-)/.test(e.key))return;version++;admission.cancel();handoff.cancel();ports.titleUi?.cancelView('manager');ports.alpine?.()?.reset();if(!busy){releaseOperation();void refresh('Un carnet a changé dans un autre onglet. Vérifie les copies.');}});
  window.addEventListener('pagehide',()=>{cancel();admission.invalidatePage();});
- return Object.assign(open,{close,refresh});
+ return Object.assign(open,{close,refresh,openNotice:(text:string)=>open(false,text)});
 }
