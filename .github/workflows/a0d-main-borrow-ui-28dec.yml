@@ -1,0 +1,42 @@
+name: A0d actual main ordinary borrowed UI (diagnostic only)
+on:
+  push:
+    branches: [dot/a0d-main-borrow-ui-28dec]
+permissions:
+  contents: read
+jobs:
+  actual-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact source and compiled actual main
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          sha256sum src/main.ts src/identified-alpine-controller.ts src/identified-alpine-app.ts src/adventure-massif-runtime.ts src/adventure-pair-store.ts
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - name: Actual compiled normal HUD and controls
+        run: npx playwright test --config=playwright.a0d-main-borrow-ui.config.ts --forbid-only --retries=0
+      - name: Strict exact inventory
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a0d-main-borrow-ui-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);
+          if(s.length!==2||s.some(x=>x.tests.length!==1||x.tests[0].status!=='expected'||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed')||r.errors?.length||r.stats.expected!==2||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
+          console.log(JSON.stringify({diagnostics:2,stats:r.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a0d-main-borrow-ui-preflight
+          path: |
+            a0d-main-borrow-ui-report.json
+            test-results
+          if-no-files-found: warn
