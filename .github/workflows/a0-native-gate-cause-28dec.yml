@@ -26,7 +26,7 @@ jobs:
           git rev-parse HEAD
           git rev-parse HEAD^{tree}
           nproc
-          cat /sys/fs/cgroup/cpu.max
+          if test -f /sys/fs/cgroup/cpu.max; then cat /sys/fs/cgroup/cpu.max; else echo 'cgroup v2 cpu.max unavailable'; fi
           node --version
           npm run typecheck
       - name: Isolated genuine paid fixture
