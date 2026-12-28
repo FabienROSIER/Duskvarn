@@ -1,0 +1,82 @@
+name: A9 final cumulative native disjoint strict gate (diagnostic-only)
+on:
+  push:
+    branches: [dot/final-a9-native-strict-1540-28dec]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [paid-1, paid-2, paid-3, paid-4, paid-5, paid-6, paid-7, paid-8, paid-9, paid-10, paid-11, paid-12, paid-13, paid-14, native-1, native-2, native-3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify clean exact source/test inventory
+        run: python3 diagnostics/a0-native-strict-partition/gate.py inventory
+      - name: Run complete disjoint native file shard once
+        run: python3 diagnostics/a0-native-strict-partition/gate.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.group }}-evidence
+          path: |
+            native.log
+            proof.json
+          if-no-files-found: warn
+  build-and-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: python3 diagnostics/a0-native-strict-partition/gate.py inventory
+      - name: Full guards and both clean builds
+        run: |
+          set -o pipefail
+          python3 scripts/ci/test_pilot.py 2>&1 | tee pilot.log
+          python3 scripts/ci/test_promote.py 2>&1 | tee promote.log
+          python3 scripts/ci/test_planner.py 2>&1 | tee planner.log
+          grep -q '^Ran 33 tests' pilot.log
+          grep -q '^Ran 24 tests' promote.log
+          grep -q '^Ran 8 tests' planner.log
+          npm run build
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          npx playwright test --list --forbid-only | tee browser-inventory.log
+          grep -Fxq 'Total: 786 tests in 245 files' browser-inventory.log
+  aggregate:
+    runs-on: ubuntu-latest
+    needs: [native, build-and-guards]
+    if: always()
+    timeout-minutes: 10
+    steps:
+      - name: Require all exact jobs successful
+        run: |
+          test '${{ needs.native.result }}' = success
+          test '${{ needs.build-and-guards.result }}' = success
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*-evidence
+          path: proofs
+      - run: python3 diagnostics/a0-native-strict-partition/gate.py aggregate
