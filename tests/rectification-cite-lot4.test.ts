@@ -11,5 +11,5 @@ for(const seed of [42,233])test('L05/L06 Cité locale, appui direct et reprise s
 for(const seed of [42,233])test('L09 relecture stèle et lien seulement après observation '+seed,()=>{
  const s=W.newWorld(seed);Object.assign(s.player,{x:s.ruins.x,z:s.ruins.z+2.42});s.t=920;s.dawn=true;W.discover(s);
  assert.equal(W.footInteraction(s).kind,'stele');const first=W.act(s);assert.equal(typeof first,'object');assert.ok(typeof first==='object'&&first.ok);assert.equal(s.visits.ruins,true);const raw=W.serialize(s),read=W.restore(raw)!;
- assert.equal(W.footInteraction(read).label,'Relire');assert.doesNotMatch(W.steleInscription(read),/ville noyée/);assert.deepEqual(W.act(read),first);assert.equal(W.serialize(read),raw);read.aiguillesCitySeen=true;assert.match(W.steleInscription(read),/cloche.*ville noyée/);
+ assert.equal(W.footInteraction(read).label,'Relire');assert.doesNotMatch(W.steleInscription(read),/ville noyée/);assert.deepEqual(W.act(read),first);assert.equal(W.serialize(read),raw);read.aiguillesCitySeen=true;assert.doesNotMatch(W.steleInscription(read),/cloche.*ville noyée/);assert.match(W.steleInscription(read),/lien.*incertain/);
 });

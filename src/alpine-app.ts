@@ -155,7 +155,7 @@ export function drawAlpineJournal(s:ExpeditionSession,journalCopy:HTMLElement,jo
 export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpineProjection(s),ordinary=presentationNativeAlpineOrdinary(s)){
  if(!v)return notice;const w=s.cloches.world,zone=ordinary?(w.region==='shoal'?'Goulet noir':'Premier Rivage'):s.massif?.trip?'Massif enneigé':'Dent Blanche',a=stock(w);
  const target=Math.round(Math.hypot(v.player.x-v.target.x,v.player.z-v.target.z));
- return zone+(v.atSea?' · Mer':' · À pied')+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape : 2 cordes conseillées.':'')+(notice?'\n'+notice:'');
+ return zone+(v.atSea?' · Mer':' · À pied')+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape facultative : 2 cordes + 2 fibres.':'')+(notice?'\n'+notice:'');
 }
 export function alpineMovement(keys:ReadonlySet<string>,pointers:ReadonlyMap<number,string>,angle:number,touch={x:0,z:0}){
  const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
