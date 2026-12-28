@@ -88,14 +88,31 @@ for(const viewport of [{width:1280,height:720},{width:844,height:390}]){
    await activate(page.locator('#build'),touch);
    const panel=page.locator('#build-panel'),jump=page.locator('#build-family-jump');
    await expect(panel).toBeVisible();
-   await expect(jump).toHaveValue('structure');
+   // A2 opens the native fire family with the existing fire plan already selected.
+   // Navigation alone must neither select another plan nor pay the fire.
+   const activeFire=page.locator('[data-build=feu]');
+   await expect(jump).toHaveValue('camp');
+   await expect(activeFire).toHaveAttribute('aria-pressed','true');
+   await expect(page.locator('#build-help-name')).toHaveText('Feu');
+   await expect(page.locator('#build-fire-summary')).toContainText('3 bois · 3 pierres');
+   await expect(page.locator('#build-fire-summary')).toContainText('Manque 1 bois');
+   await expect(page.locator('#place')).toBeDisabled();
+   await hitTargets(page,['[data-build=feu]']);
    await page.screenshot({path:info.outputPath('hud-pocket-open-'+viewport.width+'.png')});
    console.log(JSON.stringify({opened:await measure(page)}));
    await assertPocket(page);await hitTargets(page,['#build-family-jump']);
    const options=page.locator('#build-options');
    const startScroll=await options.evaluate(el=>el.scrollHeight>el.clientHeight);
    expect(startScroll).toBe(true);
-   await jump.selectOption('parois');
+   for(const [family,plan] of [
+    ['structure','caillebotis'],['couverture','toit'],['ateliers','etabli'],['camp','feu'],['parois','mur']
+   ]){
+    await jump.selectOption(family);
+    await expect(jump).toHaveValue(family);
+    await hitTargets(page,[`[data-build=${plan}]`,'#build-family-jump']);
+    await expect(activeFire).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#build-help-name')).toHaveText('Feu');
+   }
    const mur=page.locator('[data-build=mur]');
    await expect.poll(async()=>options.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
    await hitTargets(page,['[data-build=mur]']);await activate(mur,touch);

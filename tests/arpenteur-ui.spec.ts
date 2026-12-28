@@ -77,7 +77,15 @@ for(const [seed,width,height] of [[42,320,480],[233,844,390]])test.describe(`Arp
         const pause=page.locator('#pause');
         const pauseAccessible=()=>pause.evaluate(button=>{const r=button.getBoundingClientRect(),b=document.querySelector('#build-panel')!.getBoundingClientRect();return {size:r.width>=44&&r.height>=44,separate:b.top>=r.bottom||b.right<=r.left||b.left>=r.right||b.bottom<=r.top,hit:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
         await expect.poll(pauseAccessible).toEqual({size:true,separate:true,hit:true});
-        await page.screenshot({path:info.outputPath('align-'+mode+'.png')});await page.locator('#place').tap();
+        await page.screenshot({path:info.outputPath('align-'+mode+'.png')});
+        const pose=page.locator('#place');
+        if(mode==='empty'){
+          await expect(pose).toBeDisabled();
+          const b=(await pose.boundingBox())!;expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);
+          expect(await pose.evaluate(button=>{const r=button.getBoundingClientRect();return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
+          await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+          await expect(status).toHaveAttribute('data-valid','false');
+        }else{await expect(pose).toBeEnabled();await pose.tap();}
         await expect.poll(pauseAccessible).toEqual({size:true,separate:true,hit:true});
         await pause.tap();await expect(page.locator('#resume')).toBeVisible();
         const saved=readClochesSession(await page.evaluate(key=>localStorage.getItem(key)!,key))!;
