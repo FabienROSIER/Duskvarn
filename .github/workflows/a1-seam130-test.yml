@@ -1,0 +1,29 @@
+name: A1 seam130 complete actual focused native
+on:
+  push:
+    branches: [dot/a1-seam130-test-28dec]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD:src)" = 0f6deaf5405fa72d9f94de7dd0a43bd59418fa75
+          npm run typecheck
+          node --test --experimental-strip-types tests/massif-reparent-130.test.ts | tee seam130.log
+          grep -Fx '# tests 2' seam130.log
+          grep -Fx '# pass 2' seam130.log
+          grep -Fx '# fail 0' seam130.log
+          grep -Fx '# skipped 0' seam130.log
+          grep -Fx '# cancelled 0' seam130.log
+          grep -Fx '# todo 0' seam130.log
