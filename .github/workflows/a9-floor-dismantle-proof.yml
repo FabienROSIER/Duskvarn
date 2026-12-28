@@ -1,0 +1,46 @@
+name: A9 original supported floor dismantling action in three actual viewports
+on:
+  push:
+    branches: [dot/a9-floor-dismantle-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 22a5e13dd66a71b7a1b1d514e962815dbb0d2c5a
+          test "$(git rev-parse HEAD^^)" = 22ab1009c075d8a058127e79cb321e0e0e288c18
+          test "$(git rev-parse HEAD:src)" = d1306b01e4ac18a8431774d7b4e288f8aa873b25
+          test "$(git rev-parse HEAD:tests)" = 44e5d53a40d943599840e1e77725a4b65356707a
+          test "$(git rev-parse HEAD:tests/plancher-porteur.spec.ts)" = b0d78a8787b6d806649027e11550fe2f566f967f
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: floor-dismantle-report.json
+        run: npx playwright test tests/plancher-porteur.spec.ts --grep 'P1a support explicite, vrai GLB et carnet' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/floor-dismantle-proof
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';const q=JSON.parse(fs.readFileSync('floor-dismantle-report.json','utf8'));assert.equal(q.stats.expected,3);assert.equal(q.stats.unexpected,0);assert.equal(q.stats.skipped,0);assert.equal(q.stats.flaky,0);assert.equal(q.errors?.length??0,0);
+          const ids=[];const walk=(s,path=[])=>{const p=[...path,s.title];for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);assert(spec.id);ids.push(JSON.stringify([spec.file,p,spec.title,spec.id,t.projectId,t.projectName]));}for(const c of s.suites??[])walk(c,p);};for(const s of q.suites)walk(s);assert.equal(ids.length,3);assert.equal(new Set(ids).size,3);for(const size of ['320×480','844×390','1280×720'])assert(ids.some(s=>s.includes(size)));console.log(JSON.stringify({stats:q.stats,ids}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a9-floor-dismantle-proof
+          path: |
+            floor-dismantle-report.json
+            test-results
+          if-no-files-found: warn
