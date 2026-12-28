@@ -1,0 +1,78 @@
+name: A1 joint catalogue actual RED to GREEN and historic cases
+on:
+  push:
+    branches: [dot/a1-title-joint-read-green-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - config: a0e-dent-copy-main
+            report: a0e-dent-copy-main-report.json
+            expected: 9
+          - config: a0d-massif-app-main
+            report: a0d-massif-app-main-report.json
+            expected: 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          test "$(git rev-parse HEAD^)" = ac22cd1d06ca3235d83a78de51cc54be6587ddb1
+          test "$(git rev-parse HEAD^^{tree})" = f3926026034d36a227696baef85277068df95b5c
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse HEAD^:src)"
+          git rev-parse HEAD:src
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          npx playwright test --config=playwright.${{ matrix.config }}.config.ts --forbid-only --retries=0
+      - name: Strict inventory
+        env:
+          REPORT: ${{ matrix.report }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync(process.env.REPORT,'utf8')),tests=[];function walk(s){for(const p of s.specs??[])for(const t of p.tests)tests.push({key:JSON.stringify([p.file,p.title,t.projectName,t.projectId]),t});for(const q of s.suites??[])walk(q);}for(const s of r.suites)walk(s);const n=Number(process.env.EXPECTED);if(tests.length!==n||new Set(tests.map(t=>t.key)).size!==n||tests.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors.length)throw Error(JSON.stringify(r.stats));console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-${{ matrix.config }}
+          path: |
+            a0*-report.json
+            test-results
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD^)" = ac22cd1d06ca3235d83a78de51cc54be6587ddb1
+          test "$(git rev-parse HEAD:src)" = "$(git rev-parse HEAD^:src)"
+          npm run typecheck
+          set -o pipefail
+          node --test --test-reporter=tap --experimental-strip-types tests/identified-carnets-accueil.test.ts tests/identified-title-ui.test.ts tests/verified-resume-destination.test.ts tests/massif-reparent-130.test.ts | tee manager-native.log
+          grep -Fx '# tests 13' manager-native.log
+          grep -Fx '# pass 13' manager-native.log
+          grep -Fx '# fail 0' manager-native.log
+          grep -Fx '# skipped 0' manager-native.log
+          grep -Fx '# cancelled 0' manager-native.log
+          grep -Fx '# todo 0' manager-native.log
