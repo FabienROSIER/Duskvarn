@@ -3,7 +3,7 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 /** Recipe presentation only; upgrades remain the native global bench2 recipe. */
 export const benchComparisonCopy={
  alt:'Établi I : plateau simple ; Établi II : butée arrière et renfort en X sous le plateau.',
- caption:'Aperçus studio des vrais modèles Blender · pas un ouvrage posé ni une preuve de disponibilité.',
+ caption:'Aperçus en studio des modèles 3D · pas un ouvrage posé ni une preuve de disponibilité.',
 };
 /** Same historical shore ownership as the original bench plan shortcut. */
 export function benchOnCurrentShore(s:State){return s.buildings.some(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region);}

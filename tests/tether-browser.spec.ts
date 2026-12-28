@@ -46,7 +46,7 @@ test('ancien contrepoids descendant : les trois modèles du câble prêts ne suf
  const raw=serialize(s),requests:string[]=[];await page.route(/\/contrepoids-goulet-[^/?]+\.glb/,request=>{const url=request.request().url();requests.push(url);return new URL(url).searchParams.has('retry')?request.continue():request.abort();});
  await fixture(page,s,backup);const scene=page.locator('#scene'),warning=page.locator('#cable-model-warning');
  for(const name of ['stations-cable','bac-cable','tether-cable'])await expect(scene).toHaveAttribute('data-'+name,'blender',{timeout:14000});
- await expect(scene).toHaveAttribute('data-contrepoids-modele','indisponible');await expect(warning).toContainText('Contrepoids Blender indisponible');await expect(page.locator('#resume')).toBeDisabled();
+ await expect(scene).toHaveAttribute('data-contrepoids-modele','indisponible');await expect(warning).toContainText('Modèle 3D du contrepoids indisponible');await expect(page.locator('#resume')).toBeDisabled();
  const bytes=()=>page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup'),localStorage.getItem('duskvarn-v1-2')],key);
  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));expect(await bytes()).toEqual([raw,backup,null]);
  await page.locator('#slots').selectOption('2');await expect(page.locator('#slots')).toHaveValue('1');expect(await bytes()).toEqual([raw,backup,null]);

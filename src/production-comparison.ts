@@ -26,7 +26,7 @@ export function appendProductionComparison(card:HTMLElement,b:Building,isCurrent
    img.alt=copy.alt;img.width=1040;img.height=540;img.loading='lazy';img.decoding='async';img.src=copy.url;
    const names=document.createElement('div');names.className='mur-compare-names';
    for(const name of [copy.label+' I',copy.label+' II']){const span=document.createElement('span');span.textContent=name;names.append(span);}
-   const caption=document.createElement('figcaption');caption.textContent='Aperçus studio des vrais modèles Blender · pas un ouvrage posé ni une preuve de disponibilité.';
+   const caption=document.createElement('figcaption');caption.textContent='Aperçus en studio des modèles 3D · pas un ouvrage posé ni une preuve de disponibilité.';
    figure.append(img,names,caption);panel.append(figure);
   }
  };

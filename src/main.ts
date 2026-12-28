@@ -143,11 +143,11 @@ heavyAction.addEventListener('click',()=>{
 });
 function cableAssetsReady(){const d=canvas.dataset;return d.cableSeed===String(s.seed)&&d.stationsCable==='blender'&&d.bacCable==='blender'&&d.tetherCable==='blender';}
 function cableAssetsFailed(){return canvas.dataset.stationsCable==='indisponible'||canvas.dataset.bacCable==='indisponible'||canvas.dataset.tetherCable==='indisponible';}
-function cableModelMessage(){return cableAssetsFailed()?'Câble, stations ou bac indisponibles · Pause → Recharger les modèles 3D.':'Câble, stations et bac Blender en chargement · attends avant la manœuvre.';}
+function cableModelMessage(){return cableAssetsFailed()?'Câble, stations ou bac indisponibles · Pause → Recharger les modèles 3D.':'Câble, stations et bac : modèles 3D en cours de chargement. Attends avant la manœuvre.';}
 function cableWeightTransit(){return cableTransitBlocked(s,true,!!session.excursion,carreletAssets().weight);}
 function cableTransitBarrier(){return started&&cableTransitBlocked(s,cableAssetsReady(),!!session.excursion,carreletAssets().weight);}
 function cableTransitFailed(){return cableAssetsFailed()||cableWeightTransit()&&canvas.dataset.contrepoidsModele==='indisponible';}
-function cableTransitMessage(){return cableWeightTransit()?(canvas.dataset.contrepoidsModele==='indisponible'?'Contrepoids Blender indisponible · Pause → Recharger les modèles 3D.':'Contrepoids Blender en chargement avant de reprendre la descente.') : cableModelMessage();}
+function cableTransitMessage(){return cableWeightTransit()?(canvas.dataset.contrepoidsModele==='indisponible'?'Modèle 3D du contrepoids indisponible · Pause → Recharger les modèles 3D.':'Modèle 3D du contrepoids en cours de chargement avant de reprendre la descente.') : cableModelMessage();}
 function performCarrelet(action:Parameters<typeof useCarrelet>[1]){
   if(!allowCarrelet(action))return;
   if(heavyCableCommandBlocked(s,cableAssetsReady(),action)){feedback(cableModelMessage(),false);return;}
@@ -1119,7 +1119,7 @@ async function importCarnet(file:File,stillOpen:()=>boolean,reprise=false):Promi
   const source=await file.text().catch(()=>'');
   if(!transferGate.operationCurrent(operation)||!stillOpen())return null;
   if(windowShuttersModelUnavailable(source)&&!windowEntryOptions().shuttersReady){if(canvas.dataset.fenetreII==='attente')scene.requestFenetreII();return {error:'Mur à fenêtre II : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
-  if(j6FeatureEnabled&&j6LiveModelRequired(source)&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){void scene.loadJ6Lab();return {error:'Mezzanine : attends les deux modèles Blender puis importe de nouveau. Aucun carnet n’a été écrit.'};}
+  if(j6FeatureEnabled&&j6LiveModelRequired(source)&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){void scene.loadJ6Lab();return {error:'Mezzanine : attends que les deux modèles 3D soient prêts, puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   const next=readClochesSession(source,admittedJ6Codec());
   if(windowIModelRequired(source,next?.world??null)&&!windowEntryOptions().modelReady){if(canvas.dataset.fenetre==='attente')scene.requestFenetre();return {error:'Mur à fenêtre I : attends le vrai modèle (ou réessaie son chargement), puis importe de nouveau. Aucun carnet n’a été écrit.'};}
   if(!next)return {error:futureCarnet(source)?newerCarnetMessage:'Sauvegarde invalide ou incompatible.'};
@@ -1619,7 +1619,7 @@ function renderJ2Ghost(){
    const id=j2Target??'',check=currentJ2Preview(),d=canvas.dataset,loaded=d.j2Model==='blender'&&d.j3Model==='blender';
    const valid=check.ok&&loaded&&!blocked(),shown=j3ConfirmationReady(s,id,check,d,j2ChooserOpen());
    const prefix=(id?'Palier n° '+id.slice(5)+' · ':'')+j2CostText('kit')+' · ';
-   const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles Blender'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
+   const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles 3D'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
    const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
    const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
    $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
@@ -1630,7 +1630,7 @@ function renderJ2Ghost(){
  const check=currentJ2Preview(),loaded=canvas.dataset.j2Model==='blender',valid=check.ok&&loaded&&!blocked();
  const ramp=j2Mode==='ramp',shown=!!check.platform&&canvas.dataset.j2PreviewKey===j2PreviewKey(check.platform,ramp,ramp)&&canvas.dataset.j2PreviewFrame==='visible'&&!j2ChooserOpen();
  const cost=j2CostText(j2Mode!),prefix=(j2Mode==='ramp'&&j2Target?'Palier n° '+j2Target.slice(5)+' · ':'')+cost+' · ';
- const label=prefix+(!check.ok?check.why:!loaded?(canvas.dataset.j2Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement du modèle Blender'):j2ChooserOpen()?'Réduis le catalogue pour vérifier l’aperçu.':check.ok&&canvas.dataset.j2PreviewFrame==='obscured'?'Cadrage à dégager · vise un emplacement visible.':check.why);
+ const label=prefix+(!check.ok?check.why:!loaded?(canvas.dataset.j2Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement du modèle 3D'):j2ChooserOpen()?'Réduis le catalogue pour vérifier l’aperçu.':check.ok&&canvas.dataset.j2PreviewFrame==='obscured'?'Cadrage à dégager · vise un emplacement visible.':check.why);
  const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
    const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
  $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
@@ -1711,7 +1711,7 @@ function renderGhost(inFrame=false){
     if(!b||(b.kind!=='etabli'&&b.kind!=='scierie'&&b.kind!=='casier')||mode!==b.kind){cancelBuild();return;}
     const kind=b.kind,saw=kind==='scierie',crate=kind==='casier';
     const raw=placement??getFront();
-    const unavailable=buildModelStatus(kind)!=='blender'?buildModelMessage(kind):saw&&!scene.sawmillMoveSourceReady(s,b.id)?'Attends le vrai modèle Blender de la scierie.':crate&&!scene.crateMoveSourceReady(s,b.id)?'Attends le vrai modèle Blender du casier.':'';
+    const unavailable=buildModelStatus(kind)!=='blender'?buildModelMessage(kind):saw&&!scene.sawmillMoveSourceReady(s,b.id)?'Attends que le modèle 3D de la scierie soit prêt.':crate&&!scene.crateMoveSourceReady(s,b.id)?'Attends que le modèle 3D du casier soit prêt.':'';
     let shown=movePreview.show(s,movingId,raw,angle,!!liaisonActive(),unavailable);
     const p=shown.pose??{...raw,a:angle};
     if(!unavailable&&cableBuildBlocked(s,cableAssetsReady(),kind,p))
@@ -1849,7 +1849,7 @@ function applyBuild(){
     const shown=movePreview.current(),point=shown?.plan?.pose;
     const source=s.buildings.find(b=>b.id===movingId),kind=source?.kind;
     if(!point||(kind!=='etabli'&&kind!=='scierie'&&kind!=='casier')||mode!==kind||buildModelStatus(kind)!=='blender'||cableBuildBlocked(s,cableAssetsReady(),kind,point)||kind==='scierie'&&(document.hidden||!shown?.plan||!scene.sawmillMoveReady(s,shown.plan))||kind==='casier'&&(document.hidden||!shown?.plan||!scene.crateMoveReady(s,shown.plan))||kind==='etabli'&&(document.hidden||!shown?.plan||!scene.benchMoveReady(s,shown.plan))){movePreview.clear();renderGhost();hud();return;}
-    if(kind==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends les assises Blender de l’établi.',false);renderGhost();hud();return;}
+    if(kind==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends que les appuis de l’établi soient affichés.',false);renderGhost();hud();return;}
     const result=movePreview.confirm(s,movingId,kind==='scierie'?plan=>!document.hidden&&!blocked()&&scene.sawmillMoveReady(s,plan):kind==='casier'?plan=>!document.hidden&&!blocked()&&scene.crateMoveReady(s,plan):plan=>!document.hidden&&!blocked()&&scene.benchMoveReady(s,plan));
     if(result.ok){scene.gesture(s,'build',point);cancelBuild();}
     outcome(result,'poser');renderGhost();hud();return;
@@ -1860,7 +1860,7 @@ function applyBuild(){
   if(isFloorMode()){const checked=checkBuild(mode,point,point.a);if(!checked.ok){feedback(checked.why,false);return;}}
   if(buildModelStatus(mode,point)!=='blender'){feedback(buildModelMessage(mode,point),false,false,mode==='fenetre'?'fenetre-model':undefined);return;}
   if(cableBuildBlocked(s,cableAssetsReady(),mode,point)){feedback(cableModelMessage(),false);return;}
-  if(mode==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends les assises Blender de l’établi.',false);return;}
+  if(mode==='etabli'&&benchNeedsAssises(point,constructionGround(s,point.x,point.z),(x,z)=>constructionGround(s,x,z))&&!scene.benchAssisePreviewReady(s,point)){feedback('Attends que les appuis de l’établi soient affichés.',false);return;}
 
   if(a6?.ticket&&!a6Aid.consume(s,session,allowCrate,a6.ticket,a6.intent)){a6.ticket=undefined;a6.stale=true;feedback('Ancrage périmé · vise de nouveau.',false);renderGhost();hud();return;}
   if(a6)clearA6Aid();
@@ -2275,7 +2275,7 @@ function hud(){
   if(pontonBlocked()&&!passReady){description=(voyage.atSea?'Accoster':'Rembarquer')+' · '+pontonMessage();direction=null;}
   if(cableTransitBarrier()){description='Transit conservé · '+cableTransitMessage();direction=null;}
   const refugeWaiting=creatureBlocked()==='refuge'&&canvas.dataset.refugeRoche!=='indisponible';
-  if(refugeWaiting){description='Refuge sous roche · modèle Blender en chargement';direction=null;objectivePoint=null;hint.hidden=false;}
+  if(refugeWaiting){description='Refuge sous roche · modèle 3D en cours de chargement';direction=null;objectivePoint=null;hint.hidden=false;}
   if(hintStamp.take(tick)){
     const fieldText=passReady&&!refugeWaiting?'Une passe s’ouvre au large.'+(s.bag.bois<2?' · Un peu de bois sera utile.':''):description;
     // Supplement only the calm local action strip, after all mission, danger,
@@ -2793,7 +2793,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(k.extension){
       const check=canRemoveJ3Extension(s,k.id),btn=document.createElement('button'),why=document.createElement('p');btn.type='button';btn.dataset.removeJ3=k.id;
       btn.disabled=!check.ok||j3Blocked()||j2Blocked();btn.title=check.why;btn.textContent='Démonter l’extension · récupérer '+j2CostText('kit');
-      why.textContent=btn.disabled?(check.ok?'Attends les modèles Blender.':check.why):'Le garde-corps du parent se referme. Retire l’extension avant la rampe ou le palier.';
+      why.textContent=btn.disabled?(check.ok?'Attends que les modèles 3D soient prêts.':check.why):'Le garde-corps du parent se referme. Retire l’extension avant la rampe ou le palier.';
       btn.onclick=()=>{if(!book.open||session.excursion||j3Blocked()||j2Blocked()||!canRemoveJ3Extension(s,k.id).ok)return;
         if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Confirmer · '+j2CostText('kit')+' rendus';return;}
         const r=removeJ3Extension(s,k.id);if(r.ok)scene.presentJ3(s);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;};
