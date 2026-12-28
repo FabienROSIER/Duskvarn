@@ -1,11 +1,11 @@
 import {feedbackDuration} from '../src/feedback-window.ts';
-import {test,expect} from '@playwright/test';import {act,islandToWorld,newWorld,restore,serialize} from '../src/world.ts';import {waitInPlace} from './stationary-clock.ts';
+import {test,expect} from '@playwright/test';import {act,fixerClaie,islandToWorld,newWorld,restore,serialize} from '../src/world.ts';import {waitInPlace} from './stationary-clock.ts';
 import {VEILLEMER_CORDAGE,PONTON_AULNAIE} from '../src/aulnaie.ts';
 const key='duskvarn-v1-1';const asset=/\/assets\/optique-amers-[^?]+\.glb(?:\?.*)?$/;
 for(const [seed,width,height,phase] of [[42,320,480,'jour'],[233,844,390,'nuit']] as const)test.describe('Amer réel '+phase,()=>{
  test.use({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  test('refus sans faux verre, relance en Pause, montage et lumière lisible sans modifier navigation',async({page},info)=>{
-  const s=newWorld(seed);s.t=phase==='jour'?1040:1700;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};Object.assign(s.player,islandToWorld(seed,'shoal',VEILLEMER_CORDAGE),{temp:85});expect((act(s) as {ok:boolean}).ok).toBe(true);expect(s.veillemerPonton).toBe(true);Object.assign(s.player,islandToWorld(seed,'shoal',PONTON_AULNAIE.land));
+  const s=newWorld(seed);s.t=phase==='jour'?1040:1700;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};Object.assign(s.player,islandToWorld(seed,'shoal',VEILLEMER_CORDAGE),{temp:85});expect(act(s)).toBe('fixer-claie');expect(fixerClaie(s,'ponton').ok).toBe(true);expect(s.veillemerPonton).toBe(true);Object.assign(s.player,islandToWorld(seed,'shoal',PONTON_AULNAIE.land));
   const raw=serialize(s);expect(restore(raw)).not.toBeNull();expect(serialize(restore(raw)!)).toBe(raw);await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});let requests:string[]=[];
   await page.route(asset,r=>{requests.push(r.request().url());if(!new URL(r.request().url()).searchParams.has('retry'))return r.abort();return r.continue();});
   const t=new Date('2026-12-22T06:00:00Z');await page.clock.install({time:t});await page.clock.pauseAt(new Date(t.getTime()+1000));await page.goto('/');await page.locator('#continue').tap();await waitInPlace(page,220);
