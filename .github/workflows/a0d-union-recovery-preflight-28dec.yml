@@ -1,0 +1,103 @@
+name: A0d combined recovered candidate actual browser and native checks (diagnostic only)
+on:
+  push:
+    branches: [dot/a0d-union-recovery-preflight-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: massif-app-main
+            expected: 4
+          - id: massif-travel-cut
+            expected: 4
+          - id: massif-repair-browser
+            expected: 1
+          - id: ordinary-render-proof
+            expected: 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact source and compiled actual main
+        run: |
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          git rev-parse HEAD:src HEAD:tests
+          sha256sum src/adventure-massif-runtime.ts src/adventure-pair-store.ts src/identified-alpine-controller.ts src/identified-alpine-app.ts src/render.ts
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - name: Real isolated Chromium
+        env:
+          DIAGNOSTIC: ${{ matrix.id }}
+        run: npx playwright test --config="playwright.a0d-$DIAGNOSTIC.config.ts" --forbid-only --retries=0
+      - name: Strict inventory
+        env:
+          DIAGNOSTIC: ${{ matrix.id }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const expected=Number(process.env.EXPECTED),id=process.env.DIAGNOSTIC;
+          const file=id==='massif-travel-cut'?'a0d-massif-travel-cut-preflight-report.json':'a0d-'+id+'-report.json';
+          const report=JSON.parse(fs.readFileSync(file,'utf8')),specs=[];
+          function walk(suite){specs.push(...(suite.specs??[]));for(const s of suite.suites??[])walk(s);}
+          for(const s of report.suites)walk(s);
+          if(specs.length!==expected||specs.some(s=>s.tests.length!==1||s.tests[0].status!=='expected'||s.tests[0].results.length!==1||s.tests[0].results[0].status!=='passed')||report.errors?.length||report.stats.expected!==expected||report.stats.unexpected!==0||report.stats.flaky!==0||report.stats.skipped!==0)throw Error(JSON.stringify(report.stats));
+          console.log(JSON.stringify({diagnostics:expected,stats:report.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: union-${{ matrix.id }}
+          path: |
+            a0d-*-report.json
+            test-results
+          if-no-files-found: warn
+  native-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Exact native integration and guard checks
+        run: |
+          set -o pipefail
+          git rev-parse HEAD:src HEAD:tests
+          npm run typecheck
+          python3 scripts/ci/test_pilot.py
+          python3 scripts/ci/test_promote.py
+          python3 scripts/ci/test_planner.py
+          npm run build
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          node --experimental-strip-types --test --test-concurrency=1 tests/identified-massif-controller.test.ts tests/identified-massif-pagehide.test.ts tests/identified-massif-local-revision.test.ts tests/identified-massif-repair-preparation.test.ts tests/identified-massif-repair-commit.test.ts tests/identified-massif-travel-cut.test.ts | tee union-native.log
+          python3 - <<'PY'
+          import re
+          s=open('union-native.log').read()
+          rows={k:int(v) for k,v in re.findall(r'^[ℹ#]\\s+(tests|pass|fail|cancelled|skipped|todo)\\s+(\\d+)\\s*$',s,re.M)}
+          print(rows)
+          assert all(k in rows for k in ('tests','pass','fail','cancelled','skipped','todo'))
+          assert rows['tests']>=22 and rows['pass']==rows['tests'] and all(rows[k]==0 for k in ('fail','cancelled','skipped','todo'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: union-native-integration
+          path: union-native.log
+          if-no-files-found: warn
