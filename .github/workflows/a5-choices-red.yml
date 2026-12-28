@@ -1,0 +1,24 @@
+name: A5 causal RED
+on:
+  push:
+    branches: ['dot/a5-ouvrage-choices-28dec']
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node --experimental-strip-types --test tests/a5-ouvrage-preview.test.ts
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/a5-ouvrage-preview.spec.ts --project=chromium --workers=1
