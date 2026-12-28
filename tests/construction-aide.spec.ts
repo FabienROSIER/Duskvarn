@@ -130,7 +130,7 @@ test('paysage : les aides de production désignent le bon onglet et la récupér
 
 test('bureau : le foyer, le mur et le toit décrivent leur usage sans toucher au stock',async({page},info)=>{
   await boot(page);await page.keyboard.press('b');
-  await pClickAndCheck('feu','Foyer',/réchauffe.*sous un toit/i);
+  await pClickAndCheck('feu','Feu',/réchauffe.*sous un toit/i);
   await pClickAndCheck('mur','Mur',/charge.*derrière/i);
   await pClickAndCheck('toit','Toit',/pluie.*au-dessus/i);
   await page.screenshot({path:info.outputPath('toit-pc.png')});
@@ -140,6 +140,7 @@ test('bureau : le foyer, le mur et le toit décrivent leur usage sans toucher au
   expect(saved.buildings).toHaveLength(0);expect(saved.bag.bois).toBe(22);
   async function pClickAndCheck(key:string,name:string,copy:RegExp){
     const button=page.locator(`[data-build=${key}]`);
+    if(!await button.isVisible())await page.locator("#change-build-plan").click();
     await button.focus();await page.keyboard.press('Enter');
     await expect(button).toHaveAttribute('aria-pressed','true');
     await expect(help(page).locator('strong')).toHaveText(name,{timeout:2000});await expect(help(page)).toContainText(copy);
