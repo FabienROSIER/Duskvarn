@@ -25,7 +25,7 @@ export function createTouchOwner(){
 export function createTouchMovement(root:HTMLElement,stick:HTMLElement,knob:HTMLElement,buttons:readonly HTMLButtonElement[]){
  const owner=createTouchOwner();let current:Mode|undefined,enabled=false;
  function clear(){owner.clear();knob.style.transform='';}
- function reflect(allowed:boolean){const next=touchMode();if(current!==next||enabled&&!allowed)clear();current=next;enabled=allowed;stick.hidden=next!=='stick';for(const b of buttons){b.hidden=next!=='buttons';b.disabled=!allowed;}root.dataset.touchMode=next;}
+ function reflect(allowed:boolean){const next=touchMode();if(current!==next||enabled&&!allowed)clear();current=next;enabled=allowed;if(stick.hidden!==(next!=='stick'))stick.hidden=next!=='stick';for(const b of buttons){if(b.hidden!==(next!=='buttons'))b.hidden=next!=='buttons';if(b.disabled===allowed)b.disabled=!allowed;}if(root.dataset.touchMode!==next)root.dataset.touchMode=next;}
  function handle(e:PointerEvent){if(['pointerup','pointercancel','lostpointercapture'].includes(e.type)){owner.end(e.pointerId);const v=owner.vector();if(!v.x&&!v.z)knob.style.transform='';return;}if(!enabled)return;
  const target=e.target instanceof Element?e.target:null;const button=buttons.find(b=>target&&b.contains(target));
  if(e.type==='pointerdown'&&e.button===0){if(current==='stick'&&target&&stick.contains(target)){if(!owner.begin(e.pointerId,stick,'stick'))return;}else if(current==='buttons'&&button&&!button.disabled){owner.begin(e.pointerId,button,button.dataset.direction as Direction);return;}else return;}

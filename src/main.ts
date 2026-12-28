@@ -2091,7 +2091,7 @@ const joystick=$('joystick'),knob=$('knob'),touchGroup=document.createElement('d
 const directionButtons=(['up','left','down','right'] as const).map((direction,i)=>{const b=document.createElement('button');b.type='button';b.dataset.direction=direction;b.textContent=['▲','◀','▼','▶'][i];b.setAttribute('aria-label',['Avancer','Gauche','Reculer','Droite'][i]);touchGroup.append(b);return b;});
 const ordinaryTouch=createTouchMovement(touchGroup,joystick,knob,directionButtons);
 const touchPreference=document.createElement('button');touchPreference.type='button';touchPreference.id='touch-preference';$('mute').after(touchPreference);
-function reflectTouchPreference(){const four=touchMode()==='buttons';touchPreference.textContent=four?'Déplacement : quatre touches':'Déplacement : manche';touchPreference.setAttribute('aria-pressed',String(four));}
+function reflectTouchPreference(){const four=touchMode()==='buttons';const label=four?'Déplacement : quatre touches':'Déplacement : manche';if(touchPreference.textContent!==label)touchPreference.textContent=label;if(touchPreference.getAttribute('aria-pressed')!==String(four))touchPreference.setAttribute('aria-pressed',String(four));}
 touchPreference.onclick=()=>{stopMovement();toggleTouchMode();reflectTouchPreference();ordinaryTouch.reflect(false);};
 reflectTouchPreference();ordinaryTouch.reflect(false);
 for(const event of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])touchGroup.addEventListener(event,e=>{if(e instanceof PointerEvent){ordinaryTouch.reflect(!blocked());ordinaryTouch.handle(e);if(e.cancelable)e.preventDefault();}});
@@ -2975,7 +2975,7 @@ function frame(now:number){
   }
   if(!document.hidden)guardLisiere();
   let active=!blocked()&&!document.hidden;
-  ordinaryTouch.reflect(active);reflectTouchPreference();
+  ordinaryTouch.reflect(active);if(!active)stopMovement();reflectTouchPreference();
   if(active){
     const joy=ordinaryTouch.vector();
     const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('q')||keys.has('arrowleft')?1:0)+joy.x;

@@ -180,7 +180,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   if(event instanceof KeyboardEvent){
    const k=event.key.toLowerCase();if(event.type==='keyup')keys.delete(k);
    else if(event.type==='keydown'&&state.phase==='active'){
-    if(!state.paused&&['z','q','s','d','w','a','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k))keys.add(k);
+    if(!event.repeat&&!state.paused&&['z','q','s','d','w','a','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k))keys.add(k);
     if(!event.repeat&&k==='e')dispatch('act');if(!event.repeat&&k==='escape')dispatch('pause');
    }
   }else if(event instanceof PointerEvent){
