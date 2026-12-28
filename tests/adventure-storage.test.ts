@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {slotAddress,readSlotAddress,catalogueDatabase,archiveDatabase,readLegacyCatalogue,archiveLegacyFile,lookupLegacyArchive,archiveDigest} from '../src/adventure-storage.ts';
+import {slotAddress,readSlotAddress,catalogueDatabase,archiveDatabase,readLegacyCatalogue,archiveLegacyFile,lookupLegacyArchive,archiveDigest,listLegacyAlpineArchives} from '../src/adventure-storage.ts';
 
 // Minimal asynchronous IDB event/transaction model. NOT browser conformance.
 // Request success precedes commit. Abort discards provisional data.
@@ -234,3 +234,5 @@ test('a known historic empty catalogue is present (distinct from absence)',async
   assert.deepEqual(await readLegacyCatalogue(f.factory(),'dent',1000),{kind:'present',rows:[]});
   assert.equal(f.handles,0);
 });
+
+ test('Alpine archive listing read-only, exact digest, no creation or ordinary archive promotion',async()=>{const f=new FakeIDB();assert.deepEqual(await listLegacyAlpineArchives(f.factory(),p,1000),{kind:'absent'});assert.equal(f.dbs.size,0);const d=await archiveLegacyFile(f.factory(),p,'dent',raw,true,1000),m=await archiveLegacyFile(f.factory(),p,'massif',raw,true,1000),o=await archiveLegacyFile(f.factory(),p,'ordinary',raw,true,1000);assert.equal(d.kind,'preserved');assert.equal(m.kind,'preserved');assert.equal(o.kind,'preserved');if(d.kind!=='preserved'||m.kind!=='preserved'||o.kind!=='preserved')return;const bad='b'.repeat(64),store=f.dbs.get(archiveDatabase(p)!)!.get('archives')!;store.set(bad,{id:bad,format:'dent',byteLength:raw.length,bytes:raw});const before=f.events.filter(x=>x.startsWith('tx:archives:readwrite')).length;const listed=await listLegacyAlpineArchives(f.factory(),p,1000);assert.deepEqual(listed,{kind:'present',entries:[{id:d.id,format:'dent',byteLength:raw.length},{id:m.id,format:'massif',byteLength:raw.length}],unreadable:1});assert.equal(f.events.filter(x=>x.startsWith('tx:archives:readwrite')).length,before);assert.equal(store.has(bad),true);assert.equal(store.has(o.id),true);assert.equal((await lookupLegacyArchive(f.factory(),p,'dent',d.id,1000)).kind,'preserved');assert.equal(f.handles,0);});

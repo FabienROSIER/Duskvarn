@@ -118,7 +118,7 @@ export function createCanonicalAlpineHost(ports:Ports,{timeout=12000}:{timeout?:
   function prospectiveReady(receipt:object,ticket:MassifCommandCandidate){try{const r=prospective.get(receipt);return !!r&&r.ticket===ticket&&candidateCurrent(ticket,r.nonce)&&model.hero.validGearProof(r.proof,gear(ticket.subject.session.cloches.world),true)&&candidateCurrent(ticket,r.nonce);}catch{return false;}}
   const campPicks=new WeakMap<CanonicalCampPick,{nonce:object;frame:object;camera:string}>();
   function campCameraStamp(){const c=ports.campCamera?.();return c&&typeof c.cameraId==='string'&&c.width>0&&c.height>0&&Number.isFinite(c.width+c.height)&&c.projection.length===16&&c.inverse.length===16&&[...c.projection,...c.inverse].every(Number.isFinite)?JSON.stringify(c):null;}
-  function campFoot(){const v=a.runtime&&presentationNativeMassif(a.runtime.session);return model.binding.kind==='massif-target'&&!!v&&!v.atSea;}
+  function campFoot(){const v=a.runtime&&presentationNativeMassif(a.runtime.session);return (model.binding.kind==='massif-target'||model.binding.kind==='identified-massif-mounted')&&!!v&&!v.atSea;}
   function campPickCurrent(pick:CanonicalCampPick){try{const p=campPicks.get(pick);return !!p&&active===a&&campFoot()&&a.presentationNonce===p.nonce&&a.presented===p.frame&&presentedCurrent(a,true)&&campCameraStamp()===p.camera&&active===a&&a.presentationNonce===p.nonce&&a.presented===p.frame;}catch{return false;}}
   function pickCamp(x:number,y:number):CanonicalCampPick|null{
    try{const nonce=a.presentationNonce,frame=a.presented;if(!nonce||!frame||!Number.isFinite(x+y)||!campFoot()||!presentedCurrent(a,true))return null;
