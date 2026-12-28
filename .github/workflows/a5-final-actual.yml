@@ -1,0 +1,161 @@
+name: A5 final actual qualification
+on:
+  push:
+    branches: ['dot/a5-ouvrage-final-qual-28dec']
+jobs:
+  standard-new:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          set +e
+          npx playwright test tests/a5-ouvrage-preview.spec.ts --workers=1 --retries=0 --reporter=json > a5-report.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a5-report.json'))
+          print(r.get('stats'),r.get('errors'))
+          def visit(s):
+            for spec in s.get('specs',[]):
+              for t in spec.get('tests',[]):
+                print(spec.get('title'),t.get('status'))
+                for x in t.get('results',[]):
+                  for e in x.get('errors',[]): print(e.get('message','')[:2000])
+                  for o in x.get('stdout',[]): print(o.get('text',''))
+            for q in s.get('suites',[]):visit(q)
+          for f in r.get('suites',[]):visit(f)
+          s=r['stats'];assert s['expected']==9 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a5-standard-new
+          path: |
+            a5-report.json
+            test-results/
+          if-no-files-found: error
+  standard-history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          set +e
+          npx playwright test tests/aulnaie-mobile.spec.ts tests/cite-finale.spec.ts tests/goulet-gestes-browser.spec.ts tests/goulet-ouvrages-captures.spec.ts tests/goulet-ouvrages-mobile.spec.ts tests/halle-notice-local.spec.ts tests/optique-amers-browser.spec.ts --workers=1 --retries=0 --reporter=json > a5-report.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a5-report.json'))
+          print(r.get('stats'),r.get('errors'))
+          def visit(s):
+            for spec in s.get('specs',[]):
+              for t in spec.get('tests',[]):
+                print(spec.get('title'),t.get('status'))
+                for x in t.get('results',[]):
+                  for e in x.get('errors',[]): print(e.get('message','')[:2000])
+                  for o in x.get('stdout',[]): print(o.get('text',''))
+            for q in s.get('suites',[]):visit(q)
+          for f in r.get('suites',[]):visit(f)
+          s=r['stats'];assert s['expected']==30 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a5-standard-history
+          path: |
+            a5-report.json
+            test-results/
+          if-no-files-found: error
+  physical-model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: |
+          set +e
+          npx playwright test -c playwright.a5-model-witness.config.ts --reporter=json > a5-report.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a5-report.json'))
+          print(r.get('stats'),r.get('errors'))
+          def visit(s):
+            for spec in s.get('specs',[]):
+              for t in spec.get('tests',[]):
+                print(spec.get('title'),t.get('status'))
+                for x in t.get('results',[]):
+                  for e in x.get('errors',[]): print(e.get('message','')[:2000])
+                  for o in x.get('stdout',[]): print(o.get('text',''))
+            for q in s.get('suites',[]):visit(q)
+          for f in r.get('suites',[]):visit(f)
+          s=r['stats'];assert s['expected']==2 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a5-physical-model
+          path: |
+            a5-report.json
+            test-results/
+          if-no-files-found: error
+  identified-owner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck && VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: |
+          set +e
+          npx playwright test -c playwright.a5-owner.config.ts --reporter=json > a5-report.json
+          rc=$?
+          python - <<'PY'
+          import json
+          r=json.load(open('a5-report.json'))
+          print(r.get('stats'),r.get('errors'))
+          def visit(s):
+            for spec in s.get('specs',[]):
+              for t in spec.get('tests',[]):
+                print(spec.get('title'),t.get('status'))
+                for x in t.get('results',[]):
+                  for e in x.get('errors',[]): print(e.get('message','')[:2000])
+                  for o in x.get('stdout',[]): print(o.get('text',''))
+            for q in s.get('suites',[]):visit(q)
+          for f in r.get('suites',[]):visit(f)
+          s=r['stats'];assert s['expected']==2 and s['unexpected']==s['flaky']==s['skipped']==0 and not r['errors']
+          PY
+          py=$?
+          test "$rc" = 0 && test "$py" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a5-identified-owner
+          path: |
+            a5-report.json
+            test-results/
+          if-no-files-found: error

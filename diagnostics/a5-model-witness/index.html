@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="scene"></canvas><script type="module">
+import * as T from 'three';
+import {makeRenderer} from '../../src/render.ts';
+import {newWorld,islandToWorld,act,serialize} from '../../src/world.ts';
+const canvas=document.getElementById('scene'),s=newWorld(42);s.t=1040;s.dawn=s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};Object.assign(s.player,islandToWorld(42,'shoal',{x:0,z:36.4}));
+const before=serialize(s);if(act(s)!=='fixer-claie')throw Error('real native clause');
+const scene=makeRenderer(canvas);let mode='normal',matched=null;const original=T.Object3D.prototype.updateMatrixWorld;
+T.Object3D.prototype.updateMatrixWorld=function(...args){
+ if(this.name==='ClaieLisseHauteUnit'&&this instanceof T.InstancedMesh){matched=this;this.visible=mode!=='hidden';this.layers.mask=mode==='layers'?0:1;}
+ return original.apply(this,args);
+};
+window.a5Draw=(next='normal')=>{mode=next;matched=null;scene.draw(s,.016);return {ready:scene.ouvrageConfirmationReady(s,'claie-passerelle'),actual:!!matched,visible:matched?.visible??null,mask:matched?.layers.mask??null,unchanged:serialize(s)===before,model:canvas.dataset.aulnaieOuvrages};};
+</script>
