@@ -1,0 +1,58 @@
+name: A6 targeted actual UI and historical anchor guards
+on:
+  push:
+    branches: [dot/a6-ui-v3-actual-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - id: new
+            spec: tests/a6-construction-assistance.spec.ts
+            expected: 2
+          - id: seam
+            spec: tests/jonctions-parois-contigues-browser.spec.ts
+            expected: 2
+          - id: manual
+            spec: tests/construction-manual-anchor.spec.ts
+            expected: 5
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          test "$(git rev-parse HEAD^)" = 15bd1a5faa5b8eeb5296c0bcb1c04662c6d4c7c2
+          test "$(git rev-parse HEAD:src)" = e7a8bebb3f342db17327724cfc0d96dc29efa5a4
+          test "$(git rev-parse HEAD:tests)" = 2c9ca26cf660bac6e25a463b2469fc47693ab2d1
+          npm run typecheck
+          npm run build
+      - name: Real Chromium
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a6-report.json
+        run: npx playwright test ${{ matrix.spec }} --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - name: Strict exact expected inventory
+        env:
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a6-report.json','utf8')),tests=[];function walk(s){for(const p of s.specs??[])for(const t of p.tests)tests.push({key:JSON.stringify([p.file,p.title,t.projectName,t.projectId]),t});for(const q of s.suites??[])walk(q);}for(const s of r.suites)walk(s);const n=Number(process.env.EXPECTED);if(tests.length!==n||new Set(tests.map(t=>t.key)).size!==n||tests.some(({t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.stats.expected!==n||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors.length)throw Error(JSON.stringify(r.stats));console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a6-actual-${{ matrix.id }}
+          path: |
+            a6-report.json
+            test-results
