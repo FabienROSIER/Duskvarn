@@ -29,8 +29,8 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';const r=JSON.parse(fs.readFileSync('a0d-main-borrow-ui-report.json','utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);
-          if(s.length!==4||s.some(x=>x.tests.length!==1||x.tests[0].status!=='expected'||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed')||r.errors?.length||r.stats.expected!==4||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
-          console.log(JSON.stringify({diagnostics:4,stats:r.stats}));
+          if(s.length!==5||s.some(x=>x.tests.length!==1||x.tests[0].status!=='expected'||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed')||r.errors?.length||r.stats.expected!==5||r.stats.unexpected!==0||r.stats.flaky!==0||r.stats.skipped!==0)throw Error(JSON.stringify(r.stats));
+          console.log(JSON.stringify({diagnostics:5,stats:r.stats}));
           JS
       - uses: actions/upload-artifact@v4
         if: always()

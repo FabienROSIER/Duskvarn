@@ -680,7 +680,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
    if(identifiedBorrow!==owner||identifiedPageInvalid||identifiedRecovery||!identifiedBorrowLive(owner))return false;
    if(visible)feedback('Sauvegarde du carnet Massif en cours.');
    const r=await owner.save();return (r.kind==='saved'||r.kind==='unchanged')&&owner.current()&&identifiedBorrow===owner&&!identifiedPageInvalid;
-  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok)enterIdentifiedRecovery();else{if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
+  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet Massif conservé.',false);}else{if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
   // Explicit native actions have just saved; don't schedule an unrelated periodic save in the next frame.
   identifiedBorrowSave=job;saveTime=0;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();return job;
  }
@@ -1663,11 +1663,14 @@ function applyBuild(){
   const metal=mode==='mur'&&useMetalFeet,r=metal?placeFerrure(session,point,angle,allowCrate):place(s,mode,point,point.a,allowCrate,false,floorSurfaceMode());
   if(r.ok){allowCrate=false;useMetalFeet=false;}
   if(r.ok)scene.gesture(s,'build',point);
-  outcome(r,'poser','erreur',true);
+  if(!identifiedBorrow)outcome(r,'poser','erreur',true);
   if(r.ok&&mode==='mur'&&snapWalls&&!explicitAlignment&&!metal){
     const extension=(i:number)=>({x:point.x+i*2.6*Math.cos(angle),z:point.z+i*2.6*Math.sin(angle)});
     placement=canPlace(s,'mur',extension(1),angle).ok?extension(1):extension(-1);
   }else if(r.ok)cancelBuild();
+  // Finish the originating native action before reserving its async save;
+  // otherwise cancelBuild is correctly blocked by the new busy guard.
+  if(identifiedBorrow)outcome(r,'poser','erreur',true);
   renderGhost();hud();
 }
 function labelPoint(p:P,reach=2.65){

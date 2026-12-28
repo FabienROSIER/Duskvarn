@@ -6,8 +6,8 @@ const A='11111111-2222-4333-8444-555555555555',DENT='duskvarn-identity-dent-v1',
 async function physical(page:Page,name:string){return page.evaluate(async(name)=>new Promise<any[]>((resolve,reject)=>{const q=indexedDB.open(name);q.onerror=()=>reject(q.error);q.onupgradeneeded=()=>{q.transaction!.abort();reject(Error('missing'));};q.onsuccess=()=>{const db=q.result,t=db.transaction('carnets','readonly'),r=t.objectStore('carnets').getAll();t.oncomplete=()=>{db.close();resolve(r.result)};t.onabort=()=>{db.close();reject(t.error)};};}),name);}
 async function seed(page:Page,rows:any){await page.goto('/');await expect(page.locator('#intro')).toBeVisible();await page.evaluate(async({rows,DENT,MASSIF})=>{for(const[name,row]of[[DENT,rows.dent],[MASSIF,rows.massif]])await new Promise<void>((resolve,reject)=>{const q=indexedDB.open(name);q.onerror=()=>reject(q.error);q.onupgradeneeded=()=>q.result.createObjectStore('carnets',{keyPath:'id'}).createIndex('origine','origin',{unique:true});q.onsuccess=()=>{const db=q.result,t=db.transaction('carnets','readwrite');t.objectStore('carnets').add(row);t.oncomplete=()=>{db.close();resolve()};t.onabort=()=>{db.close();reject(t.error)};};});},{rows,DENT,MASSIF});await page.reload();await expect(page.locator('#intro')).toBeVisible();}
 const row=(p:Page)=>p.locator('#alpine-resume .alpine-row').filter({hasText:'Massif enneigé · massif-'+A});
-async function borrowed(p:Page){await expect(row(p).getByRole('button',{name:'Reprendre',exact:true})).toBeEnabled({timeout:45000});await row(p).getByRole('button',{name:'Reprendre',exact:true}).click();
- await expect(p.locator('#intro')).toBeHidden({timeout:60000});await expect(p.locator('#alpine-overlay')).toBeHidden();await expect(p.locator('#gather')).toBeVisible();await expect(p.locator('#craft')).toBeVisible();await expect(p.locator('#build')).toBeVisible();await expect(p.locator('body')).toHaveClass(/in-game/);expect(await p.evaluate(async()=>(await navigator.locks.query()).held.filter(x=>x.name.startsWith('duskvarn-identity:')).map(x=>x.name))).toEqual(['duskvarn-identity:adventure:'+A]);}
+async function borrowed(p:Page,land=true){await expect(row(p).getByRole('button',{name:'Reprendre',exact:true})).toBeEnabled({timeout:45000});await row(p).getByRole('button',{name:'Reprendre',exact:true}).click();
+ await expect(p.locator('#intro')).toBeHidden({timeout:60000});await expect(p.locator('#alpine-overlay')).toBeHidden();await expect(p.locator('#gather')).toBeVisible();if(land){await expect(p.locator('#craft')).toBeVisible();await expect(p.locator('#build')).toBeVisible();}else{await expect(p.locator('#craft')).toBeHidden();await expect(p.locator('#build')).toBeHidden();}await expect(p.locator('body')).toHaveClass(/in-game/);expect(await p.evaluate(async()=>(await navigator.locks.query()).held.filter(x=>x.name.startsWith('duskvarn-identity:')).map(x=>x.name))).toEqual(['duskvarn-identity:adventure:'+A]);}
 const decode=(r:any)=>{const n=readIdentifiedMassifChantierSave(r.primary);expect(n.kind).toBe('composite');if(n.kind!=='composite')throw Error('decode');return n.session.cloches.world;};
 for(const mobile of [false,true])test('actual compiled normal HUD borrow, gathering, crafting, building and save/reopen '+(mobile?'mobile':'PC'),async({browser})=>{
  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:720},hasTouch:mobile,isMobile:mobile,acceptDownloads:true});
@@ -27,7 +27,7 @@ for(const mobile of [false,true])test('actual compiled normal HUD borrow, gather
  await expect.poll(async()=>decode((await physical(page,MASSIF))[0]).buildings.some(b=>b.kind==='feu'),{timeout:30000}).toBe(true);await expect(page.locator('#build-panel')).toBeHidden();
  const before=decode((await physical(page,MASSIF))[0]);
  if(mobile){const box=(await page.locator('#joystick').boundingBox())!,cx=box.x+box.width/2,cy=box.y+box.height/2,cdp=await context.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+25,y:cy}]});await page.waitForTimeout(500);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else{await page.keyboard.down('d');await page.waitForTimeout(500);await page.keyboard.up('d');}
- await click('#pause');await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#save')).toBeEnabled({timeout:30000});await click('#save');
+ await click('#pause');await expect(page.locator('#pause-panel')).toBeVisible();await expect(page.locator('#save')).toBeEnabled({timeout:30000});await click('#save');await expect(page.locator('#pause-feedback')).toHaveText('Carnet Massif sauvegardé.',{timeout:30000});
  await expect.poll(async()=>{const after=decode((await physical(page,MASSIF))[0]);return after.t>before.t&&Math.hypot(after.player.x-before.player.x,after.player.z-before.player.z)>.1;},{timeout:30000}).toBe(true);
  await expect(page.locator('#export')).toBeEnabled({timeout:30000});const dl=page.waitForEvent('download');await click('#export');expect((await dl).suggestedFilename()).toContain('massif');
  expect(await page.evaluate(()=>(window as any).__slotCalls)).toEqual([]);
@@ -41,7 +41,7 @@ for(const mobile of [false,true])test('actual native retained return from normal
  const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1280,height:720},hasTouch:mobile,isMobile:mobile,acceptDownloads:true});
  const page=await context.newPage();
  try{
-  const atGate=await returnedPair(A,'dent-passage');await seed(page,atGate);await borrowed(page);
+  const atGate=await returnedPair(A,'dent-passage');await seed(page,atGate);await borrowed(page,false);
   await expect(page.locator('#gather')).toHaveAccessibleName('Vers la Dent Blanche',{timeout:30000});
   if(mobile)await page.locator('#gather').tap();else await page.locator('#gather').click();
   await expect(page.locator('#alpine-overlay')).toBeVisible({timeout:30000});
@@ -63,4 +63,17 @@ for(const mobile of [false,true])test('actual native retained return from normal
   const after=(await physical(p,MASSIF))[0];expect(after.id).toBe(before.massif.id);expect(after.revision).toBe(before.massif.revision+1);expect(sameIdentifiedPair((await physical(p,DENT))[0],before.dent)).toBe(true);
   const dec=readIdentifiedMassifChantierSave(after.primary);expect(dec.kind).toBe('composite');if(dec.kind!=='composite')throw Error('real return');expect(dec.session.dent?.trip).toBeUndefined();expect(dec.session.cloches.world.region).toBe('shoal');
  }finally{await live.close();}
+});
+
+test('actual normal UI lost Massif save ACK freezes and offers recovery without false success',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:1280,height:720},acceptDownloads:true});
+ const page=await context.newPage();const rows=await returnedPair(A);
+ try{
+  await seed(page,rows);await borrowed(page);
+  await page.evaluate((name)=>{const tx=IDBDatabase.prototype.transaction,save=Storage.prototype.setItem;let seen=false;(window as any).__lost={physical:0,writes:0};IDBDatabase.prototype.transaction=function(names,mode,options){const t=tx.call(this,names,mode,options);if(this.name===name&&mode==='readwrite'&&!seen){seen=true;t.addEventListener('complete',()=>((window as any).__lost.physical++),{once:true});Object.defineProperty(t,'oncomplete',{configurable:true,get:()=>null,set:()=>{}});}return t;};Storage.prototype.setItem=function(k,v){if(/^duskvarn-(?:identity-)?(?:j6-lab-)?v[12]-[123](?:-backup)?$/.test(k))(window as any).__lost.writes++;return save.call(this,k,v);};},MASSIF);
+  await page.locator('#gather').click();
+  await expect(page.locator('#save-conflict')).toBeVisible({timeout:45000});await expect(page.locator('#save')).toBeDisabled();await expect(page.locator('#pause-feedback')).toHaveText('Sauvegarde non confirmée · carnet Massif conservé.');
+  const after=(await physical(page,MASSIF))[0];expect(after.revision).toBe(rows.massif.revision+1);expect(after.backup).toBe(rows.massif.primary);expect(decode(after).bag.pierre).toBe(4);expect(await page.evaluate(()=>(window as any).__lost)).toEqual({physical:1,writes:0});
+  await page.locator('#return-title').click();await expect(page.locator('#return-title')).toContainText('Confirmer');await page.locator('#return-title').click();await expect(page.locator('#intro')).toBeVisible({timeout:45000});expect(sameIdentifiedPair((await physical(page,DENT))[0],rows.dent)).toBe(true);
+ }finally{await context.close();}
 });
