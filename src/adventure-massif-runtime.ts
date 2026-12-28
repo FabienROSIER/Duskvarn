@@ -416,7 +416,9 @@ export async function mountCommittedBorrowedMassifReturn(result:unknown,ticket:u
  const facts=captureFrozenNativeFacts(old.session);if(!facts||!facts()||!c.beforeRetire())return refusedAfterConsume('source-facts');
  const {host,lease,provider,pageCurrent}=old,cut:BorrowedRetainedCut={pending:true,cancelled:false};let revoked=false;
  const base=()=>!revoked&&!cut.cancelled&&c.current()&&pageCurrent()&&lease.current()&&lease.slot()===null&&(!cut.pending||facts());
- const current=()=>{try{if(base()){const e=provider(),ready=old.world.j6?.version!==2||e.j6LiveLabCodec===true;if(ready&&base())return true;}}catch{}revoked=true;return false;};
+ // After publication, the fresh canonical owner checks its own codec and
+ // native graph. A retired source graph cannot revoke that new authority.
+ const current=()=>{try{if(base()){if(!cut.pending)return true;const e=provider(),ready=old.world.j6?.version!==2||e.j6LiveLabCodec===true;if(ready&&base())return true;}}catch{}revoked=true;return false;};
  if(!current()||!c.markRetiring())return refusedAfterConsume('source-cut');
  old.returnCut=cut;old.retired=true;latestBorrowedByLease.delete(lease);borrowedOwners.delete(old.owner);old.claim.retire();
  const failed=async(reason:string):Promise<Outcome>=>{cut.pending=false;c.finish();try{lease.retire();await lease.releaseAfterRetire();}catch{}return Object.freeze({kind:'recovery',reason});};
