@@ -34,7 +34,7 @@ test('première traversée inconnue déjà engagée : pas de nouvelle révélati
  assert.equal(pure(s),undefined);assert.equal(atlasCloches(s)?.coasts.some(c=>c.id==='cloches'),false);
  assert.equal(chooseClochesCap(s,'cloches'),false);
 });
-for(const seed of [42,233])test('atelier réellement à l’ouest du quai après vrai premier accostage, indice disparu après apprentissage '+seed,()=>{
+for(const seed of [42,233])test('atelier réellement à l’ouest du quai après vrai premier accostage, indice sud disparu après apprentissage, nord conservé '+seed,()=>{
  const {session:s}=journey(seed);assert.ok(s.seen);assert.equal(s.world.cite,undefined);assert.equal(forgeLearned(s),false);
  const dock=clochesIsland(seed).dock.land,sites=forgeSites(seed);
  assert.ok(Object.values(sites).every(p=>p.x<dock.x));
@@ -43,7 +43,7 @@ for(const seed of [42,233])test('atelier réellement à l’ouest du quai après
  walkCloches(s,{x:sites.four.x,z:sites.latte.z-2},.8);walkCloches(s,sites.latte,.45);
  assert.equal(forgeAction(s)?.kind,'latte');assert.equal(forgeAction(s)?.ready,true);
  const learned=fixtureEtapesFours(seed).session;assert.ok(forgeLearned(learned));
- assert.equal(pure(learned),undefined);
+ assert.match(pure(learned)??'',/nord du Goulet/);assert.doesNotMatch(hint(learned)??'',/atelier.*ouest/);
 });
 test('le feuillet réserve une note passive, cachée par défaut, avant le comparateur et après les caps',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),key=html.slice(html.indexOf('class="chart-key"'),html.indexOf('id="map-relays"'));

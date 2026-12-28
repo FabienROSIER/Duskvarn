@@ -1303,6 +1303,7 @@ function action(){
   if(pontonBlocked()){feedback(pontonMessage(),false);return;}
   const sailed=atSea(s),target=sailed?null:footInteraction(s);
   if(target&&!allowQuay(target.kind))return;
+  if(target?.kind==='ville-aiguilles'&&(canvas.dataset.halleCite!=='blender'||canvas.dataset.citeOuvrage!=='blender')){feedback('Observation indisponible · attends les modèles de la Cité.',false);return;}
   if(target?.kind==='install-sail'&&!sailVisualReady()){scene.requestRecovered();feedback('Modèle de toile en attente · réessaie depuis Pause.',false);return;}
   // Après le treuil, dans la lisière du premier quai, expliquer seulement le geste hors de portée.
   if(target?.kind==='none'&&s.region==='home'&&s.cargo==='pris'&&!s.shoalVisited&&s.t>=900&&navigationUnlocked(s)&&
@@ -1338,7 +1339,7 @@ function openMap(trigger?:HTMLButtonElement){
   mapReturn=trigger??(active instanceof HTMLButtonElement&&cablePanel.contains(active)?active:mapButton);
   watching=null;
   if(buildActive())cancelBuild();closeSurvey();
-  drawMap(session);
+  drawMap(session,identifiedBorrowLive()?identifiedBorrow!.session.dent?.seen===true:!!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true);
   map.hidden=false;lockControls();save();mapClose.focus();hud();
 }
 function closeMap(){
@@ -2131,7 +2132,7 @@ function hud(){
   const actionUse=gatherButton.querySelector('use')!;if(actionUse.getAttribute('href')!==actionIcon)actionUse.setAttribute('href',actionIcon);
   const axeNode=foot?.kind==='gather'?reach(s):undefined;
   const invisibleCable=!!mode&&cableBuildBlocked(s,cableAssetsReady(),mode,getPlace())||foot?.kind==='carrelet'&&heavyCableCommandBlocked(s,cableAssetsReady(),foot.action);
-  gatherButton.disabled=dentPassReady?!borrowedModelSaveReady():!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||foot?.kind==='install-sail'&&!sailVisualReady()||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
+  gatherButton.disabled=dentPassReady?!borrowedModelSaveReady():!!j2Mode&&$<HTMLButtonElement>('place').disabled||!!invisibleCable||foot?.kind==='ville-aiguilles'&&(canvas.dataset.halleCite!=='blender'||canvas.dataset.citeOuvrage!=='blender')||cableTransitBarrier()||!passReady&&pontonBlocked()||refugeWaiting||foot?.kind==='install-sail'&&!sailVisualReady()||voyage.atSea&&!passReady&&!['return','dock'].includes(voyage.action)||!!axeNode&&!!axeReason({kind:'gather',resource:axeNode.kind})||foot?.kind==='carrelet'&&!!carreletReason(foot.action)||!!foot&&!!quayReason(foot.kind);
   gatherButton.classList.toggle('primary',!gatherButton.disabled&&!blocked()&&(dentPassReady|| (voyage.atSea?!gatherButton.disabled:foot!==null&&footActionReady(s,foot)))&&!canotEmbarkBarrier(session,canotReady()));
   const actionName=dentPassReady?actionLabel:buildActive()?'Action : placer la pièce':ouvrage?.actionName??(foot&&foot.label!=='Agir'?foot.hint:actionLabel);
   if(gatherButton.getAttribute('aria-label')!==actionName)gatherButton.setAttribute('aria-label',actionName);
