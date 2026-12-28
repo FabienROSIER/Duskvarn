@@ -346,6 +346,9 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
 #carnet-list button { flex:1; padding:6px; font-size:.9rem }
 #carnet-list .delete-save { background:#57312e; color:#ffe1cf; border-color:#cd8268 }
 #models-status { margin-top:9px; font-size:.87rem }
+/* Pause scroll targets retain a small inset from the rounded paper edge. */
+#pause-panel .pause-sheet { scroll-padding-block:6px }
+#pause-panel #models-status { scroll-margin-block:6px }
 @media (max-height:650px) {
   .intro-veil.has-carnets .intro-copy { display:none }
 }
