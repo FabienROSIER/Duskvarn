@@ -3070,7 +3070,13 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const box=crateId?s.buildings.find(b=>b.id===crateId&&b.kind==='casier'):undefined,ids=box?.support?.floors;
     const crate=!crateId||!!box&&casierAsset.status()==='blender'&&mountedSupplyPart(stage,structures.get(crateId),box,buildingBaseHeight(s,box),casierAsset.asset()?.model);
     const floor=ids?.length===1?floorReceipt(s,ids[0]):undefined;
-    return {saw,crate,floor:!crateId||!!box&&(!box.support||!!floor&&floorSupplyReady(floor)),canopy:canvas.dataset.auvent==='blender'};
+    const parts=canopyAsset.asset()?.parts;
+    const canopy=canopyAsset.status()==='blender'&&!!parts&&!!p&&s.buildings.some(b=>{
+      if(b.kind!=='auvent'||canopyWorkingSaw(s,b)!==p.b)return false;const mounted=structures.get(b.id),root=mounted?.root,rig=mounted?.canopy;if(!mounted||mounted.b!==b||!root||!rig||!root.visible||root.parent!==stage||!stage.visible)return false;
+      const {frame,cloth}=rig,y=buildingBaseHeight(s,b),eps=1e-5;
+      return frame.parent===root&&cloth.parent===root&&frame.visible&&cloth.visible&&frame.geometry===parts.CanopyFrame.geometry&&frame.material===parts.CanopyFrame.material&&cloth.geometry===parts.CanopyCloth.geometry&&(cloth.material===parts.CanopyCloth.material||cloth.material===canopyVeil)&&Math.abs(root.position.x-b.x)<eps&&Math.abs(root.position.y-y)<eps&&Math.abs(root.position.z-b.z)<eps&&Math.abs(root.rotation.y-b.a)<eps&&root.scale.x===1&&root.scale.y===1&&root.scale.z===1;
+    });
+    return {saw,crate,floor:!crateId||!!box&&(!box.support||!!floor&&floorSupplyReady(floor)),canopy};
   }
   function screenCargo(){
     return landmarks?.cargo.visible?screenOfPoint(landmarks.cargo.localToWorld(face.set(0,.92,0))):null;

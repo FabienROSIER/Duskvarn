@@ -1,4 +1,4 @@
-import {dist,quoteSawmill,nextProductionDuration,type State,type Building,type SawmillAction,type SawmillPlan,type SawmillQuote} from './world.ts';
+import {dist,quoteSawmill,nextProductionDuration,coveredSawing,type State,type Building,type SawmillAction,type SawmillPlan,type SawmillQuote} from './world.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
 import type {ClochesSession} from './cloches-session.ts';
 import {previewSawmillSession,commitSawmillSession,clearSawmillSession,type SawmillPaymentAssets} from './scierie-session.ts';
@@ -12,7 +12,7 @@ export function makeSawmillUI(c:{session:()=>ClochesSession;assets:(sawId:string
   const owner=c.session();let ticket:SawmillPlan|null=null;const original=b.batch;
   const source=document.createElement('select'),label=document.createElement('label');source.dataset.sawmillSource=b.id;label.textContent='Appoint du casier';label.append(source);
   if(s.bag.bois<3){const none=document.createElement('option');none.value='';none.textContent='Choisir un casier';source.append(none);for(const box of s.buildings.filter(o=>o.kind==='casier'&&legacyBuildingShore(o)===s.region&&dist(s.player,o)<=3.5&&dist(b,o)<=3.5)){const option=document.createElement('option');option.value=box.id;option.textContent='Casier n°'+box.id.slice(5)+' · '+(box.crate?.bois??0)+' bois';source.append(option);}root.append(label);}
-  const duration=nextProductionDuration(s,b,'sciage'),preview=button((action==='collect-restart'?'Retirer puis relancer · ':'')+'3 bois → 3 planches · '+String(duration).replace('.',',')+' s'),status=document.createElement('p'),confirm=button('Confirmer le débit'),cancel=button('Annuler le devis');
+  const duration=nextProductionDuration(s,b,'sciage'),preview=button((action==='collect-restart'?'Retirer puis relancer · ':'')+'3 bois → 3 planches · '+String(duration).replace('.',',')+' s'+(coveredSawing(s,b)?' · sous auvent (−10%)':'')),status=document.createElement('p'),confirm=button('Confirmer le débit'),cancel=button('Annuler le devis');
   preview.dataset.sawmillPreview=b.id;confirm.dataset.sawmillConfirm=b.id;cancel.dataset.sawmillCancel=b.id;status.dataset.sawmillStatus=b.id;status.setAttribute('aria-live','polite');confirm.hidden=cancel.hidden=true;root.append(preview,status,confirm,cancel);
   const current=()=>cards.includes(entry)&&root.isConnected&&c.session()===owner&&owner.world===s&&s.buildings.includes(b)&&b.batch===original;
   function drop(){if(ticket)clearSawmillSession(owner);ticket=null;confirm.hidden=cancel.hidden=true;if(active===entry)active=null;}

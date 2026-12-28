@@ -3082,7 +3082,7 @@ export type SawmillAction='launch'|'collect-restart';
 export type SawmillQuote=Readonly<{action:SawmillAction;sawId:string;sawPose:Readonly<P&{a:number}>;crateId:string|null;cratePose:Readonly<P&{a:number}>|null;lot:Readonly<NonNullable<Building['batch']>>|null;bagBefore:number;crateBefore:number;planksBefore:number;fromBag:number;fromCrate:number;output:number;collect:number;duration:number;covered:boolean}>;
 export type SawmillPlan=Readonly<{quote:SawmillQuote}>;
 export type SawmillPreview=Result&{plan?:SawmillPlan};
-type SawmillNative={quote:SawmillQuote;saw:Building;box?:Building;lot:Building['batch'];batch:NonNullable<Building['batch']>};
+type SawmillNative={quote:SawmillQuote;saw:Building;box?:Building;crate?:Crate;support?:Building;bag:Bag;atelier:State['atelier'];lot:Building['batch'];batch:NonNullable<Building['batch']>};
 const sawmillPlans=new WeakMap<SawmillPlan,{state:State;epoch:object;raw:string;native:SawmillNative}>();
 function sawmillPrice(s:State,id:string,action:SawmillAction,crateId?:string):Result&{native?:SawmillNative}{
  const find=(key:string,kind:Build)=>{if(typeof key!=='string'||!/^pose-\d{1,7}$/.test(key)||Number(key.slice(5))<1||Number(key.slice(5))>s.serial)return;const a=s.buildings.filter(b=>b.id===key);return a.length===1&&a[0].kind===kind?a[0]:undefined;};
@@ -3095,18 +3095,18 @@ function sawmillPrice(s:State,id:string,action:SawmillAction,crateId?:string):Re
  const bag=s.bag.bois,planks=stock(s).planche;
  if(!Number.isInteger(bag)||bag<0||bag>MATERIAL_LIMIT||!Number.isInteger(planks)||planks<0||planks>99)return refused('Stock invalide.');
  if(collect&&planks+collect>99)return refused('Libère de la place pour 3 planches.');
- const fromBag=Math.min(3,bag),fromCrate=3-fromBag;let box:Building|undefined;
+ const fromBag=Math.min(3,bag),fromCrate=3-fromBag;let box:Building|undefined,support:Building|undefined;
  if(fromCrate){
   if(!crateId)return refused('Il manque '+fromCrate+' bois dans le sac. Choisis un casier à portée.');
   box=find(crateId,'casier');
   if(!box||!Number.isFinite(box.x+box.z+box.a)||s.buildings.filter(o=>o.kind==='casier'&&legacyBuildingShore(o)===s.region).length!==1||legacyBuildingShore(box)!==s.region||s.j2?.on||dist(s.player,box)>SUPPLY_REACH||dist(saw,box)>SUPPLY_REACH)return refused('Choisis un casier de cette rive, à moins de 3,5 m de toi et de la scierie.');
-  if(box.support){const ids=box.support.floors;if(!Array.isArray(ids)||ids.length!==1||!s.buildings.some(f=>f.id===ids[0]&&f.floorBearing===true)||!supportFor('casier',box,s.buildings,(x,z)=>constructionGround(s,x,z),ids).ok)return refused('Appui du casier indisponible.');}
+  if(box.support){const ids=box.support.floors;if(!Array.isArray(ids)||ids.length!==1||!(support=s.buildings.find(f=>f.id===ids[0]&&f.floorBearing===true))||!supportFor('casier',box,s.buildings,(x,z)=>constructionGround(s,x,z),ids).ok)return refused('Appui du casier indisponible.');}
   if(!localSupplyApproach(s,saw,[[0,.85],[-.7,.85],[.7,.85],[0,-.85],[-1.4,0],[1.4,0]])||!localSupplyApproach(s,box,[[.9,0],[-.9,0],[0,.70],[0,-.70]])||!crateAccess(s,box,true))return refused('Aucun accès court libre au casier et à la scierie : ouvre la porte ou approche-toi.');
   const c=box.crate;if(!c||!crateResources.every(k=>Number.isInteger(c[k])&&c[k]>=0&&c[k]<=CRATE_LIMIT)||crateTotal(c)>CRATE_LIMIT||c.bois<fromCrate)return refused('Le casier choisi ne contient pas les '+fromCrate+' bois manquants.');
  }else if(crateId)return refused('Le sac suffit : aucun appoint nécessaire.');
  const batch=newBatch(s,saw,'sciage'),duration=nextProductionDuration(s,saw,'sciage')!;
  const pose=(b:Building)=>Object.freeze({x:b.x,z:b.z,a:b.a}),quote:SawmillQuote=Object.freeze({action,sawId:id,sawPose:pose(saw),crateId:box?.id??null,cratePose:box?pose(box):null,lot:lot?Object.freeze({...lot}):null,bagBefore:bag,crateBefore:box?.crate?.bois??0,planksBefore:planks,fromBag,fromCrate,output:3,collect,duration,covered:batch.covered===true});
- return {...accepted('Débit prêt à confirmer.'),native:{quote,saw,box,lot,batch}};
+ return {...accepted('Débit prêt à confirmer.'),native:{quote,saw,box,crate:box?.crate,support,bag:s.bag,atelier:s.atelier,lot,batch}};
 }
 export function quoteSawmill(s:State,id:string,action:SawmillAction,crateId?:string):Result&{quote?:SawmillQuote}{const r=sawmillPrice(s,id,action,crateId);return r.native?{ok:true,why:r.why,quote:r.native.quote}:{ok:false,why:r.why};}
 export function scierieCrateWood(s:State,id:string,crateId?:string){return crateId?quoteSawmill(s,id,'launch',crateId).quote?.fromCrate??0:0;}
@@ -3127,7 +3127,7 @@ export function commitSawmill(s:State,plan:SawmillPlan):Result{
  const old=sawmillPlans.get(plan);if(!old)return refused('Aucun devis préparé.');sawmillPlans.delete(plan);
  if(old.state!==s||localSupplyEpochs.get(s)!==old.epoch)return refused('Le camp a changé. Reprends le devis.');
  const q=old.native.quote,r=sawmillPrice(s,q.sawId,q.action,q.crateId??undefined),n=r.native;if(!n)return {ok:false,why:r.why};let raw:string;try{raw=serialize(s);}catch{return refused('Carnet incohérent.');}
- if(raw!==old.raw||n.saw!==old.native.saw||n.box!==old.native.box||n.lot!==old.native.lot||JSON.stringify(n.quote)!==JSON.stringify(q))return refused('Le lot, le camp ou le stock a changé. Reprends le devis.');
+ if(raw!==old.raw||n.saw!==old.native.saw||n.box!==old.native.box||n.crate!==old.native.crate||n.support!==old.native.support||n.bag!==old.native.bag||n.atelier!==old.native.atelier||n.lot!==old.native.lot||JSON.stringify(n.quote)!==JSON.stringify(q))return refused('Le lot, le camp ou le stock a changé. Reprends le devis.');
  return applySawmill(s,n);
 }
 function productionCollectionRejection(s:State,output:Resource|'planche',amount:number):string|null{

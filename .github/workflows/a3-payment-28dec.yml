@@ -20,12 +20,13 @@ jobs:
       - run: node --experimental-strip-types --test --test-concurrency=4 tests/a3-sawmill-payment.test.ts tests/scierie-casier.test.ts tests/auvent-debit.test.ts tests/deplacement-casier-native.test.ts tests/deplacement-scierie-native.test.ts tests/rectification-logistique-lot5.test.ts tests/approvisionnement-local.test.ts tests/production-retrait.test.ts tests/production-lot-a-portee.test.ts tests/station-mounted-upgrade.test.ts
       - run: npm run build
       - run: npx playwright test --config playwright.a3-payment.config.ts
+      - run: A3_COVERED_ONLY=1 npx playwright test --config playwright.a3-payment.config.ts
       - run: VITE_DUSKVARN_IDENTIFIED_LAB=1 npx vite build --mode duskvarn-union-candidate --outDir dist-a3-identified
       - run: A3_IDENTIFIED=1 npx playwright test --config playwright.a3-payment.config.ts
       - name: Verify strict inventory
         run: |
           node --input-type=module <<'JS'
-          import fs from 'node:fs';for(const [path,expected] of [['a3-default-report.json',Number(process.env.DEFAULT_COUNT)],['a3-identified-report.json',2]]){const r=JSON.parse(fs.readFileSync(path,'utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);if(s.length!==expected||r.stats.expected!==expected||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict '+path);console.log(JSON.stringify({path,stats:r.stats}));}
+          import fs from 'node:fs';for(const [path,expected] of [['a3-default-report.json',Number(process.env.DEFAULT_COUNT)],['a3-identified-report.json',2],['a3-covered-report.json',1]]){const r=JSON.parse(fs.readFileSync(path,'utf8')),s=[];function walk(x){s.push(...(x.specs??[]));for(const c of x.suites??[])walk(c);}for(const x of r.suites)walk(x);if(s.length!==expected||r.stats.expected!==expected||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors?.length||s.some(x=>x.tests.length!==1||x.tests[0].results.length!==1||x.tests[0].results[0].status!=='passed'))throw Error('non-strict '+path);console.log(JSON.stringify({path,stats:r.stats}));}
           JS
         env:
           DEFAULT_COUNT: '10'
@@ -36,6 +37,8 @@ jobs:
           path: |
             a3-default-report.json
             a3-identified-report.json
+            a3-covered-report.json
             test-results/a3-default
             test-results/a3-identified
+            test-results/a3-covered
           if-no-files-found: warn

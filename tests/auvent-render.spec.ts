@@ -22,7 +22,7 @@ for(const first of ['auvent','scierie'] as const)test('tactile : '+first+' puis 
   await page.screenshot({path:info.outputPath('pose-auvent-'+first+'.png')});
   // Vrai joystick : remonter le couloir avant, sans déplacer l'ouvrage ni éditer le carnet.
   const box=(await page.locator('#joystick').boundingBox())!,input=await c.newCDPSession(page);await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2-24,id:1}]});await page.waitForTimeout(430);await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await expect(page.getByRole('button',{name:/3 bois → 3 planche/})).toContainText('40,5 s · sous auvent (−10%)');await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');
+  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();await expect(page.getByRole('button',{name:/3 bois → 3 planche/})).toContainText('40,5 s · sous auvent (−10%)');await page.getByRole('button',{name:/3 bois → 3 planche/}).tap();await page.locator('[data-sawmill-confirm]').tap();await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();await page.locator('#close-book').tap();await expect(scene).toHaveAttribute('data-scierie-lame','active');await expect(scene).toHaveAttribute('data-auvent-scierie-voiles','1');
   const working=await read(page);expect(working.player.z).toBeLessThan(placed.player.z-.25);expect(Math.abs(working.player.x-cover.x)).toBeLessThan(.65);expect(working.bag.bois).toBe(85);expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.job).toBe('sciage');expect(working.buildings.find(b=>b.kind==='scierie')?.batch?.covered).toBe(true);expect(production(working.buildings.find(b=>b.kind==='scierie')!,working.t)!.remaining).toBeLessThanOrEqual(40.5);
   await page.screenshot({path:info.outputPath('debit-sous-auvent-'+first+'.png')});
   if(first==='scierie'){
@@ -63,7 +63,7 @@ test('débit aligné : transport coupé ne démarre ni ne prélève, retry réel
  expect(new URL(retry).searchParams.get('retry')).toBe('2');await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();
  await page.locator('#craft').tap();await page.getByRole('button',{name:'Camp',exact:true}).tap();
  const button=page.getByRole('button',{name:/3 bois → 3 planche/});await expect(button).toContainText('40,5 s · sous auvent (−10%)');await page.screenshot({path:info.outputPath('debit-40-5.png')});
- await button.tap();const after=await read(page);expect(after.bag.bois).toBe(s.bag.bois-3);expect(after.buildings[1].batch?.covered).toBe(true);
+ await button.tap();await page.locator('[data-sawmill-confirm]').tap();const after=await read(page);expect(after.bag.bois).toBe(s.bag.bois-3);expect(after.buildings[1].batch?.covered).toBe(true);
  await expect(page.getByText(/Lot commencé sous auvent · durée −10% verrouillée/)).toBeVisible();
 });
 
@@ -80,8 +80,8 @@ for(const covered of [true,false])test('vrai chronomètre du débit II '+(covere
   await page.locator('#craft').click();await page.getByRole('button',{name:'Camp',exact:true}).click();
   const button=page.getByRole('button',{name:/3 bois → 3 planche/});
   const expected=covered?20.25:22.5;
-  await expect(button).toContainText(covered?'20,25 s · sous auvent (−10%)':'23 s');
-  const wallStart=Date.now();await button.click();
+  await expect(button).toContainText(covered?'20,25 s · sous auvent (−10%)':'22,5 s');
+  await button.click();const wallStart=Date.now();await page.locator('[data-sawmill-confirm]').click();
   const initial=await read(page),started=initial.buildings.find(b=>b.id===beforeSaw.id)!;
   expect(started.batch?.covered).toBe(covered?true:undefined);
   expect(initial.bag.bois).toBe(s.bag.bois-3);const start=started.batch!.start;

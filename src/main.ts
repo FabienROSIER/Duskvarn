@@ -414,8 +414,8 @@ const sawmillUI=makeSawmillUI({session:()=>session,assets:(sawId,crateId)=>scene
    constructionBlocked()||lisiereBlocked()||cableTransitBarrier()||canotBlocked()||carreletHeldBlocked()?'Modèles du camp en attente · réessaie en Pause.':'',
  completed:(r,id)=>{const b=s.buildings.find(o=>o.id===id);if(b)scene.gesture(s,'build',b);outcome(r,'outil');drawBook();$('book-note').textContent=r.why;const title=book.querySelector<HTMLElement>('[data-camp-owner="'+id+'"] strong');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sawmillUI.invalidate();});
-canvas.addEventListener('webglcontextlost',()=>sawmillUI.invalidate());
+document.addEventListener('visibilitychange',()=>sawmillUI.invalidate());
+for(const event of ['webglcontextlost','webglcontextrestored','station-upgrades-status','station-mounted-status','auvent-model-status','floor-bearing-status','floor-bearing-mounted-status'])canvas.addEventListener(event,()=>sawmillUI.invalidate());
 // Capture before every historical retry handler; no new model-loading path.
 for(const id of ['hero-entry-retry','retry-models','retry-lisiere','retry-construction','retry-canot'])
   $(id).addEventListener('click',()=>{localSupplyUI.invalidate('Réessai des modèles · reprends l’aperçu.');sawmillUI.invalidate();},true);
