@@ -1,0 +1,35 @@
+name: A2bc compiled main fire and carry (diagnostic only)
+on:
+  push:
+    branches: [dot/a2bc-browser-28dec]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          npx playwright test --config=playwright.a2bc.config.ts --forbid-only --retries=0
+      - name: Strict real inventory
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";const r=JSON.parse(fs.readFileSync("a2bc-report.json","utf8")),tests=[];function walk(s){for(const p of s.specs??[])tests.push(...p.tests);for(const q of s.suites??[])walk(q);}for(const s of r.suites)walk(s);if(tests.length!==4||tests.some(t=>t.status!=="expected"||t.results.length!==1||t.results[0].status!=="passed")||r.stats.expected!==4||r.stats.unexpected||r.stats.flaky||r.stats.skipped||r.errors.length)throw Error(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2bc-browser
+          path: |
+            a2bc-report.json
+            test-results
