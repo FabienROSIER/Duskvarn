@@ -1,7 +1,7 @@
 /** A2a/e acceptance: actual native pathways, no forced axe and neutral dawn. */
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import * as W from '../src/world.ts';
-import {marcher,avancer,jusqua,sousRoche,hacheEtMateriaux} from './premiere-nuit-fixture.ts';
+import {marcher,avancer,jusqua,sousRoche} from './premiere-nuit-fixture.ts';
 import {premierFoyerSansHache} from './foyer-avant-hache-fixture.ts';
 const seeds=[...Array.from({length:20},(_,i)=>i+1),42,29039];
 test('M1 fire-first actual native costs, honest first choice and neutral independent dawn',()=>{
@@ -15,7 +15,15 @@ test('M1 fire-first actual native costs, honest first choice and neutral indepen
  }
  assert.equal(rows.length,22);console.log('A2_NATIVE '+JSON.stringify(rows));
 });
-test('hache then feu, native paid route',()=>{const s=hacheEtMateriaux();const before={...s.bag};sousRoche(s);assert.ok(W.place(s,'feu',s.shelter,0).ok);assert.equal(s.axe,true);assert.equal(s.bag.bois,before.bois-3);assert.equal(s.bag.pierre,before.pierre-3);jusqua(s,900.02);assert.ok(W.navigationUnlocked(s));console.log('AXE_FIRST '+JSON.stringify({before,after:s.bag,died:s.died}));});
+test('hache then feu native paid route for same 22 seeds',()=>{
+ for(const seed of seeds){
+ const s=W.newWorld(seed);
+ const collect=(id:string,count:number)=>{const n=s.nodes.find(n=>n.id===id)!;marcher(s,n,2.1);for(let i=0;i<count;i++){assert.equal(W.reach(s)?.id,id);assert.ok(W.gather(s).ok);avancer(s,.1);}};
+ for(const [id,n] of [['start-0',4],['start-3',4],['start-6',1]] as const)collect(id,n);
+ const raw={...s.bag};assert.ok(W.craft(s).ok);assert.deepEqual(s.bag,{...raw,bois:raw.bois-2,pierre:raw.pierre-2,fibre:raw.fibre-1});
+ collect('start-1',1);collect('start-4',1);const before={...s.bag};sousRoche(s);assert.ok(W.place(s,'feu',s.shelter,0).ok);assert.equal(s.axe,true);assert.equal(s.bag.bois,before.bois-3);assert.equal(s.bag.pierre,before.pierre-3);jusqua(s,900.02);assert.ok(W.navigationUnlocked(s));assert.equal(s.died,0);
+ }
+});
 test('later dawn neutral (fixture clock only)',()=>{const s=W.newWorld(42);s.t=1799.90;s.dawn=true;s.died=4;const raw=W.serialize(s),r=W.restore(raw)!;assert.ok(r);avancer(r,.2);assert.equal(r.condition,'Le jour se lève.');console.log('DAWN_LATER '+r.condition);});
 
 import {worldCue} from '../src/audio.ts';

@@ -2023,8 +2023,9 @@ function hud(){
   const underFirstStormCover=!s.dawn&&s.region==='home'&&cover.covered&&isWet(s.t);
   if(halt){localSchool=false;direct(halt,'Froid : halte sous toit · ',.65);}
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
-  else if(!blocked()&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire)
-    description='Construire → Feu';
+  else if(!blocked()&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire){
+    description='Construire → Feu';direction=null;objectivePoint=null;
+  }
   else if(foot?.kind==='boat'&&s.dawn&&s.shoalVisited&&s.region==='home'&&isWet(s.t)&&s.player.temp<=35&&!cover.covered&&!cover.fire){
     // After landing, put the real weather risk before any suggestion to sail again.
     description='Froid : mets-toi à l’abri de la pluie';

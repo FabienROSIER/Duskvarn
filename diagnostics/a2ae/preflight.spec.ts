@@ -20,7 +20,7 @@ test('actual title accepts a genuine no-axe first-night fire checkpoint and disp
  await enter(page.locator('#carnet-list section[data-namespace="legacy"][data-slot="1"]').getByRole('button',{name:'Copier la version principale'}));
  await enter(page.getByRole('button',{name:'Créer la copie dans le carnet 1'}));
  await expect(page.locator('#carnet-message')).toContainText('Copie indépendante enregistrée');
- await enter(page.locator('#carnet-list section[data-namespace="identified"][data-slot="1"]').getByRole('button',{name:'Reprendre',exact:true}));
+ const resume=page.locator('#carnet-list section[data-namespace="identified"][data-slot="1"]').getByRole('button',{name:'Reprendre au Rivage',exact:true});await expect(resume).toBeEnabled();await enter(resume);
  await expect(page.locator('#intro')).toBeHidden({timeout:45000});
  await expect(page.locator('#notice')).toContainText('Le jour se lève. Le canot peut partir.');
  await expect(page.locator('#objective')).toContainText('Première aube');
