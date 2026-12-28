@@ -63,5 +63,5 @@ export function floorSupplyReady(input:Input){const visual=floorMountState(input
 export function floorCampTitle(bearing:boolean){return bearing?'Plancher porteur':'Caillebotis';}
 export function floorCampIcon(bearing:boolean){return bearing?'caillebotis-porteur':'caillebotis';}
 export function floorVisualLabel(bearing:boolean,visual:FloorVisual){
- return (bearing?'Porteur actif':'Au sol')+' · '+(visual==='porteur'||visual==='sol'?'Blender':visual==='provisoire'?'ancien modèle Blender provisoire':'modèle indisponible ou en chargement');
+ return (bearing?'Porteur actif':'Au sol')+' · '+(visual==='porteur'||visual==='sol'?'modèle prêt':visual==='provisoire'?'ancien modèle provisoire':'modèle indisponible ou en chargement');
 }
