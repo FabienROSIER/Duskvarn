@@ -44,3 +44,20 @@ Le responsable a demandé d'appliquer strictement « Pas de Blender/révision en
 - Qualification réelle ciblée **15 cas** [52312425508](https://github.com/FabienROSIER/Duskvarn/actions/runs/52312425508), diagnostic `dd934a5b6a22ea43bf4c74a782c4fb36442dc687` sole b87699 : 2 legacy reprise/import, 7 chargements/refus canot/refuge/contrepoids, 5 comparateurs, 1 copie identifiée réelle avec contrôle du repli, source technique et octets. En cours à cette mise à jour. A3 travaille en parallèle les autres anomalies, hors de cette qualification.
 
 Ne pas extrapoler le verdict strict des sources 9044 sur ce nouveau delta ni déclarer publication avant les nouvelles preuves et l'intégration cumulative.
+
+## Clôture de la qualification ciblée T9 et raccord du candidat final
+
+Le diagnostic `dd934a5b6a22ea43bf4c74a782c4fb36442dc687` sole `b87699c30e7098a1007149e2c37e9ec987701777`, [run 52312425508](https://github.com/FabienROSIER/Duskvarn/actions/runs/52312425508), est **15/15 vert** (quatre jobs SUCCESS). Les quatre fichiers ZIP d'origine ont été matérialisés et leur SHA-256 vérifié; pour chaque rapport JSON, 1 seul résultat attendu/passé par cas, retry0, 0 flaky/skip/unexpected/erreur, inventaire par fichier/ancestry/spec ID/projet, aucune répétition comptée comme succès.
+
+| Cas réels | Job | Artifact | SHA-256 vérifié |
+|---|---|---|---|
+| 7 chargement/refus : canot3/refuge3/contrepoids1 | 161786087636 | 18057406769 | `8edbf5fb1382346eadb2552aba574bd2cb318ff6759f05e763ababb4313267a1` |
+| 2 carnets historiques reprise/import | 161786088016 | 18056833619 | `f84fbe3c38d651be24a17ee38b6789ecda4f70314ddedd97cf78a88db67276e7` |
+| 1 copie identifiée avec vraie réservation et source secondaire | 161786087983 | 18058115656 | `8b52bdcf19d61614f8455f3a4c2f0713b73b34127ea1f180f0d778e8c176f238` |
+| 5 comparateurs Mur paysage, Établi 320/844, Potager/Scierie 320/844 | 161786088360 | 18057217144 | `d820190674c53345e8d70ee38de9a29f3a24c2225476bd2b5870343de1ed9b9e` |
+
+Les conditions de vraie disponibilité, lecture, transaction/réessai, source, stock, octets et comparateurs restent présentes dans les tests. Le détail historique 320×480 et le détail de confirmation de copie passent intersectionRatio exactement 1, cinq points physiques et cible 44×44, ouverts/fermés, en vraie interface. La copie conserve token, identité de source accessible et originale inchangée; l'import historique conserve le pair original et le slot ordinaire. Il n'y a pas de claim de validation humaine H8 ni de FPS smartphone.
+
+Le candidat cumulatif final fourni par l'orchestrateur est `cb105852e01b857f2316513d30a54222e3476c80`, arbre `3109ae447212c83a13304411e998f5130538f242`, parent unique `11ce6f725d1e889bb8810b223aa1882ad3347bae`, src `9b2e867490bc0ade0b4c670320f9593e2297b512`, tests `c7f4247a530d2cabe081186a821b767386c5b1d6`. Vérification cloud git : diff depuis b87699 exactement `src/atelier.css` (ajout 2px de scroll-margin aux boutons Camp pour dégager l'arête fractionnaire ; règle du détail modèle 44px conservée mot pour mot) et `tests/ui-pictos.spec.ts` (vrais quatre bâtiments payés serial=4, ancien serial=0 reste refusé, stocks finaux/positions identiques, débit II réellement 22,5 s et confirmation native une fois). Aucune perte du delta de texte/détails A9. L'orchestrateur a attesté build des deux variantes et inventaire standard 786/245; il mène les suites cumulatives natives et navigateur.
+
+Qualification non-default finale préparée sur cb105, diagnostic `77b7d3c82e54e8e0122c8cd17ab254ba173031c9`, branche `dot/final-cb105-identified-smoke-28dec`, 7 cas attendus (4 titre, dont une seule copie enrichie combinant les deux preuves, 2 historique, 1 véritable voyage WebGL A0 Massif→Dent→Goulet avec trois CAS/compte d'écritures exact et lease conservée). Les 8 fichiers de diagnostic sont gardés par leur hash exact, source/tests et parent par hash exact. Aucun duplicata de suite standard générale. Run en attente de registration à cet instant.
