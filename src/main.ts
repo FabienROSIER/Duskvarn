@@ -1858,7 +1858,7 @@ function applyBuild(){
   if(a6&&(a6.stale||!a6.ticket||!scene.constructionAssistReady(s,a6.ticket))){
     const p=a6.choice.resolution.pose;
     if(a6.stale)feedback('Ancrage périmé · vise de nouveau.',false);
-    else if(!a6.choice.inspection.result.ok)feedback(a6.choice.inspection.result.why,false);
+    else if(!a6.choice.inspection.result.ok)feedback(a6.choice.inspection.result.why,false,true);
     else if(buildModelStatus(mode,p)!=='blender')feedback(buildModelMessage(mode,p),false,false,mode==='fenetre'?'fenetre-model':undefined);
     else feedback('Attends l’aperçu 3D exact.',false);
     return;
