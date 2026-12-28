@@ -14,6 +14,8 @@ type Foot={x:number;z:number;variant:Variant;socketY:number;tipY:number;embedMin
 export type Platform={pose:Pose;datum:number;top:number;feet:Foot[]};
 type Options={allowSlope?:boolean;protectedArea?:(x:number,z:number)=>boolean};
 type Result={ok:true;platform:Platform;why:''}|{ok:false;why:string};
+export type ElevationFailure={cause:'pose'|'protected'|'terrain'|'foot'|'approach'|'access'|'player'|'stock'|'limit'|'authority';why:string;point?:P;buildingId?:string};
+export type ElevationFailureSink=(failure:ElevationFailure)=>void;
 export type Walker=P&{surface:'ground'|'ramp'|'deck'};
 type PathPoint=Walker&{y:number};
 const EPS=1e-8;
@@ -30,39 +32,42 @@ function grid(x0:number,x1:number,z0:number,z1:number,fn:(x:number,z:number)=>bo
 const dry=(h:number)=>Number.isFinite(h)&&h>=.36;
 /** Four independent upper sockets share a level. The lower tips embed in real
  * sampled ground; arbitrary stretching and a suspended fourth foot are refused. */
-export function planPlatform(pose:Pose,ground:Ground,options:Options={}):Result{
-  const fail=(why:string):Result=>({ok:false,why});
-  if(!Number.isFinite(pose.x+pose.z+pose.a))return fail('Pose invalide');
+export function planPlatform(pose:Pose,ground:Ground,options:Options={},observe?:ElevationFailureSink):Result{
+  const fail=(cause:ElevationFailure['cause'],why:string,point?:P):Result=>{observe?.({cause,why,...(point?{point}:{})});return {ok:false,why};};
+  if(!Number.isFinite(pose.x+pose.z+pose.a))return fail('pose','Pose invalide');
   const protectedArea=options.protectedArea??(()=>false);
-  if(protectedArea(pose.x,pose.z))return fail('Zone protégée');
-  const datum=ground(pose.x,pose.z);if(!dry(datum))return fail('Assise sèche requise');
+  if(protectedArea(pose.x,pose.z))return fail('protected','Zone protégée',{x:pose.x,z:pose.z});
+  const datum=ground(pose.x,pose.z);if(!dry(datum))return fail('terrain','Assise sèche requise',{x:pose.x,z:pose.z});
   const top=datum+J2.rise,socketY=datum+J2.socket,feet:Foot[]=[];
   const g=(x:number,z:number)=>{const p=worldPoint(pose,x,z);return ground(p.x,p.z);};
   const choices:Variant[]=options.allowSlope?['Pilotis050','Pilotis060','Pilotis070']:['Pilotis060'];
   for(const x of [-J2.footOffset,J2.footOffset])for(const z of [-J2.footOffset,J2.footOffset]){
-    const heights:number[]=[];
-    grid(x-J2.footHalf,x+J2.footHalf,z-J2.footHalf,z+J2.footHalf,(u,v)=>{heights.push(g(u,v));return true;});
-    if(!heights.every(dry))return fail('Pied dans l’eau');
+    const heights:number[]=[];let wet:P|undefined;
+    grid(x-J2.footHalf,x+J2.footHalf,z-J2.footHalf,z+J2.footHalf,(u,v)=>{const y=g(u,v);heights.push(y);if(observe&&!wet&&!dry(y))wet=worldPoint(pose,u,v);return true;});
+    if(!heights.every(dry))return fail('foot','Pied dans l’eau',wet);
     const lo=Math.min(...heights),hi=Math.max(...heights);
     const variant=choices.find(v=>lo-(socketY-variants[v])>=J2.embedMin-EPS&&hi-(socketY-variants[v])<=J2.embedMax+EPS);
-    if(!variant)return fail('Un des quatre pieds ne porte pas');
+    if(!variant)return fail('foot','Un des quatre pieds ne porte pas',worldPoint(pose,x,z));
     const tipY=socketY-variants[variant];const pt=worldPoint(pose,x,z);
     feet.push({...pt,variant,socketY,tipY,embedMin:lo-tipY,embedMax:hi-tipY});
   }
+  // Capture the first actual sampled refusal, not a second terrain search.
+  let failedPoint:P|undefined;
+  const checkedGrid=(x0:number,x1:number,z0:number,z1:number,fn:(x:number,z:number)=>boolean)=>grid(x0,x1,z0,z1,(x,z)=>{const ok=fn(x,z);if(!ok&&observe)failedPoint=worldPoint(pose,x,z);return ok;});
   // The actual low portal lands on native terrain, with standing clearance.
   const approach=(x:number,z:number)=>{const h=g(x,z);return dry(h)&&Math.abs(h-datum)<=.04+EPS;};
-  if(!grid(-J2.rampHalf-PLAYER_CLEARANCE,J2.rampHalf+PLAYER_CLEARANCE,J2.toe-.40,J2.toe,approach))return fail('Approche basse impraticable');
+  if(!checkedGrid(-J2.rampHalf-PLAYER_CLEARANCE,J2.rampHalf+PLAYER_CLEARANCE,J2.toe-.40,J2.toe,approach))return fail('approach','Approche basse impraticable',failedPoint);
   // Dry ground under the low structure, no deck hidden below a high rock.
-  if(!grid(-J2.half,J2.half,-J2.half,J2.half,(x,z)=>{const h=g(x,z);return dry(h)&&h<=socketY-.02+EPS;}))return fail('Assise sous le palier invalide');
-  if(!grid(-J2.rampHalf,J2.rampHalf,J2.toe,J2.portal,(x,z)=>{
+  if(!checkedGrid(-J2.half,J2.half,-J2.half,J2.half,(x,z)=>{const h=g(x,z);return dry(h)&&h<=socketY-.02+EPS;}))return fail('terrain','Assise sous le palier invalide',failedPoint);
+  if(!checkedGrid(-J2.rampHalf,J2.rampHalf,J2.toe,J2.portal,(x,z)=>{
     const h=g(x,z),rise=(z-J2.toe)*J2.rise/J2.rampLength;
     return dry(h)&&h<=datum+rise+(z-J2.toe<=.12+EPS?.04:-.015)+EPS;
-  }))return fail('Terrain traversant la rampe');
+  }))return fail('terrain','Terrain traversant la rampe',failedPoint);
   // The proposed volume and its standing approaches are reserved in this
   // prototype through an injected native mission/scenery predicate, not a bypass.
   const free=(x:number,z:number)=>{const p=worldPoint(pose,x,z);return !protectedArea(p.x,p.z);};
-  if(!grid(-J2.half-PLAYER_CLEARANCE,J2.half+PLAYER_CLEARANCE,-J2.half-PLAYER_CLEARANCE,J2.half+PLAYER_CLEARANCE,free)||
-    !grid(-J2.rampHalf-PLAYER_CLEARANCE,J2.rampHalf+PLAYER_CLEARANCE,J2.toe-.40-PLAYER_CLEARANCE,J2.portal+PLAYER_CLEARANCE,free))return fail('Zone protégée ou accès obstrué');
+  if(!checkedGrid(-J2.half-PLAYER_CLEARANCE,J2.half+PLAYER_CLEARANCE,-J2.half-PLAYER_CLEARANCE,J2.half+PLAYER_CLEARANCE,free)||
+    !checkedGrid(-J2.rampHalf-PLAYER_CLEARANCE,J2.rampHalf+PLAYER_CLEARANCE,J2.toe-.40-PLAYER_CLEARANCE,J2.portal+PLAYER_CLEARANCE,free))return fail('access','Zone protégée ou accès obstrué',failedPoint);
   return {ok:true,why:'',platform:{pose:{x:pose.x,z:pose.z,a:pose.a},datum,top,feet}};
 }
 /** Reference validation deliberately recomputes exact expected supports; a saved

@@ -1,6 +1,6 @@
 import {MATERIAL_LIMIT} from './resource-gather.ts';
 import {clochesIsland} from './cloches-island-trial.ts';
-import {atSea,canPlace,coveredSawing,dist,ferrureSupports,manage,place,type P,type State} from './world.ts';
+import {atSea,canPlace,coveredSawing,dist,ferrureSupports,inspectConstruction,manage,place,type ConstructionInspection,type P,type State} from './world.ts';
 import type {ClochesSession} from './cloches-session.ts';
 import {frame,rectangle,sweep,PLAYER_CLEARANCE} from './solides.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
@@ -86,10 +86,18 @@ export function ferrureAssetBarrier(s:ClochesSession,ready:boolean){
   if(ready||s.excursion||atSea(s.world))return false;
   const w=s.world;return w.buildings.some(b=>b.kind==='mur'&&ferrureWallIds(s).includes(b.id)&&legacyBuildingShore(b)===w.region&&dist(w.player,b)<=6);
 }
-export function canPlaceFerrure(s:ClochesSession,p:P,a=0,allowCrate=false):Result{
+function ferrureCapability(s:ClochesSession):Result|undefined{
   if(s.excursion||atSea(s.world))return refuse('Les sabots servent aux murs des autres rives constructibles.');
   if(!ferrureStock(s))return refuse('Il faut une paire de sabots des Fours.');
-  return canPlace(s.world,'mur',p,a,allowCrate,true);
+}
+export function canPlaceFerrure(s:ClochesSession,p:P,a=0,allowCrate=false):Result{
+  return ferrureCapability(s)??canPlace(s.world,'mur',p,a,allowCrate,true);
+}
+/** Session capability first, then the same native metal footprint/payment observation. */
+export function inspectFerrureConstruction(s:ClochesSession,p:P,a=0,allowCrate=false):ConstructionInspection&{kits:number}{
+  const kits=ferrureStock(s),denied=ferrureCapability(s);
+  if(denied)return {result:denied,failure:{cause:'capability',why:denied.why},kits,regrowth:[]};
+  return {...inspectConstruction(s.world,'mur',p,a,allowCrate,true),kits};
 }
 export function placeFerrure(s:ClochesSession,p:P,a=0,allowCrate=false):Result{
   const r=canPlaceFerrure(s,p,a,allowCrate);if(!r.ok||!s.ferrage)return r;
