@@ -1,0 +1,34 @@
+name: A2 exact native HUD geometry diagnosis
+on:
+  push:
+    branches: [dot/a2-foyer-hud-geometry-diag-28dec]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          test "$(git rev-parse HEAD^)" = 8b98277e44ea74a5cf2f6ac581651884205566e8
+          test "$(git rev-parse HEAD:src)" = c320003776d7b8c63ee36dc8a0b046ded46b17a5
+          git diff --exit-code HEAD^ -- src tests index.html public package.json package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - run: PLAYWRIGHT_JSON_OUTPUT_FILE=geometry.json npx playwright test --config=playwright.a2-foyer-geometry.config.ts --reporter=json,list --forbid-only --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2-foyer-geometry
+          path: |
+            geometry.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
