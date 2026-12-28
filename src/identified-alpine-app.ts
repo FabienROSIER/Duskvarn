@@ -1,4 +1,4 @@
-/** Explicit identified Dent UI on the existing alpine shell. Main provides
+/** Explicit identified alpine UI on the existing alpine shell. Main provides
  * the sole RAF and the actual per-adventure ordinary admission ports. */
 import {createIdentifiedAlpineController,type IdentifiedAlpinePorts,type IdentifiedAlpineEntry,type AlpineSelection} from './identified-alpine-controller.ts';
 import {createAlpineShell,alpineButton,alpineReadout,alpineMovement,drawAlpineJournal,alpineNativeCommandDefault} from './alpine-app.ts';
@@ -50,10 +50,12 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   move.hidden=cameras.hidden=!active;
   if(active&&s){
    const actions=app.actionState();
-   label(act,actions.goulet?'Retour au Goulet · non raccordé':actions.ordinary?'Action du rivage · non raccordée':actions.atSea?'Accoster':'Embarquer');
-   visibleButton(act,playable&&actions.allowed);
-   if(actions.massif){label(goMassif,'Vers le Massif · reprise non raccordée');visibleButton(goMassif,false);}
-   if(actions.ordinary&&nativeDentPassage(s)){label(goDent,'Passe Dent · reprise non raccordée');visibleButton(goDent,false);}
+   const travel=actions.travel,passage=travel==='enter-massif'||travel==='enter-dent';
+   const resource=actions.gather?.kind==='bois'?'bois':actions.gather?.kind==='pierre'?'pierre':'fibres';
+   label(act,travel==='dock-massif'?'Accoster au Massif':travel==='dock-dent'?'Accoster à la Dent':travel==='return-goulet'?'Retour au Goulet':actions.gather?'Récolter '+resource:actions.goulet?'Retour au Goulet · non raccordé':actions.ordinary?'Action du rivage · non raccordée':actions.atSea?'Accoster':'Embarquer');
+   if(!passage)visibleButton(act,playable&&actions.allowed);
+   if(actions.massif){label(goMassif,'Vers le Massif enneigé');visibleButton(goMassif,playable&&(!actions.massifOwner||travel==='enter-massif'));}
+   if(actions.ordinary&&nativeDentPassage(s)){label(goDent,actions.massifOwner?'Passe vers Dent Blanche':'Passe Dent · reprise non raccordée');visibleButton(goDent,playable&&travel==='enter-dent');}
    visibleButton(fieldJournal,playable);visibleButton(save,!journalOpen);label(pause,state.paused?'Reprendre':'Pause');visibleButton(pause,!journalOpen);if(quit.dataset.alpineAction!=='quit')quit.dataset.alpineAction='quit';label(quit,'Sauver et quitter');visibleButton(quit,!journalOpen);confirmAbandon=false;
   }else if(recovery){
    if(quit.dataset.alpineAction!=='abandon')quit.dataset.alpineAction='abandon';label(quit,state.exitReleased?'Retour au titre':confirmAbandon?'Confirmer l’abandon sans nouvelle sauvegarde':'Abandonner la session · sans nouvelle sauvegarde');visibleButton(quit);if(state.row)visibleButton(recoveryExport);
@@ -81,7 +83,9 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts){
   if(action==='pause'){app.pause();clearControls();render();return;}
   if(action==='save'){launch(()=>app.save());return;}if(action==='quit'){launch(()=>app.close());return;}
   if(state.paused)return;
-  if(action==='act'){app.act();render();}
+  if(action==='act'){const a=app.actionState();if(a.travel)launch(()=>app.travel());else if(a.massif&&!a.massifOwner)launch(()=>app.enterMassif());else{app.act();render();}}
+  else if(action==='massif'){const a=app.actionState();if(!a.massif)return;if(a.massifOwner){if(a.travel==='enter-massif')launch(()=>app.travel());}else launch(()=>app.enterMassif());}
+  else if(action==='dent'&&app.actionState().travel==='enter-dent')launch(()=>app.travel());
   else if(action==='field-journal'){journalOpen=true;clearControls();render();}
   else if(action==='cam-left'||action==='cam-right')ports.turn(action==='cam-left'?-Math.PI/4:Math.PI/4);
   else if(action==='cam-in'||action==='cam-out')ports.zoom(action==='cam-in'?-1:1);
