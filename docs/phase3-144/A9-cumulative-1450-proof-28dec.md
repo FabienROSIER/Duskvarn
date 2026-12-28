@@ -61,3 +61,22 @@ Les conditions de vraie disponibilité, lecture, transaction/réessai, source, s
 Le candidat cumulatif final fourni par l'orchestrateur est `cb105852e01b857f2316513d30a54222e3476c80`, arbre `3109ae447212c83a13304411e998f5130538f242`, parent unique `11ce6f725d1e889bb8810b223aa1882ad3347bae`, src `9b2e867490bc0ade0b4c670320f9593e2297b512`, tests `c7f4247a530d2cabe081186a821b767386c5b1d6`. Vérification cloud git : diff depuis b87699 exactement `src/atelier.css` (ajout 2px de scroll-margin aux boutons Camp pour dégager l'arête fractionnaire ; règle du détail modèle 44px conservée mot pour mot) et `tests/ui-pictos.spec.ts` (vrais quatre bâtiments payés serial=4, ancien serial=0 reste refusé, stocks finaux/positions identiques, débit II réellement 22,5 s et confirmation native une fois). Aucune perte du delta de texte/détails A9. L'orchestrateur a attesté build des deux variantes et inventaire standard 786/245; il mène les suites cumulatives natives et navigateur.
 
 Qualification non-default finale préparée sur cb105, diagnostic `77b7d3c82e54e8e0122c8cd17ab254ba173031c9`, branche `dot/final-cb105-identified-smoke-28dec`, 7 cas attendus (4 titre, dont une seule copie enrichie combinant les deux preuves, 2 historique, 1 véritable voyage WebGL A0 Massif→Dent→Goulet avec trois CAS/compte d'écritures exact et lease conservée). Les 8 fichiers de diagnostic sont gardés par leur hash exact, source/tests et parent par hash exact. Aucun duplicata de suite standard générale. Run en attente de registration à cet instant.
+
+## Final cb105 — qualification non-default clôturée
+
+[Run 52314046710](https://github.com/FabienROSIER/Duskvarn/actions/runs/52314046710) **7/7 vert**, trois jobs SUCCESS, branche diagnostic `dot/final-cb105-identified-smoke-28dec`, commit `77b7d3c82e54e8e0122c8cd17ab254ba173031c9`, sole parent produit `cb105852e01b857f2316513d30a54222e3476c80`. Guards exacts src/tests, parent et hashes des 8 fichiers diagnostics. Production identifiée spéciale pour titre/historique ; scénario A0 réel en mode diagnostic Vite alpine-lab, fixture/config byte-identiques à la preuve historique. Aucun test standard dupliqué.
+
+Rapports et archives d'origine téléchargés, SHA-256 et inventaire entièrement vérifiés :
+
+| Cas | Job | Artifact | SHA-256 |
+|---|---|---|---|
+| Titre 4 (vrai Goulet PC/mobile, même graine aventures distinctes, copie identifiée une seule fois avec détail source) | 161791594399 | 18058356780 | `e3575d4bb7eeab733682d25ecf9ba62a68ca07f11ccc664e180e4f1e59f8fbd7` |
+| Historique 2 (Dent/Massif distincts, capture/export exacts et archive originale non-UTF8/BOM) | 161791593870 | 18058346596 | `18a8f1b32fbd75ba7299e455091f85dc41545bb61368583f136e3bb7e1c46dd3` |
+| Voyage WebGL Massif→Dent→Goulet réel | 161791594461 | 18058626015 | `54561a60546aad1894d83e7beea9ed6109d358499f7beb3332630a536945bffe` |
+
+Résultats JSON 4+2+1, tous uniques par chemin/suite/spec/projet, une exécution passée retry0 par cas, aucun skip/flaky/unexpected/error. Le reportage brut du voyage confirme publications réelles après les 3 CAS :
+- `dock-massif`, frame `massif`, révision 2, à terre, 12 appels WebGL / 12 drawCalls ;
+- `dock-dent`, frame `dent`, révision 3, à terre, 8 appels / 8 drawCalls ;
+- `return-goulet`, frame `goulet`, révision 4, à terre, 16 appels / 16 drawCalls.
+
+Le test vérifie le même lease et identité d'aventure, nouveau propriétaire courant, ancien propriétaire réellement révoqué, 3 écritures Massif seulement, zéro écriture Dent, source Dent originale encore identique, paire cible actuelle, reprise ordinaire native, et aucun verrou restant après clôture. Ce sont des nombres de drawCalls, **pas une mesure FPS**. Le bilan complet standard/natif reste à compiler par l'orchestrateur sur le commit exact cb105 ; ceci ferme les preuves ciblées A9/T9 et non-default demandées sans allégation d'une publication.
