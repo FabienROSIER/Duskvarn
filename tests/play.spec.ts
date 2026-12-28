@@ -15,7 +15,7 @@ test('vrai départ PC, déplacement au clavier, sauvegarde puis réouverture',as
   const ctx=await browser.newContext({viewport:{width:1366,height:768}});
   let page=await ctx.newPage();const e=errors(page);
   await page.goto('/');await page.locator('#seed').fill('42');await page.locator('#start').click();
-  await expect(page.locator('#objective')).toContainText('hache');
+  await expect(page.locator('#objective')).toContainText('La nuit sera froide. Un feu à l’abri aide à tenir.');
   const first=(await read(page)).player;
   await page.keyboard.down('d');await page.waitForTimeout(1000);await page.keyboard.up('d');
   await save(page);const w=await read(page);
@@ -92,7 +92,7 @@ test('bifurcation réelle : le toit existe, la nuit passe sous abri',async({brow
   await page.addInitScript(k=>{const w=JSON.parse(localStorage.getItem(k)!);w.t=899.6;Object.assign(w.player,{x:w.buildings[0].x,z:w.buildings[0].z,temp:60});localStorage.setItem(k,JSON.stringify(w));},key);
   await resume(page);
   // L’aube n’est pas le cap local : la stèle peut déjà être visible depuis le toit.
-  await expect(page.locator('#notice')).toHaveText('Tu as tenu jusqu’à l’aube. La grève te rend le jour.');
+  await expect(page.locator('#notice')).toHaveText('Le jour se lève. Le canot peut partir.');
   await expect(page.locator('#vitals')).toContainText('À couvert');
   await save(page);
   const morning=await read(page);

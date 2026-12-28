@@ -83,7 +83,7 @@ import {detailFixationCaisson} from './cite.ts';
 import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,scierieCrateWood,jobs,production,coveredSawing,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,counterweightCarryTip,eatCarreletFish,releaseCarreletFish,carreletFishBlocker,CARRELET_FISH_HEAL,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -1951,11 +1951,11 @@ function hud(){
     direction=d.octant;
   }
   const fireDetersEnemy=!buildActive()&&s.enemy?.phase==='traque'&&dist(s.enemy,s.player)<7&&cover.fire&&isNight(s.t);
-  if(!s.axe&&!s.dawn&&s.region==='home'&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
+  if(!buildActive()&&firstNightPreparation(s)==='voile'&&!campContext&&foot&&description===foot.hint&&!fireDetersEnemy){
     const harvest=foot.kind==='gather'?reach(s):null;
-    const surplus=harvest&&s.bag[harvest.kind]>=toolsCost[harvest.kind];
+    const surplus=harvest&&costs.feu[harvest.kind]>0&&s.bag[harvest.kind]>=costs.feu[harvest.kind];
     if(foot.kind==='none'||surplus){
-      const nearest=s.nodes.filter(n=>n.left>0&&s.bag[n.kind]<toolsCost[n.kind])
+      const nearest=s.nodes.filter(n=>n.left>0&&s.bag[n.kind]<costs.feu[n.kind]&&dist(n,s.player)<=12)
         .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
       // Le bouton garde sa vraie cible. Ne pas promettre un autre ramassage « à portée ».
       if(nearest&&(!surplus||labelPoint(nearest).octant!==null)){
@@ -2012,7 +2012,7 @@ function hud(){
     direct(waiting?s.rack:voyage.target,description+(waiting?' · Treuil : ':' · Canot : '),waiting?4.4:2.8);
   }
   // Le treuil reste accessible en s’en approchant, sans détour imposé à un camp déjà prêt.
-  else if(!buildActive()&&firstNightPreparation(s)==='voile'&&dist(s.rack,s.player)>4.4)
+  else if(!buildActive()&&firstNightPreparation(s)==='voile'&&foot?.kind==='none'&&direction===null&&dist(s.rack,s.player)>4.4)
     direct(s.rack,description+' · Treuil : ',4.4);
   else if(!buildActive()&&s.region==='home'&&s.sailCarried&&foot?.kind==='none'&&dist(s.shelter,s.player)>4)direct(s.shelter,'Toile à tendre au refuge · ',4);
   else if(!buildActive()&&!s.dawn&&s.region==='home'&&s.choice==='toit'&&!s.sailCarried&&!!firstChoiceShelterId(s)&&dist(s.shelter,s.player)>2.45&&
@@ -2023,7 +2023,7 @@ function hud(){
   const underFirstStormCover=!s.dawn&&s.region==='home'&&cover.covered&&isWet(s.t);
   if(halt){localSchool=false;direct(halt,'Froid : halte sous toit · ',.65);}
   else if(refuge)direct(refuge,'Froid : refuge sous roche · ',REFUGE_COVER_RADIUS);
-  else if(!blocked()&&s.axe&&!s.choice&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire)
+  else if(!blocked()&&foot?.kind==='none'&&firstStormCold(s)&&cover.covered&&!cover.fire)
     description='Construire → Feu';
   else if(foot?.kind==='boat'&&s.dawn&&s.shoalVisited&&s.region==='home'&&isWet(s.t)&&s.player.temp<=35&&!cover.covered&&!cover.fire){
     // After landing, put the real weather risk before any suggestion to sail again.
@@ -2176,7 +2176,7 @@ async function identifiedTitleEntry(fresh:boolean){
     const ticket=fresh?identifiedAdmission.prepareFresh(target.observation,seed!):identifiedAdmission.prepareResume(target.observation);
     if(!ticket){showMenu=true;return;}
     const result=await identifiedAdmission.confirm(ticket,true);
-    if(result.kind==='qualified'){r=result;if(current()&&acceptIdentified(r,current,()=>{if(!current())return false;taken=true;return true;})){feedback(fresh?'Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.':'Partie reprise, au moment exact de la sauvegarde.',true,true);return;}}
+    if(result.kind==='qualified'){r=result;if(current()&&acceptIdentified(r,current,()=>{if(!current())return false;taken=true;return true;})){feedback(fresh?'La nuit sera froide. Un feu à l’abri aide à tenir. Une hache peut faciliter la récolte.':'Partie reprise, au moment exact de la sauvegarde.',true,true);return;}}
     if(current()){feedback(result.kind==='recovery'?'Enregistrement incertain. Vérifie les copies avant toute reprise.':'Carnet non disponible pour la reprise. Vérifie-le depuis le titre.',false);showMenu=true;}
   }catch{if(current()){feedback('Carnet non vérifié. Réobserve les copies au titre.',false);showMenu=true;}}finally{
     if(r&&!taken){r.subject.lease.retire();await r.subject.lease.releaseAfterRetire();}
@@ -2192,7 +2192,7 @@ $('start').addEventListener('click',()=>{
   const free=ids.find(id=>!occupied(id));
   if(!free){openCarnets(true);return;}
   slot=slots.value=free;
-  if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
+  if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('La nuit sera froide. Un feu à l’abri aide à tenir. Une hache peut faciliter la récolte.');
 });
 $('continue').addEventListener('click',()=>{if(identifiedAdventureLab){const a=identifiedReadyAlpine;if(a&&identifiedAlpineApp&&!identifiedTitleUi.busy()){sounds.unlock();clearIdentifiedTitleChoice();if(!identifiedAlpineApp.titleCatalogue.resume(a,'title'))showSave();}else void identifiedTitleEntry(false);return;}if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
 stopNativeTouchActions.push(bindTouchAction($<HTMLButtonElement>('pause'),pause));
@@ -3002,10 +3002,10 @@ function frame(now:number){
       watching=null;lag=0;hud();
     }
     lag+=dt*(watching?WATCH_MULTIPLIER:1);
-    let tookHit=false,tookPatelle=false;
+    let tookHit=false,tookPatelle=false,dawnCrossed=false;
     while(lag>=SIM_DT){
       if(identifiedBorrowBusy()||guardLisiere())break;
-      const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase;
+      const pre=watching?watchSnapshot(s):undefined, cableBefore=s.cable?.phase,dayBefore=Math.floor(s.t/900);
       previousMotion=motionPose();
       const attacker=s.enemy?.phase==='charge'&&!s.enemy.spent?s.enemy:null, deaths=s.died,patelleImpact=s.patelleImpact,lisiereImpact=s.lisiereImpact;
       const move={x:x*cos+z*sin,z:z*cos-x*sin},helm={steer:-x,throttle:-z};
@@ -3013,6 +3013,7 @@ function frame(now:number){
       else if(borrowedOrdinary)stepExpeditionSession(borrowedOrdinary.session,SIM_DT,helm,move,keys.has('shift'));
       else if(session.excursion||s.nav.mode==='sailing')stepClochesSession(session,SIM_DT,helm,move);
       else step(s,SIM_DT,move,keys.has('shift'),helm);
+      dawnCrossed=dawnCrossed||Math.floor(s.t/900)>dayBefore;
       if((deckSeries.active()||manualActive)&&s.died!==deaths)cancelBuild();
       if(surveying&&s.died!==deaths){closeSurvey();hud();}
       // Only a charge that actually hit spends the attack during a simulation step.
@@ -3034,7 +3035,7 @@ function frame(now:number){
         if(halt){watching=null;lag=0;feedback(halt.why);save();hud();break;}
       }
     }
-    const cue=worldCue(s.condition,tookHit||tookPatelle,s.condition.includes(WALL_CHARGE_CONFIRMED));
+    const cue=worldCue(s.condition,tookHit||tookPatelle,s.condition.includes(WALL_CHARGE_CONFIRMED),dawnCrossed);
     if(cue)sounds.play(cue);
     if(s.condition){
       feedback(tookHit||tookPatelle?impactLabel.survivor+'. '+s.condition:s.condition);

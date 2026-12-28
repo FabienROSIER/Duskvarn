@@ -2011,7 +2011,7 @@ function advanceWorldClock(s:State,dt:number){
   const cable=activeCable(s);
   if(cable&&(cable.phase==='descente'||cable.phase==='retour'))
     s.cable=stepCable(worldCableRoute(s),cable,dt,true);
-  if(Math.floor(s.t/900)>wasDay){s.dawn=true;s.condition='Tu as tenu jusqu’à l’aube. La grève te rend le jour.';}
+  if(Math.floor(s.t/900)>wasDay){const first=!s.dawn;s.dawn=true;s.condition=first&&navigationUnlocked(s)?'Le jour se lève. Le canot peut partir.':'Le jour se lève.';}
   // The Rivage encounter ends at dawn even while the player is on another
   // shore or expedition. A legacy recurrent encounter from an earlier
   // explicitly recorded night is expired too; never guess a missing marker.
@@ -2374,19 +2374,16 @@ export function act(s:State):Result|'voile'|'fixer-caisson'{
   return gather(s);
 }
 export function steleInscription(s:State){return 'Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'+(s.aiguillesCitySeen?' La cloche vient de la ville noyée. Les gardiens dont parle la stèle seraient-ils liés à Duskvarn ?':'');}
-function axeObjective(s:State){
-  const missing=resources.filter(k=>s.bag[k]<toolsCost[k]);
-  return 'Fabrique une hache · '+(missing.length?'manque '+missing.map(k=>(toolsCost[k]-s.bag[k])+' '+names[k]).join(', '):'les matériaux sont prêts');
-}
 /** Preparation is inferred from real shelter, not from standing beside a fire. */
 export function firstNightPreparation(s:State):'froid'|'camp'|'voile'|null{
-  if(!s.axe||s.choice||s.dawn||s.region!=='home'||atSea(s)||isNight(s.t))return null;
+  if(s.dawn||s.region!=='home'||atSea(s)||isNight(s.t))return null;
   if(firstStormCold(s))return 'froid';
+  if(s.choice)return null;
   return s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b))?'camp':'voile';
 }
 /** Un vrai camp chaud et occupé passe avant les repères distants, mais pas avant la cale. */
 export function settledCampContext(s:State):boolean{
-  if((!s.dawn&&(s.axe||isNight(s.t)))||s.region!=='home'||atSea(s)||
+  if((!s.dawn&&isNight(s.t))||s.region!=='home'||atSea(s)||
     s.cargo==='enRoute'||s.cargo==='livre'||dist(s.player,s.rack)<4.4||nearCale(s))return false;
   const {covered,fire}=warmth(s);
   return covered&&fire;
@@ -2436,17 +2433,16 @@ export function objective(s:State){
     const duration=seconds>=60?Math.floor(seconds/60)+' min '+String(seconds%60).padStart(2,'0')+' s':seconds+' s';
     return 'Aube dans '+duration;
   }
-  if(!s.axe)return axeObjective(s);
   const preparation=firstNightPreparation(s);
   if(preparation==='froid'){
     const {covered,fire}=warmth(s);
     return !covered?'Froid · trouve un abri':fire?'Au sec · foyer allumé':'Au sec · pas de foyer allumé';
   }
   if(preparation==='camp')return 'Camp abrité · feu prêt pour la nuit';
-  if(preparation==='voile')return 'Nuit froide · option : toile de l’épave à l’est pour abriter un foyer';
+  if(preparation==='voile')return 'La nuit sera froide. Un feu à l’abri aide à tenir.';
   if(s.cargo==='enRoute'&&dist(s.player,s.rack)<11)return 'Caisse en route · '+winchETA(s)+' s';
   if(s.cargo==='livre')return 'Récupère la caisse au quai';
-  if(!s.buildings.some(b=>b.kind==='feu'))return 'Bâtis un foyer · 3 bois, 3 pierre';
+  if(!s.buildings.some(b=>b.kind==='feu'))return 'Un feu à l’abri aide à tenir · 3 bois, 3 pierres';
   if(!s.buildings.some(b=>b.kind==='toit')){
     if(!naturallyCoveredAtRefuge(s))return 'Prépare un toit ou gagne le refuge sous roche';
     return isWet(s.t)&&!warmth(s).fire?'Au sec · pas de foyer allumé':'À l’abri sous roche · reprends des forces';

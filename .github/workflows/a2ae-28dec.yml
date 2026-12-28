@@ -1,0 +1,53 @@
+name: A2a/e isolated qualification
+on:
+  push:
+    branches: [dot/a2ae-28dec]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --experimental-strip-types --test --test-concurrency=2 tests/a2-first-choice-dawn.test.ts tests/foyer-avant-hache.test.ts tests/premiere-nuit-libre.test.ts tests/cap-aube.test.ts tests/cap-camp-libre.test.ts tests/veille.test.ts tests/combat-audio.test.ts tests/passive-notice-optional-winch.test.ts
+  actual-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright test --config=playwright.a2ae.config.ts --forbid-only --retries=0
+      - name: Strict four real scenarios
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync('a2ae-report.json','utf8')),specs=[];
+          function walk(s){specs.push(...(s.specs??[]));for(const c of s.suites??[])walk(c);}
+          for(const s of r.suites)walk(s);
+          const tests=specs.flatMap(s=>s.tests);
+          if(tests.length!==4||tests.some(t=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||r.errors?.length||r.stats.expected!==4||r.stats.unexpected||r.stats.flaky||r.stats.skipped)throw Error(JSON.stringify(r.stats));
+          console.log(JSON.stringify(r.stats));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a2ae-evidence
+          path: |
+            a2ae-report.json
+            test-results
