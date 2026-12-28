@@ -62,7 +62,7 @@ test('L02 observer les toits ne manipule aucun mécanisme distant',async({browse
   const t=new Date('2026-12-22T06:00:00Z');await p.clock.install({time:t});await p.clock.pauseAt(new Date(t.getTime()+1000));await p.goto('/');await p.locator('#continue').click();await waitInPlace(p,220);
   const agir=p.locator('#gather'),scene=p.locator('#scene');await expect(agir).toHaveAccessibleName('Observer les toits sous la mer');
   await agir.click();await waitInPlace(p,220);
-  await expect(p.locator('#notice')).toContainText('Des toits sous la mer');
+  await expect(p.locator('#notice')).toContainText('Des toits sont visibles sous l’eau');
   await expect(scene).toHaveAttribute('data-gesture','none');await expect(scene).not.toHaveAttribute('data-gesture-target',/.+/);
   await p.locator('#pause').click();const saved=restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;expect(saved.aiguillesCitySeen).toBe(true);expect(saved.bag).toEqual(s.bag);
  }finally{await ctx.close();}

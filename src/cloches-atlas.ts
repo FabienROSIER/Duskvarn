@@ -1,8 +1,8 @@
 import {archipelagoSheet,atlasPath,atlasPoint,type ArchipelagoSheet} from './carnet.ts';
-import {forgeLearned} from './fours.ts';
+import {forgeLearned,forgeView} from './fours.ts';
 import {presentationCloches,type ClochesSession} from './cloches-session.ts';
 import {clochesIsland} from './cloches-island-trial.ts';
-import {atSea,boatPose} from './world.ts';
+import {atSea,boatPose,stock} from './world.ts';
 
 type View='rivage'|'archipelago'|'shoal';
 export function positionAtlasCloches(s:ClochesSession,view:View){
@@ -22,12 +22,17 @@ export function positionAtlasCloches(s:ClochesSession,view:View){
 export const clochesLabelY=(centerY:number)=>centerY+13+8+11+2;
 const coastLines=new Map<number,string>();
 type AtlasCloches=Omit<ArchipelagoSheet,'coasts'>&{coasts:(ArchipelagoSheet['coasts'][number]|{id:'cloches';path:string})[];explorationHint?:string};
-export function atlasCloches(s:ClochesSession):AtlasCloches|null{
+export function atlasCloches(s:ClochesSession,northSeen=false):AtlasCloches|null{
   const sheet=archipelagoSheet(s.world);if(!sheet)return null;
   // Orientation facultative : aucune destination révélée avant le premier vrai accostage.
-  const explorationHint=s.seen?!forgeLearned(s)?'Piste libre · Un ancien atelier à l’ouest du quai des Cloches.'+
-    (s.excursion?'':' En canot, au sud du Goulet, cherche « Prendre la passe ».'):undefined:
-    s.world.shoalVisited&&!s.excursion?'Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ». Une autre passe se devine au nord.':undefined;
+  const clues:string[]=[];
+  if(s.seen&&!forgeLearned(s))clues.push('Piste libre · Un ancien atelier à l’ouest du quai des Cloches.'+(s.excursion?'':' En canot, au sud du Goulet, cherche « Prendre la passe ».'));
+  else if(!s.seen&&s.world.shoalVisited&&!s.excursion)clues.push('Piste libre · Au sud du Goulet, une passe vers d’autres terres. En canot, cherche « Prendre la passe ».');
+  if(s.world.shoalVisited&&(!s.excursion||s.seen))clues.push(northSeen?'Dent Blanche · Retour par la passe au nord du Goulet.':'Une autre passe se devine au nord du Goulet.');
+  const w=s.world,a=stock(w);
+  if(w.shoalVisited&&w.region==='shoal'&&!s.excursion&&!atSea(w)&&!a.cape&&(a.corde<2||w.bag.fibre<2))clues.push('Si possible, emporte 2 cordes et 2 fibres pour une cape, ou fabrique-la à un établi avant de partir.');
+  if(s.seen&&!s.excursion&&!atSea(w)&&!w.bag.bois){const f=forgeView(s);if(f.latteTaken&&!forgeLearned(s)&&f.work!=='prepared'&&(f.work==='cold'||f.rawLeft>0))clues.push('Chauffer un fer demande 1 bois.');else if(f.shelterInstalled&&!f.hearthLit)clues.push('Allumer l’ancien foyer demande 1 bois.');}
+  const explorationHint=clues.join(' ');
   const base=explorationHint?{...sheet,explorationHint}:sheet;
   if(!s.seen&&!s.excursion)return base;
   const marks=base.marks.filter(m=>m.id!=='joueur'),position=positionAtlasCloches(s,'archipelago');
