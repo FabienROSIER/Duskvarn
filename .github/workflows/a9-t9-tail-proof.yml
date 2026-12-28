@@ -1,0 +1,76 @@
+name: A9 T9 targeted visible exceptional status and carnet details
+on:
+  push:
+    branches: [dot/a9-t9-visible-copy-proof-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: legacy
+            count: 2
+          - suite: loading
+            count: 7
+          - suite: comparison
+            count: 5
+          - suite: copy
+            count: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = b87699c30e7098a1007149e2c37e9ec987701777
+          test "$(git rev-parse HEAD^^)" = 9044eca0a2e5d31e9fb3c2f408c45409216c7df1
+          test "$(git rev-parse HEAD:src)" = b145799233728cd31c2fb9c700529fd78e5b95d5
+          test "$(git rev-parse HEAD:tests)" = c114ae553f9a6bd8bbc448790b22e9302f1ba707
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 4
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/preflight.spec.ts)" = 3436829024268d0d0326c56e80d3e90f3e13a1d9
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/fixture.ts)" = 9cebad3c9db160c5303643089ccc3bf9256258c0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - if: matrix.suite != 'copy'
+        run: npm run build
+      - if: matrix.suite == 'copy'
+        run: |
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a9-t9-report.json
+        run: |
+          set -e
+          case "$SUITE" in
+            legacy) npx playwright test tests/alpine-standard-active.spec.ts tests/alpine-standard-borrow.spec.ts --grep 'actual ordinary north passage|Title exports exact sealed pair' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-t9-legacy ;;
+            loading) npx playwright test tests/canot-browser.spec.ts tests/refuge-browser.spec.ts tests/tether-browser.spec.ts --grep 'ancien carnet en mer|chargement sain en mer|refuge ancien|ancien contrepoids descendant' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-t9-loading ;;
+            comparison) npx playwright test tests/mur-comparison-landscape.spec.ts tests/bench-comparison.spec.ts tests/production-comparison.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-t9-comparison ;;
+            copy) npx playwright test --config playwright.a9-t9-copy-proof.config.ts --grep 'independent Dent copy confirmation' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9-t9-copy ;;
+          esac
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a9-t9-report.json','utf8')),expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.skipped,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=(s,path=[])=>{const p=[...path,s.title];for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);assert(spec.id);found.push(JSON.stringify([spec.file,p,spec.id,t.projectId,t.projectName]));}for(const q of s.suites??[])walk(q,p);};for(const s of r.suites)walk(s);assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);console.log(JSON.stringify({stats:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a9-t9-${{ matrix.suite }}
+          path: |
+            a9-t9-report.json
+            test-results
+          if-no-files-found: warn
