@@ -1,4 +1,4 @@
-name: A0 title archive race causal RED only
+name: A0 title archive race causal GREEN strict eight
 on:
   push:
     branches: [dot/a0-title-archive-race-fix-28dec]
@@ -18,14 +18,24 @@ jobs:
           cache: npm
       - run: npm ci && npx playwright install --with-deps chromium
       - run: |
-          test "$(git rev-parse HEAD:src)" = 9090bcfd13320f231dc616dc5ed40e8899d3a142
+          git rev-parse HEAD:src; git rev-parse HEAD:tests
           npm run typecheck
           VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
-      - run: npx playwright test --config=playwright.a0e-dent-copy-main.config.ts --forbid-only --retries=0 --grep 'actual archive success keeps catalogue'
+      - run: npx playwright test --config=playwright.a0e-dent-copy-main.config.ts --forbid-only --retries=0
+      - name: Strict actual eight-case inventory
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const report=JSON.parse(fs.readFileSync('a0e-dent-copy-main-report.json','utf8')),specs=[];
+          function walk(s){specs.push(...(s.specs??[]));for(const x of s.suites??[])walk(x);}
+          for(const s of report.suites)walk(s);
+          if(specs.length!==8||specs.some(s=>s.tests.length!==1||s.tests[0].status!=='expected'||s.tests[0].results.length!==1||s.tests[0].results[0].status!=='passed')||report.errors?.length||report.stats.expected!==8||report.stats.unexpected!==0||report.stats.flaky!==0||report.stats.skipped!==0)throw Error(JSON.stringify(report.stats));
+          console.log(JSON.stringify({diagnostics:8,stats:report.stats}));
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: title-race-red
+          name: title-race-green
           path: |
             a0e-dent-copy-main-report.json
             test-results/
