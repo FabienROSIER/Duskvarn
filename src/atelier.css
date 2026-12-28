@@ -62,7 +62,8 @@
 #recipes article.camp-card {display:block}
 .camp-card strong span {float:right;font-family:var(--body,sans-serif)}
 .camp-card progress {display:block;width:100%;margin:12px 0 4px;accent-color:var(--verdigris)}
-#recipes .camp-card button {width:100%;margin:5px 0}
+/* Native nearest scrolling must clear a fractional list edge before a touch target is used. */
+#recipes .camp-card button {width:100%;margin:5px 0;scroll-margin-block:2px}
 #recipes .camp-card button:disabled {border:1px dashed var(--hairline)}
 #recipes .camp-card summary {cursor:pointer;padding:12px 0 6px;color:var(--rust)}
 #recipes details button:enabled {background:#893f28}
