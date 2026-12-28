@@ -1,0 +1,62 @@
+name: A0d recovered native cumulative qualification (diagnostic only)
+on:
+  push:
+    branches: [dot/a0d-massif-native-recovery-28dec]
+permissions:
+  contents: read
+jobs:
+  native-cumulative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Exact source and tools
+        run: |
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          sha256sum src/adventure-massif-runtime.ts src/adventure-massif-commands.ts src/adventure-pair-store.ts src/alpine-static-stage.ts src/canonical-lab-assets.ts
+          node --version
+      - name: Native cumulative tests without retries
+        run: |
+          set -o pipefail
+          node --experimental-strip-types --test --test-concurrency=4 tests/*.test.ts | tee native-recovery.log
+          python3 - <<'PY'
+          import re
+          s=open('native-recovery.log').read()
+          rows={k:int(v) for k,v in re.findall(r'^[ℹ#]\\s+(tests|pass|fail|cancelled|skipped|todo)\\s+(\\d+)\\s*$',s,re.M)}
+          print(rows)
+          assert all(k in rows for k in ('tests','pass','fail','cancelled','skipped','todo'))
+          assert rows['tests']>=2109 and rows['pass']==rows['tests'] and all(rows[k]==0 for k in ('fail','cancelled','skipped','todo'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-recovery-evidence
+          path: native-recovery.log
+          if-no-files-found: warn
+  build-and-guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          python3 scripts/ci/test_pilot.py
+          python3 scripts/ci/test_promote.py
+          python3 scripts/ci/test_planner.py
+          npm run build
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+          npx playwright test --list --forbid-only
