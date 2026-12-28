@@ -1,0 +1,151 @@
+name: A1 complete historical and new actual Chromium gate (diagnostic only)
+on:
+  push:
+    branches: [dot/a1-final-actual-67-depth2-28dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - id: massif-app
+            config: a0d-massif-app-main
+            report: a0d-massif-app-main-report.json
+            expected: 4
+          - id: history
+            config: a0e-history-main
+            report: a0e-history-main-report.json
+            expected: 3
+          - id: dent-copy
+            config: a0e-dent-copy-main
+            report: a0e-dent-copy-main-report.json
+            expected: 8
+          - id: travel
+            config: a0d-massif-travel-cut
+            report: a0d-massif-travel-cut-preflight-report.json
+            expected: 4
+          - id: repair
+            config: a0d-massif-repair-browser
+            report: a0d-massif-repair-browser-report.json
+            expected: 1
+          - id: camp
+            config: a0d-massif-camp-browser
+            report: a0d-massif-camp-browser-report.json
+            expected: 1
+          - id: refresh
+            config: a0d-massif-refresh-browser
+            report: a0d-massif-refresh-browser-report.json
+            expected: 1
+          - id: borrow
+            config: a0d-ordinary-borrow-entry
+            report: a0d-ordinary-borrow-entry-report.json
+            expected: 6
+          - id: lifecycle
+            config: a0d-ordinary-render-proof
+            report: a0d-ordinary-render-proof-report.json
+            expected: 1
+          - id: borrow-save
+            config: a0d-ordinary-borrow-save
+            report: a0d-ordinary-borrow-save-report.json
+            expected: 5
+          - id: borrow-return
+            config: a0d-ordinary-borrow-return
+            report: a0d-ordinary-borrow-return-report.json
+            expected: 4
+          - id: field-ui
+            config: a0d-local-ui
+            report: a0d-local-ui-report.json
+            expected: 2
+          - id: cape-ui
+            config: a0d-cape-ui
+            report: a0d-cape-ui-report.json
+            expected: 2
+          - id: ordinary-v12
+            config: a0e-ordinary-v12-main
+            report: a0e-ordinary-v12-main-report.json
+            expected: 3
+          - id: t0-real
+            config: a0-t0-real
+            report: a0-t0-real-report.json
+            expected: 2
+          - id: title-ab
+            config: a1-title-owner-red
+            report: a1-title-owner-red-report.json
+            expected: 14
+          - id: alpine-map
+            config: a1-union-combe
+            report: a1-union-combe-report.json
+            expected: 2
+          - id: touch
+            config: a1d-touch
+            report: a1d-touch-report.json
+            expected: 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exact source and compiled actual main
+        run: |
+          git rev-parse HEAD
+          git rev-parse HEAD^{tree}
+          test "$(git rev-parse HEAD:src)" = 0f6deaf5405fa72d9f94de7dd0a43bd59418fa75
+          test "$(git rev-parse HEAD:tests)" = cc2685b04934d1caa02554ebfcc269bb3da58535
+          test "$(git rev-parse HEAD^)" = dbc19eb57b93ead306aaf4d4bf7044388eb41321
+          test "$(git rev-parse HEAD^^{tree})" = 09c7dc27294c48913df3b26becbbec47a824e198
+          git diff --name-only HEAD^ HEAD | awk '!/^(diagnostics\/|playwright\..*\.config\.ts$|\.github\/workflows\/a1-final-actual-67\.yml$)/ {print; bad=1} END {exit bad}'
+          npm run typecheck
+          VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - uses: actions/checkout@v4
+        if: matrix.id == 't0-real'
+        with:
+          ref: cd4a17d61e99df5f0142d5013cbc7f3f53e385a3
+          path: old-release
+          persist-credentials: false
+      - name: Build exact old .144 on same origin
+        if: matrix.id == 't0-real'
+        run: |
+          test "$(git -C old-release rev-parse HEAD)" = cd4a17d61e99df5f0142d5013cbc7f3f53e385a3
+          cd old-release
+          npm ci
+          npm run build
+          cd ..
+          mkdir -p dist/legacy
+          cp -a old-release/dist/. dist/legacy/
+      - name: Real isolated Chromium
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: npx playwright test --config="playwright.$CONFIG.config.ts" --forbid-only --retries=0
+      - name: Strict inventory
+        env:
+          REPORT: ${{ matrix.report }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const expected=Number(process.env.EXPECTED),report=JSON.parse(fs.readFileSync(process.env.REPORT,'utf8')),specs=[];
+          function walk(suite){specs.push(...(suite.specs??[]));for(const s of suite.suites??[])walk(s);}
+          for(const s of report.suites)walk(s);
+          const tests=specs.flatMap(s=>s.tests.map(t=>({key:JSON.stringify([s.file,s.title,t.projectName,t.projectId]),test:t})));
+          if(tests.length!==expected||new Set(tests.map(t=>t.key)).size!==expected||tests.some(({test:t})=>t.status!=='expected'||t.results.length!==1||t.results[0].status!=='passed')||report.errors?.length||report.stats.expected!==expected||report.stats.unexpected!==0||report.stats.flaky!==0||report.stats.skipped!==0)throw Error(JSON.stringify(report.stats));
+          console.log(JSON.stringify({diagnostics:expected,stats:report.stats}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-integrated-${{ matrix.id }}
+          path: |
+            a0*-report.json
+            a1*-report.json
+            test-results
+          if-no-files-found: warn
