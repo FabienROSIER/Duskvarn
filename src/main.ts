@@ -2095,7 +2095,7 @@ function reflectTouchPreference(){const four=touchMode()==='buttons';const label
 touchPreference.onclick=()=>{stopMovement();toggleTouchMode();reflectTouchPreference();ordinaryTouch.reflect(false);};
 reflectTouchPreference();ordinaryTouch.reflect(false);
 for(const event of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])touchGroup.addEventListener(event,e=>{if(e instanceof PointerEvent){ordinaryTouch.reflect(!blocked());ordinaryTouch.handle(e);if(e.cancelable)e.preventDefault();}});
-window.addEventListener('resize',stopMovement);
+window.addEventListener('resize',()=>{stopMovement();stopNativeTouchActions.forEach(stop=>stop());});
 function aimBuild(x:number,y:number){
   if(catalogueBrowsing())return false;
   const p=scene.aim(x,y,isFloorMode());
@@ -2180,8 +2180,8 @@ $('start').addEventListener('click',()=>{
   if(begin(seed===postcard.seed?postcard:newWorld(seed)))feedback('Tu reprends pied dans les sous-bois. Trouve de quoi fabriquer une hache.');
 });
 $('continue').addEventListener('click',()=>{if(identifiedAdventureLab){void identifiedTitleEntry(false);return;}if(borrowedOrdinary||transferGate.locked())return;sounds.unlock();const old=getEntry();if(old?.state){if(begin(old.state,old.bytes,old.session,old.canRotate))feedback('Partie reprise, au moment exact de la sauvegarde.',true,true);}else if(old?.future||old?.divergent){showSave();openCarnets();}});
-$('pause').addEventListener('click',pause);
-$('resume').addEventListener('click',pause);
+stopNativeTouchActions.push(bindTouchAction($<HTMLButtonElement>('pause'),pause));
+stopNativeTouchActions.push(bindTouchAction($<HTMLButtonElement>('resume'),pause));
 $('return-title').addEventListener('click',()=>{
   if(identifiedAdventureLab){if(identifiedBorrow)void closeIdentifiedBorrowToTitle();else void closeIdentifiedToTitle();return;}
   if(borrowedOrdinary){void closeBorrowedToTitle();return;}
