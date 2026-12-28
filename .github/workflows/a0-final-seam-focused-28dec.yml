@@ -1,0 +1,40 @@
+name: A0 final three static seam files focused (diagnostic only)
+on:
+  push:
+    branches: [dot/a0-final-seam-focused-28dec]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD^)" = 33f6095db56775af1d84cc9dd267eb0c9249879c
+          test "$(git rev-parse HEAD:src)" = 417be161a7ddf7b0803ab95277002bb1c524e851
+          npm run typecheck
+      - name: All three complete native files, no filter
+        run: |
+          set -o pipefail
+          node --experimental-strip-types --test --test-concurrency=1 tests/massif-reparent-137-seam.test.ts tests/expedition-borrow-ui-seam.test.ts tests/lisiere-blender.test.ts | tee native-seams.log
+          python3 - <<'PY'
+          import re
+          s=open('native-seams.log').read()
+          rows={k:int(v) for k,v in re.findall(r'^[ℹ#]\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$',s,re.M)}
+          print(rows)
+          assert rows=={'tests':15,'pass':15,'fail':0,'cancelled':0,'skipped':0,'todo':0}
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-seams-evidence
+          path: native-seams.log
