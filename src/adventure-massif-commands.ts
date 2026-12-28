@@ -57,7 +57,7 @@ export function createIdentifiedMassifTravelPreparation(owner:MountedIdentifiedM
  const source=reservation.source,a:Attempt={source,cancelled:false,invalid:false,attempted:false,checking:false,beginning:false,preserveRecovery:false};selected=active=a;
  const execute=async():Promise<Outcome>=>{let reason='source-routes',why='';try{
  const ok=await owner.claim.run(async live=>{
-  const held=()=>live()&&!a.cancelled&&source.current();if(!held()){console.warn('[travel-causal] command before',command,live(),a.cancelled);return false;}if(!await source.verifyRoutes()){console.warn('[travel-causal] route false',command);return false;}if(!held()){console.warn('[travel-causal] command after',command,live(),a.cancelled);return false;}
+  const held=()=>live()&&!a.cancelled&&source.current();if(!held()||!await source.verifyRoutes()||!held())return false;
   reason='source-checkpoint';const sourceRaw=source.checkpointLive();if(!sourceRaw||!held())return false;a.sourceRaw=sourceRaw;
   const parsed=parseIdentityEnvelope(sourceRaw,'massif');if(parsed.kind!=='identified'||!sameIdentity(parsed.identity,owner.identity))return false;
   reason='native-travel';const old=readNativeMassifChantierSave(parsed.payload,source.codec);if(old.kind!=='composite'||!held())return false;
