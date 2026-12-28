@@ -1,0 +1,40 @@
+name: A0 final native 2200 original receipt proof (no reruns)
+on:
+  push:
+    branches: [dot/a0-native-2200-proof-28dec]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1918191f1abf62049c8a198312d38e1452c401a4
+          path: original
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6dc2ab7fa5992a108ec27cf7ae2595cfb855ecc0
+          path: baseline
+          persist-credentials: false
+      - name: Read exact original run metadata and attempt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/FabienROSIER/Duskvarn/actions/runs/52270120748 > run.json
+          gh api 'repos/FabienROSIER/Duskvarn/actions/runs/52270120748/attempts/1/jobs?per_page=100' > jobs.json
+          gh api 'repos/FabienROSIER/Duskvarn/actions/runs/52270120748/artifacts?per_page=100' > artifacts.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*-evidence
+          run-id: 52270120748
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: original/proofs
+      - name: Verify source count and original receipts without test rerun
+        run: python3 diagnostics/a0-native-2200-proof.py
