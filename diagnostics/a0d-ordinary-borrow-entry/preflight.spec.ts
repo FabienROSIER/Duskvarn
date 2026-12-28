@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 const path='/diagnostics/a0d-massif-travel-cut/fixture.ts',A='11111111-2222-4333-8444-555555555555';
-for(const mode of ['ordinary','pagehide-before','pagehide-after','changed-source','dirty'] as const)test('actual retained Massif ordinary borrow entry: '+mode,async({page})=>{
+for(const mode of ['ordinary','pagehide-before','pagehide-after','changed-source','dirty','provider-after'] as const)test('actual retained Massif ordinary borrow entry: '+mode,async({page})=>{
  await page.goto('/diagnostics/a0d-massif-travel-cut/index.html');expect(await page.evaluate(()=>isSecureContext&&typeof navigator.locks?.request==='function'&&indexedDB instanceof IDBFactory&&/Chromium|Chrome/.test(navigator.userAgent))).toBe(true);
  const result=await page.evaluate(async({path,A,mode})=>{
   const F=await import(path),R=await import('/src/adventure-massif-runtime.ts'),{stepExpeditionSession}=await import('/src/expedition-session.ts'),{saveIdentifiedExpedition}=await import('/src/adventure-codec.ts');
@@ -11,6 +11,12 @@ for(const mode of ['ordinary','pagehide-before','pagehide-after','changed-source
    const site=F.massifIsland(m.session.cloches.world.seed,m.session.massif.profile);await tow(site.dock.berth,()=>F.poseNativeMassif(m.session),()=>F.nativeMassifDockTarget(m.session)==='massif');await travel('dock-massif');if(!m.interact().ok)throw Error('Massif launch');
    const d=F.dentIsland(m.session.cloches.world.seed);for(const q of [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z}])await tow(q,()=>F.poseNativeMassif(m.session));await tow(d.dock.berth,()=>F.poseNativeMassif(m.session),()=>F.nativeMassifDockTarget(m.session)==='dent');await travel('dock-dent');if(!m.interact().ok)throw Error('Dent launch');
    const dock=m.session.cloches.world.chart.docks.shoal;for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z}])await tow(q,()=>F.poseNativeDent(m.session));await tow(dock.berth,()=>F.poseNativeDent(m.session),()=>F.nativeDentDockTarget(m.session)==='goulet');await travel('return-goulet');
+   let revokeProvider:(()=>void)|undefined;
+   if(mode==='provider-after'){
+    const closed=await m.close();if(closed.kind!=='closed')throw Error('real source close for independent owner provider');let revoked=false;revokeProvider=()=>{revoked=true;};
+    const manifest=(await import('/src/alpine-assets.contract.json')).default,urls=Object.fromEntries(Object.entries(manifest).map(([k,v]:any)=>[k,location.origin+'/'+v.path]));
+    const resume=R.createIdentifiedMassifResume(f.dent,f.massif,f.host,{urls,timeout:12000,codec:()=>{if(revoked)throw Error('actual owner provider revoked');return {};}}),opened=await resume.open(closed.row,true);if(opened.kind!=='mounted')throw Error('actual independent owner provider resume '+JSON.stringify(opened));m=opened.owner;
+   }
    const {session,identity,row,lease,claim}=m,core=session.cloches,world=core.world,port=f.renderer.identifiedOrdinaryCheckpoint;
    if(!F.presentationNativeAlpineOrdinary(session)||saveIdentifiedExpedition(session)!==row.primary||!m.current()||!port)throw Error('actual ordinary source');
    if(typeof R.createIdentifiedMassifOrdinaryBorrow!=='function')throw Error('missing true mounted identified ordinary borrow entry');
@@ -39,6 +45,11 @@ for(const mode of ['ordinary','pagehide-before','pagehide-after','changed-source
     if(mode==='pagehide-before'){
      const offer=R.createIdentifiedMassifOrdinaryBorrow(m,port);if(!offer)throw Error('actual ordinary entry offer missing');const open=IDBFactory.prototype.open;let triggered=false;IDBFactory.prototype.open=function(name,version?){const q=version===undefined?open.call(this,name):open.call(this,name,version);if(name===F.MASSIF&&!triggered){triggered=true;q.addEventListener('success',()=>{void offer.invalidatePage();},{once:true});}return q;};
      try{const out=await offer.confirm(true);if(!triggered||out.kind!=='recovery'||m.current()||claim.current()||lease.current()||!await verifyRows())throw Error('real precut pagehide '+JSON.stringify(out));return {mode,puts,localWrites,row:true,lock:(await navigator.locks.query()).held.length};}finally{IDBFactory.prototype.open=open;}
+    }
+    if(mode==='provider-after'){
+     const offer=R.createIdentifiedMassifOrdinaryBorrow(m,port);if(!offer)throw Error('actual ordinary entry offer missing');let triggered=false;
+     f.host.scene.addEventListener('childremoved',(event:any)=>{if(!triggered&&event.child?.name==='alpine-ordinary-owner'&&!claim.current()){triggered=true;revokeProvider?.();}});
+     const out=await offer.confirm(true);if(out.kind==='borrowed')borrowed=out.owner;if(!triggered||out.kind!=='recovery'||m.current()||claim.current()||lease.current()||!await verifyRows())throw Error('revoked actual independent owner provider '+JSON.stringify({kind:out.kind,triggered,lease:lease.current()}));return {mode,puts,localWrites,row:true,lock:(await navigator.locks.query()).held.length};
     }
     if(mode==='pagehide-after'){
      const offer=R.createIdentifiedMassifOrdinaryBorrow(m,port);if(!offer)throw Error('actual ordinary entry offer missing');let triggered=false;
