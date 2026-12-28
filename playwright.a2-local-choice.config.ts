@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+const port='49388',baseURL='http://127.0.0.1:'+port;
+export default defineConfig({testDir:'tests',testMatch:['cible-ramassage.spec.ts','toile-cap-froid.spec.ts'],workers:1,retries:0,forbidOnly:true,timeout:140000,expect:{timeout:12000},use:{baseURL,trace:'retain-on-failure',launchOptions:{args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']}},reporter:[['list'],['json',{outputFile:'a2-local-choice-report.json'}]],outputDir:'test-results/a2-local-choice',webServer:{command:'npm exec -- vite preview --host 127.0.0.1 --port '+port+' --strictPort',url:baseURL,reuseExistingServer:false,timeout:30000}});
