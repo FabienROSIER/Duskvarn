@@ -1,4 +1,4 @@
-name: Diagnostic .146 synchronisation HUD Cité
+name: Diagnostic causal Cité première image
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Comparer la synchronisation après la vraie image
+      - name: Retarder le chargement du vrai modèle, observer le premier rendu
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
@@ -37,15 +37,56 @@ jobs:
             s=s.replace(a,"    const citeReadyBefore=canvas.dataset.halleCite==='blender'&&canvas.dataset.citeOuvrage==='blender';\n"+a+"\n    // The local observation must reflect the same frame that mounts the two models.\n    if(citeReadyBefore!==(canvas.dataset.halleCite==='blender'&&canvas.dataset.citeOuvrage==='blender')){hudTime=0;hintStamp.reset();hud();}")
             p.write_text(s)
           PY
+          cat >> tests/l03-map-gestes.spec.ts <<'EOF'
+
+          test('diagnostic première image réelle Cité',async({browser})=>{
+            const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'no-preference'});
+            const p=await ctx.newPage();let release=()=>{},asked=false;
+            const gate=new Promise<void>(r=>{release=r;});
+            try{
+              const s=land(317);s.aiguillesServiceOpen=true;Object.assign(s.player,islandToWorld(s.seed,'shoal',aiguillesService(s.seed).terrace));
+              const raw=serialize(s);expect(restore(raw)).not.toBeNull();await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+              await p.route('**/assets/cite-ouvrage-*.glb',async r=>{asked=true;await gate;await r.continue();});
+              const t=new Date('2026-12-22T06:00:00Z');await p.clock.install({time:t});await p.clock.pauseAt(new Date(t.getTime()+1000));await p.goto('/');await p.locator('#continue').click();await waitInPlace(p,220);
+              const agir=p.locator('#gather'),scene=p.locator('#scene');await expect(agir).toHaveAccessibleName('Observer les toits sous la mer');
+              await expect.poll(async()=>{await waitInPlace(p,100);return [asked,await scene.getAttribute('data-halle-cite'),await scene.getAttribute('data-cite-ouvrage')];},{timeout:15000}).toEqual([true,'blender','chargement']);
+              await waitInPlace(p,250);await expect(agir).toBeDisabled();
+              const before=await p.evaluate(k=>localStorage.getItem(k),key);
+              await p.evaluate(()=>{
+                const w=window as Window&{__citeFirst?:{disabled:boolean;name:string|null;time:number}};
+                const scene=document.querySelector<HTMLCanvasElement>('#scene')!,b=document.querySelector<HTMLButtonElement>('#gather')!;
+                const observer=new MutationObserver(()=>{
+                  if(scene.dataset.halleCite==='blender'&&scene.dataset.citeOuvrage==='blender'){
+                    w.__citeFirst={disabled:b.disabled,name:b.getAttribute('aria-label'),time:performance.now()};
+                    observer.disconnect();
+                  }
+                });
+                observer.observe(scene,{attributes:true,attributeFilter:['data-halle-cite','data-cite-ouvrage']});
+              });
+              release();
+              await expect.poll(async()=>{await waitInPlace(p,48);return p.evaluate(()=>(window as Window&{__citeFirst?:unknown}).__citeFirst??null);},{timeout:15000}).not.toBeNull();
+              const first=await p.evaluate(()=>(window as Window&{__citeFirst?:{disabled:boolean;name:string|null;time:number}}).__citeFirst!);
+              // Establish that a later ordinary HUD tick fixes the original mismatch;
+              // no fake model data, gameplay action, or adjustment to game time.
+              await waitInPlace(p,180);await expect(agir).toBeEnabled();
+              console.log('first mounted frame',JSON.stringify(first),'later HUD enabled',await agir.isEnabled());
+              expect(first.name).toBe('Observer les toits sous la mer');expect(first.disabled).toBe(false);
+              const after=await p.evaluate(k=>localStorage.getItem(k),key);expect(after).toBe(before);
+              await agir.click();await waitInPlace(p,220);
+              await expect(p.locator('#notice')).toContainText('Des toits sont visibles sous l’eau');
+              await expect(scene).toHaveAttribute('data-gesture','none');await expect(scene).not.toHaveAttribute('data-gesture-target',/.+/);
+            }finally{release();await ctx.close();}
+          });
+          EOF
       - run: npm run build
-      - name: Répéter le parcours original sans relance automatique
+      - name: Première image et état du vrai bouton
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
-        run: npx playwright test tests/l03-map-gestes.spec.ts --grep 'L02 observer les toits' --repeat-each=12 --forbid-only --workers=1 --retries=0 --reporter=list,json
+        run: npx playwright test tests/l03-map-gestes.spec.ts --grep 'diagnostic première image réelle Cité' --forbid-only --workers=1 --retries=0 --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: cite-sync-${{ matrix.variant }}-${{ github.run_attempt }}
+          name: first-cite-frame-${{ matrix.variant }}-${{ github.run_attempt }}
           path: |
             diagnostic-results.json
             test-results/
