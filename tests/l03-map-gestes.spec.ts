@@ -69,3 +69,42 @@ test('L02 observer les toits ne manipule aucun mécanisme distant',async({browse
   await p.locator('#pause').click();const saved=restore(await p.evaluate(k=>localStorage.getItem(k)!,key))!;expect(saved.aiguillesCitySeen).toBe(true);expect(saved.bag).toEqual(s.bag);
  }finally{await ctx.close();}
 });
+
+test('Cité : observation disponible dès la première image des deux vrais modèles',async({browser})=>{
+  const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'no-preference'});
+  const p=await ctx.newPage();let release=()=>{},asked=false;
+  const gate=new Promise<void>(r=>{release=r;});
+  try{
+    const s=land(317);s.aiguillesServiceOpen=true;Object.assign(s.player,islandToWorld(s.seed,'shoal',aiguillesService(s.seed).terrace));
+    const raw=serialize(s);expect(restore(raw)).not.toBeNull();await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
+    await p.route('**/assets/cite-ouvrage-*.glb',async r=>{asked=true;await gate;await r.continue();});
+    const t=new Date('2026-12-22T06:00:00Z');await p.clock.install({time:t});await p.clock.pauseAt(new Date(t.getTime()+1000));await p.goto('/');await p.locator('#continue').click();await waitInPlace(p,220);
+    const agir=p.locator('#gather'),scene=p.locator('#scene');await expect(agir).toHaveAccessibleName('Observer les toits sous la mer');
+    await expect.poll(async()=>{await waitInPlace(p,100);return [asked,await scene.getAttribute('data-halle-cite'),await scene.getAttribute('data-cite-ouvrage')];},{timeout:15000}).toEqual([true,'blender','chargement']);
+    await waitInPlace(p,250);await expect(agir).toBeDisabled();
+    const before=await p.evaluate(k=>localStorage.getItem(k),key);
+    await p.evaluate(()=>{
+      const w=window as Window&{__citeFirst?:{disabled:boolean;name:string|null;time:number}};
+      const scene=document.querySelector<HTMLCanvasElement>('#scene')!,b=document.querySelector<HTMLButtonElement>('#gather')!;
+      const observer=new MutationObserver(()=>{
+        if(scene.dataset.halleCite==='blender'&&scene.dataset.citeOuvrage==='blender'){
+          w.__citeFirst={disabled:b.disabled,name:b.getAttribute('aria-label'),time:performance.now()};
+          observer.disconnect();
+        }
+      });
+      observer.observe(scene,{attributes:true,attributeFilter:['data-halle-cite','data-cite-ouvrage']});
+    });
+    release();
+    await expect.poll(async()=>{await waitInPlace(p,48);return p.evaluate(()=>(window as Window&{__citeFirst?:unknown}).__citeFirst??null);},{timeout:15000}).not.toBeNull();
+    const first=await p.evaluate(()=>(window as Window&{__citeFirst?:{disabled:boolean;name:string|null;time:number}}).__citeFirst!);
+    // Establish that a later ordinary HUD tick fixes the original mismatch;
+    // no fake model data, gameplay action, or adjustment to game time.
+    await waitInPlace(p,180);await expect(agir).toBeEnabled();
+    console.log('first mounted frame',JSON.stringify(first),'later HUD enabled',await agir.isEnabled());
+    expect(first.name).toBe('Observer les toits sous la mer');expect(first.disabled).toBe(false);
+    const after=await p.evaluate(k=>localStorage.getItem(k),key);expect(after).toBe(before);
+    await agir.click();await waitInPlace(p,220);
+    await expect(p.locator('#notice')).toContainText('Des toits sont visibles sous l’eau');
+    await expect(scene).toHaveAttribute('data-gesture','none');await expect(scene).not.toHaveAttribute('data-gesture-target',/.+/);
+  }finally{release();await ctx.close();}
+});

@@ -3350,8 +3350,11 @@ function frame(now:number){
       const plan=ferrurePlan?ferrureSupports(s,ferrurePlan.p,ferrurePlan.a):null;
       scene.setFerrures(feet,plan?.ok?plan.feet:[],!!ferrurePlan?.valid,metalKey);
     }
+    const citeReadyBefore=canvas.dataset.halleCite==='blender'&&canvas.dataset.citeOuvrage==='blender';
     if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});
     else scene.draw(s,dt,rendered);
+    // The local observation must reflect the same frame that mounts the two models.
+    if(citeReadyBefore!==(canvas.dataset.halleCite==='blender'&&canvas.dataset.citeOuvrage==='blender')){hudTime=0;hintStamp.reset();hud();}
     if(ouvrageIntent)syncOuvrageConfirm();
     if(j6FeatureEnabled)j6UI?.frame();
     syncSawmillMoveUI();syncCrateMoveUI();syncBenchMoveUI();syncA6Confirm();
