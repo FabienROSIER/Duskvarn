@@ -1,4 +1,4 @@
-name: Diagnostic .146 préparation native Dent Massif
+name: Diagnostic .146 origine refus modèle natif Massif
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [isolated, paid-4]
+        suite: [isolated, paid-2]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '18787713532e0b3cf0f8c0846839c0051134fa82'
+          ref: 'db15ea79358348dcfd1d2de966105cb10efea081'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -35,6 +35,11 @@ jobs:
           replace('src/alpine-assets.ts','.catch(()=>{controllerNow.abort();if(!dead&&n===attempt)state=\'indisponible\';return null;})','.catch(e=>{console.log("DIAG alpine slot failed",key,String(e));controllerNow.abort();if(!dead&&n===attempt)state=\'indisponible\';return null;})')
           replace('src/canonical-alpine-host.ts','if(proof===null)return null;','if(proof===null){console.log("DIAG canonical host refused gear");return null;}')
           replace('src/adventure-dent-preparation.ts','const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);\n    if(!receipt||!proof||!guard())return false;','const diagStart=performance.now();const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);\n    console.log("DIAG dent model preparation",!!receipt,!!proof,Math.round(performance.now()-diagStart));\n    if(!receipt||!proof||!guard())return false;')
+          replace('src/canonical-alpine-host.ts','if(dead||active||!sourceCurrent(binding))return null;if(offered)','if(dead||active||!sourceCurrent(binding)){console.log("DIAG host initial guard refused",dead,!!active);return null;}if(offered)')
+          replace('src/canonical-alpine-host.ts','if(!modelCurrent(p,true)||!sourceCurrent(binding))return null;const token','const diagModel=modelCurrent(p,true),diagSource=sourceCurrent(binding);if(!diagModel||!diagSource){console.log("DIAG host final model/source refused",diagModel,diagSource);return null;}const token')
+          replace('src/canonical-alpine-host.ts','}return null;\n  }catch{return null;}finally{if(pending===binding','}console.log("DIAG host loop exited",Math.round(performance.now()-until),dead,generation===ticket,pending===binding,!!hero,!!ports.boat(),!!proof);return null;\n  }catch(e){console.log("DIAG host exception",String(e));return null;}finally{if(pending===binding')
+          replace('src/adventure-dent-preparation.ts','if(!receipt||!proof||!guard())return false;candidate.stageReceipt=receipt;candidate.modelReceipt=proof;\n    if(!await exactRoutes(a,h,guard)||!stage.valid(receipt)||!host.ready(proof,binding)||!guard()||!identifiedDentPreparedModelCurrent(host,proof,binding)||!identifiedDentStaticReceiptCurrent(stage,receipt))return false;','if(!receipt||!proof||!guard()){console.log("DIAG dent pre-claim refused",!!receipt,!!proof);return false;}candidate.stageReceipt=receipt;candidate.modelReceipt=proof;\n    if(!await exactRoutes(a,h,guard)){console.log("DIAG dent exact routes refused");return false;}if(!stage.valid(receipt)){console.log("DIAG dent stage valid refused");return false;}if(!host.ready(proof,binding)){console.log("DIAG dent host ready refused");return false;}if(!guard()){console.log("DIAG dent guard refused");return false;}if(!identifiedDentPreparedModelCurrent(host,proof,binding)){console.log("DIAG dent private model refused");return false;}if(!identifiedDentStaticReceiptCurrent(stage,receipt)){console.log("DIAG dent private stage refused");return false;}')
+          replace('src/heros-blender.ts','await Promise.all(jobs);const actual=evidence(f,true);if(!actual)return null;','const diagGearStart=performance.now();await Promise.all(jobs);const actual=evidence(f,true);if(!actual){console.log("DIAG gear evidence refused",JSON.stringify(want),axeAsset.status(),picAsset.status(),capeAsset.status(),upgrades.status(),Math.round(performance.now()-diagGearStart));return null;}')
           PY
       - name: Même test natif, même délai et même garde
         env:
@@ -42,9 +47,9 @@ jobs:
         run: |
           set -o pipefail
           if [ "$SUITE" = isolated ]; then
-            node --experimental-strip-types --test --test-concurrency=1 tests/identified-massif-target-commit-paid.test.ts | tee diagnosis.log
+            node --experimental-strip-types --test --test-concurrency=1 tests/identified-massif-runtime.test.ts | tee diagnosis.log
           else
-            mapfile -t FILES < <(python3 -c 'import json;print("\n".join(next(g["files"] for g in json.load(open("scripts/ci/native_manifest.json"))["groups"] if g["id"]=="paid-4")))')
+            mapfile -t FILES < <(python3 -c 'import json;print("\n".join(next(g["files"] for g in json.load(open("scripts/ci/native_manifest.json"))["groups"] if g["id"]=="paid-2")))')
             node --experimental-strip-types --test --test-concurrency=1 "${FILES[@]}" | tee diagnosis.log
           fi
       - uses: actions/upload-artifact@v4
