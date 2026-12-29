@@ -1,4 +1,4 @@
-name: Validation ciblée .146 qualité adaptative
+name: Diagnostic matière neige .146
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -7,11 +7,11 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        suite: [massif, construction, controls]
+        variant: [raw-linear, direct-shadow, authored-contrast-160, authored-contrast-190]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,23 +23,36 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: Cas d'origine inchangés
+      - name: Isoler la réponse de la matière existante 
         env:
-          SUITE: ${{ matrix.suite }}
-          PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
+          VARIANT: ${{ matrix.variant }}
         run: |
           set -eu
-          git rev-parse HEAD
-          case "$SUITE" in
-            massif) npx playwright test tests/alpine-standard-active.spec.ts --grep 'genuine sealed Massif repair-ready|Massif actual Combe camp|actual ordinary north passage' --forbid-only --workers=1 --retries=0 --reporter=list,json ;;
-            construction) npx playwright test tests/a6-construction-assistance.spec.ts tests/auvent-render.spec.ts tests/construction-manual-anchor.spec.ts tests/foyer-browser.spec.ts tests/toit-browser.spec.ts --grep 'A6 assistance 1280|vrai chronomètre du débit II|ancrage manuel avec appoint 1280|le vrai foyer à ciel ouvert|double refus du foyer|double refus abri' --forbid-only --workers=1 --retries=0 --reporter=list,json ;;
-            controls) npx playwright test tests/canot-browser.spec.ts tests/play.spec.ts tests/bench-comparison.spec.ts tests/door-ui.spec.ts --grep 'départ refusé sans vrai GLB|chargement sain en mer : reprise volontaire|vrai départ PC, déplacement|844×390.*Établi II|844×390.*porte :' --forbid-only --workers=1 --retries=0 --reporter=list,json ;;
-          esac
+          python3 - <<'PY'
+          import os,pathlib
+          v=os.environ['VARIANT']
+          def replace(p,a,b):
+            p=pathlib.Path(p);s=p.read_text();assert s.count(a)==1,(p,a);p.write_text(s.replace(a,b))
+          if v=='raw-linear':
+            replace('src/coastal-finish.ts','gl_FragColor=vec4(mix(c,vec3(.012,.014,.019),ink(uv)*.98),1.);','gl_FragColor=vec4(original,1.);')
+          if v=='direct-shadow':
+            replace('src/render.ts','finish.draw(stage,lens);','renderer.render(stage,lens);')
+          if v.startswith('authored-contrast-'):
+            # No alteration to the authored bake, geometry, masks or material witness.
+            # Only calibrate the existing real albedo texture's contrast after HDR grading.
+            a,b=('0.77','0.61') if v.endswith('160') else ('0.91','0.72')
+            replace('src/massif-surface-material.ts','0.48*(masqueAlpin.g-0.5)',a+'*(masqueAlpin.g-0.5)')
+            replace('src/massif-surface-material.ts','0.38*(masqueAlpin.r-0.5)',b+'*(masqueAlpin.r-0.5)')
+          PY
+      - run: npm run build
+      - name: Réception réelle du relief enneigé et reprise
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
+        run: npx playwright test tests/alpine-standard-active.spec.ts --grep 'genuine sealed Massif repair-ready' --forbid-only --workers=1 --retries=0 --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: adaptive-${{ matrix.suite }}-${{ github.run_attempt }}
+          name: snow-${{ matrix.variant }}-${{ github.run_attempt }}
           path: |
             diagnostic-results.json
             test-results/
