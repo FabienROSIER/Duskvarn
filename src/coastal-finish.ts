@@ -139,7 +139,10 @@ export function coastalFinish(renderer:T.WebGLRenderer){
         sceneBuffer.setSize(1,1);renderer.render(stage,lens);return;
       }
       const screen=renderer.getRenderTarget();
-      sceneBuffer.samples=w*h<=1100000?2:0;
+      // The composited scene must keep a single-sample color/depth target.
+      // Resolving full-frame MSAA before four post-process passes is too costly
+      // on modest GPUs; preserve the depth contours and all lighting passes.
+      sceneBuffer.samples=0;
       sceneBuffer.setSize(w,h);
       const radius=renderer.getPixelRatio()*(w<600?1.22:1.75);
       inkScale.value.set(radius/w,radius/h,lens.far-lens.near);
