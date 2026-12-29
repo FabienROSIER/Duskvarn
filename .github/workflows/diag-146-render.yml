@@ -1,4 +1,4 @@
-name: Diagnostic .146 origine refus modèle natif Massif
+name: Diagnostic Aulnaie échéance notification
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -7,55 +7,61 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        suite: [isolated, paid-2]
+        variant: [unchanged, expiry-before-hud]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'db15ea79358348dcfd1d2de966105cb10efea081'
+          ref: '69eecbb9f6af984e77f275b0f8e1050c0e317f03'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Observer les délais réels de chargement, sans les modifier
+      - run: npx playwright install --with-deps chromium
+      - name: Trace exacte HUD et expiration, sans toucher aux délais
+        env:
+          VARIANT: ${{ matrix.variant }}
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          def replace(p,a,b):
-            p=Path(p);s=p.read_text();assert s.count(a)==1,(p,a);p.write_text(s.replace(a,b))
-          replace('src/canonical-lab-assets.ts','const controller=new AbortController();','const controller=new AbortController();const start=performance.now();')
-          replace('src/canonical-lab-assets.ts','expired=true;controller.abort();reject(Error(\'Délai du modèle canonique dépassé.\'));','console.log("DIAG canonical GLB timeout",key,Math.round(performance.now()-start),timeout);expired=true;controller.abort();reject(Error(\'Délai du modèle canonique dépassé.\'));')
-          replace('src/canonical-lab-assets.ts','clearTimeout(timer);resolve(scene);','clearTimeout(timer);console.log("DIAG canonical GLB ready",key,Math.round(performance.now()-start));resolve(scene);')
-          replace('src/canonical-lab-assets.ts','clearTimeout(timer);if(!expired)reject(e);','clearTimeout(timer);if(!expired){console.log("DIAG canonical GLB error",key,Math.round(performance.now()-start),String(e));reject(e);}')
-          replace('src/alpine-assets.ts','.catch(()=>{controllerNow.abort();if(!dead&&n===attempt)state=\'indisponible\';return null;})','.catch(e=>{console.log("DIAG alpine slot failed",key,String(e));controllerNow.abort();if(!dead&&n===attempt)state=\'indisponible\';return null;})')
-          replace('src/canonical-alpine-host.ts','if(proof===null)return null;','if(proof===null){console.log("DIAG canonical host refused gear");return null;}')
-          replace('src/adventure-dent-preparation.ts','const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);\n    if(!receipt||!proof||!guard())return false;','const diagStart=performance.now();const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);\n    console.log("DIAG dent model preparation",!!receipt,!!proof,Math.round(performance.now()-diagStart));\n    if(!receipt||!proof||!guard())return false;')
-          replace('src/canonical-alpine-host.ts','if(dead||active||!sourceCurrent(binding))return null;if(offered)','if(dead||active||!sourceCurrent(binding)){console.log("DIAG host initial guard refused",dead,!!active);return null;}if(offered)')
-          replace('src/canonical-alpine-host.ts','if(!modelCurrent(p,true)||!sourceCurrent(binding))return null;const token','const diagModel=modelCurrent(p,true),diagSource=sourceCurrent(binding);if(!diagModel||!diagSource){console.log("DIAG host final model/source refused",diagModel,diagSource);return null;}const token')
-          replace('src/canonical-alpine-host.ts','}return null;\n  }catch{return null;}finally{if(pending===binding','}console.log("DIAG host loop exited",Math.round(performance.now()-until),dead,generation===ticket,pending===binding,!!hero,!!ports.boat(),!!proof);return null;\n  }catch(e){console.log("DIAG host exception",String(e));return null;}finally{if(pending===binding')
-          replace('src/adventure-dent-preparation.ts','if(!receipt||!proof||!guard())return false;candidate.stageReceipt=receipt;candidate.modelReceipt=proof;\n    if(!await exactRoutes(a,h,guard)||!stage.valid(receipt)||!host.ready(proof,binding)||!guard()||!identifiedDentPreparedModelCurrent(host,proof,binding)||!identifiedDentStaticReceiptCurrent(stage,receipt))return false;','if(!receipt||!proof||!guard()){console.log("DIAG dent pre-claim refused",!!receipt,!!proof);return false;}candidate.stageReceipt=receipt;candidate.modelReceipt=proof;\n    if(!await exactRoutes(a,h,guard)){console.log("DIAG dent exact routes refused");return false;}if(!stage.valid(receipt)){console.log("DIAG dent stage valid refused");return false;}if(!host.ready(proof,binding)){console.log("DIAG dent host ready refused");return false;}if(!guard()){console.log("DIAG dent guard refused");return false;}if(!identifiedDentPreparedModelCurrent(host,proof,binding)){console.log("DIAG dent private model refused");return false;}if(!identifiedDentStaticReceiptCurrent(stage,receipt)){console.log("DIAG dent private stage refused");return false;}')
-          replace('src/heros-blender.ts','await Promise.all(jobs);const actual=evidence(f,true);if(!actual)return null;','const diagGearStart=performance.now();await Promise.all(jobs);const actual=evidence(f,true);if(!actual){console.log("DIAG gear evidence refused",JSON.stringify(want),axeAsset.status(),picAsset.status(),capeAsset.status(),upgrades.status(),Math.round(performance.now()-diagGearStart));return null;}')
+          import os
+          p=Path('src/main.ts');s=p.read_text()
+          expiry="  if(noteTime&&now>noteTime){noticePlacement.clear();noticePassive=false;noticeFromWindowModel=false;note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;}"
+          assert s.count(expiry)==1
+          trace='if(aulnaieFailed&&nearAulnaie)console.log("DIAG HUD Aulnaie",Math.round(performance.now()),note.hidden,aulnaieFailureNotified,note.textContent);'
+          guard='  if(nearAulnaie&&aulnaieFailed&&!aulnaieFailureNotified&&(note.hidden||!note.textContent))'
+          assert s.count(guard)==1
+          s=s.replace(guard,'  '+trace+'\n'+guard)
+          instrumented=expiry.replace('{noticePlacement.clear();','{console.log("DIAG expiration",Math.round(now),Math.round(noteTime),Math.round(hudTime*1000),note.textContent);noticePlacement.clear();')
+          if os.environ['VARIANT']=='expiry-before-hud':
+            s=s.replace(expiry,'')
+            anchor='  if(!document.hidden){tick++;hudTime+=dt;const hudDue=hudTime>.13;'
+            assert s.count(anchor)==1
+            s=s.replace(anchor,instrumented.replace('noteTime=0;}','noteTime=0;hudTime=.14;}')+'\n'+anchor)
+          else: s=s.replace(expiry,instrumented)
+          p.write_text(s)
+          p=Path('tests/aulnaie-blender-browser.spec.ts');s=p.read_text();a='async function start(page:Page,s:State){'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,a+"page.on('console',m=>{if(m.text().startsWith('DIAG '))console.log(m.text());});"))
           PY
-      - name: Même test natif, même délai et même garde
-        env:
-          SUITE: ${{ matrix.suite }}
+      - name: Parcours d'origine, vraies pannes réseau
         run: |
           set -o pipefail
-          if [ "$SUITE" = isolated ]; then
-            node --experimental-strip-types --test --test-concurrency=1 tests/identified-massif-runtime.test.ts | tee diagnosis.log
-          else
-            mapfile -t FILES < <(python3 -c 'import json;print("\n".join(next(g["files"] for g in json.load(open("scripts/ci/native_manifest.json"))["groups"] if g["id"]=="paid-2")))')
-            node --experimental-strip-types --test --test-concurrency=1 "${FILES[@]}" | tee diagnosis.log
-          fi
+          npx playwright test tests/aulnaie-blender-browser.spec.ts --workers=1 --retries=0 --repeat-each=3 --reporter=line,json | tee diagnostic.log
+      - name: Contrôles de messages et Cité
+        if: matrix.variant == 'expiry-before-hud'
+        run: npx playwright test tests/feedback-lecture.spec.ts tests/cite-assets-browser.spec.ts tests/halle-blender-browser.spec.ts tests/passive-notice-optional-winch.spec.ts tests/l03-map-gestes.spec.ts --workers=1 --retries=0 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-preparation-${{ matrix.suite }}-${{ github.run_attempt }}
-          path: diagnosis.log
-          if-no-files-found: warn
+          name: aulnaie-expiry-${{ matrix.variant }}
+          path: |
+            diagnostic.log
+            test-results/
           retention-days: 2
+          if-no-files-found: warn
