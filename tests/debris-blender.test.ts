@@ -31,7 +31,7 @@ test('les débris remplacent la géométrie des seules coiffes et entailles, pas
  assert.match(source,/skerry\.shape\(debris\.Flake,0xa3a694/);
  assert.match(source,/skerry\.shape\(debris\.Pebble,0xcfcebb/);
  assert.match(source,/cutMark=debrisParts\.CutMark/);
- assert.match(source,/if\(cutMark&&!n\.decor\)cutMark\.setMatrixAt/);
+ assert.match(source,/if\(!taken&&cutMark&&!n\.decor\)cutMark\.setMatrixAt/);
  assert.match(source,/skerry\.shape\(reef,0x596a76/);
  assert.match(source,/reef:rivageBakedGeometry\('reef'\)/);
  assert.match(source,/sites\(s,dock,parts\.reef,loadedParts,debrisParts\)/);
