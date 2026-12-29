@@ -1,4 +1,4 @@
-name: Diagnostic .146 conservation du blanc diffus
+name: Diagnostic .146 synchronisation HUD Cité
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -7,11 +7,15 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [unchanged, sync-ready]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '1185db0292bf4d9b05b218597f68de9c66497872'
+          ref: '34537a3423222a00eca9e6afce1f44dfe2f38f0c'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -19,28 +23,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Conserver le blanc continu avant le contour, sans altérer la texture
+      - name: Comparer la synchronisation après la vraie image
+        env:
+          VARIANT: ${{ matrix.variant }}
         run: |
+          set -eu
           python3 - <<'PY'
-          from pathlib import Path
-          p=Path('src/coastal-finish.ts');s=p.read_text()
-          a='c=mix(c,original,smoothstep(.55,.79,y));';assert s.count(a)==1
-          s=s.replace(a,'float diffuseGrade=1.-smoothstep(.40,.68,y);\n        c=mix(original,c,diffuseGrade);')
-          a='*(1.-smoothstep(.55,.90,y));';assert s.count(a)==1
-          s=s.replace(a,'*diffuseGrade;')
-          a='c*=1.-.145*smoothstep(.045,.5,dot(v,v));';assert s.count(a)==1
-          s=s.replace(a,'c*=1.-.145*smoothstep(.045,.5,dot(v,v))*diffuseGrade;')
-          p.write_text(s)
+          import pathlib,os
+          if os.environ['VARIANT']=='sync-ready':
+            p=pathlib.Path('src/main.ts');s=p.read_text()
+            a="    if(trip)scene.drawCloches(s,trip,dt,rendered,chalkSite(s.seed),{sites:forgeSites(s.seed),view:forgeView(session)});\n    else scene.draw(s,dt,rendered);"
+            assert s.count(a)==1
+            s=s.replace(a,"    const citeReadyBefore=canvas.dataset.halleCite==='blender'&&canvas.dataset.citeOuvrage==='blender';\n"+a+"\n    // The local observation must reflect the same frame that mounts the two models.\n    if(citeReadyBefore!==(canvas.dataset.halleCite==='blender'&&canvas.dataset.citeOuvrage==='blender')){hudTime=0;hintStamp.reset();hud();}")
+            p.write_text(s)
           PY
       - run: npm run build
-      - name: Neige et feu réels, mêmes exigences
+      - name: Répéter le parcours original sans relance automatique
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
-        run: npx playwright test tests/alpine-standard-active.spec.ts tests/foyer-browser.spec.ts --grep 'genuine sealed Massif repair-ready|le vrai foyer à ciel ouvert' --forbid-only --workers=1 --retries=0 --reporter=list,json
+        run: npx playwright test tests/l03-map-gestes.spec.ts --grep 'L02 observer les toits' --repeat-each=12 --forbid-only --workers=1 --retries=0 --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: neutral-highlights-${{ github.run_attempt }}
+          name: cite-sync-${{ matrix.variant }}-${{ github.run_attempt }}
           path: |
             diagnostic-results.json
             test-results/
