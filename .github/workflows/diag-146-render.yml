@@ -1,4 +1,4 @@
-name: Diagnostic Fend-Sel réaction chronométrée
+name: Diagnostic coût du parcours refuge
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [elapsed, controlled]
+        variant: [baseline145, current146, shadow-cadence, no-shadow, direct-reference]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '291ca3a1e576e4371347186edfc10762d1542472'
+          ref: ${{ matrix.variant == 'baseline145' && '787b2514dc43d4976e8c70e121c992ff8fafbeed' || 'c9bd34a256c02ab9d7a3691d546f1928dd163bf4' }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -23,47 +23,46 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Reproduire le délai du tap observé dans la trace
+      - name: Isoler le coût de rendu, mesurer les appels horloge
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
           python3 - <<'PY'
-          from pathlib import Path
           import os
-          p=Path('src/main.ts');s=p.read_text()
-          a='  const enemy=s.enemy,hp=enemy?.hp??0,patelleHp=s.patelle?.hp??54,before=s.fight,r=attack(s);'
-          assert s.count(a)==1
-          s=s.replace(a,'  console.log("DIAG strike before",JSON.stringify({t:s.t,player:s.player,enemy:s.enemy}));\n'+a+'\n  console.log("DIAG strike after",JSON.stringify({t:s.t,player:s.player,enemy:s.enemy,result:r}));')
+          from pathlib import Path
+          v=os.environ['VARIANT']
+          p=Path('src/render.ts');s=p.read_text()
+          if v=='no-shadow':
+            a='renderer.shadowMap.enabled=true;'
+            assert s.count(a)==1
+            s=s.replace(a,'renderer.shadowMap.enabled=false;')
+          if v=='shadow-cadence':
+            a='renderer.shadowMap.enabled=true;'
+            assert s.count(a)==1
+            s=s.replace(a,a+'renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;\n  let diagShadowFrame=0;')
+            a='    finish.draw(stage,lens);'
+            assert s.count(a)==1
+            s=s.replace(a,'    renderer.shadowMap.needsUpdate=diagShadowFrame++%4===0;\n'+a)
+          if v=='direct-reference':
+            a='    finish.draw(stage,lens);'
+            assert s.count(a)==1
+            s=s.replace(a,'    renderer.render(stage,lens);')
           p.write_text(s)
-          p=Path('tests/fend-sel-browser.spec.ts');s=p.read_text()
-          i=s.index("test('si le modèle");j=s.index("test('charge Fend-Sel",i);old=s[i:j];q=old
-          def replace(a,b):
-            global q
-            assert q.count(a)==1,a
-            q=q.replace(a,b)
-          replace("const p=await c.newPage(),error:string[]=[];", "const p=await c.newPage(),error:string[]=[];\n    const now=new Date('2026-12-23T09:00:00Z');await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));\n    p.on('console',m=>{if(m.text().startsWith('DIAG '))console.log(m.text());});")
-          replace("await p.goto('/');await p.locator('#continue').tap();", "await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(150);")
-          replace("await p.waitForTimeout(500);", "await p.clock.runFor(500);")
-          replace("await expect(p.locator('#resume')).toBeEnabled();expect(await bytes())", "await p.clock.runFor(150);await expect(p.locator('#resume')).toBeEnabled();expect(await bytes())")
-          replace("await p.locator('#resume').tap();await expect(p.locator('#notice')).toContainText('carapace');", "await p.locator('#resume').tap();await p.clock.runFor(150);await expect(p.locator('#notice')).toContainText('carapace');")
-          if os.environ['VARIANT']=='elapsed':
-            replace("await p.locator('#attack').tap();", "await p.clock.runFor(1600);await p.locator('#attack').tap();")
-          else:
-            replace("await p.locator('#attack').tap();", "await p.waitForTimeout(2100);await p.locator('#attack').tap();await p.clock.runFor(80);")
-          p.write_text(s[:i]+q+s[j:])
+          p=Path('tests/voile-refuge-parcours.spec.ts');s=p.read_text()
+          a='  const run=(n:number)=>page.clock.runFor(n);'
+          assert s.count(a)==1
+          s=s.replace(a,'  const run=async(n:number)=>{const a=performance.now();await page.clock.runFor(n);console.log("DIAG clock",n,Math.round(performance.now()-a));};')
+          p.write_text(s)
           PY
       - run: npm run build
-      - name: Même test, vraie entrée tactile et vrai modèle GLB
+      - name: Parcours inchangé graine 77 deux répétitions
         run: |
           set -o pipefail
-          npx playwright test tests/fend-sel-browser.spec.ts --grep 'pause sûre' --workers=1 --retries=0 --repeat-each=3 --reporter=line,json | tee diagnostic.log
-      - name: Parcours de contrôle
-        if: matrix.variant == 'controlled'
-        run: npx playwright test tests/fend-sel-browser.spec.ts tests/a7-combat-muted.spec.ts --workers=1 --retries=0 --reporter=line
+          npx playwright test tests/voile-refuge-parcours.spec.ts --grep 'graine 77' --workers=1 --retries=0 --repeat-each=2 --reporter=line,json | tee diagnostic.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fend-sel-${{ matrix.variant }}
+          name: refuge-${{ matrix.variant }}
           path: |
             diagnostic.log
             test-results/
