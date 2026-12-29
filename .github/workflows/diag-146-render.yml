@@ -1,4 +1,4 @@
-name: Diagnostic causal .146 rendu
+name: Diagnostic .146 fluidité et neige
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline145, current146, no-msaa, no-shadow, no-bloom-blur, no-msaa-shadow]
+        variant: [baseline145, no-msaa, diffuse-light, lean-320k, lean-180k, direct-reference]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.variant == 'baseline145' && '850ff00025255c5277c0992d8e17979f33804e9d' || 'f3f24cd920fae2725cb348cd51183b40e08f681c' }}
+          ref: ${{ matrix.variant == 'baseline145' && '850ff00025255c5277c0992d8e17979f33804e9d' || '50b934d9af3ba5ee0e0ca0427b39efd93e406d2d' }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Isoler une seule variable de rendu (diagnostic, jamais publication)
+      - name: Comparaison hors production
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
@@ -34,29 +34,32 @@ jobs:
           v=os.environ['VARIANT']
           def replace(p,a,b):
             p=pathlib.Path(p);s=p.read_text();assert s.count(a)==1,(p,a);p.write_text(s.replace(a,b))
-          if v in ['no-msaa','no-msaa-shadow']:
-            replace('src/coastal-finish.ts','sceneBuffer.samples=w*h<=1100000?2:0;','sceneBuffer.samples=0;')
-          if v in ['no-shadow','no-msaa-shadow']:
+          if v in ['diffuse-light','lean-320k','lean-180k']:
+            # Broad bright diffuse surfaces should not be washed out by their own bloom.
+            replace('src/coastal-finish.ts','c+=light*(1.-clamp(c,0.,1.));','c+=light*(1.-clamp(c,0.,1.))*(1.-smoothstep(.55,.90,y));')
+          if v.startswith('lean-'):
+            # Retain low-res Gaussian bloom, drop redundant four full-size tone-map reads.
+            replace('src/coastal-finish.ts','vec3 light=halo*.054+haze*(.49+.34*night);','vec3 light=haze*(.64+.34*night);')
+            budget=320000 if v=='lean-320k' else 180000
+            replace('src/coastal-finish.ts','sceneBuffer.setSize(w,h);','const scale=Math.min(1,Math.sqrt('+str(budget)+'/(w*h)));\n      const sw=Math.max(1,Math.round(w*scale)),sh=Math.max(1,Math.round(h*scale));\n      sceneBuffer.setSize(sw,sh);')
+            replace('src/coastal-finish.ts','inkScale.value.set(radius/w,radius/h,lens.far-lens.near);','inkScale.value.set(Math.max(radius/w,1/sw),Math.max(radius/h,1/sh),lens.far-lens.near);')
+            replace('src/coastal-finish.ts','const bw=Math.ceil(w/4),bh=Math.ceil(h/4);','const bw=Math.ceil(sw/4),bh=Math.ceil(sh/4);')
+          if v=='direct-reference':
+            # Diagnostic upper bound; not a publication candidate.
+            replace('src/render.ts','finish.draw(stage,lens);','renderer.render(stage,lens);')
             replace('src/render.ts','renderer.shadowMap.enabled=true;','renderer.shadowMap.enabled=false;')
-          if v=='no-bloom-blur':
-            replace('src/coastal-finish.ts','pass(extract,bright);','pass(extract,bright);')
-            p=pathlib.Path('src/coastal-finish.ts');s=p.read_text()
-            a='        pass(blur,scratch);\n        source.value=scratch.texture;axis.set(0,1/bh);\n        pass(blur,bright);'
-            assert s.count(a)==1
-            p.write_text(s.replace(a,'        // Bypass blur solely for diagnostic.'))
           PY
           git diff --stat
       - run: npm run build
-      - name: Quatre tests inchangés, mêmes délais, un worker
+      - name: Parcours inchangés (neige, chronomètre, construction, canot, PC)
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
         run: |
-          set -eu
-          npx playwright test tests/construction-manual-anchor.spec.ts tests/foyer-browser.spec.ts tests/toit-browser.spec.ts --grep 'ancrage manuel avec appoint 1280|le vrai foyer à ciel ouvert|double refus du foyer|double refus abri' --forbid-only --workers=1 --retries=0 --reporter=list,json
+          npx playwright test tests/alpine-standard-active.spec.ts tests/auvent-render.spec.ts tests/a6-construction-assistance.spec.ts tests/canot-browser.spec.ts tests/play.spec.ts tests/construction-manual-anchor.spec.ts --grep 'genuine sealed Massif repair-ready|vrai chronomètre du débit II aligné|A6 assistance 1280|départ refusé sans vrai GLB|vrai départ PC, déplacement|ancrage manuel avec appoint 1280' --forbid-only --workers=1 --retries=0 --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: causal-${{ matrix.variant }}-${{ github.run_attempt }}
+          name: quality-${{ matrix.variant }}-${{ github.run_attempt }}
           path: |
             diagnostic-results.json
             test-results/
