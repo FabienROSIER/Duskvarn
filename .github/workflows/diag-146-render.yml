@@ -1,4 +1,4 @@
-name: Diagnostic .146 fluidité et neige
+name: Validation ciblée .146 qualité adaptative
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline145, no-msaa, diffuse-light, lean-320k, lean-180k, direct-reference]
+        suite: [massif, construction, controls]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.variant == 'baseline145' && '850ff00025255c5277c0992d8e17979f33804e9d' || '50b934d9af3ba5ee0e0ca0427b39efd93e406d2d' }}
+          ref: '1185db0292bf4d9b05b218597f68de9c66497872'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -23,43 +23,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Comparaison hors production
+      - run: npm run build
+      - name: Cas d'origine inchangés
         env:
-          VARIANT: ${{ matrix.variant }}
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
         run: |
           set -eu
           git rev-parse HEAD
-          python3 - <<'PY'
-          import os,pathlib
-          v=os.environ['VARIANT']
-          def replace(p,a,b):
-            p=pathlib.Path(p);s=p.read_text();assert s.count(a)==1,(p,a);p.write_text(s.replace(a,b))
-          if v in ['diffuse-light','lean-320k','lean-180k']:
-            # Broad bright diffuse surfaces should not be washed out by their own bloom.
-            replace('src/coastal-finish.ts','c+=light*(1.-clamp(c,0.,1.));','c+=light*(1.-clamp(c,0.,1.))*(1.-smoothstep(.55,.90,y));')
-          if v.startswith('lean-'):
-            # Retain low-res Gaussian bloom, drop redundant four full-size tone-map reads.
-            replace('src/coastal-finish.ts','vec3 light=halo*.054+haze*(.49+.34*night);','vec3 light=haze*(.64+.34*night);')
-            budget=320000 if v=='lean-320k' else 180000
-            replace('src/coastal-finish.ts','sceneBuffer.setSize(w,h);','const scale=Math.min(1,Math.sqrt('+str(budget)+'/(w*h)));\n      const sw=Math.max(1,Math.round(w*scale)),sh=Math.max(1,Math.round(h*scale));\n      sceneBuffer.setSize(sw,sh);')
-            replace('src/coastal-finish.ts','inkScale.value.set(radius/w,radius/h,lens.far-lens.near);','inkScale.value.set(Math.max(radius/w,1/sw),Math.max(radius/h,1/sh),lens.far-lens.near);')
-            replace('src/coastal-finish.ts','const bw=Math.ceil(w/4),bh=Math.ceil(h/4);','const bw=Math.ceil(sw/4),bh=Math.ceil(sh/4);')
-          if v=='direct-reference':
-            # Diagnostic upper bound; not a publication candidate.
-            replace('src/render.ts','finish.draw(stage,lens);','renderer.render(stage,lens);')
-            replace('src/render.ts','renderer.shadowMap.enabled=true;','renderer.shadowMap.enabled=false;')
-          PY
-          git diff --stat
-      - run: npm run build
-      - name: Parcours inchangés (neige, chronomètre, construction, canot, PC)
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
-        run: |
-          npx playwright test tests/alpine-standard-active.spec.ts tests/auvent-render.spec.ts tests/a6-construction-assistance.spec.ts tests/canot-browser.spec.ts tests/play.spec.ts tests/construction-manual-anchor.spec.ts --grep 'genuine sealed Massif repair-ready|vrai chronomètre du débit II aligné|A6 assistance 1280|départ refusé sans vrai GLB|vrai départ PC, déplacement|ancrage manuel avec appoint 1280' --forbid-only --workers=1 --retries=0 --reporter=list,json
+          case "$SUITE" in
+            massif) npx playwright test tests/alpine-standard-active.spec.ts --grep 'genuine sealed Massif repair-ready|Massif actual Combe camp|actual ordinary north passage' --forbid-only --workers=1 --retries=0 --reporter=list,json ;;
+            construction) npx playwright test tests/a6-construction-assistance.spec.ts tests/auvent-render.spec.ts tests/construction-manual-anchor.spec.ts tests/foyer-browser.spec.ts tests/toit-browser.spec.ts --grep 'A6 assistance 1280|vrai chronomètre du débit II|ancrage manuel avec appoint 1280|le vrai foyer à ciel ouvert|double refus du foyer|double refus abri' --forbid-only --workers=1 --retries=0 --reporter=list,json ;;
+            controls) npx playwright test tests/canot-browser.spec.ts tests/play.spec.ts tests/bench-comparison.spec.ts tests/door-ui.spec.ts --grep 'départ refusé sans vrai GLB|chargement sain en mer : reprise volontaire|vrai départ PC, déplacement|844×390.*Établi II|844×390.*porte :' --forbid-only --workers=1 --retries=0 --reporter=list,json ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: quality-${{ matrix.variant }}-${{ github.run_attempt }}
+          name: adaptive-${{ matrix.suite }}-${{ github.run_attempt }}
           path: |
             diagnostic-results.json
             test-results/
