@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [paid-1, paid-2, paid-3, paid-4, paid-5, paid-6, paid-7, paid-8, paid-9, paid-10, paid-11, paid-12, paid-13, paid-14, native-1, native-2, native-3]
+        group: [paid-1, paid-2, paid-3, paid-4, paid-5, paid-6, paid-7, paid-8, paid-9, paid-10, paid-11, paid-12, paid-13, paid-14, paid-15, native-1, native-2, native-3]
     steps:
       - uses: actions/checkout@v4
         with:

@@ -29,7 +29,7 @@ def exact_inventory():
     assert len(expected) == manifest["expectedFiles"] == 413
     assert len(flat) == len(set(flat)) and sorted(flat) == expected, "native inventory gap or duplicate"
     assert all(g["files"] and g["concurrency"] in (1, 2) for g in manifest["groups"])
-    assert len({g["id"] for g in manifest["groups"]}) == len(manifest["groups"]) == 17
+    assert len({g["id"] for g in manifest["groups"]}) == len(manifest["groups"]) == 18
     return expected
 
 def run_shard(shard):

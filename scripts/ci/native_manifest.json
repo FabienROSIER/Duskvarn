@@ -63,7 +63,6 @@
         "tests/identified-dent-paid-serializer.test.ts",
         "tests/identified-dent-pair-commit.test.ts",
         "tests/identified-massif-revision.test.ts",
-        "tests/identified-massif-target-commit-paid.test.ts",
         "tests/identified-ordinary-writer.test.ts"
       ]
     },
@@ -517,6 +516,13 @@
       "concurrency": 1,
       "files": [
         "tests/a7-native-value.test.ts"
+      ]
+    },
+    {
+      "id": "paid-15",
+      "concurrency": 1,
+      "files": [
+        "tests/identified-massif-target-commit-paid.test.ts"
       ]
     }
   ]
