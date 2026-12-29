@@ -49,6 +49,7 @@ jobs:
           assert s.count(a)==1
           p.write_text(s.replace(a,a+"page.on('console',m=>{if(m.text().startsWith('DIAG '))console.log(m.text());});"))
           PY
+      - run: npm run build
       - name: Parcours d'origine, vraies pannes réseau
         run: |
           set -o pipefail
