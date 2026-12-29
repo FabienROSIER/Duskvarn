@@ -4,6 +4,7 @@
 
 - Contours noirs selon le relief, ombres portées, sol peint et reflets marins.
 - Diffusion des lumières, légère postérisation et couleurs adaptées à la météo.
+- Chute et fondu des ennemis vaincus, abattage des pins, éclats de roche et coupe des fibres.
 
 ## 0.1.145 · Corrections du plan directeur — phase 3 (candidat de production)
 

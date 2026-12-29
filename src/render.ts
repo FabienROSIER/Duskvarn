@@ -1,3 +1,4 @@
+import {defeatMotion,rockChips} from './impact-render.ts';
 import {coastalFinish} from './coastal-finish.ts';
 import {createConstructionAssistWitness} from './construction-assist-witness.ts';
 import {createConstructionDiagnosticDisplay} from './construction-diagnostic-render.ts';
@@ -558,7 +559,7 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass
   out.add(grasses,...tileShoreDebris(shell));
   return out;
 }
-type NodeShape={ x:number; z:number; y:number; scale:number; angle:number; id:string; decor:boolean };
+type NodeShape={ standing?:boolean;fall?:{age:number;angle:number}; x:number; z:number; y:number; scale:number; angle:number; id:string; decor:boolean };
 type Slot={ shapes:NodeShape[]; alive:T.InstancedMesh; resource?:ResourceLookKey; spent?:T.InstancedMesh; crown?:T.InstancedMesh; cutMark?:T.InstancedMesh; coverage?:T.InstancedBufferAttribute; opacity:Float32Array; tints:T.Color[] };
 function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{trunk:T.BufferGeometry,cutMark:T.BufferGeometry,crown:T.BufferGeometry,stump:T.BufferGeometry,logs:T.BufferGeometry,rocks:T.BufferGeometry,reeds:T.BufferGeometry,berry:T.BufferGeometry}) {
   const slots:Slot[]=[];
@@ -609,7 +610,8 @@ function makeSlots(s:State, paths:[Point,Point][], leafMaterial:T.Material, g:{t
   }
   return slots;
 }
-function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean, action:ActionPose,lisiereSite:Point|null){
+function syncSlots(chips:ReturnType<typeof rockChips>,camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a:number, pitch:number, dt:number, spatialOnly:boolean, action:ActionPose,lisiereSite:Point|null){
+  chips.begin();
   let clearedReeds=false;
   const nodes=new Map(s.nodes.map(n=>[n.id,n.left]));
   const sn=Math.sin(a), cs=Math.cos(a), slope=Math.sin(pitch), up=Math.cos(pitch);
@@ -623,7 +625,15 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
       const n=shapes[i], active=action?.node===n.id;
       // Preserve the last resource until the hand or blade makes contact.
       const taken=!n.decor&&!(nodes.get(n.id)!>0)&&!(active&&action.t<.51);
-      if(taken&&!spent)continue;
+      const rock=resource==='rocks', reed=resource==='reeds';
+      if(!taken||spatialOnly)n.fall=undefined;
+      else if(n.standing&&(crown||rock||reed)){
+        n.fall={age:0,angle:Math.atan2(n.x-p.x,n.z-p.z)-n.angle};
+      }
+      n.standing=!taken;
+      const duration=crown?1.18:rock?.68:.54;
+      if(n.fall&&(n.fall.age+=dt)>=duration)n.fall=undefined;
+      if(taken&&!spent&&!n.fall)continue;
       const tree=crown&&!taken;
       projected.set(n.x,n.y+(tree?3:.45)*n.scale,n.z).applyMatrix4(camera.matrixWorldInverse);
       const margin=(tree?4.3:1.8)*n.scale;
@@ -636,10 +646,25 @@ function syncSlots(camera:T.OrthographicCamera,slots:Slot[], s:State, p:Point, a
         matrix.multiply(tmpTilt.makeRotationX(.075*Math.sin(recoil*PI*3)*(1-recoil)));
       }
       if(taken){
-        spent!.setMatrixAt(stumps++,matrix);
-        continue;
+        if(spent)spent.setMatrixAt(stumps++,matrix);
+        if(!n.fall)continue;
+        const t=n.fall.age/duration;
+        if(rock){
+          chips.burst(n.x,n.y,n.z,t);
+          if(t>.24)continue;
+          matrix.scale(tmpScale.setScalar(1-fade(0,.25,t)));
+        }else{
+          // Rotate about the foot, away from the cutter. Let the crown
+          // rebound on impact before the branches contract into the stump.
+          const f=Math.min(1,t/.72);
+          const angle=(crown?1.52:1.28)*f*f-.095*Math.sin(PI*fade(.72,.86,t));
+          matrix.multiply(tmpTilt.makeRotationY(n.fall.angle));
+          matrix.multiply(tmpTilt.makeRotationX(angle));
+          matrix.multiply(tmpTilt.makeRotationY(-n.fall.angle));
+          matrix.scale(tmpScale.setScalar(Math.max(.001,1-fade(.79,1,t))));
+        }
       }
-      if(cutMark&&!n.decor)cutMark.setMatrixAt(marks++,matrix);
+      if(!taken&&cutMark&&!n.decor)cutMark.setMatrixAt(marks++,matrix);
       const index=live++;
       alive.setMatrixAt(index,matrix);
       alive.setColorAt(index,tints[i]);
@@ -1044,6 +1069,8 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     seaMat.uniforms.uShoalEnabled.value=1;
   }
   const entity=makePlayer(), beast=makeIntruder();stage.add(entity.model,beast.group);
+  const defeat=defeatMotion(beast.group,beast.warning),stoneBurst=rockChips();
+  stage.add(stoneBurst.mesh);
   const playerShadow=mesh(disk,shadowMat), enemyShadow=mesh(disk,shadowMat), fireShadow=mesh(disk,shadowMat);
   playerShadow.scale.set(2.07,1,1.45);enemyShadow.scale.set(3.43,1,2.18);fireShadow.scale.set(2.82,1,2.52);
   stage.add(playerShadow,enemyShadow,fireShadow);
@@ -2398,9 +2425,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       canvas.dataset.patelleModele='blender';
     }).catch(()=>{if(!dead)canvas.dataset.patelleModele='indisponible';}).finally(()=>{patelleLoading=false;});
   }
-  function syncPatelle(s:State){
+  let shellDefeat:ReturnType<typeof defeatMotion>|undefined;
+  function syncPatelle(s:State,dt:number){
     const active=s.region==='shoal'&&s.shoalVisited&&!atSea(s);
-    if(patelleRoot)patelleRoot.visible=active;
+    if(patelleRoot)patelleRoot.visible=active&&s.patelle?.phase!=='vaincue';
+    if(!active)shellDefeat?.(s,dt,true,reduced);
     if(relicMesh)relicMesh.visible=active&&relicPlanted;
     if(!active)return;
     const site=worldPatelleSite(s), phase=s.patelle?.phase??'calme';
@@ -2426,7 +2455,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     }else if(relicMesh)relicMesh.visible=false;
     if(!patelleRoot){
       patelleRoot=new T.Group();patelleTilt=new T.Group();patelleRoot.add(patelleTilt);
-      stage.add(patelleRoot);
+      stage.add(patelleRoot);shellDefeat=defeatMotion(patelleRoot);
     }
     const {x,z}=site.origin,y=worldHeight(s.seed,x,z);
     patelleRoot.position.set(x,y+.015,z);
@@ -2440,6 +2469,8 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     preloadPatelle();
     const remaining=s.patelle&&'remaining' in s.patelle?s.patelle.remaining:0;
     patelle?.pose(phase,remaining,reduced);
+    patelleRoot.visible=phase!=='vaincue';
+    shellDefeat?.(s,dt,!patelle,reduced);
     canvas.dataset.patellePhase=phase;
   }
   function syncCarrelet(s:State, player:Point&{a:number}, dt:number){
@@ -2496,6 +2527,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     if(canvas.dataset.picModelStatus!==picModelStatus)canvas.dataset.picModelStatus=picModelStatus;
     if(canvas.dataset.capeModelStatus!==capeModelStatus)canvas.dataset.capeModelStatus=capeModelStatus;
     const e=cloches?null:s.enemy;beast.group.visible=enemyShadow.visible=!!(fend&&e&&e.hp>0);
+    defeat(s,dt,!!cloches||!fend,reduced);
     if(!fend||!e||e.hp<=0){fendWorld=undefined;beast.warning.visible=false;return modern&&hero?applied:null;}
     const pose=sampleFendSelPose(e.phase,elapsed,reduced);
     const hy=heightAt(s.seed,e.x,e.z);
@@ -2521,7 +2553,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     crateMoveWitness.clear();delete canvas.dataset.casierMovePreview;
     clearFloorSnapshot();
     entity.model.visible=false;
-    syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
+    stoneBurst.begin();syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     setChalk([],()=>0,"title");setFerrures([],[],false,"title");
     cleanCloches();delete canvas.dataset.gesteCloches;delete canvas.dataset.gouletExcursion;delete canvas.dataset.foursModele;delete canvas.dataset.ferrureModele;
     if(dead||!sizeCanvas())return false;
@@ -2590,7 +2622,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     clearWindowIIUpgrade();delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreIIMounted;
     if(titleFrame)titleFrame='';
     j2Root.visible=j2GhostRoot.visible=j3Root.visible=false;j3Ghost=null;clearOwnedJ3();clearGhostJ3();delete canvas.dataset.j2Actor;
-    syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
+    stoneBurst.begin();syncLisiere(s,0,true);canvas.dataset.lisiereRoseaux='normaux';
     if(stateSeed!==s.seed)loadLand(s);
     if(!canotAttempted)preloadCanot();
     const rebuildExcursion=clochesRender?.seed!==s.seed||clochesRender?.wind!==v.wind;
@@ -2854,11 +2886,11 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     syncElevated(s);frameJ2Preview();frameJ3Preview();
     const visibleLisiere=syncLisiere(s,dt);
     syncSky(elapsed,dark,storm,twilight);
-    const clearedReeds=syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
+    const clearedReeds=syncSlots(stoneBurst,lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
     canvas.dataset.lisiereRoseaux=clearedReeds?'bas':'normaux';
     syncSites(s);syncBuildings(s,storm);
     for(const structure of structures.values())structure.root.traverseVisible(castSolid);
-    syncPatelle(s);const ordinaryApplied=animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
+    syncPatelle(s,dt);const ordinaryApplied=animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     const floorTargets=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&canvas.dataset.ateliers==='blender'&&dist(b,s.player)<=9).flatMap(b=>{
       const root=structures.get(b.id)?.root, y=buildingBaseHeight(s,b)+SQUARE_WALK_SURFACE.y;
@@ -3271,7 +3303,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       sawmillMoveWitness.dispose();crateMoveWitness.dispose();
       chalkBatch.dispose();ferrures.dispose();
       heroDisplay.dispose();
-      fend?.dispose();
+      stoneBurst.dispose();fend?.dispose();
       patelle?.dispose();
       lisiere?.dispose();
       carreletScene?.dispose();
