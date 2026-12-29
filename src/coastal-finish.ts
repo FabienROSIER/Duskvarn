@@ -1,8 +1,34 @@
 import * as T from 'three';
 
+// Internal scene resolution follows measured presentation time, not the user
+// agent, test environment, pointer type, or game state. Keep the canvas and
+// all UI/picking coordinates at their existing native dimensions.
+export function createCoastalRenderBudget(){
+  const budgets=[180000,320000,720000,4200000] as const;
+  let tier=1,last:number|undefined,slow=0,fast=0,recovery=120;
+  return {
+    pixels:()=>budgets[tier]!,
+    sample(now:number){
+      if(!Number.isFinite(now))return;
+      const dt=last===undefined?0:now-last;last=now;
+      // A suspended tab is not a slow rendered frame.
+      if(dt<=0||dt>2000){slow=0;fast=0;return;}
+      if(dt>45){slow+=2;fast=0;}
+      else{slow=Math.max(0,slow-1);fast=dt<=22?fast+1:0;}
+      if(slow>=8&&tier>0){tier--;slow=fast=0;recovery=600;}
+      else if(fast>=recovery&&tier<budgets.length-1){tier++;slow=fast=0;recovery=120;}
+    },
+    dimensions(w:number,h:number){
+      const scale=Math.min(1,Math.sqrt(budgets[tier]!/(w*h)));
+      return {width:Math.max(1,Math.round(w*scale)),height:Math.max(1,Math.round(h*scale))};
+    }
+  };
+}
+
 // Keep depth from the same draw as the visible scene. DOM controls stay unfiltered.
 export function coastalFinish(renderer:T.WebGLRenderer){
-  const size=new T.Vector2(), weather=new T.Vector3();
+  const size=new T.Vector2(), sourceSize=new T.Vector2(), weather=new T.Vector3();
+  const budget=createCoastalRenderBudget();
   const hdr=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float');
   const depth=new T.DepthTexture(1,1);
   const sceneBuffer=new T.WebGLRenderTarget(1,1,{
@@ -29,7 +55,7 @@ export function coastalFinish(renderer:T.WebGLRenderer){
   };
   // Extract before blurring so the dark backdrop cannot erase small flames.
   const extract=new T.ShaderMaterial({
-    ...common,uniforms:{frame,size:{value:size},weather:{value:weather}},
+    ...common,uniforms:{frame,size:{value:sourceSize},weather:{value:weather}},
     fragmentShader:`
       varying vec2 vUv;
       uniform sampler2D frame;
@@ -88,13 +114,10 @@ export function coastalFinish(renderer:T.WebGLRenderer){
       uniform vec2 size;
       uniform vec3 weather;
       float luma(vec3 c){return dot(c,vec3(.213,.715,.072));}
-      vec3 glow(vec2 p){
-        vec3 c=displayAt(p);
-        return c*smoothstep(.64,.94,luma(c));
-      }
       void main(){
         vec2 uv=gl_FragCoord.xy/size;
-        vec3 c=displayAt(uv);
+        vec3 original=displayAt(uv);
+        vec3 c=original;
         float y=luma(c);
         float night=weather.x, storm=weather.y, amber=weather.z*(1.-storm);
         // Keep the black point readable in shelter. Cool shaded foliage and
@@ -111,12 +134,13 @@ export function coastalFinish(renderer:T.WebGLRenderer){
         float stepped=floor(band)+smoothstep(.32,.68,fract(band));
         float mid=smoothstep(.07,.24,y)*(1.-smoothstep(.68,.92,y));
         c+=(stepped-band)*(.46/12.)*mid*(1.-smoothstep(.18,.85,edge));
-        // Short luminous core plus the wider, low-resolution bloom.
-        vec2 d=clamp(min(size.x,size.y)*.003,1.,3.)/size;
-        vec3 halo=glow(uv+d)+glow(uv-d)+glow(uv+vec2(d.x,-d.y))+glow(uv+vec2(-d.x,d.y));
+        // Bright diffuse surfaces (snow, pale stone, foam) keep the authored
+        // continuous color and fine grain rather than being posterized or
+        // washed out by their own bloom. Dark surroundings still receive glow.
+        c=mix(c,original,smoothstep(.55,.79,y));
         vec3 haze=texture2D(bloom,uv).rgb;
-        vec3 light=halo*.054+haze*(.49+.34*night);
-        c+=light*(1.-clamp(c,0.,1.));
+        vec3 light=haze*(.64+.34*night);
+        c+=light*(1.-clamp(c,0.,1.))*(1.-smoothstep(.55,.90,y));
         vec2 v=uv-.5;
         c*=1.-.145*smoothstep(.045,.5,dot(v,v));
         gl_FragColor=vec4(mix(c,vec3(.012,.014,.019),ink(uv)*.98),1.);
@@ -143,14 +167,16 @@ export function coastalFinish(renderer:T.WebGLRenderer){
       // Resolving full-frame MSAA before four post-process passes is too costly
       // on modest GPUs; preserve the depth contours and all lighting passes.
       sceneBuffer.samples=0;
-      sceneBuffer.setSize(w,h);
+      budget.sample(performance.now());
+      const {width:sw,height:sh}=budget.dimensions(w,h);
+      sceneBuffer.setSize(sw,sh);sourceSize.set(sw,sh);
       const radius=renderer.getPixelRatio()*(w<600?1.22:1.75);
-      inkScale.value.set(radius/w,radius/h,lens.far-lens.near);
+      inkScale.value.set(Math.max(radius/w,1/sw),Math.max(radius/h,1/sh),lens.far-lens.near);
       try{
         renderer.setRenderTarget(sceneBuffer);
         renderer.render(stage,lens);
       }finally{renderer.setRenderTarget(screen);}
-      const bw=Math.ceil(w/4),bh=Math.ceil(h/4);
+      const bw=Math.ceil(sw/4),bh=Math.ceil(sh/4);
       bright.setSize(bw,bh);scratch.setSize(bw,bh);
 
       const reset=renderer.info.autoReset, clear=renderer.autoClear;

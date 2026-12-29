@@ -79,3 +79,21 @@ test('Cité : si le propriétaire refuse l’annulation en pause, une commande d
 });
 
 
+
+test('coastal render scale reacts to sustained slow frames and recovers only after a stable fast window; canvas coordinates stay native',async()=>{
+ const {createCoastalRenderBudget}=await import('../src/coastal-finish.ts');
+ const quality=createCoastalRenderBudget();let now=0;
+ const frame=(duration:number)=>quality.sample(now+=duration);
+ assert.equal(quality.pixels(),320000,'start at a cautious budget, not a particular device class');
+ assert.deepEqual(quality.dimensions(320,480),{width:320,height:480},'small frame retains its native pixels');
+ assert.ok(quality.dimensions(1280,720).width*quality.dimensions(1280,720).height<=321000);
+ frame(16);frame(120);frame(16);assert.equal(quality.pixels(),320000,'one stall is not a quality change');
+ for(let i=0;i<8;i++)frame(85);assert.equal(quality.pixels(),180000,'sustained slow rendering gets the tested low budget');
+ const small=quality.dimensions(1280,720);assert.ok(Math.abs(small.width/small.height-1280/720)<.01);assert.ok(small.width*small.height<=181000);
+ for(let i=0;i<110;i++)frame(16);assert.equal(quality.pixels(),180000,'avoid immediately oscillating back');
+ frame(3000);assert.equal(quality.pixels(),180000,'tab suspension neither downgrades nor upgrades');
+ for(let i=0;i<600;i++)frame(16);assert.equal(quality.pixels(),320000,'fast capacity restores detail');
+ for(let i=0;i<120;i++)frame(16);assert.equal(quality.pixels(),720000);
+ for(let i=0;i<120;i++)frame(16);assert.equal(quality.pixels(),4200000);
+ assert.deepEqual(quality.dimensions(1280,720),{width:1280,height:720},'cap never changes the CSS viewport or picks');
+});

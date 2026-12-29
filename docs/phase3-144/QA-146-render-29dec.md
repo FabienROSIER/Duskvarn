@@ -23,3 +23,22 @@ Le résultat le plus probant est le passage des quatre cas réels sans MSAA, ave
 Preuve native de la variante sans MSAA : [artifact 18142950540](https://github.com/FabienROSIER/Duskvarn/actions/runs/52515076782/artifacts/18142950540), SHA256 `f0e1f486eaf2e324ee07fda5db683123759bd33862ecd28b875864737b85a663`, JSON 4 expected/0 unexpected/0 flaky/0 skipped, capture 1280×720 de l'ancrage et foyer avant/après, regardées pour vérifier contours noirs, lisibilité du panneau, éclairage et pluie. Pas de preuve de fidélité pixel à pixel ni de FPS matériel. Le coût optique potentiel est un bord de géométrie légèrement moins lissé : la passe de contours reste active.
 
 La branche proposée ne contient aucune modification des tests, de leur délai, des règles de placement, des assets ou du workflow. Le manifeste moteur est actualisé uniquement pour la nouvelle empreinte source. Les 787 parcours historiques et 2290 tests moteur doivent tous être verts avant toute fusion.
+
+## Deuxième expérience : budget de rendu et matière neigeuse (29 décembre)
+
+La première proposition sans MSAA n'a pas franchi la recette intégrale ([run 52518998321](https://github.com/FabienROSIER/Duskvarn/actions/runs/52518998321)). Moteur 2290/2290, groupes navigateur 3 et 5 verts (164/164 et 168/168), groupe 4 : 157/158 (texture enneigée hors contrat), groupes 1 et 2 annulés avec plusieurs délais dépassés. Aucune publication.
+
+[Run 52534373644](https://github.com/FabienROSIER/Duskvarn/actions/runs/52534373644), six parcours d'origine, délais inchangés :
+
+| Variante | Validés | Neige (luminance / détail HF) | A6 PC | Chronomètre scierie couvert | Canot retardé | Ancrage PC | Départ PC |
+|---|---:|---|---:|---:|---:|---:|---:|
+| .145 | 6/6 | 202.96 / 2.052 | 56.5s | 91s | 23.3s | 57.2s | 27.2s |
+| Sans MSAA | 0/6 | 222.85 / 1.517 | échec | échec | échec | échec | échec |
+| Bloom atténué sur le diffus clair | 0/6 | 209.23 / 1.591 | échec | échec | échec | échec | échec |
+| Budget 320k + bloom simplifié | 5/6 | 209.40 / 1.546 | 60s | 84s | 23.8s | 55.6s | 24.7s |
+| Budget 180k + bloom simplifié | 5/6 | 209.40 / 1.546 | 49.9s | 67s | 20.3s | 45.8s | 21.5s |
+| Rendu direct (référence diagnostique, sans ombres dynamiques) | 6/6 | 201.78 / 2.042 | 60s | 96s | 25.3s | 60s | 29.4s |
+
+Le rendu direct confirme l'ordre de grandeur du coût de la finition ; ce n'est pas une solution de publication. Les budgets réduits gardent les contours noirs, les vraies ombres, le terrain peint, le bloom gaussien et les contrôles non filtrés, avec une perte de finesse visible à 180k sur écran large. L'atténuation du bloom corrige la luminance de la neige mais pas encore son détail : la postérisation et la courbe de contraste peuvent lisser ses nuances. Captures vérifiées (archives SHA-256 : .145 `f405cb7b9e632c9ef848f468aaa89bd448c47867920cc80043f73f658ae0f12e`, 320k `81fbae0d542e19033d19d2b3dacabe3d36f0084dc4345924c3a856dfaa2e33fd`, 180k `caa78eecbdb544ccc6a27fb7857bd0be6942f1c63042e815d2560ed705f4e464`, direct `bd4544ac606ebfe56c362e681fcb48e0fbfb40684fddc5c68bb53b516233b0a3`). Ce sont des mesures CI sur runners distincts, pas des FPS mesurés sur téléphone.
+
+Candidat suivant : budget interne adaptatif à partir des intervalles réellement observés entre rendus, avec hystérésis, 180k/320k/720k/4,2M ; le canvas et les coordonnées de visée demeurent natifs. La finition conserve les nuances continues sur les surfaces diffuses claires et atténue leur propre halo, sans exception liée au Massif, au navigateur ou aux tests. Un nouveau test moteur couvre la baisse, la reprise progressive, la suspension et l'aspect de l'image. Le seul changement de recette est l'ajout de ce test, donc 2291 tests attendus ; les 787 historiques, toutes leurs exigences et leurs délais restent intacts. Candidat à valider sur navigateurs avant décision de fusion.
