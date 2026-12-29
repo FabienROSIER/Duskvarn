@@ -24,3 +24,16 @@ test('actual A2 authentic stage plus real canonical actor/boat admits one CPU di
  claim.retire();assert.equal(root.parent,null);assert.equal(claim.stepReady(),false);assert.equal(claim.actionReady(true),false);assert.equal(host.draw(diag,.016),false);assert.equal(saveExpedition(session),raw);assert.equal(rig.scene.children.length,2);host.dispose();host.dispose();
  }finally{stage?.dispose();rig.dispose();assert.ok(shim.images.every(x=>x.closed===1));shim.restore();}
 });
+
+test('native witness uses the production reader deadline for a delayed authentic base axe',async()=>{
+ const shim=installAlpineImageShim(),rig=await canonicalTestRig();
+ const delayed=shim.deferNext(),gear={armed:true};
+ try{
+  const pending=rig.hero().prepareOwnedGear(gear);
+  const release=delayed.reached.then(()=>new Promise<void>(r=>setTimeout(()=>{delayed.release();r();},1250)));
+  const [proof]=await Promise.all([pending,release]);
+  assert.ok(proof,'a real asset decoded within the production deadline must not be rejected by the CPU fixture');
+  assert.ok(rig.hero().validGearProof(proof,gear,true));assert.equal(rig.hero().axeStatus,'blender');
+  assert.equal(rig.witnessCount(),0,'preparation never draws or mounts a gameplay frame');
+ }finally{delayed.release();rig.dispose();shim.restore();}
+});
