@@ -1,4 +1,4 @@
-name: Diagnostic coût du parcours refuge
+name: Diagnostic refuge coût terrain et végétation
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -7,15 +7,15 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline145, current146, shadow-cadence, no-shadow, direct-reference]
+        order: ['current grass-depth grass-no-receive ground-no-map', 'ground-no-map grass-no-receive grass-depth current']
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.variant == 'baseline145' && '787b2514dc43d4976e8c70e121c992ff8fafbeed' || 'c9bd34a256c02ab9d7a3691d546f1928dd163bf4' }}
+          ref: c9bd34a256c02ab9d7a3691d546f1928dd163bf4
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -23,48 +23,44 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Isoler le coût de rendu, mesurer les appels horloge
+      - name: A/B alterné sur même machine
         env:
-          VARIANT: ${{ matrix.variant }}
+          ORDER: ${{ matrix.order }}
         run: |
-          python3 - <<'PY'
+          set -u
+          mkdir -p comparisons
+          result=0
+          for variant in $ORDER; do
+            git restore src/render.ts tests/voile-refuge-parcours.spec.ts
+            VARIANT="$variant" python3 - <<'PY'
           import os
           from pathlib import Path
           v=os.environ['VARIANT']
           p=Path('src/render.ts');s=p.read_text()
-          if v=='no-shadow':
-            a='renderer.shadowMap.enabled=true;'
-            assert s.count(a)==1
-            s=s.replace(a,'renderer.shadowMap.enabled=false;')
-          if v=='shadow-cadence':
-            a='renderer.shadowMap.enabled=true;'
-            assert s.count(a)==1
-            s=s.replace(a,a+'renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;\n  let diagShadowFrame=0;')
-            a='    finish.draw(stage,lens);'
-            assert s.count(a)==1
-            s=s.replace(a,'    renderer.shadowMap.needsUpdate=diagShadowFrame++%4===0;\n'+a)
-          if v=='direct-reference':
-            a='    finish.draw(stage,lens);'
-            assert s.count(a)==1
-            s=s.replace(a,'    renderer.render(stage,lens);')
+          if v=='grass-depth':
+            a='turf.depthWrite=false;';assert s.count(a)==1;s=s.replace(a,'turf.depthWrite=true;')
+          if v=='grass-no-receive':
+            a='grasses.receiveShadow=true;';assert s.count(a)==1;s=s.replace(a,'grasses.receiveShadow=false;')
+          if v=='ground-no-map':
+            a='return new T.MeshStandardMaterial({map,color:color(0xffffff).multiplyScalar(1.2),vertexColors:true,roughness:.97});'
+            assert s.count(a)==1;s=s.replace(a,a.replace('{map,','{'))
           p.write_text(s)
           p=Path('tests/voile-refuge-parcours.spec.ts');s=p.read_text()
-          a='  const run=(n:number)=>page.clock.runFor(n);'
-          assert s.count(a)==1
+          a='  const run=(n:number)=>page.clock.runFor(n);';assert s.count(a)==1
           s=s.replace(a,'  const run=async(n:number)=>{const a=performance.now();await page.clock.runFor(n);console.log("DIAG clock",n,Math.round(performance.now()-a));};')
           p.write_text(s)
           PY
-      - run: npm run build
-      - name: Parcours inchangé graine 77 deux répétitions
-        run: |
-          set -o pipefail
-          npx playwright test tests/voile-refuge-parcours.spec.ts --grep 'graine 77' --workers=1 --retries=0 --repeat-each=2 --reporter=line,json | tee diagnostic.log
+            echo "=== VARIANT $variant ==="
+            npm run build > "comparisons/$variant-build.log" 2>&1 || exit 1
+            set -o pipefail
+            npx playwright test tests/voile-refuge-parcours.spec.ts --grep 'graine 77' --workers=1 --retries=0 --reporter=line,json | tee "comparisons/$variant.log" || result=1
+            if [ -d test-results ]; then cp -r test-results "comparisons/$variant-results"; fi
+          done
+          exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: refuge-${{ matrix.variant }}
-          path: |
-            diagnostic.log
-            test-results/
+          name: refuge-paired-${{ strategy.job-index }}
+          path: comparisons/
           retention-days: 2
           if-no-files-found: warn
