@@ -1,4 +1,4 @@
-name: Diagnostic matière neige .146
+name: Diagnostic .146 conservation du blanc diffus
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -8,10 +8,6 @@ jobs:
   compare:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [raw-linear, direct-shadow, authored-contrast-160, authored-contrast-190]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,36 +19,28 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Isoler la réponse de la matière existante 
-        env:
-          VARIANT: ${{ matrix.variant }}
+      - name: Conserver le blanc continu avant le contour, sans altérer la texture
         run: |
-          set -eu
           python3 - <<'PY'
-          import os,pathlib
-          v=os.environ['VARIANT']
-          def replace(p,a,b):
-            p=pathlib.Path(p);s=p.read_text();assert s.count(a)==1,(p,a);p.write_text(s.replace(a,b))
-          if v=='raw-linear':
-            replace('src/coastal-finish.ts','gl_FragColor=vec4(mix(c,vec3(.012,.014,.019),ink(uv)*.98),1.);','gl_FragColor=vec4(original,1.);')
-          if v=='direct-shadow':
-            replace('src/render.ts','finish.draw(stage,lens);','renderer.render(stage,lens);')
-          if v.startswith('authored-contrast-'):
-            # No alteration to the authored bake, geometry, masks or material witness.
-            # Only calibrate the existing real albedo texture's contrast after HDR grading.
-            a,b=('0.77','0.61') if v.endswith('160') else ('0.91','0.72')
-            replace('src/massif-surface-material.ts','0.48*(masqueAlpin.g-0.5)',a+'*(masqueAlpin.g-0.5)')
-            replace('src/massif-surface-material.ts','0.38*(masqueAlpin.r-0.5)',b+'*(masqueAlpin.r-0.5)')
+          from pathlib import Path
+          p=Path('src/coastal-finish.ts');s=p.read_text()
+          a='c=mix(c,original,smoothstep(.55,.79,y));';assert s.count(a)==1
+          s=s.replace(a,'float diffuseGrade=1.-smoothstep(.40,.68,y);\n        c=mix(original,c,diffuseGrade);')
+          a='*(1.-smoothstep(.55,.90,y));';assert s.count(a)==1
+          s=s.replace(a,'*diffuseGrade;')
+          a='c*=1.-.145*smoothstep(.045,.5,dot(v,v));';assert s.count(a)==1
+          s=s.replace(a,'c*=1.-.145*smoothstep(.045,.5,dot(v,v))*diffuseGrade;')
+          p.write_text(s)
           PY
       - run: npm run build
-      - name: Réception réelle du relief enneigé et reprise
+      - name: Neige et feu réels, mêmes exigences
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
-        run: npx playwright test tests/alpine-standard-active.spec.ts --grep 'genuine sealed Massif repair-ready' --forbid-only --workers=1 --retries=0 --reporter=list,json
+        run: npx playwright test tests/alpine-standard-active.spec.ts tests/foyer-browser.spec.ts --grep 'genuine sealed Massif repair-ready|le vrai foyer à ciel ouvert' --forbid-only --workers=1 --retries=0 --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: snow-${{ matrix.variant }}-${{ github.run_attempt }}
+          name: neutral-highlights-${{ github.run_attempt }}
           path: |
             diagnostic-results.json
             test-results/
