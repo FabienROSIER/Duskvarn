@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.146 · Rendu illustré
+
+- Contours noirs selon le relief, ombres portées, sol peint et reflets marins.
+- Diffusion des lumières, légère postérisation et couleurs adaptées à la météo.
+
 ## 0.1.145 · Corrections du plan directeur — phase 3 (candidat de production)
 
 - Exploration et reprise : carnet, repères et observations plus lisibles ; sauvegardes et accès préservés, y compris les déplacements entre les régions.

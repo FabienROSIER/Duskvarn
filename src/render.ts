@@ -1,3 +1,4 @@
+import {coastalFinish} from './coastal-finish.ts';
 import {createConstructionAssistWitness} from './construction-assist-witness.ts';
 import {createConstructionDiagnosticDisplay} from './construction-diagnostic-render.ts';
 import type {ConstructionClue} from './construction-diagnostic-presentation.ts';
@@ -149,7 +150,28 @@ const hex = new Map<number, T.Color>();
 function ink(n: RGB) {
   let c = hex.get(n); if (!c) { c = color(n); hex.set(n, c); } return c;
 }
-const ground = new T.MeshStandardMaterial({ vertexColors: true, roughness: .97 });
+// Tile overlapping washes and broken brush marks in world space. Mipmaps
+// soften the same strokes for the distant island view without screen noise.
+function paintedGround(){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=512;
+  const ctx=canvas.getContext('2d')!;
+  ctx.fillStyle='#dedede';ctx.fillRect(0,0,512,512);
+  for(let i=0;i<3200;i++){
+    const x=hash(i,1,13)*512,y=hash(i,2,13)*512;
+    const r=(i<360?31:6)*(.32+hash(i,3,13));
+    const a=hash(i,4,13)*1.25-.82;
+    ctx.fillStyle=hash(i,5,13)<.52?'#53657b':'#fff8cb';
+    ctx.globalAlpha=i<360?.105:.29;
+    for(const dx of [0,x<256?512:-512])for(const dy of [0,y<256?512:-512]){
+      if(x+dx < -r||y+dy < -r||x+dx>512+r||y+dy>512+r)continue;
+      ctx.beginPath();ctx.ellipse(x+dx,y+dy,r,r*(i<360?.44:.24),a,0,2*PI);ctx.fill();
+    }
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  return new T.MeshStandardMaterial({map,color:color(0xffffff).multiplyScalar(1.2),vertexColors:true,roughness:.97});
+}
 const masonry = new T.MeshStandardMaterial({ vertexColors: true, roughness: .93 });
 const grassMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: T.DoubleSide });
 function brushWind(base: T.MeshStandardMaterial, height: number, swing: number, canopy?: 'samples'|'hash') {
@@ -182,6 +204,7 @@ function brushWind(base: T.MeshStandardMaterial, height: number, swing: number, 
   return { material,clock,breeze };
 }
 const lampMat = new T.MeshBasicMaterial({ vertexColors: true });
+const flameMat = new T.MeshBasicMaterial({vertexColors:true,depthWrite:false,transparent:true});
 const ghostMat = new T.MeshBasicMaterial({ color: 0x70e2ae, transparent: true, opacity: .43, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
 const glintMat = new T.MeshBasicMaterial({ color: 0xefd5a2, transparent: true, opacity: .72, depthWrite: false });
 const warnMat = new T.MeshBasicMaterial({ color: 0xfb9870, transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide });
@@ -268,11 +291,11 @@ function shoreTexture(seed: number,id:IslandId='home') {
   map.magFilter = map.minFilter = T.LinearFilter; map.wrapS = T.RepeatWrapping; map.needsUpdate = true;
   return map;
 }
-function coastline(s: State, paths: [Point, Point][]) {
+function coastline(s: State, paths: [Point, Point][], ground:T.Material) {
   const seed = s.seed;
   const span = 81, res = 106, step = span * 2 / res;
   const g = new T.BufferGeometry();
-  const p: number[] = [], rgb: number[] = [], tris: number[] = [];
+  const p: number[] = [], rgb: number[] = [], tris: number[] = [], uv:number[]=[];
   const c = color(swatch.pine), strata = color(swatch.slate), shale = color(0x677477), turf = color(swatch.lichen);
   const soil = color(swatch.apron), salt = color(swatch.salt), buff = color(swatch.sand), chalk = color(0x9ca5a0);
   for (let iz = 0; iz <= res; iz++) for (let ix = 0; ix <= res; ix++) {
@@ -300,6 +323,7 @@ function coastline(s: State, paths: [Point, Point][]) {
     c.lerp(salt, (1 - fade(.10, .45, Math.abs(h - .65 + g2*.14))) * (1-cliff*.42)*.44);
     c.multiplyScalar(.94 + hash(ix+13, iz+6, seed)*.12 + (hx * -.041 + hz*.032));
     const inward = radiusAt(seed, Math.atan2(z,x)) - Math.hypot(x,z);
+    uv.push(x/14,z/14);
     p.push(x, h > 0 ? h : -.043 + Math.min(0,inward)*.125, z); rgb.push(c.r,c.g,c.b);
     if(ix===res || iz===res)continue;
     const i=iz*(res+1)+ix, a=i+1, b=i+res+1, d=b+1;
@@ -308,6 +332,7 @@ function coastline(s: State, paths: [Point, Point][]) {
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
   g.setIndex(tris); g.computeVertexNormals();
+  const surfaceUV=new T.Float32BufferAttribute(uv,2);
   const chunks=new T.Group();
   for(let row=0;row<4;row++)for(let col=0;col<4;col++){
     const x0=Math.floor(col*res/4),x1=Math.floor((col+1)*res/4);
@@ -323,8 +348,9 @@ function coastline(s: State, paths: [Point, Point][]) {
     patch.setAttribute('position',g.attributes.position);
     patch.setAttribute('color',g.attributes.color);
     patch.setAttribute('normal',g.attributes.normal);
+    patch.setAttribute('uv',surfaceUV);
     patch.setIndex(sub);patch.boundingBox=bound;patch.boundingSphere=bound.getBoundingSphere(new T.Sphere());
-    chunks.add(mesh(patch,ground));
+    const tile=mesh(patch,ground);tile.receiveShadow=true;chunks.add(tile);
   }
   g.dispose();
   return chunks;
@@ -337,13 +363,13 @@ function makeSea() {
       uReefForward:{value:new T.Vector2()}, uReefSide:{value:new T.Vector2()}, uReefRect:{value:new T.Vector4()},
       uSkiffOn:{value:0},uSkiffCenter:{value:new T.Vector2()},uSkiffLocal:{value:new T.Matrix4()},uSkiffSpans:{value:Array.from({length:skiffWaterCount},()=>new T.Vector2())},
       uDeep:{value:color(swatch.deep)}, uShallow:{value:color(swatch.shallows)},
-      uBrine:{value:color(0x376f72)}, uFoam:{value:color(swatch.salt)}, uFog:{value:color(0xabb7b5)},
+      uDusk:{value:0},uBrine:{value:color(0x376f72)}, uFoam:{value:color(swatch.salt)}, uFog:{value:color(0xabb7b5)},
     },
     vertexShader: `varying vec3 vWorld; varying float vDepth;
       void main(){ vec4 w=modelMatrix*vec4(position,1.); vec4 p=viewMatrix*w;
       vWorld=w.xyz; vDepth=-p.z; gl_Position=projectionMatrix*p; }`,
     fragmentShader: `varying vec3 vWorld; varying float vDepth;
-      uniform float uTime,uNight,uStorm; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled;
+      uniform float uTime,uNight,uStorm,uDusk; uniform vec3 uDeep,uShallow,uBrine,uFoam,uFog; uniform sampler2D uTide,uShoalTide; uniform vec2 uShoalCenter; uniform float uShoalEnabled;
       uniform sampler2D uReefFoam; uniform float uSprayRain;
       uniform vec2 uReefOrigin,uReefForward,uReefSide; uniform vec4 uReefRect;
       uniform float uSkiffOn; uniform vec2 uSkiffCenter; uniform mat4 uSkiffLocal;
@@ -398,7 +424,9 @@ function makeSea() {
         // The narrow glints follow intersecting swells; lose contrast in rain and at distance.
         float glint=smoothstep(.71,.96,sweeps*.67+crossWave*.33);
         float nearGlint=1.-smoothstep(14.,55.,vDepth);
-        col+=vec3(.039,.070,.077)*glint*nearGlint*(1.-uNight*.73)*(1.-uStorm*.57);
+        float glitter=smoothstep(.87,.994,sweeps*.55+crossWave*.45);
+        vec3 reflection=mix(vec3(.44,.77,.84),vec3(1.,.51,.18),uDusk);
+        col+=reflection*(.095*glint+.54*glitter)*nearGlint*(1.-uNight*.73)*(1.-uStorm*.57);
 
         float rimA=1.-smoothstep(.15,.43,abs(ed-(.43+.17*sweeps)));
         float rimB=1.-smoothstep(.13,.30,abs(ed-(1.26+.26*crossWave)));
@@ -500,6 +528,10 @@ function decorate(s: State,paths:[Point,Point][], turf:T.Material, ground:{grass
   const out=new T.Group(), seed=s.seed;
   const spawn=s.spawn??s.player;
   const grasses=new T.InstancedMesh(ground.grass,turf,1350), shell=new T.InstancedMesh(ground.shingle,masonry,210);
+  // Render after the opaque terrain, testing its depth without imprinting
+  // individual blades into the contour pass.
+  grasses.receiveShadow=true;grasses.renderOrder=100;
+  turf.depthWrite=false;
   let countGrass=0,countShell=0;
   const accents=[0xc4bd84,0xa9b182,0xe2df9e,0x909c6e,0x9fba8b,0xc5c591,0xc8c8a9,0xacbc81];
   for(let i=0;i<3800;i++){
@@ -716,7 +748,20 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   const sun=new T.DirectionalLight(0xffdb9c,2.1);
   const fill=new T.HemisphereLight(0xe4d9b8,0x69787b,1.66);
   const lantern=new T.PointLight(0xffa455,0,9.0,1.52);
-  stage.add(sun,fill,lantern);
+  stage.add(sun,fill,lantern,sun.target);
+  const finish=coastalFinish(renderer),soilPaint=paintedGround();
+  const compact=window.matchMedia('(pointer: coarse)').matches;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  sun.castShadow=true;
+  sun.shadow.mapSize.setScalar(compact?512:1024);
+  Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:.5,far:115});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias=-.00035;sun.shadow.normalBias=.055;
+  sun.shadow.radius=compact?1:1.75;
+  function castSolid(o:T.Object3D){
+    if(o instanceof T.Mesh&&!Array.isArray(o.material)&&!o.material.transparent)o.castShadow=true;
+  }
   const {sea,mat:seaMat}=makeSea();stage.add(sea);
   for(const ob of [sea,sun,fill])ob.layers.enable(titleLayer);
   const gl=renderer.getContext();
@@ -1689,8 +1734,8 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
   function clearManualDeckFrame(){manualDeckFrame=undefined;delete canvas.dataset.manualDeckPreview;}
   const day=ink(0xa8bbaf), evening=ink(0xb7a7a5), blue=ink(0x384766), wet=ink(0x71899a);
   const lightDay=ink(0xffe9c6), lightEvening=ink(0xffb477), lightRain=ink(0xbdcddd), lightNight=ink(0xa6bce5);
-  const skyDay=ink(0xe4e9dc), skyNight=ink(0xa0b2d8), skyWet=ink(0xc0c8ce);
-  const fillGroundDay=ink(0x899282),fillGroundNight=ink(0x616d83);
+  const skyDay=ink(0xc9e7ff), skyNight=ink(0xa0b2d8), skyWet=ink(0xc0c8ce);
+  const fillGroundDay=ink(0x8797a2),fillGroundNight=ink(0x616d83);
   function disposeTree(root:T.Object3D){
     const found=new Set<T.BufferGeometry>();
     root.traverse(ob=>{
@@ -1716,7 +1761,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     structures.clear();clearWindowIIUpgrade();delete canvas.dataset.fenetreIIMounted;delete canvas.dataset.fenetreIIRendus;delete canvas.dataset.fenetreIIPoses;delete canvas.dataset.fenetreMounted;delete canvas.dataset.fenetreRendus; j2Root.clear();j2Mounted='';delete canvas.dataset.j2Mounted;clearOwnedJ3();clearGhostJ3();
     const paths=pathways(s);
     land=new T.Group();
-    const terrain=coastline(s,paths);
+    const terrain=coastline(s,paths,soilPaint);
     terrain.traverse(o=>o.layers.enable(titleLayer));
     land.add(terrain,decorate(s,paths,windGrass.material,ground));
     slots=makeSlots(s,paths,windCrown.material,{...foliage,cutMark});
@@ -1731,10 +1776,10 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       contact.instanceMatrix.needsUpdate=true;contact.computeBoundingSphere();land.add(contact);
     }
     for(const n of slots){
-      land.add(n.alive);
+      land.add(n.alive);n.alive.castShadow=true;
       if(n.spent)land.add(n.spent);
       if(n.cutMark)land.add(n.cutMark);
-      if(n.crown){n.alive.layers.enable(titleLayer);n.crown.layers.enable(titleLayer);land.add(n.crown);}
+      if(n.crown){n.crown.castShadow=true;n.alive.layers.enable(titleLayer);n.crown.layers.enable(titleLayer);land.add(n.crown);}
     }
     landmarks=sites(s,dock,parts.reef,loadedParts,debrisParts);land.add(landmarks.out);refreshSites=false;
     stage.add(land);
@@ -1764,12 +1809,21 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     lens.left=-y*a;lens.right=y*a;lens.top=y-buildLift;lens.bottom=-y-buildLift;lens.updateProjectionMatrix();
     return true;
   }
+  function renderWorld(){
+    entity.model.traverseVisible(castSolid);
+    beast.group.traverseVisible(castSolid);
+    finish.draw(stage,lens);
+  }
   function syncSky(t:number, night:number, rainLevel:number, dusk:number){
     sky.copy(day).lerp(evening,dusk*.69).lerp(wet,rainLevel*.48).lerp(blue,night*.78);
     fog.color.copy(sky);fog.near=67-night*3-rainLevel*4;fog.far=142-night*18-rainLevel*25;
     sun.color.copy(lightDay).lerp(lightEvening,dusk*.77).lerp(lightRain,rainLevel*.59).lerp(lightNight,night*.96);
     sun.intensity=2.16-dusk*.18-rainLevel*.68-night*.88;
-    sun.position.set(-25-night*11,35-dusk*17+night*9,37-night*59);
+    finish.weather.set(night,rainLevel,dusk);
+    seaMat.uniforms.uDusk.value=dusk;
+    sun.shadow.intensity=.79*(1-.65*rainLevel)*(1-.55*night);
+    sun.target.position.copy(focus).round();
+    sun.position.set(-25-night*11,35-dusk*17+night*9,37-night*59).add(sun.target.position);
     fill.color.copy(skyDay).lerp(skyWet,rainLevel*.65).lerp(skyNight,night*.87);
     fill.groundColor.copy(fillGroundDay).lerp(fillGroundNight,night);
     fill.intensity=1.43-dusk*.11-rainLevel*.13-night*.33;
@@ -1959,7 +2013,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
           o.roofFrame=mesh(covers[0]);o.roof=mesh(covers[1]);root.add(o.roofFrame,o.roof);
         }
         if(b.kind==='feu'){
-          o.fire=mesh(flame,lampMat);
+          o.fire=mesh(flame,flameMat);
           o.hearth=mesh(hearthModel?.base.geometry??base,hearthModel?.base.material??masonry);
           root.add(o.hearth,o.fire);preloadHearth();
         }
@@ -2521,7 +2575,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
    * the same already framed excursion once, not a new simulation or camera step. */
   function presentMountedPier(s:State){
     const current=!dead&&hasFrame&&clochesFrameOwner===s&&pierState===s&&stateSeed===s.seed&&clochesRender?.seed===s.seed&&canvas.dataset.gesteCloches!==undefined&&canvas.dataset.pontonSeed===String(s.seed)&&canvas.dataset.ponton==='blender';
-    return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>{invalidateOrdinaryRenderProof();renderer.render(stage,lens);},detail=>{canvas.dataset.gouletExcursion=detail;});
+    return presentLatePierFrame(current,mountedGouletDetail(),canvas.dataset.gouletExcursion,()=>{invalidateOrdinaryRenderProof();renderWorld();},detail=>{canvas.dataset.gouletExcursion=detail;});
   }
   function drawCloches(s:State,v:NonNullable<ReturnType<typeof presentationCloches>>,dt:number,pose:MotionPose,chalkSource?:Point,forge?:{sites:ReturnType<typeof forgeSites>;view:FoursView}){
     invalidateOrdinaryRenderProof();
@@ -2595,7 +2649,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     init=true;hasFrame=true;
     canvas.dataset.gesteCloches=v.atSea?'ramer':'marcher';
     const quayScreen=dock.model()?screenOfPoint(v3(v.site.dock.berth.x,.56,v.site.dock.berth.z+2.1)):null;if(quayScreen)canvas.dataset.quaiClochesScreen=JSON.stringify(quayScreen);else delete canvas.dataset.quaiClochesScreen;
-    renderer.render(stage,lens);
+    renderWorld();
     clochesFrameOwner=s;canvas.dataset.gouletExcursion=mountedGouletDetail();
     return !renderer.getContext().isContextLost()?applied:null;
   }
@@ -2697,7 +2751,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     syncSky(elapsed,cycle>=694?.8:0,weather.storm,cycle>=560&&cycle<650?.5:0);syncRain(s,cycle>=610&&cycle<873?weather.storm:0,h,p);
     const applied=animateActors(s,p,h,dt,{atSea:v.atSea,alpineZone:zone});if(!applied)return null;
     if(alpineLab&&mountainEligible)applyAlpineMountain();
-    init=true;hasFrame=true;const endSurface=labSurface?.beginMassifSurfaceFrame(group,renderer,stage,lens);try{renderer.render(stage,lens);}finally{const count=endSurface?.()??0;if(count>0&&labSurface&&!renderer.getContext().isContextLost())canvas.dataset.massifSurface=labSurface.massifSurfaceSourceSHA+':'+count;else delete canvas.dataset.massifSurface;}if(renderer.getContext().isContextLost()||renderer.info.render.calls<1)return null;
+    init=true;hasFrame=true;const endSurface=labSurface?.beginMassifSurfaceFrame(group,renderer,stage,lens);try{renderWorld();}finally{const count=endSurface?.()??0;if(count>0&&labSurface&&!renderer.getContext().isContextLost())canvas.dataset.massifSurface=labSurface.massifSurfaceSourceSHA+':'+count;else delete canvas.dataset.massifSurface;}if(renderer.getContext().isContextLost()||renderer.info.render.calls<1)return null;
     canvas.dataset.alpineFrame=zone;canvas.dataset.alpinePose=JSON.stringify({x:p.x,z:p.z,y:h,actorY:entity.model.position.y,atSea:v.atSea,boatX:skiff.group.position.x,boatZ:skiff.group.position.z});canvas.dataset.alpineGear=JSON.stringify(hero?.actualGear??{});
     return applied;
   }
@@ -2803,6 +2857,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const clearedReeds=syncSlots(lens,slots,s,p,azimuth,pitchNow,dt,reduced||snap,action,visibleLisiere);
     canvas.dataset.lisiereRoseaux=clearedReeds?'bas':'normaux';
     syncSites(s);syncBuildings(s,storm);
+    for(const structure of structures.values())structure.root.traverseVisible(castSolid);
     syncPatelle(s);const ordinaryApplied=animateActors(s,p,h,dt);syncRain(s,wetNow?storm:0,h);syncGhost(s);
     init=true;hasFrame=true;
     const floorTargets=s.buildings.filter(b=>b.kind==='caillebotis'&&b.angleSol===undefined&&canvas.dataset.ateliers==='blender'&&dist(b,s.player)<=9).flatMap(b=>{
@@ -2830,7 +2885,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
     const localParts=localOuvrageParts(s),localWitness=localParts?.witness,localAfter=localWitness?.onAfterRender;
     let localDrawn=false;
     if(localWitness&&localAfter)localWitness.onAfterRender=function(...args){localAfter.apply(this,args);if(args[0]===renderer&&args[1]===stage&&args[2]===lens&&args[3]===localWitness.geometry&&args[4]===localWitness.material&&visibleOuvragePart(localWitness))localDrawn=true;};
-    let j6Drawn=false;try{try{renderer.render(stage,lens);j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);endConstructionClues(j6Drawn);const drawnClues=constructionClueDisplay.drawnClues();if(drawnClues.length)canvas.dataset.constructionClues=JSON.stringify(drawnClues);else delete canvas.dataset.constructionClues;const j6Clues=j6Runtime?.drawnClues();if(j6Clues?.length)canvas.dataset.j6ConstructionClues=JSON.stringify(j6Clues);else delete canvas.dataset.j6ConstructionClues;if(endAssist&&ag&&assist){const visible=constructionAssistCanvasHit(ag,assistParts);if(endAssist(j6Drawn&&ghost===ag,visible))canvas.dataset.constructionAssistPreview=JSON.stringify({kind:ag.kind,pose:{...ag.p,a:ag.a},choice:assist.choice,parts:assistParts.length});else clearAssistFrame();}}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;if(localWitness&&localAfter)localWitness.onAfterRender=localAfter;}
+    let j6Drawn=false;try{try{renderWorld();j6Drawn=!renderer.getContext().isContextLost();}finally{if(eligible&&mesh&&oldAfter)mesh.onAfterRender=oldAfter;endJ6?.(j6Drawn);endConstructionClues(j6Drawn);const drawnClues=constructionClueDisplay.drawnClues();if(drawnClues.length)canvas.dataset.constructionClues=JSON.stringify(drawnClues);else delete canvas.dataset.constructionClues;const j6Clues=j6Runtime?.drawnClues();if(j6Clues?.length)canvas.dataset.j6ConstructionClues=JSON.stringify(j6Clues);else delete canvas.dataset.j6ConstructionClues;if(endAssist&&ag&&assist){const visible=constructionAssistCanvasHit(ag,assistParts);if(endAssist(j6Drawn&&ghost===ag,visible))canvas.dataset.constructionAssistPreview=JSON.stringify({kind:ag.kind,pose:{...ag.p,a:ag.a},choice:assist.choice,parts:assistParts.length});else clearAssistFrame();}}}finally{if(mooredEligible)mooredMesh.onAfterRender=mooredAfter;if(localWitness&&localAfter)localWitness.onAfterRender=localAfter;}
     if(j6Drawn&&localDrawn&&localParts){const parts=localOuvrageParts(s);if(parts&&parts.witness===localWitness&&parts.kind===localParts.kind&&parts.parts.every((part,i)=>part===localParts.parts[i]))localOuvrageFrame={world:s,...parts};}
     if(mooredDrawn&&j6Drawn)canvas.dataset.canotAmarrage=JSON.stringify({x:skiff.group.position.x,z:skiff.group.position.z,a:skiff.group.rotation.y});else delete canvas.dataset.canotAmarrage;
     if(renderedManual&&mesh&&key&&mg===ghost){const center=screenOfPoint(v3(mg.p.x,preview.position.y+.06,mg.p.z));if(center&&document.elementFromPoint(center.x,center.y)===canvas){manualDeckFrame={owner:s,key,mesh,geometry:mesh.geometry};canvas.dataset.manualDeckPreview='blender';}}
@@ -3290,7 +3345,7 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
       groundShadows.dispose();shadowMat.dispose();roofVeil.dispose();previewMat.dispose();previewClothMat.dispose();signalMat.dispose();windGrass.material.dispose();windCrown.material.dispose();
       seaMat.uniforms.uTide.value?.dispose();seaMat.uniforms.uShoalTide.value?.dispose();seaMat.uniforms.uReefFoam.value?.dispose();seaMat.dispose();
       rain.obj.geometry.dispose();rain.obj.material.dispose();sparks.obj.geometry.dispose();sparks.obj.material.dispose();
-      renderer.dispose();stage.clear();structures.clear();
+      soilPaint.map?.dispose();soilPaint.dispose();finish.dispose();sun.shadow.dispose();renderer.dispose();stage.clear();structures.clear();
     },
   };
 }
