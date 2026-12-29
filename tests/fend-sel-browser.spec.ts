@@ -24,6 +24,8 @@ test('si le modèle du Fend-Sel manque, pause sûre puis défense réelle après
   const c=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   try{
     const p=await c.newPage(),error:string[]=[];
+    // Pilot the real simulation clock: the runner's tap latency is not the player's reaction time.
+    const now=new Date('2026-12-23T09:00:00Z');await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));
     const s=newWorld(42);s.t=752;s.axe=true;s.player.a=0;
     s.enemy={x:s.player.x,z:s.player.z+2.2,a:Math.PI,hp:42,phase:'traque',timer:0,spent:false};
     s.enemySeen=true;
@@ -31,16 +33,17 @@ test('si le modèle du Fend-Sel manque, pause sûre puis défense réelle après
     await p.route(/\/fend-sel-[^?]+\.glb/,route=>{if(new URL(route.request().url()).searchParams.has('retry')){retries.push(route.request().url());return route.continue();}refused=true;return route.abort();});
     p.on('pageerror',e=>error.push(e.message));
     await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
-    await p.goto('/');await p.locator('#continue').tap();
+    await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(150);
     await expect(p.locator('#scene')).toHaveAttribute('data-fend-sel','indisponible');
     await expect(p.locator('#pause-panel')).toBeVisible();await expect(p.locator('#resume')).toBeDisabled();
     await expect(p.locator('#lisiere-model-warning')).toContainText('Fend-Sel');
     const bytes=()=>p.evaluate(k=>[localStorage.getItem(k),localStorage.getItem(k+'-backup')],key);
-    const before=await bytes();await p.waitForTimeout(500);expect(await bytes()).toEqual(before);
+    const before=await bytes();await p.clock.runFor(500);expect(await bytes()).toEqual(before);
     await p.locator('#retry-lisiere').tap();await expect(p.locator('#scene')).toHaveAttribute('data-fend-sel','blender',{timeout:20000});
-    await expect(p.locator('#resume')).toBeEnabled();expect(await bytes()).toEqual(before);expect(retries).toHaveLength(1);expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');
-    await p.locator('#resume').tap();await expect(p.locator('#notice')).toContainText('carapace');
-    await p.locator('#attack').tap();
+    await p.clock.runFor(150);await expect(p.locator('#resume')).toBeEnabled();expect(await bytes()).toEqual(before);expect(retries).toHaveLength(1);expect(new URL(retries[0]).searchParams.get('retry')).toBe('2');
+    await p.locator('#resume').tap();await p.clock.runFor(150);await expect(p.locator('#notice')).toContainText('carapace');
+    // Reproduce the observed 2.1 s runner delay without advancing the threat.
+    await p.waitForTimeout(2100);await p.locator('#attack').tap();await p.clock.runFor(80);
     await expect(p.locator('#notice')).toContainText('repoussé');
     await expect.poll(()=>refused).toBe(true);
     await expect(p.locator('canvas[data-fend-sel="blender"]')).toBeVisible();
