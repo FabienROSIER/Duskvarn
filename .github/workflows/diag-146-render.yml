@@ -1,4 +1,4 @@
-name: Diagnostic Aulnaie échéance notification
+name: Diagnostic Fend-Sel réaction chronométrée
 on:
   push:
     branches: [dot/diag-146-render-29dec]
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [unchanged, expiry-before-hud]
+        variant: [elapsed, controlled]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '69eecbb9f6af984e77f275b0f8e1050c0e317f03'
+          ref: '291ca3a1e576e4371347186edfc10762d1542472'
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Trace exacte HUD et expiration, sans toucher aux délais
+      - name: Reproduire le délai du tap observé dans la trace
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
@@ -31,36 +31,39 @@ jobs:
           from pathlib import Path
           import os
           p=Path('src/main.ts');s=p.read_text()
-          expiry="  if(noteTime&&now>noteTime){noticePlacement.clear();noticePassive=false;noticeFromWindowModel=false;note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;}"
-          assert s.count(expiry)==1
-          trace='if(aulnaieFailed&&nearAulnaie)console.log("DIAG HUD Aulnaie",Math.round(performance.now()),note.hidden,aulnaieFailureNotified,note.textContent);'
-          guard='  if(nearAulnaie&&aulnaieFailed&&!aulnaieFailureNotified&&(note.hidden||!note.textContent))'
-          assert s.count(guard)==1
-          s=s.replace(guard,'  '+trace+'\n'+guard)
-          instrumented=expiry.replace('{noticePlacement.clear();','{console.log("DIAG expiration",Math.round(now),Math.round(noteTime),Math.round(hudTime*1000),note.textContent);noticePlacement.clear();')
-          if os.environ['VARIANT']=='expiry-before-hud':
-            s=s.replace(expiry,'')
-            anchor='  if(!document.hidden){tick++;hudTime+=dt;const hudDue=hudTime>.13;'
-            assert s.count(anchor)==1
-            s=s.replace(anchor,instrumented.replace('noteTime=0;}','noteTime=0;hudTime=.14;}')+'\n'+anchor)
-          else: s=s.replace(expiry,instrumented)
-          p.write_text(s)
-          p=Path('tests/aulnaie-blender-browser.spec.ts');s=p.read_text();a='async function start(page:Page,s:State){'
+          a='  const enemy=s.enemy,hp=enemy?.hp??0,patelleHp=s.patelle?.hp??54,before=s.fight,r=attack(s);'
           assert s.count(a)==1
-          p.write_text(s.replace(a,a+"page.on('console',m=>{if(m.text().startsWith('DIAG '))console.log(m.text());});"))
+          s=s.replace(a,'  console.log("DIAG strike before",JSON.stringify({t:s.t,player:s.player,enemy:s.enemy}));\n'+a+'\n  console.log("DIAG strike after",JSON.stringify({t:s.t,player:s.player,enemy:s.enemy,result:r}));')
+          p.write_text(s)
+          p=Path('tests/fend-sel-browser.spec.ts');s=p.read_text()
+          i=s.index("test('si le modèle");j=s.index("test('charge Fend-Sel",i);old=s[i:j];q=old
+          def replace(a,b):
+            global q
+            assert q.count(a)==1,a
+            q=q.replace(a,b)
+          replace("const p=await c.newPage(),error:string[]=[];", "const p=await c.newPage(),error:string[]=[];\n    const now=new Date('2026-12-23T09:00:00Z');await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));\n    p.on('console',m=>{if(m.text().startsWith('DIAG '))console.log(m.text());});")
+          replace("await p.goto('/');await p.locator('#continue').tap();", "await p.goto('/');await p.locator('#continue').tap();await p.clock.runFor(150);")
+          replace("await p.waitForTimeout(500);", "await p.clock.runFor(500);")
+          replace("await expect(p.locator('#resume')).toBeEnabled();expect(await bytes())", "await p.clock.runFor(150);await expect(p.locator('#resume')).toBeEnabled();expect(await bytes())")
+          replace("await p.locator('#resume').tap();await expect(p.locator('#notice')).toContainText('carapace');", "await p.locator('#resume').tap();await p.clock.runFor(150);await expect(p.locator('#notice')).toContainText('carapace');")
+          if os.environ['VARIANT']=='elapsed':
+            replace("await p.locator('#attack').tap();", "await p.clock.runFor(1600);await p.locator('#attack').tap();")
+          else:
+            replace("await p.locator('#attack').tap();", "await p.waitForTimeout(2100);await p.locator('#attack').tap();await p.clock.runFor(80);")
+          p.write_text(s[:i]+q+s[j:])
           PY
       - run: npm run build
-      - name: Parcours d'origine, vraies pannes réseau
+      - name: Même test, vraie entrée tactile et vrai modèle GLB
         run: |
           set -o pipefail
-          npx playwright test tests/aulnaie-blender-browser.spec.ts --workers=1 --retries=0 --repeat-each=3 --reporter=line,json | tee diagnostic.log
-      - name: Contrôles de messages et Cité
-        if: matrix.variant == 'expiry-before-hud'
-        run: npx playwright test tests/feedback-lecture.spec.ts tests/cite-assets-browser.spec.ts tests/halle-blender-browser.spec.ts tests/passive-notice-optional-winch.spec.ts tests/l03-map-gestes.spec.ts --workers=1 --retries=0 --reporter=line
+          npx playwright test tests/fend-sel-browser.spec.ts --grep 'pause sûre' --workers=1 --retries=0 --repeat-each=3 --reporter=line,json | tee diagnostic.log
+      - name: Parcours de contrôle
+        if: matrix.variant == 'controlled'
+        run: npx playwright test tests/fend-sel-browser.spec.ts tests/a7-combat-muted.spec.ts --workers=1 --retries=0 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: aulnaie-expiry-${{ matrix.variant }}
+          name: fend-sel-${{ matrix.variant }}
           path: |
             diagnostic.log
             test-results/
