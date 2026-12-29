@@ -51,7 +51,8 @@ test('renderer utilise un seul bake partagé, aucun fallback primitif de flamme 
  assert.match(src,/flame=makeRivageFlame\(\)/);
  assert.match(src,/shared=new Set\(\[.*\bflame\]\)/);
  assert.match(src,/ghosts\.feu\.add\(fireGhost,mesh\(flame,previewMat\)\)/);
- assert.match(src,/o\.fire=mesh\(flame,lampMat\)/);
+ assert.match(src,/o\.fire=mesh\(flame,flameMat\)/);
+ assert.match(src,/const flameMat\s*=\s*new T\.MeshBasicMaterial\(\{vertexColors:true,depthWrite:false,transparent:true\}\)/);
  assert.match(src,/const lampMat\s*=\s*new T\.MeshBasicMaterial\(\{ vertexColors: true \}\)/);
  assert.doesNotMatch(fragment('const models={','let loadingRivage'),/\bflame\b/);
  assert.match(src,/hearthReady=\(\)=>hearthSource\(\)==='blender'\|\|hearthSource\(\)==='rivage'/);
