@@ -5,7 +5,8 @@ import {presentationNativeDent} from '../src/expedition-dent.ts';import {present
 const files={hero:'naufrage.glb',boat:'canot.glb',axe:'hache.glb',upgrades:'heros-lisibilite-v2.glb',pic:'pic-carrier.glb',cape:'cape-doublee.glb'} as const;
 export const canonicalDataUrls=Object.fromEntries(Object.entries(files).map(([k,v])=>[k,'data:model/gltf-binary;base64,'+readFileSync(new URL('../src/assets/'+v,import.meta.url)).toString('base64')])) as Record<CanonicalLabAssetKey,string>;
 export async function canonicalTestRig(overrides:Partial<Record<CanonicalLabAssetKey,string|null>>={}){
- const reader=createCanonicalLabReader({urls:{...canonicalDataUrls,...overrides},timeout:1000}),scene=new T.Scene(),actorCarrier=new T.Group(),boatGroup=new T.Group();scene.add(actorCarrier,boatGroup);
+ // Match the actual game reader's deadline. Tests of timeout behavior set an explicit shorter limit independently.
+ const reader=createCanonicalLabReader({urls:{...canonicalDataUrls,...overrides}}),scene=new T.Scene(),actorCarrier=new T.Group(),boatGroup=new T.Group();scene.add(actorCarrier,boatGroup);
  let height:(x:number,z:number)=>number=()=>0;
  const hero=await makeBlenderHero(canonicalDataUrls.hero,(x,z)=>height(x,z),()=>{},()=>{},reader);actorCarrier.add(hero.scene);
  let boat:Awaited<ReturnType<typeof makeCanot>>|undefined;try{boat=await makeCanot(canonicalDataUrls.boat,reader);}catch{}

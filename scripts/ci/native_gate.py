@@ -29,7 +29,7 @@ def exact_inventory():
     assert len(expected) == manifest["expectedFiles"] == 413
     assert len(flat) == len(set(flat)) and sorted(flat) == expected, "native inventory gap or duplicate"
     assert all(g["files"] and g["concurrency"] in (1, 2) for g in manifest["groups"])
-    assert len({g["id"] for g in manifest["groups"]}) == len(manifest["groups"]) == 17
+    assert len({g["id"] for g in manifest["groups"]}) == len(manifest["groups"]) == 18
     return expected
 
 def run_shard(shard):
@@ -89,7 +89,7 @@ def aggregate():
         for k in keys:
             totals[k] += p["totals"][k]
     assert sorted(files) == inventory and len(files) == len(set(files)) == 413
-    assert totals["tests"] == totals["pass"] == manifest["expectedTests"] == 2290, totals
+    assert totals["tests"] == totals["pass"] == manifest["expectedTests"] == 2292, totals
     assert all(totals[k] == 0 for k in keys[2:]), totals
     print(json.dumps({"exactNativeGate":True,"files":len(files),"sourceTree":manifest["sourceTree"],
                       "testsTree":manifest["testsTree"],"manifestSHA":manifest_sha,"totals":totals},sort_keys=True))
