@@ -1,0 +1,64 @@
+name: Diagnostic causal .146 rendu
+on:
+  push:
+    branches: [dot/diag-146-render-29dec]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline145, current146, no-msaa, no-shadow, no-bloom-blur, no-msaa-shadow]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.variant == 'baseline145' && '850ff00025255c5277c0992d8e17979f33804e9d' || 'f3f24cd920fae2725cb348cd51183b40e08f681c' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Isoler une seule variable de rendu (diagnostic, jamais publication)
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -eu
+          git rev-parse HEAD
+          python3 - <<'PY'
+          import os,pathlib
+          v=os.environ['VARIANT']
+          def replace(p,a,b):
+            p=pathlib.Path(p);s=p.read_text();assert s.count(a)==1,(p,a);p.write_text(s.replace(a,b))
+          if v in ['no-msaa','no-msaa-shadow']:
+            replace('src/coastal-finish.ts','sceneBuffer.samples=w*h<=1100000?2:0;','sceneBuffer.samples=0;')
+          if v in ['no-shadow','no-msaa-shadow']:
+            replace('src/render.ts','renderer.shadowMap.enabled=true;','renderer.shadowMap.enabled=false;')
+          if v=='no-bloom-blur':
+            replace('src/coastal-finish.ts','pass(extract,bright);','pass(extract,bright);')
+            p=pathlib.Path('src/coastal-finish.ts');s=p.read_text()
+            a='        pass(blur,scratch);\n        source.value=scratch.texture;axis.set(0,1/bh);\n        pass(blur,bright);'
+            assert s.count(a)==1
+            p.write_text(s.replace(a,'        // Bypass blur solely for diagnostic.'))
+          PY
+          git diff --stat
+      - run: npm run build
+      - name: Quatre tests inchangés, mêmes délais, un worker
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: diagnostic-results.json
+        run: |
+          set -eu
+          npx playwright test tests/construction-manual-anchor.spec.ts tests/foyer-browser.spec.ts tests/toit-browser.spec.ts --grep 'ancrage manuel avec appoint 1280|le vrai foyer à ciel ouvert|double refus du foyer|double refus abri' --forbid-only --workers=1 --retries=0 --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: causal-${{ matrix.variant }}-${{ github.run_attempt }}
+          path: |
+            diagnostic-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 2
