@@ -3338,6 +3338,8 @@ function frame(now:number){
     shore:Math.max(0,1-Math.max(0,trip?trip.height(trip.player.x,trip.player.z):worldHeight(s.seed,s.player.x,s.player.z))/5),
     warmShelter:shelterAudio.covered&&shelterAudio.fire,danger:hostile||undefined},dt);
 
+  // Expire the old notice before the HUD so a pending local warning can appear in the same frame.
+  if(noteTime&&now>noteTime){noticePlacement.clear();noticePassive=false;noticeFromWindowModel=false;note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;hudTime=.14;}
   if(!document.hidden){tick++;hudTime+=dt;const hudDue=hudTime>.13;if(hudDue){hudTime=0;hud();}renderGhost(true);
     const pose=motionPose();
     const rendered=active&&!watching?sampleMotion(previousMotion,pose,lag/SIM_DT):pose;
@@ -3395,7 +3397,6 @@ function frame(now:number){
       marker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(p.y-(cargoGuide?20:9))+'px,0)';
     }
   }
-  if(noteTime&&now>noteTime){noticePlacement.clear();noticePassive=false;noticeFromWindowModel=false;note.hidden=true;if(introNote)introNote.hidden=true;if(pauseNote)pauseNote.hidden=true;noteTime=0;}
   requestAnimationFrame(frame);
   }finally{ordinaryPrimaryClick.endFrame();}
 }
