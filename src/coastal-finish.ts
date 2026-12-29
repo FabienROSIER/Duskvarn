@@ -137,12 +137,13 @@ export function coastalFinish(renderer:T.WebGLRenderer){
         // Bright diffuse surfaces (snow, pale stone, foam) keep the authored
         // continuous color and fine grain rather than being posterized or
         // washed out by their own bloom. Dark surroundings still receive glow.
-        c=mix(c,original,smoothstep(.55,.79,y));
+        float diffuseGrade=1.-smoothstep(.40,.68,y);
+        c=mix(original,c,diffuseGrade);
         vec3 haze=texture2D(bloom,uv).rgb;
         vec3 light=haze*(.64+.34*night);
-        c+=light*(1.-clamp(c,0.,1.))*(1.-smoothstep(.55,.90,y));
+        c+=light*(1.-clamp(c,0.,1.))*diffuseGrade;
         vec2 v=uv-.5;
-        c*=1.-.145*smoothstep(.045,.5,dot(v,v));
+        c*=1.-.145*smoothstep(.045,.5,dot(v,v))*diffuseGrade;
         gl_FragColor=vec4(mix(c,vec3(.012,.014,.019),ink(uv)*.98),1.);
       }`
   });
