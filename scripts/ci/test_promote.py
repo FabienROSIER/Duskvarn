@@ -19,6 +19,17 @@ def fixture():
 def checkout():return {'sha':SYNTH,'tree':{'sha':TREE},'parents':[{'sha':BASE},{'sha':HEAD}]}
 
 class Provenance(unittest.TestCase):
+    def test_real_recipe_18_native_jobs_and_artifacts(self):
+        groups={f'paid-{i}' for i in range(1,16)}|{f'native-{i}' for i in range(1,4)}
+        e=fixture()
+        base_jobs=[j for j in e['jobs'] if not j['name'].startswith('native (') and j['name']!='native-verify']
+        e['jobs']=base_jobs+[{"name":name,"run_id":RUN,"run_attempt":1,"status":"completed","conclusion":"success"} for name in sorted({f'native ({group})' for group in groups}|{'native-verify'})]
+        p.validate_checkout(e,checkout())
+        expected_native={f'native-1-{group}-evidence' for group in groups}
+        self.assertEqual({name for name in p.NAMES if name.startswith('native-')},expected_native)
+        for mutate in [lambda rows:rows.pop(), lambda rows:rows.append(copy.deepcopy(rows[-1])),lambda rows:rows[-1].update(conclusion='failure'),lambda rows:rows[-1].update(run_attempt=2),lambda rows:rows[-1].update(name='native (paid-16)')]:
+            bad=copy.deepcopy(e);mutate(bad['jobs'])
+            with self.assertRaises(ValueError):p.validate_checkout(bad,checkout())
     def test_exact(self):self.assertEqual(p.validate_checkout(fixture(),checkout()),SYNTH)
     def test_empty_run_association(self):
         e=fixture();e['run']['pull_requests']=[];e['recipe_runs'][0]['pull_requests']=[];p.validate_checkout(e,checkout())
