@@ -14,7 +14,16 @@ export function usesPick(s:State,n:Node):boolean{return n.kind==='pierre'&&s.ate
 export function regrowDelay(n:Node):number{
   if(n.kind==='fibre'||n.kind==='baies')return 900;
   if(n.max<5||n.id.includes('basalte')||Number(n.id.split('-').at(-1))%3===0)return 0;
-  return n.kind==='bois'?1800:2700;
+  return n.kind==='bois'?300:2700;
+}
+/** Legacy .146 saves can contain a 30-minute wood deadline. Preserve the
+ * serialized absolute deadline during restore; the next world tick shortens
+ * only its remaining wait. No wall-clock progress or instant stock refill. */
+export function regrowSavedLimit(n:Node):number{
+ const delay=regrowDelay(n);return delay&&n.kind==='bois'?1800:delay;
+}
+export function shortenRegrowTimer(n:Node,t:number):void{
+ const delay=regrowDelay(n);if(delay&&n.kind==='bois'&&n.regrowAt!==undefined)n.regrowAt=Math.min(n.regrowAt,t+delay);
 }
 export function solidRadius(n:Node):number{
   return n.left>0&&n.max>=5?(n.kind==='pierre'?1.15:n.kind==='bois'?.64:0):0;

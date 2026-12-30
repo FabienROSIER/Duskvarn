@@ -29,7 +29,7 @@ import {VESTIGES_BODIES,furnitureBody} from './solides-usage.ts';
 import {CREATURE_CLEARANCE,PLAYER_CLEARANCE,REFUGE,WALL,rectangle,footprint as polygon,frame,lineBlocked,occupied,sweep,type Hit} from './solides.ts';
 import {advancePatelle,createPatelleSite,hurtPatelle,initialPatelle,PATELLE_HP,PATELLE_TERRITORY,PATELLE_TRIGGER_RANGE,PATELLE_GUARD_HALF_ANGLE,type PatelleSite,type PatelleState} from './patelle.ts';
 import {courantCoupe} from './brise-vent.ts';
-import {MATERIAL_LIMIT,resourceNames as names,materialQuantity,usesPick,regrowDelay,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
+import {MATERIAL_LIMIT,resourceNames as names,materialQuantity,usesPick,regrowDelay,regrowSavedLimit,shortenRegrowTimer,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
 export { heightAt,radiusAt };
 export type { CableAction,Helm,IslandId,Passage };
 export type P={x:number,z:number};
@@ -577,6 +577,7 @@ function stepRegrowth(s:State){
     if(n.left!==0||n.id===s.shoal.reserve.id)continue;
     const delay=regrowDelay(n);if(!delay)continue;
     n.regrowAt??=s.t+delay; // Historical saves start the clock on their next world tick.
+    shortenRegrowTimer(n,s.t);
     if(n.regrowAt>s.t||playerBlocksRegrowth(s,shore,n)||buildingBlocksRegrowth(s,shore,n))continue;
     n.left=n.max;delete n.regrowAt;
   }
@@ -591,7 +592,7 @@ function applyRegrowth(nodes:Node[],raw:unknown,t:number){
   const byID=new Map(nodes.map(n=>[n.id,n]));
   for(const [id,at] of Object.entries(raw)){
     const n=byID.get(id),delay=n?regrowDelay(n):0;
-    if(!n||n.left!==0||!delay||!finite(at,delay,t+delay))return false;
+    if(!n||n.left!==0||!delay||!finite(at,delay,t+regrowSavedLimit(n)))return false;
     n.regrowAt=at;
   }
   return true;
