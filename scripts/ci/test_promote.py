@@ -65,12 +65,12 @@ class Provenance(unittest.TestCase):
             with self.subTest(mutate=mutate):
                 e=fixture();mutate(e)
                 with self.assertRaises((ValueError,KeyError)):p.validate_checkout(e,checkout())
-    def test_old_three_and_extra_shard_job_sets_refused(self):
-        self.assertEqual({n for n in p.PASS if n.startswith("shard (")},{f"shard ({i})" for i in range(1,6)})
-        self.assertEqual({n for n in p.NAMES if n.startswith("duskvarn-result-1-")},{f"duskvarn-result-1-{i}" for i in range(1,6)})
-        e=fixture();e["jobs"]=[j for j in e["jobs"] if j["name"] not in ("shard (4)","shard (5)")]
+    def test_old_five_and_extra_shard_job_sets_refused(self):
+        self.assertEqual({n for n in p.PASS if n.startswith("shard (")},{f"shard ({i})" for i in range(1,11)})
+        self.assertEqual({n for n in p.NAMES if n.startswith("duskvarn-result-1-")},{f"duskvarn-result-1-{i}" for i in range(1,11)})
+        e=fixture();e["jobs"]=[j for j in e["jobs"] if j["name"] not in {f"shard ({i})" for i in range(6,11)}]
         with self.assertRaises(ValueError):p.validate_checkout(e,checkout())
-        e=fixture();e["jobs"].append({**e["jobs"][0],"name":"shard (6)"})
+        e=fixture();e["jobs"].append({**e["jobs"][0],"name":"shard (11)"})
         with self.assertRaises(ValueError):p.validate_checkout(e,checkout())
     def test_nonempty_run_cannot_conflict(self):
         for mutate in [lambda a:a[0].update(number=999),lambda a:a.append(copy.deepcopy(a[0])),lambda a:a[0]['head'].update(sha='9'*40)]:
@@ -167,7 +167,7 @@ class Artifacts(unittest.TestCase):
         e=fixture()
         old=['duskvarn-build-1','duskvarn-preuves-1']+[f'duskvarn-result-1-{i}' for i in range(1,4)]
         exact=sorted(p.NAMES)
-        for names in (old,exact[:-1],exact+['duskvarn-result-1-6'],exact+[exact[0]],exact+['duskvarn-result-2-1']):
+        for names in (old,exact[:-1],exact+['duskvarn-result-1-11'],exact+[exact[0]],exact+['duskvarn-result-2-1']):
             with self.subTest(names=names), patch('promote.collect_meta',return_value=({},e,[],[],BRANCH)), patch('promote.list_all',return_value=[{'name':n} for n in names]), patch('promote.artifact') as artifact:
                 with self.assertRaisesRegex(ValueError,'artifact set differs'):
                     p.promote(None,None)
@@ -219,17 +219,17 @@ class Transfer(unittest.TestCase):
             report={'suites':[{'title':'a.spec.ts','specs':[{'id':'id','title':'cas','file':'a.spec.ts','line':3,'column':2,'tests':[{'projectId':'','projectName':'','expectedStatus':'passed','results':[],'status':'skipped'}]}]}],
                     'errors':[],'stats':{'expected':0,'skipped':1,'flaky':0,'unexpected':0}}
             spec=report['suites'][0]['specs'][0]
-            for i,name in enumerate(['action-ready-android.spec.ts','b.spec.ts','c.spec.ts','d.spec.ts','e.spec.ts']):
+            for i,name in enumerate(['action-ready-android.spec.ts',*[f'{letter}.spec.ts' for letter in 'bcdefghij']]):
                 if i==0: spec['file']=name
                 else:
                     another=copy.deepcopy(spec);another.update(id=f'id-{i}',file=name);report['suites'][0]['specs'].append(another)
-            report['stats']['skipped']=5
+            report['stats']['skipped']=10
             p.pilot.write(build/'inventory.json',report);p.pilot.seal(build,candidate)
             f=io.BytesIO()
             with tarfile.open(fileobj=f,mode='w:gz') as t:
                 for name in ('dist','seal.json','inventory.json'):t.add(build/name,arcname=name)
             raw=f.getvalue();bundle=root/'bundle';bundle.mkdir();(bundle/'pilot-build.tgz').write_bytes(raw)
-            proof={'target':src,'candidate':candidate,'bundle_sha':p.digest(raw),'seal_sha':p.pilot.sha(build/'seal.json'),'count':5}
+            proof={'target':src,'candidate':candidate,'bundle_sha':p.digest(raw),'seal_sha':p.pilot.sha(build/'seal.json'),'count':10}
             p.pilot.write(bundle/'proof.json',proof)
             with patch('promote.target_source',return_value=src):
                 out=root/'ok';out.mkdir()
@@ -281,8 +281,8 @@ class Workflow(unittest.TestCase):
                     'needs.promotion.result':pr,'needs.promotion.outputs.reuse':reuse,'needs.build.result':build,'needs.shard.result':shard,'needs.verify.result':verify}
                 eligible=event=='push' and ref=='refs/heads/main' and attempt=='1' and pr=='success' and reuse=='true'
                 self.assertEqual(evaluate(c['native-verify'],fields,cancel),not cancel and native=='success')
-                self.assertEqual(evaluate(c['promotion'],fields,cancel),not cancel and qualified=='success' and event=='push' and ref=='refs/heads/main' and attempt=='1')
-                self.assertEqual(evaluate(c['build'],fields,cancel),not cancel and qualified=='success' and not eligible)
+                self.assertEqual(evaluate(c['promotion'],fields,cancel),not cancel and event=='push' and ref=='refs/heads/main' and attempt=='1')
+                self.assertEqual(evaluate(c['build'],fields,cancel),not cancel and not eligible)
                 self.assertEqual(evaluate(c['shard'],fields,cancel),not cancel and build=='success')
                 self.assertEqual(evaluate(c['verify'],fields,cancel),not cancel and (build!='skipped' or shard!='skipped'))
                 expect=not cancel and qualified=='success' and event=='push' and ref=='refs/heads/main' and ((eligible and (build,shard,verify)==('skipped',)*3) or (not eligible and (build,shard,verify)==('success',)*3))
@@ -295,20 +295,24 @@ class Workflow(unittest.TestCase):
         # shard due to its skipped ancestor. Every dependent job needs an explicit
         # status function and its own strict gate, not GitHub's implicit success().
         y=WORKFLOW.read_text()
-        dependencies={'native-verify':'native','promotion':'native-verify','build':'[promotion, native-verify]','shard':'build','verify':'[build, shard]',
+        dependencies={'native-verify':'native','build':'promotion','shard':'build','verify':'[build, shard]',
                       'prepare-pages':'[promotion, build, shard, verify, native-verify]','deploy':'prepare-pages'}
-        self.assertEqual(set(re.findall(r'^  ([a-z-]+):$',y.split('\njobs:\n',1)[1],re.M)),set(dependencies)|{'native'})
+        self.assertEqual(set(re.findall(r'^  ([a-z-]+):$',y.split('\njobs:\n',1)[1],re.M)),set(dependencies)|{'native','promotion'})
         for name,needs in dependencies.items():
             with self.subTest(job=name):
                 self.assertIn('    needs: '+needs+'\n',job_body(y,name))
                 self.assertIn('always()',condition(y,name))
                 self.assertIn('!cancelled()',condition(y,name))
         self.assertNotIn('    needs:',job_body(y,'native'))
+        self.assertNotIn('    needs:',job_body(y,'promotion'))
+        self.assertIn('!cancelled()',condition(y,'promotion'))
+        self.assertNotIn('needs.native-verify',condition(y,'promotion'))
+        self.assertNotIn('needs.native-verify',condition(y,'build'))
         self.assertIn('python3 scripts/ci/native_gate.py aggregate',job_body(y,'native-verify'))
         self.assertIn('native-${{ github.run_attempt }}-*-evidence',job_body(y,'native-verify'))
         self.assertIn('python3 scripts/ci/native_gate.py ${{ matrix.group }}',job_body(y,'native'))
-        self.assertIn('part: [1, 2, 3, 4, 5]',job_body(y,'shard'))
-        self.assertIn('for i in 1 2 3 4 5; do',job_body(y,'verify'))
+        self.assertIn('part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]',job_body(y,'shard'))
+        self.assertIn('for i in 1 2 3 4 5 6 7 8 9 10; do',job_body(y,'verify'))
         self.assertIn('timeout-minutes: 75',job_body(y,'shard'))
         self.assertIn('fail-fast: false',job_body(y,'shard'))
         self.assertIn('require-jobs --build "$BUILD" --shards "$SHARDS"',job_body(y,'verify'))
@@ -329,6 +333,15 @@ class Workflow(unittest.TestCase):
             self.assertEqual(tuple(fields['needs.'+n+'.result'] for n in ('build','shard','verify')),
                              ('skipped',)*3 if short else ('success',)*3)
             self.assertEqual(fields['needs.deploy.result'],'success' if event=='push' else 'skipped')
+    def test_parallel_paths_never_publish_without_native(self):
+        y=WORKFLOW.read_text()
+        for native in ('failure','cancelled','skipped'):
+            for reused in (False,True):
+                fields={'github.event_name':'push','github.ref':'refs/heads/main','github.run_attempt':'1','needs.native-verify.result':native,'needs.promotion.result':'success','needs.promotion.outputs.reuse':'true' if reused else 'false'}
+                self.assertEqual(evaluate(condition(y,'build'),fields,False),not reused)
+                for name in ('build','shard','verify'):fields['needs.'+name+'.result']='skipped' if reused else 'success'
+                self.assertFalse(evaluate(condition(y,'prepare-pages'),fields,False))
+
     def test_optional_transfer_decision(self):
         y=WORKFLOW.read_text();body=job_body(y,'promotion')
         decision=body.split('id: decision',1)[1]
