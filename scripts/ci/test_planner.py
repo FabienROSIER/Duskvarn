@@ -6,14 +6,14 @@ from planner import plan, validate_lists
 
 def sample():
     cases={}
-    for stem,n in [("alpha",3),("beta",1),("charlie",1),("delta",1),("echo",2)]:
+    for stem,n in [("alpha",3),("beta",1),("charlie",1),("delta",1),("echo",2),("foxtrot",1),("golf",1),("hotel",1),("india",1),("juliet",1)]:
         f=stem+".spec.ts"
         for i in range(n):
             key=f"{stem}-{i}"
             cases[key]={"file":f,"line":i+1,"column":1,"title":[f,key]}
     history={"schema":1,"runs":[{"name":"old","jobs":[],"files":{
         "alpha.spec.ts":{"n":3,"ms":300},"beta.spec.ts":{"n":1,"ms":220},
-        "charlie.spec.ts":{"n":1,"ms":210},"delta.spec.ts":{"n":1,"ms":200}}}]}
+        "charlie.spec.ts":{"n":1,"ms":210},"delta.spec.ts":{"n":1,"ms":200}, **{f+".spec.ts":{"n":1,"ms":100} for f in ("foxtrot","golf","hotel","india","juliet")}}}]}
     return cases,history
 
 def lists_for(cases,p):
@@ -24,19 +24,29 @@ class Planner(unittest.TestCase):
         cases,h=sample()
         p=plan(cases,h)
         self.assertEqual(p["fallback_ms"],220)
-        self.assertEqual([x["estimated_ms"] for x in p["lanes"]],[440,300,220,210,200])
+        self.assertEqual([x["estimated_ms"] for x in p["lanes"]],[440,300,220,210,200,100,100,100,100,100])
         self.assertEqual([x["files"] for x in p["lanes"]],
-            [["echo.spec.ts"],["alpha.spec.ts"],["beta.spec.ts"],["charlie.spec.ts"],["delta.spec.ts"]])
+            [["echo.spec.ts"],["alpha.spec.ts"],["beta.spec.ts"],["charlie.spec.ts"],["delta.spec.ts"],["foxtrot.spec.ts"],["golf.spec.ts"],["hotel.spec.ts"],["india.spec.ts"],["juliet.spec.ts"]])
         self.assertEqual(p,plan(dict(reversed(list(cases.items()))),h))
         validate_lists(cases,h,p,lists_for(cases,p))
 
-    def test_exact_five_and_old_three_rejected(self):
+    def test_recent_complete_runs_drive_estimate_without_losing_historical_validation(self):
+        c,h=sample();old=h['runs'][0]
+        h['runs']=[{**copy.deepcopy(old),'name':f'old-{i}'} for i in range(3)]
+        for i in range(3):
+            recent=copy.deepcopy(old);recent['name']=f'recent-{i}';recent['files']['alpha.spec.ts']['ms']=3000
+            h['runs'].append(recent)
+        p=plan(c,h);self.assertEqual(p['lanes'][0]['files'],['alpha.spec.ts']);self.assertEqual(p['lanes'][0]['estimated_ms'],3000)
+        h['runs'][0]['files']['alpha.spec.ts']['ms']=0
+        with self.assertRaises(ValueError):plan(c,h)
+
+    def test_exact_ten_and_old_five_rejected(self):
         c,h=sample(); p=plan(c,h); l=lists_for(c,p)
-        self.assertEqual([lane["shard"] for lane in p["lanes"]],[1,2,3,4,5])
-        for bad in (l[:3],l[:4],l+[l[0]],l[:3]+[l[4],l[3]]):
+        self.assertEqual([lane["shard"] for lane in p["lanes"]],list(range(1,11)))
+        for bad in (l[:3],l[:5],l[:9],l+[l[0]],l[:8]+[l[9],l[8]]):
             with self.assertRaises(ValueError): validate_lists(c,h,p,bad)
-        old=copy.deepcopy(p);old["lanes"]=old["lanes"][:3]
-        with self.assertRaises(ValueError): validate_lists(c,h,old,l[:3])
+        old=copy.deepcopy(p);old["lanes"]=old["lanes"][:5]
+        with self.assertRaises(ValueError): validate_lists(c,h,old,l[:5])
         short={k:v for k,v in c.items() if v["file"]!="delta.spec.ts"}
         with self.assertRaises(ValueError): plan(short,h)
 

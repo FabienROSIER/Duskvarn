@@ -53,8 +53,7 @@ jobs:
       - run: python3 scripts/ci/native_gate.py aggregate
 
   promotion:
-    needs: native-verify
-    if: always() && !cancelled() && needs.native-verify.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    if: always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -85,7 +84,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Recette moteur et inventaire indépendants (sans token Actions)
+      - name: Contrôles CI et inventaire indépendants (sans token Actions)
         id: independent
         if: steps.node.outcome == 'success'
         continue-on-error: true
@@ -97,7 +96,7 @@ jobs:
           python3 scripts/ci/test_pilot.py
           python3 scripts/ci/test_promote.py
           python3 scripts/ci/test_planner.py
-          # Tests natifs indépendants scellés dans native-verify (même run et tentative).
+          # native-verify s’exécute en parallèle et reste obligatoire pour prepare-pages.
           npx playwright test --list --forbid-only --reporter=json
       - name: Vérifier la provenance et les preuves complètes du build existant
         id: prove
@@ -153,8 +152,8 @@ jobs:
           fi
 
   build:
-    needs: [promotion, native-verify]
-    if: always() && !cancelled() && needs.native-verify.result == 'success' && (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true')
+    needs: promotion
+    if: always() && !cancelled() && (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.run_attempt != '1' || needs.promotion.result != 'success' || needs.promotion.outputs.reuse != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -171,7 +170,7 @@ jobs:
       - run: python3 scripts/ci/test_pilot.py
       - run: python3 scripts/ci/test_promote.py
       - run: python3 scripts/ci/test_planner.py
-      # Tous les tests natifs ont déjà été agrégés strictement dans native-verify.
+      # Les tests natifs tournent en parallèle ; prepare-pages exige leur agrégat exact.
       - run: npm run build
       - name: Inventaire complet de référence
         env:
@@ -201,7 +200,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -226,7 +225,7 @@ jobs:
           python3 scripts/ci/pilot.py verify .
           mkdir pilot-result
       - run: npx playwright install --with-deps chromium
-      - name: Recette navigateur (${{ matrix.part }}/5)
+      - name: Recette navigateur (${{ matrix.part }}/10)
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: pilot-result/results.json
           PLAYWRIGHT_BLOB_OUTPUT_FILE: pilot-result/report.zip
@@ -284,14 +283,14 @@ jobs:
           pattern: duskvarn-result-${{ github.run_attempt }}-*
           path: pilot-results
           merge-multiple: false
-      - name: Fusion des cinq blobs Playwright
+      - name: Fusion des dix blobs Playwright
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: merged-evidence/results.json
           PLAYWRIGHT_HTML_OUTPUT_DIR: merged-evidence/html
           PLAYWRIGHT_HTML_OPEN: never
         run: |
           mkdir merged-evidence merged-blobs
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3 4 5 6 7 8 9 10; do
             test -s "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip"
             cp "pilot-results/duskvarn-result-$GITHUB_RUN_ATTEMPT-$i/report.zip" "merged-blobs/shard-$i.zip"
           done

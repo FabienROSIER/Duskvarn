@@ -27,7 +27,7 @@ class Gate(unittest.TestCase):
     def setUp(self):
         self.ids=list("abcdefghij")
         self.inv=m.inventory(report(self.ids, True))
-        self.rs=[report(self.ids[i:i+2]) for i in range(0,10,2)]
+        self.rs=[report(self.ids[i:i+1]) for i in range(10)]
         self.merged=report(self.ids)
     def test_exact(self): m.check_results(self.inv,self.rs,self.merged)
     def test_merged_native_project_id_omitted(self):
@@ -36,8 +36,8 @@ class Gate(unittest.TestCase):
         m.check_results(self.inv,self.rs,self.merged)
     def test_missing(self):
         with self.assertRaises(ValueError): m.check_results(self.inv,self.rs[:2],self.merged)
-    def test_report_count_rejects_three_four_and_six(self):
-        for rs in (self.rs[:3],self.rs[:4],self.rs+[self.rs[0]]):
+    def test_report_count_rejects_old_five_missing_and_extra(self):
+        for rs in (self.rs[:3],self.rs[:5],self.rs[:9],self.rs+[self.rs[0]]):
             with self.assertRaises(ValueError):m.check_results(self.inv,rs,self.merged)
     def test_duplicate(self):
         with self.assertRaises(ValueError): m.check_results(self.inv,[self.rs[0],self.rs[0],*self.rs[2:]],self.merged)
@@ -78,11 +78,11 @@ class Manifest(unittest.TestCase):
         (self.root/"dist").mkdir()
         (self.root/"dist"/"index.html").write_bytes(b"abc")
         (self.root/"dist"/"a.js").write_bytes(b"def")
-        self.listing=report(["a","b","c","d","e"],True)
-        for s,name in zip(self.listing["suites"][0]["specs"],["action-ready-android.spec.ts","b.spec.ts","c.spec.ts","d.spec.ts","e.spec.ts"]):s["file"]=name
+        self.listing=report(list("abcdefghij"),True)
+        for s,name in zip(self.listing["suites"][0]["specs"],["action-ready-android.spec.ts", *[f"{letter}.spec.ts" for letter in "bcdefghij"]]):s["file"]=name
         (self.root/"inventory.json").write_text(json.dumps(self.listing))
         self.source={"commit":"a"*40,"tree":"b"*40,"lock":"c"*64,"run":"12","attempt":"1"}
-        m.seal(self.root,self.source,5,5)
+        m.seal(self.root,self.source,10,10)
 
     def test_partition_old_seal_refused(self):
         stamp=m.read(self.root/"seal.json");stamp.pop("partition",None)
@@ -120,7 +120,7 @@ class Manifest(unittest.TestCase):
         merged=copy.deepcopy(self.listing)
         for s in merged["suites"][0]["specs"]:
             s["tests"][0].update(status="expected",results=[{"status":"passed","retry":0}])
-        merged["stats"].update(expected=5,skipped=0,duration=100)
+        merged["stats"].update(expected=10,skipped=0,duration=100)
         merged_path=self.root/"merged.json";m.write(merged_path,merged)
         bundle="f"*64
         for lane in p["lanes"]:
@@ -137,14 +137,14 @@ class Manifest(unittest.TestCase):
         with patch.object(m,"source",return_value=self.source):
             m.gate(self.root,reports,merged_path,"success","success",bundle)
             d=reports/"duskvarn-result-1-1"
-            for name in ("duskvarn-result-1-6","duskvarn-result-2-1","unexpected"):
+            for name in ("duskvarn-result-1-11","duskvarn-result-2-1","unexpected"):
                 extra=reports/name;extra.mkdir()
                 with self.assertRaises(ValueError):m.gate(self.root,reports,merged_path,"success","success",bundle)
                 extra.rmdir()
-            missing=reports/"duskvarn-result-1-5"
-            missing.rename(reports/"duskvarn-result-2-5")
+            missing=reports/"duskvarn-result-1-10"
+            missing.rename(reports/"duskvarn-result-2-10")
             with self.assertRaises(ValueError):m.gate(self.root,reports,merged_path,"success","success",bundle)
-            (reports/"duskvarn-result-2-5").rename(missing)
+            (reports/"duskvarn-result-2-10").rename(missing)
             parked=self.root/"parked";missing.rename(parked)
             missing.symlink_to(parked,target_is_directory=True)
             with self.assertRaises(ValueError):m.gate(self.root,reports,merged_path,"success","success",bundle)
@@ -194,7 +194,7 @@ class Manifest(unittest.TestCase):
 
     def test_dynamic_listing(self):
         m.seal(self.root,self.source)
-        self.assertEqual(m.verify(self.root,self.source)["count"],5)
+        self.assertEqual(m.verify(self.root,self.source)["count"],10)
     def test_pages(self):
         m.check_pages(self.root,self.source,m.sha(self.root/"seal.json"),"push","refs/heads/main")
     def test_pages_bad_seal(self):
