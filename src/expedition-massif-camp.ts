@@ -2,7 +2,7 @@
 import type {ExpeditionSession} from './expedition-session.ts';
 import {massifIsland,initialMassifProfile,type MassifSite} from './massif-terrain.ts';
 import {costs,dist,isWet,invalidateLocalSupply,type Node} from './world.ts';
-import {regrowDelay,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
+import {regrowDelay,regrowSavedLimit,shortenRegrowTimer,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
 import {ancienChantierGeometry,ancienChantierSite,chantierOverlaps,chantierFloorAt,chantierMissingOverlaps,chantierMayUseBench} from './ancien-chantier-geometry.ts';
 import {PLAYER_CLEARANCE} from './solides.ts';
 import type {NavPoint} from './navigation.ts';
@@ -150,7 +150,9 @@ export function advanceNativeCombe(s:ExpeditionSession){
  const m=s.massifCamp;if(!m?.nodes)return;
  const p=foot(s),t=s.cloches.world.t;
  for(const n of m.nodes){
-  if(n.left!==0||!regrowDelay(n)||n.regrowAt===undefined||n.regrowAt>t||p&&dist(p,n)<2||[m.roof,m.fire].some(q=>q&&dist(q,n)<4))continue;
+  if(n.left!==0||!regrowDelay(n)||n.regrowAt===undefined)continue;
+  shortenRegrowTimer(n,t);
+  if(n.regrowAt>t||p&&dist(p,n)<2||[m.roof,m.fire].some(q=>q&&dist(q,n)<4))continue;
   n.left=n.max;
   if(!campGeometry(combeSite(s,base(s)),m)){n.left=0;continue;}
   delete n.regrowAt;
@@ -168,7 +170,7 @@ export function attachNativeMassifCamp(s:ExpeditionSession,raw:unknown){
  for(let i=0;i<fixed.length;i++){
   const n=rawNodes[i],v=fixed[i],delay=regrowDelay(v);
   if(!exact(n,n?.regrowAt===undefined?['x','z','id','kind','max','left']:['x','z','id','kind','max','left','regrowAt'])||n.x!==v.x||n.z!==v.z||n.id!==v.id||n.kind!==v.kind||n.max!==v.max||typeof n.left!=='number'||!Number.isInteger(n.left)||n.left<0||n.left>v.max)return false;
-  if(n.left===0&&delay){if(typeof n.regrowAt!=='number'||!Number.isFinite(n.regrowAt)||n.regrowAt<delay||n.regrowAt>s.cloches.world.t+delay+1e-8)return false;}
+  if(n.left===0&&delay){if(typeof n.regrowAt!=='number'||!Number.isFinite(n.regrowAt)||n.regrowAt<delay||n.regrowAt>s.cloches.world.t+regrowSavedLimit(v)+1e-8)return false;}
   else if(n.regrowAt!==undefined)return false;
   nodes.push({...v,left:n.left,...(typeof n.regrowAt==='number'?{regrowAt:n.regrowAt}:{})});
  }

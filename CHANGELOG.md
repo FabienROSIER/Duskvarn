@@ -1,5 +1,10 @@
 # Historique
 
+## 0.1.147 · Contours plus légers et bois renouvelé
+
+- Intensité des contours noirs réduite de moitié, sans modifier la lumière ni la postérisation.
+- Pins renouvelables : retour du bois en 5 minutes au lieu de 30, y compris au chargement d’un ancien carnet (délai raccourci au prochain pas). Les ouvrages et le joueur proche bloquent toujours la repousse ; branches et gisements finis inchangés.
+
 ## 0.1.146 · Rendu illustré
 
 - Contours noirs selon le relief, ombres portées, sol peint et reflets marins.

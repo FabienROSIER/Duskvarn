@@ -57,18 +57,18 @@ test('rendement restant réel, refus souffle/sac : aucune promesse de geste',()=
 });
 
 for(const seed of [42,233])test('vrai délai, joueur proche et vrai ouvrage payé bloquent la même repousse '+seed,()=>{
- const s=paid(seed),n=exhaust(s,'wild-7');assert.equal(n.regrowAt,2900);
+ const s=paid(seed),n=exhaust(s,'wild-7');assert.equal(n.regrowAt,1400);
  const depleted=w.serialize(s);let info=observe(s);
- assert.equal(info?.regrowth,'waiting');assert.equal(info?.seconds,1800);assert.equal(info?.label,'Bois · repousse : 30 min jeu');assert.equal(w.serialize(s),depleted);
- until(s,2901);assert.equal(n.left,0);info=observe(s);
+ assert.equal(info?.regrowth,'waiting');assert.equal(info?.seconds,300);assert.equal(info?.label,'Bois · repousse : 5 min jeu');assert.equal(w.serialize(s),depleted);
+ until(s,1401);assert.equal(n.left,0);info=observe(s);
  assert.equal(info?.regrowth,'due');assert.equal(info?.seconds,0);assert.equal(info?.blockedBy,'player');assert.equal(info?.label,'Bois · repousse : éloigne-toi');
  // Fixture positions from the actual dry site probe, then real paid ouvrage.
  const pos=seed===42?{x:6.3168911703728154,z:45.66996490391555}:{x:-28.020228461851033,z:-29.401809271697118};
  const q=seed===42?{x:7.3610850254453855,z:45.22125716327845}:{x:-27.020228461851033,z:-29.401809271697118};
  Object.assign(s.player,pos);assert.equal(w.footInteraction(s).kind,'none');assert.ok(w.place(s,'feu',q,0).ok);
  const staged=w.serialize(s);info=observe(s);assert.equal(info?.blockedBy,'building');assert.equal(info?.label,'Bois · ouvrage bloque la repousse');assert.equal(w.serialize(s),staged);
- until(s,2902.1);assert.equal(n.left,0);const fire=s.buildings.find(b=>b.kind==='feu')!;
- assert.ok(w.manage(s,fire.id,'remove').ok);until(s,2903.1);assert.equal(n.left,n.max);
+ until(s,1402.1);assert.equal(n.left,0);const fire=s.buildings.find(b=>b.kind==='feu')!;
+ assert.ok(w.manage(s,fire.id,'remove').ok);until(s,1403.1);assert.equal(n.left,n.max);
  assert.equal(observe(s)?.amount,4);assert.equal(observe(s)?.regrowth,null);
 });
 
@@ -78,9 +78,18 @@ test('épuisé définitif distinct de stock fini avant récolte, et ancien timer
  const old=paid(42),n=stand(old,'wild-7');n.left=0;assert.equal(n.regrowAt,undefined);
  const raw=w.serialize(old),r=w.restore(raw)!;assert.equal(w.serialize(r),raw);
  const info=observe(r);assert.equal(info?.regrowth,'unstarted');assert.equal(info?.seconds,null);assert.equal(info?.label,'Bois · repousse à venir');assert.equal(w.serialize(r),raw);
- until(r,1101.1);const after=observe(r);assert.equal(after?.regrowth,'waiting');assert.equal(after?.seconds,1800);
+ until(r,1101.1);const after=observe(r);assert.equal(after?.regrowth,'waiting');assert.equal(after?.seconds,300);
 });
 
+test('ancienne sauvegarde 30 min acceptée et délai ramené à 5 min sans double récolte',()=>{
+ const s=paid(42),n=exhaust(s,'wild-7');n.regrowAt=s.t+1800;
+ const raw=w.serialize(s),back=w.restore(raw)!;assert.ok(back);assert.equal(w.serialize(back),raw);
+ const restored=back.nodes.find(x=>x.id===n.id)!;assert.equal(restored.left,0);
+ until(back,1101.1);assert.equal(restored.left,0);assert.ok(restored.regrowAt!<=1402);assert.ok(restored.regrowAt!>=1401);
+ until(back,restored.regrowAt!-1);assert.equal(restored.left,0);
+ const due=restored.regrowAt!;until(back,due+1);assert.equal(restored.left,0,'joueur trop proche');
+ Object.assign(back.player,back.spawn);until(back,due+2);assert.equal(restored.left,restored.max);assert.equal(restored.regrowAt,undefined);
+});
 for(const seed of [42,233])test('basalte non renouvelable et priorité native porte/quai/mer/jardin '+seed,()=>{
  const s=paid(seed);s.shoalVisited=true;s.region='shoal';s.nav={version:1,mode:'moored',dock:'shoal'};Object.assign(s.player,s.shoal.reserve);
  assert.equal(w.reach(s),s.shoal.reserve);const v=observe(s);assert.equal(v?.id,s.shoal.reserve.id);assert.equal(v?.renewable,false);assert.equal(v?.amount,3);

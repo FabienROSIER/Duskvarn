@@ -144,7 +144,7 @@ export function coastalFinish(renderer:T.WebGLRenderer){
         c+=light*(1.-clamp(c,0.,1.))*diffuseGrade;
         vec2 v=uv-.5;
         c*=1.-.145*smoothstep(.045,.5,dot(v,v))*diffuseGrade;
-        gl_FragColor=vec4(mix(c,vec3(.012,.014,.019),ink(uv)*.98),1.);
+        gl_FragColor=vec4(mix(c,vec3(.012,.014,.019),ink(uv)*.49),1.);
       }`
   });
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);

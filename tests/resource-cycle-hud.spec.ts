@@ -75,7 +75,7 @@ test.describe('Repousse locale et geste prioritaire 320×480',()=>{
   await expect(page.locator('#gather')).toHaveAccessibleName('Récolter 5 fibres au potager');
   await expect(page.locator('#hint')).toHaveText('Récolter 5 fibres au potager');await layout(page);
   await page.locator('#gather').tap();await expect(page.locator('#notice')).toContainText('Récolte');expect((await read(page)).bag.fibre).toBe(s.bag.fibre+5);
-  await expect(page.locator('#gather')).toHaveAccessibleName('Agir');await expect(page.locator('#hint')).toHaveText('Bois · repousse : 29 min jeu',{timeout:25000});
+  await expect(page.locator('#gather')).toHaveAccessibleName('Agir');await expect(page.locator('#hint')).toHaveText('Bois · repousse : 4 min jeu',{timeout:25000});
   await layout(page);await page.screenshot({path:info.outputPath('repousse-attente.png')});expect((await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(0);
  });
 });
@@ -85,7 +85,7 @@ test.describe('Repousse bloquée 844×390',()=>{
  test('vrai mur payé conserve le site, pas de promesse de terrain libre ou de récolte',async({page},info)=>{
   test.setTimeout(80000);const s=paid(233),n=exhaust(s,'wild-7');
   Object.assign(s.player,{x:-28.020228461851033,z:-29.401809271697118});assert.ok(place(s,'mur',{x:-27.020228461851033,z:-29.401809271697118},Math.PI/4).ok);
-  until(s,2901);assert.equal(n.left,0);assert.equal(footInteraction(s).kind,'none');
+  until(s,1401);assert.equal(n.left,0);assert.equal(footInteraction(s).kind,'none');
   await start(page,s,false);await expect(page.locator('#gather')).toHaveAccessibleName('Agir');await expect(page.locator('#gather')).not.toHaveClass(/\bprimary\b/);
   await expect(page.locator('#hint')).toHaveText('Bois · ouvrage bloque la repousse',{timeout:25000});
   await layout(page);await page.screenshot({path:info.outputPath('repousse-ouvrage.png')});
