@@ -29,3 +29,6 @@
 ## Checkpoint 09h28 CET
 - Exact stable clone ff2ad3e and isolated branch created. `test_pilot.py` baseline 33/33; baseline full promotion matrix still executing.
 - Reproduced actual `PromotionRejected: wrong job result` in focused independent fixture with 18 native jobs plus aggregate. Updated PASS and artifact-name set from native manifest; targeted RED→GREEN 1/1 and Provenance/Artifacts/Policy/Transfer 22/22. Not yet complete: add real native evidence validation and negative proof tests, then lanes and concurrency. Keep test policy fallback unchanged. Current public release untouched. No new remote commits yet.
+
+## Checkpoint 09h35 CET
+- Deep native evidence validation added: independent RED missing implementation → GREEN; rejects wrong run/tentative/tree/head/manifest/digest/files/processExit/summary and duplicate log summary. Replayed all 18 **actual** PR141 artifact ZIPs (run52629328736) and confirmed SHA256, synthetic checkout f46dace..., 2292 native tests and 413 files; 23/23 targeted guard tests green. Current native gate remains mandatory and CI/test policy fallback unchanged. Next tasks ten lanes and concurrent stage validation.

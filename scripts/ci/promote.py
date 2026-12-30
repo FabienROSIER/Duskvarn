@@ -171,6 +171,27 @@ def artifact(run,items,name,repo_id,branch):
     require(x['digest']=='sha256:'+digest(raw),'ZIP digest mismatch')
     return raw
 
+def validate_native_evidence(get,source):
+    """Re-authenticate PR native evidence; current-run native gate is still mandatory."""
+    raw=Path(__file__).with_name('native_manifest.json').read_bytes();manifest=strict_json(raw)
+    groups=manifest['groups'];keys=('tests','pass','fail','cancelled','skipped','todo')
+    require(tuple(g['id'] for g in groups)==NATIVE_GROUPS and len(set(NATIVE_GROUPS))==18,'native group inventory differs')
+    totals=dict.fromkeys(keys,0);files=[]
+    for group in groups:
+        name='native-1-'+group['id']+'-evidence';archive=get(name)
+        with zipfile.ZipFile(io.BytesIO(archive)) as z:
+            require(sorted(z.namelist())==['native.log','proof.json'],'native evidence member set differs')
+        proof=strict_json(zip_member(archive,'proof.json'));log=zip_member(archive,'native.log')
+        expected={'id':group['id'],'head':source['commit'],'tree':source['tree'],'run':source['run'],'attempt':'1','manifestSHA':digest(raw),'sourceTree':manifest['sourceTree'],'testsTree':manifest['testsTree'],'files':group['files'],'concurrency':group['concurrency'],'processExit':0,'logSHA':digest(log)}
+        require(set(proof)==set(expected)|{'totals'} and all(pilot.planner.canonical(proof[k])==pilot.planner.canonical(v) for k,v in expected.items()),'native evidence identity mismatch')
+        summary=proof['totals'];require(set(summary)==set(keys) and all(type(summary[k]) is int and summary[k]>=0 for k in keys),'native summary invalid')
+        require(summary['tests']>0 and summary['tests']==summary['pass'] and all(summary[k]==0 for k in keys[2:]),'native tests not green')
+        matches=re.findall(r'^[ℹ#]\s+(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$',log.decode('utf-8'),re.M)
+        require(all([int(v) for k2,v in matches if k2==k]==[summary[k]] for k in keys),'native log summary mismatch')
+        for k in keys:totals[k]+=summary[k]
+        files.extend(group['files'])
+    require(len(files)==len(set(files))==manifest['expectedFiles'] and totals['tests']==totals['pass']==manifest['expectedTests'] and all(totals[k]==0 for k in keys[2:]),'native aggregate mismatch')
+
 def untar_build(raw,root):
     with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz') as t:
         members=t.getmembers();names=set();total=0
@@ -219,6 +240,7 @@ def promote(out,github_output):
         validate_policy([*policies,policy_snapshot(checkout)])
         require(source['tree']==src['tree'] and source['lock']==src['lock'] and source['run']==str(run['id']) and source['attempt']=='1','seal source mismatch')
         pilot.verify(r,source)
+        validate_native_evidence(get,source)
         inv=pilot.inventory(strict_json((r/'inventory.json').read_bytes()))
         require(inv==pilot.inventory(pilot.read(Path('promotion-inventory.json'))),'independent inventory differs')
         results=[]

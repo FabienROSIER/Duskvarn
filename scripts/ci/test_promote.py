@@ -142,6 +142,27 @@ class Policy(unittest.TestCase):
         with self.assertRaises(ValueError):p.validate_policy([a,b,(b[0],b[1],'9'*40),b])
 
 class Artifacts(unittest.TestCase):
+    def test_native_evidence_exact_and_tamper(self):
+        raw=Path(p.__file__).with_name('native_manifest.json').read_bytes();manifest=json.loads(raw)
+        source={'commit':SYNTH,'tree':TREE,'run':str(RUN),'attempt':'1'}
+        rows={}
+        for index,group in enumerate(manifest['groups']):
+            count=manifest['expectedTests']-len(manifest['groups'])+1 if index==0 else 1
+            totals={'tests':count,'pass':count,'fail':0,'cancelled':0,'skipped':0,'todo':0}
+            log=''.join(f'# {k} {v}\n' for k,v in totals.items()).encode()
+            proof={'id':group['id'],'head':SYNTH,'tree':TREE,'run':str(RUN),'attempt':'1','manifestSHA':p.digest(raw),'sourceTree':manifest['sourceTree'],'testsTree':manifest['testsTree'],'files':group['files'],'concurrency':group['concurrency'],'processExit':0,'totals':totals,'logSHA':p.digest(log)}
+            rows['native-1-'+group['id']+'-evidence']=(proof,log)
+        def archive(name,records):
+            proof,log=records[name];out=io.BytesIO()
+            with zipfile.ZipFile(out,'w') as z:z.writestr('proof.json',json.dumps(proof));z.writestr('native.log',log)
+            return out.getvalue()
+        p.validate_native_evidence(lambda name:archive(name,rows),source)
+        name='native-1-paid-1-evidence'
+        for mutate in [lambda proof:proof.update(attempt='2'),lambda proof:proof.update(run='91'),lambda proof:proof.update(tree='9'*40),lambda proof:proof.update(head='9'*40),lambda proof:proof.update(manifestSHA='9'*64),lambda proof:proof.update(logSHA='9'*64),lambda proof:proof.update(files=[]),lambda proof:proof.update(processExit=1),lambda proof:proof['totals'].update(skipped=1),lambda proof:proof['totals'].update(pass_=False)]:
+            bad=copy.deepcopy(rows);mutate(bad[name][0])
+            with self.assertRaises((ValueError,KeyError)):p.validate_native_evidence(lambda n:archive(n,bad),source)
+        bad=copy.deepcopy(rows);proof,log=bad[name];bad[name]=(proof,log+b'\n# pass 999\n');proof['logSHA']=p.digest(bad[name][1])
+        with self.assertRaises(ValueError):p.validate_native_evidence(lambda n:archive(n,bad),source)
     def test_artifact_set_rejects_three_missing_extra_duplicate_before_download(self):
         e=fixture()
         old=['duskvarn-build-1','duskvarn-preuves-1']+[f'duskvarn-result-1-{i}' for i in range(1,4)]
