@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 import sys
 
-SHARD_COUNT = 5
+SHARD_COUNT = 10
 SHARDS = tuple(range(1, SHARD_COUNT + 1))
 
 FILE = re.compile(r"[a-z0-9][a-z0-9-]*\.spec\.ts\Z")
@@ -62,7 +62,7 @@ def costs(expected, history):
             isinstance(history.get("runs"),list) and bool(history["runs"]),"historique invalide")
     rates = {name:[] for name in counts}
     seen=set()
-    for run in history["runs"]:
+    for index,run in enumerate(history["runs"]):
         require(isinstance(run,dict) and isinstance(run.get("name"),str) and
                 bool(run["name"]) and run["name"] not in seen and
                 isinstance(run.get("files"),dict) and bool(run["files"]),"run invalide")
@@ -70,7 +70,7 @@ def costs(expected, history):
         for name,row in run["files"].items():
             require(isinstance(name,str) and FILE.fullmatch(name) and isinstance(row,dict) and
                     positive(row.get("n")) and positive(row.get("ms")),"mesure invalide")
-            if name in rates:
+            if name in rates and index>=max(0,len(history["runs"])-3):
                 rates[name].append((row["ms"]+row["n"]-1)//row["n"])
     known={name:median_ceil(values) for name,values in rates.items() if values}
     require(bool(known),"aucune mesure commune")
