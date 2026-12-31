@@ -27,7 +27,8 @@ async function ready(p:Page,s:State){
  const scene=p.locator('#scene');await expect(scene).toHaveAttribute('data-j3-model','blender',{timeout:30000});
  await expect(scene).toHaveAttribute('data-j3-preview','valide',{timeout:30000});
  await expect(scene).toHaveAttribute('data-j3-preview-key',j3PreviewKey(s,s.j2!.kits[0].id,native.platform!)!);
- await expect(scene).toHaveAttribute('data-j3-preview-frame','visible',{timeout:30000});await expect(p.locator('#place')).toBeEnabled();
+ const measured=()=>p.evaluate(()=>{const rect=(id:string)=>{const b=document.getElementById(id)!.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height};};const canvas=document.getElementById('scene')!,notice=document.getElementById('notice')!;return {ghost:JSON.parse(canvas.dataset.j3PreviewBounds??'null'),frame:canvas.dataset.j3PreviewFrame,hud:rect('hud'),panel:rect('build-panel'),status:rect('build-placement-status'),text:document.getElementById('build-placement-status')?.textContent,notice:notice.hidden?null:rect('notice'),place:rect('place'),next:rect('j2-next')};});
+ try{await expect(scene).toHaveAttribute('data-j3-preview-frame','visible',{timeout:30000});}catch(e){console.log('J3_FRAME_FAILURE',JSON.stringify(await measured()));throw e;}console.log('J3_FRAME_VISIBLE',JSON.stringify(await measured()));await expect(p.locator('#place')).toBeEnabled();
 }
 async function navigation(p:Page,c:BrowserContext,touch:boolean){
  const session=touch?await c.newCDPSession(p):null;

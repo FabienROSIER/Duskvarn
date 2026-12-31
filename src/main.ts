@@ -1680,7 +1680,7 @@ function renderJ2Ghost(){
    const id=j2Target??'',check=currentJ2Preview(),d=canvas.dataset,loaded=d.j2Model==='blender'&&d.j3Model==='blender';
    const valid=check.ok&&loaded&&!blocked(),shown=j3ConfirmationReady(s,id,check,d,j2ChooserOpen());
    const prefix=(id?'Palier n° '+id.slice(5)+' · ':'')+j2CostText('kit')+' · ';
-   const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles 3D'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
+   const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles 3D'):check.ok&&d.j3PreviewFrame==='obscured'?'Aperçu masqué.':check.ok&&!shown?'Aperçu en cours.':'4 pilotis.');
    const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
    const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
    $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';

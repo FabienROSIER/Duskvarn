@@ -1,0 +1,62 @@
+name: .155 LAB J3 compact preview exact
+on:
+  push:
+    branches: [dot/lab-155-j3-compact-preview-31dec]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --experimental-strip-types --test tests/construction-j3-*.test.ts tests/construction-j2-render.test.ts
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ['1280×720$', '320×480$', '844×390$', 'first purchase true GLB abort', 'keyboard real plan selection']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
+          test "$(git rev-parse HEAD:src/main.ts)" = b0bc1c2a5aa26c919458f1d1b281c6fc63a46922
+          test "$(git rev-parse HEAD:tests/construction-j3-ui.spec.ts)" = 3506b0c8a566a2ccd0c1aa6d982d9f633a4fc296
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SCENARIO: ${{ matrix.scenario }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: j3-report.json
+        run: npx playwright test tests/construction-j3-ui.spec.ts --grep "$SCENARIO" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('j3-report.json'));assert.equal(r.stats.expected,1);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: j3-compact-${{ strategy.job-index }}
+          path: |
+            j3-report.json
+            test-results
