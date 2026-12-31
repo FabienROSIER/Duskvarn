@@ -1,0 +1,137 @@
+name: Duskvarn LAB — qualification 37 parcours A0 sur véritable build production opt-in
+on:
+  push:
+    branches: [dot/lab-155-v3-opt-in-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: title
+            count: 4
+          - suite: title-extra
+            count: 3
+          - suite: history
+            count: 3
+          - suite: journey
+            count: 4
+          - suite: ordinary
+            count: 1
+          - suite: held-save
+            count: 1
+          - suite: reuse
+            count: 2
+          - suite: legacy-j6-PC
+            count: 1
+          - suite: legacy-j6-mobile
+            count: 1
+          - suite: gesture-crossing
+            count: 1
+          - suite: causal-aim
+            count: 1
+          - suite: quiet-cap
+            count: 1
+          - suite: actual-map
+            count: 1
+          - suite: actual-touch
+            count: 1
+          - suite: historical
+            count: 2
+          - suite: standard
+            count: 1
+          - suite: first-dent
+            count: 2
+          - suite: first-massif
+            count: 2
+          - suite: dent-return
+            count: 2
+          - suite: dent-ordinary
+            count: 1
+          - suite: dent-reentry
+            count: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 5be27b2e926fb26b23906230b6a4bab5d7de181c
+          test "$(git rev-parse HEAD^^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
+          test "$(git rev-parse HEAD:src)" = 43ad4557f66d601e253477dabd0a8d5bdbad8c4e
+          test "$(git rev-parse HEAD:tests)" = 99e9e0638e24f69e1eeb3c121c9d48debb0c98a7
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 13
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/preflight.spec.ts)" = 3cbf490e1c344cae4479b122d55fe252dc7591ae
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/fixture.ts)" = 5a1a8e2544aea93e074b0d6dd067a043f3e9ade5
+          test "$(git rev-parse HEAD:diagnostics/a0e-alpine-history-main/preflight.spec.ts)" = f3bac2015edf8164f872ce6f7e4ab9fb9abf51f6
+          test "$(git rev-parse HEAD:playwright.a9-identified-proof.config.ts)" = 2c7bb272f2c5f5f7a96641d35781bc54e9b7569f
+          test "$(git rev-parse HEAD:diagnostics/a0d-massif-travel-cut/preflight.spec.ts)" = e54df401f646afd1402da5ac80e73593dc4dc79a
+          test "$(git rev-parse HEAD:diagnostics/a0d-massif-travel-cut/fixture.ts)" = 92241f723ab8276c91cf6fa543f5adb17499c970
+          test "$(git rev-parse HEAD:diagnostics/a0d-massif-travel-cut/index.html)" = c904e496af1b573039012096000c34fadf266c1f
+          test "$(git rev-parse HEAD:playwright.a0d-massif-travel-cut.config.ts)" = 45dd5b0102c1c0c061c2019bd1cac22c91feeb59
+          test "$(git rev-parse HEAD:diagnostics/a1-map-touch-31dec/common.ts)" = 1b9bfa1d2bb610d16cc30a7d6de84ead7b3c7c03
+          test "$(git rev-parse HEAD:diagnostics/a1-map-touch-31dec/standard-map.spec.ts)" = 82ec65ac0b5237874b1cd8e950bb16c0fbd1908f
+          test "$(git rev-parse HEAD:diagnostics/a1-map-touch-31dec/identified-map-touch.spec.ts)" = 7d076f729a772c869b688fb02a6400f29ee79cd2
+          test "$(git rev-parse HEAD:playwright.a1-map-touch.config.ts)" = 66f4b38de110dfbe0396e800a55f77413d54ae11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - if: matrix.suite != 'journey' && matrix.suite != 'standard'
+        run: npm run build
+      - if: matrix.suite == 'standard'
+        run: VITE_DUSKVARN_IDENTIFIED_LAB=0 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ea92-identified-report.json
+        run: |
+          set -e
+          export DUSK_TEST_PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
+          case "$SUITE" in
+            title) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'genuine Massif row returned|same seed independent adventures|independent Dent copy confirmation' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ea92-title ;;
+            title-extra) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'empty title has no floating panel|close manager during genuine pending Massif resume' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/extra-title ;;
+            held-save) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified passive save must not' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/held-save ;;
+            reuse) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified fourth Dent adventure' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/reuse ;;
+            legacy-j6-PC) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified legacy paid mezzanine copy.*PC' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/legacy-j6-PC ;;
+            legacy-j6-mobile) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified legacy paid mezzanine copy.*mobile' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/legacy-j6-mobile ;;
+            gesture-crossing) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified passive autosave cannot swallow a real construction pointer press' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/gesture-crossing ;;
+            causal-aim) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'diagnostic Dent actual construction aim precedes first passive overdue frame' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/causal-aim ;;
+            quiet-cap) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified overdue quiet cap must not swallow a freshly admitted physical press' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/quiet-cap ;;
+            actual-map) npx playwright test --config playwright.a1-map-touch.config.ts --grep 'A1C identified actual Massif map' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/actual-map ;;
+            actual-touch) npx playwright test --config playwright.a1-map-touch.config.ts --grep 'A1D identified native sea analog steering' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/actual-touch ;;
+            historical) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified explicit historical mode' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/historical ;;
+            standard) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'standard build without identified flag' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/standard ;;
+            ordinary) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified returned Massif uses actual ordinary' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ordinary ;;
+            history) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'historical Dent and Massif distinct|explicit file archive preserves|actual immutable archive lost transaction ACK' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ea92-history ;;
+            journey) npx playwright test --config playwright.a0d-massif-travel-cut.config.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ea92-journey ;;
+            first-dent) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified real ordinary to Dent cut' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/first-dent ;;
+            first-massif) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified first Dent to Massif transfer' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/first-massif ;;
+            dent-return) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified Dent-only may dock Goulet' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/dent-return ;;
+            dent-ordinary) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified dormant Dent owns actual ordinary' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/dent-ordinary ;;
+            dent-reentry) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified dormant Dent reentry' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/dent-reentry ;;
+          esac
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('ea92-identified-report.json','utf8')),expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.skipped,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=(s,path=[])=>{const p=[...path,s.title];for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);assert(spec.id);found.push(JSON.stringify([spec.file,p,spec.id,t.projectId,t.projectName]));}for(const q of s.suites??[])walk(q,p);};for(const s of r.suites)walk(s);assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);console.log(JSON.stringify({stats:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: ea92-identified-${{ matrix.suite }}
+          path: |
+            ea92-identified-report.json
+            test-results
+          if-no-files-found: warn
