@@ -32,13 +32,13 @@
 #gauge-hp {color:#f18a73}
 #gauge-stamina {color:var(--sea)}
 #gauge-temp {color:var(--coin)}
-#thermal-trend {display:block;text-align:center;font-size:11px;line-height:1.15;color:var(--linen);margin-top:3px;text-wrap:balance}
+#thermal-trend {display:block;text-align:center;font-size:12px;line-height:1.15;color:var(--linen);margin-top:3px;text-wrap:balance}
 #thermal-trend[hidden] {display:none}
 .pack-strip {margin-top:5px;border-top:1px solid #e4c18845;padding-top:4px;flex-wrap:wrap;gap:4px 11px}
 .pack-strip span {gap:3px}
 /* Pictogrammes acquis, pas de commande ni de déclaration de prise en main fictive. */
 #gear-strip {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 6px;margin-top:3px;padding-top:3px;border-top:1px solid #e4c18845;pointer-events:none}
-#gear-strip small,#gear-strip b {font-size:11px;line-height:1.04;white-space:nowrap}
+#gear-strip small,#gear-strip b {font-size:12px;line-height:1.04;white-space:nowrap}
 #gear-strip > small {color:var(--linen);font-weight:600}
 #gear-strip .gear-item {display:grid;grid-template-columns:19px max-content;gap:1px 3px;align-items:center;min-width:0}
 #gear-strip .gear-item svg {grid-row:span 2;width:19px;height:19px;fill:none;stroke:#122835;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -120,7 +120,6 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
 @media(max-width:850px){
   #hud .quest-panel {padding:6px 18px 6px 51px;min-height:51px;max-width:49%}
   #hud .quest-sigil {width:50px;height:50px}
-  #hud .time-line {font-size:10px}
   #objective {font-size:13px}
   #hud .readouts {padding:6px 9px}
   .health-strip {gap:8px}
