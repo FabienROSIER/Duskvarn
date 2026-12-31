@@ -2448,7 +2448,15 @@ canvas.addEventListener('pointerdown',e=>{
 for(const event of ['pointercancel','lostpointercapture'] as const)canvas.addEventListener(event,e=>{if(e.pointerType==='mouse')seriesPressGuard.cancel(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{
   if(manualActive||deckSeries.active()||!buildActive()||blocked()||e.pointerType==='touch'||isFloorMode()||j2Mode==='extension')return;
-  aimBuild(e.clientX,e.clientY);
+  const aimed=aimBuild(e.clientX,e.clientY);
+  // A genuinely admitted, valid mouse construction aim is quiet activity,
+  // not a press. blocked() also checks the live borrowed owner and its ACK.
+  // The existing first-overdue deadline is never restarted by this hint.
+  if(aimed&&identifiedBorrow&&e.isTrusted&&e.isPrimary&&e.pointerType==='mouse'&&e.buttons===0&&e.target===canvas&&document.elementFromPoint(e.clientX,e.clientY)===canvas&&
+    mode&&!movingId&&!manualActive&&!deckSeries.active()&&!j2Mode&&!isFloorMode()&&!construction.hidden&&!catalogueBrowsing()&&s.cameraMode==='construction'&&!document.hidden&&!blocked()&&
+    $('build-placement-status').dataset.valid==='true'&&!$<HTMLButtonElement>('place').disabled&&buildModelStatus(mode,getPlace())==='blender'){
+    passiveUiActivity.observe('pointermove',e.pointerId,true,performance.now());
+  }
 });
 canvas.addEventListener('pointerup',e=>{
   const press=ordinaryPrimaryPress;ordinaryPrimaryPress=undefined;

@@ -92,3 +92,14 @@ test('hard-bound quiet period does not cut an already admitted real press',()=>{
  assert.equal(g.due(true,true,2199,true),false,'new press is admitted');
  assert.equal(g.due(true,true,2200,true),false,'old gate cuts the real press here');
 });
+
+
+test('fresh genuine aim grants quiet only after prior UI quiet expired, without extending first overdue cap',()=>{
+ const a=api.createPassiveUiActivity(),g=api.createPassiveTouchSaveGate(),due=(now:number)=>g.due(true,a.active(now),now,a.completing(now));
+ a.observe('click',null,true,1000);assert.equal(a.active(2500),false);
+ a.observe('pointermove',1,true,2600);assert.equal(a.completing(2600),false);
+ assert.equal(due(3125),false,'actual valid aim is still within quiet interval at first overdue');
+ a.observe('pointermove',1,false,4000);assert.equal(a.completing(4000),false,'refused aim never becomes press');
+ a.observe('pointermove',1,true,4300);assert.equal(a.completing(4300),false);
+ assert.equal(due(4324),false);assert.equal(due(4325),true,'repeated genuine aim never renews absolute 1200ms cap');
+});
