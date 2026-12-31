@@ -1,0 +1,57 @@
+name: .155 narrow quay HUD strict proof
+on:
+  push:
+    branches: [dot/155-quay-hud-portrait-proof]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
+          test "$(git rev-parse HEAD:src/hud.css)" = db6d75d23a311c941468a40af50742f0077c65c3
+          test "$(git rev-parse HEAD:tests)" = 49ccbeca1d587459b9ea024a9f09ce3a77429067
+          git diff --exit-code HEAD^ HEAD -- tests index.html public
+          npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: All eight original comparateur cases unchanged
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: comparateur.json
+        run: npx playwright test tests/comparateur-court.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --output=comparateur-traces
+      - name: All five previous HUD minimum-font cases unchanged
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: hud.json
+        run: npx playwright test --config playwright.a9-hud-font.config.ts gear.spec.ts thermal.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --output=hud-traces
+      - name: Actual DOM metrics on dry and rain quay
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: metrics.json
+        run: npx playwright test --config playwright.a9-hud-font.config.ts quay-layout.spec.ts --grep 'quai à 320 × 568' --workers=1 --retries=0 --forbid-only --reporter=list,json --output=metrics-traces
+      - name: Strict count and no retries
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';for(const [f,n] of [['comparateur.json',8],['hud.json',5],['metrics.json',2]]){const r=JSON.parse(fs.readFileSync(f));console.log(f,r.stats);assert.equal(r.stats.expected,n);for(const k of ['unexpected','skipped','flaky'])assert.equal(r.stats[k],0);let tests=[];const walk=s=>{for(const p of s.specs??[])tests.push(...p.tests);for(const c of s.suites??[])walk(c);};r.suites.forEach(walk);assert.equal(tests.length,n);assert(tests.every(t=>t.status==='expected'&&t.results.length===1&&t.results[0].status==='passed'&&t.results[0].retry===0));}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quay-hud-strict
+          path: |
+            comparateur.json
+            hud.json
+            metrics.json
+            comparateur-traces/
+            hud-traces/
+            metrics-traces/
+          if-no-files-found: warn
+          retention-days: 2
