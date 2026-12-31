@@ -102,11 +102,11 @@ for(const [seed,viewport,pos,site] of [
 ] as const)test.describe('Repousse déjà bloquée '+viewport.width+'×'+viewport.height,()=>{
  test.use({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  test('pin vivant récoltable et blocage avant échéance après deux vrais gestes',async({page},info)=>{
-  test.setTimeout(80000);const s=paid(seed),n=s.nodes.find(n=>n.id==='wild-7')!;Object.assign(s.player,pos,{stamina:100,temp:100});assert.equal(reach(s),n);assert.ok(place(s,'feu',site,0).ok);assert.equal(footInteraction(s).kind,'gather');
+  test.setTimeout(80000);const s=paid(seed),n=s.nodes.find(n=>n.id==='wild-7')!;Object.assign(s.player,pos,{stamina:100,temp:100});assert.equal(reach(s),n);assert.ok(place(s,'mur',site,Math.PI/4).ok);assert.equal(footInteraction(s).kind,'gather');
   const before=s.bag.bois,left=n.left;assert.equal(left,7);await start(page,s,Math.hypot(s.player.x-s.shelter.x,s.player.z-s.shelter.z)<38);
   const action=page.locator('#gather'),hint=page.locator('#hint');await expect(action).toHaveAccessibleName('Couper le bois');await expect(hint).toHaveText('Couper le bois · 7 rest. · repousse bloquée · +4/geste · −5 de souffle · 2 gestes',{timeout:25000});await layout(page);await page.screenshot({path:info.outputPath('pin-vivant-repousse-bloquee.png')});
-  await expect(action).toBeEnabled();await action.tap();await expect.poll(async()=>(await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(3);await expect(hint).toHaveText(/3 rest\. · repousse bloquée/);
-  await expect(action).toBeEnabled();await action.tap();await expect.poll(async()=>(await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(0);await expect(action).toHaveAccessibleName('Agir');await expect(hint).toHaveText('Bois · ouvrage bloque la repousse');await layout(page);await page.screenshot({path:info.outputPath('pin-epuise-avant-echeance.png')});
+  await expect(action).toBeEnabled();await action.tap();await expect.poll(async()=>(await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(3);await expect(page.locator('#notice')).toContainText('+4 bois');await expect(page.locator('#notice')).toBeHidden({timeout:20000});await expect(hint).toHaveText(/3 rest\. · repousse bloquée/);
+  await expect(action).toBeEnabled();await action.tap();await expect.poll(async()=>(await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(0);await expect(action).toHaveAccessibleName('Agir');await expect(page.locator('#notice')).toContainText('+3 bois');await expect(page.locator('#notice')).toBeHidden({timeout:20000});await expect(hint).toHaveText('Bois · ouvrage bloque la repousse');await layout(page);await page.screenshot({path:info.outputPath('pin-epuise-avant-echeance.png')});
   const saved=await read(page),cut=saved.nodes.find(n=>n.id==='wild-7')!;expect(saved.bag.bois).toBe(before+7);expect(cut.regrowAt!-saved.t).toBeGreaterThan(240);expect(cut.regrowAt!-saved.t).toBeLessThanOrEqual(300);expect(saved.buildings).toEqual(s.buildings);
  });
 });
