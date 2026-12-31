@@ -10,6 +10,8 @@ import type {createJ6LiveApp} from './construction-j6-live-app.ts';
 import {isOrdinaryCompositeLease,type OrdinaryCompositeLease} from './expedition-ordinary-borrow.ts';
 import {stepExpeditionSession} from './expedition-session.ts';
 import {inspectBorrowedIdentifiedMassif,type BorrowedIdentifiedMassifOwner} from './adventure-massif-runtime.ts';
+import {inspectBorrowedIdentifiedDent,type BorrowedIdentifiedDentOwner} from './adventure-dent-preparation.ts';
+import {selectedNativeDentTravel} from './adventure-dent-travel-native.ts';
 import {selectedNativeMassifTravel} from './adventure-massif-travel-native.ts';
 import {gearHud} from './hud-gear.ts';
 import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
@@ -441,7 +443,11 @@ const identifiedAdventureLab=identifiedAdventureCandidate&&!identifiedHistorical
 type QualifiedOrdinary=Extract<OrdinaryAdmissionResult,{kind:'qualified'}>;
 type MountedIdentified={subject:IdentifiedOrdinarySubject;gate:ReturnType<typeof createIdentifiedOrdinaryGate>;lastVerified:Readonly<SlotBytes>};
 let identifiedAlpineApp:ReturnType<typeof import('./identified-alpine-app.ts').createIdentifiedAlpineApp>|undefined;
-let identifiedBorrow:BorrowedIdentifiedMassifOwner|null=null,identifiedBorrowSave:Promise<boolean>|null=null;
+type BorrowedIdentifiedOrdinaryOwner=BorrowedIdentifiedDentOwner|BorrowedIdentifiedMassifOwner;
+const inspectIdentifiedBorrow=(owner:unknown)=>inspectBorrowedIdentifiedDent(owner)??inspectBorrowedIdentifiedMassif(owner);
+const selectedIdentifiedBorrowTravel=(owner:BorrowedIdentifiedOrdinaryOwner)=>owner.identity.stage==='dent'?selectedNativeDentTravel(owner.session):selectedNativeMassifTravel(owner.session);
+const borrowedStageName=(owner:BorrowedIdentifiedOrdinaryOwner)=>owner.identity.stage==='dent'?'Dent':'Massif';
+let identifiedBorrow:BorrowedIdentifiedOrdinaryOwner|null=null,identifiedBorrowSave:Promise<boolean>|null=null;
 let identifiedCtx:MountedIdentified|null=null,identifiedPageInvalid=false,identifiedClosing=false,identifiedRecovery=false,identifiedAbandonArmed=false,identifiedTitleBusy=false;
 let identifiedTitleEpoch=0,identifiedReadEpoch=0,identifiedReadyRow:OrdinaryMenuRow|null=null,identifiedReadyAlpine:AlpineSelection|null=null;
 const identifiedTitleUi=createIdentifiedTitleUiGate();
@@ -451,7 +457,7 @@ const alpineBorrowEnabled=alpineReleaseEnabled||import.meta.env.PROD&&import.met
 let borrowedOrdinary:OrdinaryCompositeLease|null=null,borrowedClosing=false,borrowedAbandonArmed=false;
 let historicalOrdinarySource:{slotId:string;session:ClochesSession;writer:ReturnType<typeof slotWriter>}|null=null;
 function identifiedOwnerLive(ctx=identifiedCtx){try{return !!ctx&&ctx.subject.session===session&&session.world===s&&ctx.subject.lease.current()&&ctx.subject.lease.slot()===ctx.subject.slotId&&ctx.subject.claim.matches(ctx.subject.identity.stageId,session,ctx.subject.writer)&&!ctx.gate.quarantined();}catch{return false;}}
-function identifiedBorrowLive(owner=identifiedBorrow){try{return !!owner&&owner.session.cloches===session&&session.world===s&&inspectBorrowedIdentifiedMassif(owner)===owner;}catch{return false;}}
+function identifiedBorrowLive(owner=identifiedBorrow){try{return !!owner&&owner.session.cloches===session&&session.world===s&&inspectIdentifiedBorrow(owner)===owner;}catch{return false;}}
 function identifiedBorrowBusy(){return !!identifiedBorrow&&(!!identifiedBorrowSave||identifiedBorrow.busy());}
 function ordinaryUiBlocked(ignoreAlpineReservation=false){
  if(identifiedAdventureLab&&identifiedBorrow)return identifiedPageInvalid||identifiedClosing||identifiedRecovery||alpineTitleLock||identifiedAlpineApp?.blocksOrdinary()===true||identifiedBorrowBusy()||!identifiedBorrowLive();
@@ -725,20 +731,20 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   document.body.classList.add('in-game');document.body.classList.remove('alpine-active');lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet alpin repris dans le jeu ordinaire.');return true;
  }
  /** The receiver is the actual private owner issued after retained cut, never a row or raw session. */
- function mountIdentifiedBorrow(owner:BorrowedIdentifiedMassifOwner){
-  if(!identifiedAdventureLab||identifiedPageInvalid||identifiedBorrow||inspectBorrowedIdentifiedMassif(owner)!==owner||owner.lease.slot()!==null||!owner.current()||!heroReady())return false;
+ function mountIdentifiedBorrow(owner:BorrowedIdentifiedOrdinaryOwner){
+  if(!identifiedAdventureLab||identifiedPageInvalid||identifiedBorrow||inspectIdentifiedBorrow(owner)!==owner||owner.lease.slot()!==null||!owner.current()||!heroReady())return false;
   passiveTouchSaveGate.reset();identifiedBorrow=owner;identifiedCtx=null;identifiedBorrowSave=null;identifiedClosing=false;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedReadEpoch++;
   s=owner.session.cloches.world;session=owner.session.cloches;started=true;lastFerrureKey='';watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
   localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
   j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
-  slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet Massif';$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
-  document.body.classList.add('in-game');document.body.classList.remove('alpine-active');azimuth=scene.viewAngle();lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet Massif repris dans le monde ordinaire.');return identifiedBorrowLive(owner);
+  slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet '+borrowedStageName(owner);$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
+  document.body.classList.add('in-game');document.body.classList.remove('alpine-active');azimuth=scene.viewAngle();lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet '+borrowedStageName(owner)+' repris dans le monde ordinaire.');return identifiedBorrowLive(owner);
  }
  type BorrowInput=HTMLButtonElement|HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement;
  const identifiedBorrowInputState=new Map<BorrowInput,boolean>();
  // The capture barrier suppresses all these native UI inputs during a durable
- // Massif write. Reflect that same state, including the liaison toggle and
+ // identified alpine write. Reflect that same state, including the liaison toggle and
  // catalogue selectors, so a displayed enabled command is not silently lost.
  const borrowedControlScopes='#tools,#hud,nav.cameras,#build-panel,#survey-panel,#workshop,#map-panel,#choice-panel,#finale-dialog,#forge-dialog,#voyage-bar,#cable-panel,#pause-panel';
  function syncIdentifiedBorrowButtons(){
@@ -759,15 +765,15 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   // input and frame is blocked until the genuine asynchronous ACK.
   const job=Promise.resolve().then(async()=>{
    if(identifiedBorrow!==owner||identifiedPageInvalid||identifiedRecovery||!identifiedBorrowLive(owner))return false;
-   if(visible)feedback('Sauvegarde du carnet Massif en cours.');
+   if(visible)feedback('Sauvegarde du carnet '+borrowedStageName(owner)+' en cours.');
    const r=await owner.save();return (r.kind==='saved'||r.kind==='unchanged')&&owner.current()&&identifiedBorrow===owner&&!identifiedPageInvalid;
-  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet Massif conservé.',false);}else{if(watchBefore&&!document.hidden&&!identifiedClosing&&menu.hidden&&!blocked()){const can=watchAvailability(s);if(can.ok&&can.mode===watchBefore)watching=watchBefore;}if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
+  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet '+borrowedStageName(owner)+' conservé.',false);}else{if(watchBefore&&!document.hidden&&!identifiedClosing&&menu.hidden&&!blocked()){const can=watchAvailability(s);if(can.ok&&can.mode===watchBefore)watching=watchBefore;}if(visible)feedback('Carnet '+borrowedStageName(owner)+' sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
   // Explicit native actions have just saved; don't schedule an unrelated periodic save in the next frame.
   identifiedBorrowSave=job;saveTime=0;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();return job;
  }
  async function closeIdentifiedBorrowToTitle(){
   const owner=identifiedBorrow;if(!owner||identifiedClosing||identifiedPageInvalid||menu.hidden||identifiedAlpineApp?.blocksOrdinary())return;
-  if(identifiedRecovery&&!identifiedAbandonArmed){identifiedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Exporte le dernier carnet Massif confirmé avant de quitter.',false);return;}
+  if(identifiedRecovery&&!identifiedAbandonArmed){identifiedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Exporte le dernier carnet '+borrowedStageName(owner)+' confirmé avant de quitter.',false);return;}
   if(!identifiedRecovery&&!borrowedModelSaveReady()){feedback('Montage incomplet · carnet intact. Réessaie ou exporte le carnet.',false);return;}
   identifiedClosing=true;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();const e=identifiedTitleEpoch;
   try{
@@ -775,11 +781,11 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
    if(identifiedBorrow!==owner||identifiedPageInvalid||e!==identifiedTitleEpoch)return;
    let released=false;if(identifiedRecovery)released=await owner.abandon();else{const r=await owner.close();released=r.kind==='closed';}
    if(identifiedBorrow!==owner||identifiedPageInvalid||e!==identifiedTitleEpoch)return;
-   if(!released||owner.lease.current()||owner.claim.current()||!identifiedAlpineApp?.finishBorrowed(owner)){enterIdentifiedRecovery();feedback('Fermeture non confirmée · carnet Massif conservé.',false);return;}
+   if(!released||owner.lease.current()||owner.claim.current()||!identifiedAlpineApp?.finishBorrowed(owner)){enterIdentifiedRecovery();feedback('Fermeture non confirmée · carnet '+borrowedStageName(owner)+' conservé.',false);return;}
   }catch{if(identifiedBorrow===owner&&!identifiedPageInvalid)enterIdentifiedRecovery();}
   finally{identifiedClosing=false;syncIdentifiedBorrowButtons();}
  }
- function leaveIdentifiedBorrow(owner:BorrowedIdentifiedMassifOwner){
+ function leaveIdentifiedBorrow(owner:BorrowedIdentifiedOrdinaryOwner){
   if(identifiedBorrow!==owner||identifiedPageInvalid||owner.claim.current()||!owner.lease.current()||identifiedBorrowSave)return false;
   // Target owner has already been installed under the retained lease. This old
   // handle must never step, save, close, or invalidate the replacement.
@@ -789,17 +795,17 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   document.body.classList.add('alpine-active');return true;
  }
  async function returnIdentifiedBorrow(){
-  const o=identifiedBorrow,app=identifiedAlpineApp;if(!o||!app||blocked()||buildActive()||surveying||!borrowedModelSaveReady()||selectedNativeMassifTravel(o.session)!=='enter-dent')return;
+  const o=identifiedBorrow,app=identifiedAlpineApp;if(!o||!app||blocked()||buildActive()||surveying||!borrowedModelSaveReady()||selectedIdentifiedBorrowTravel(o)!=='enter-dent')return;
   freezeIdentifiedBorrow();
   const result=await app.returnBorrowed(o);
   if(!identifiedPageInvalid&&identifiedBorrow===o&&!app.blocksOrdinary()){last=0;saveTime=0;syncIdentifiedBorrowButtons();hud();if(!result)feedback('Passage indisponible · Réessaie.',false);}
  }
  async function exportIdentifiedBorrow(){
   const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedClosing||identifiedBorrowBusy())return;
-  // Export the exact latest acknowledged Massif pair, even in recovery; do not
+  // Export the exact latest acknowledged alpine pair, even in recovery; do not
   // accidentally create a slot copy or claim a new write during export.
   const row=owner.row,raw=await owner.repo.exportExact(row);if(identifiedBorrow!==owner||identifiedPageInvalid||owner.row!==row)return;
-  if(raw)download(raw,'duskvarn-carnet-'+row.id);else feedback('Paire Massif indisponible · actualise le catalogue depuis le titre.',false);
+  if(raw)download(raw,'duskvarn-carnet-'+row.id);else feedback('Paire '+borrowedStageName(owner)+' indisponible · actualise le catalogue depuis le titre.',false);
  }
  function borrowedModelSaveReady(){return !j6Blocked()&&!fenetreBlocked()&&!canotBlocked()&&!boatResumeOwed&&!carreletHeldBlocked()&&!(cablePreserveEntry&&cableTransitBarrier())&&!j3Blocked()&&!(j2PreserveEntry&&j2Blocked());}
  async function closeBorrowedToTitle(){
@@ -1384,7 +1390,7 @@ function pontonBlocked(){return started&&!session.excursion&&!buildActive()&&pon
 function pontonMessage(){return canvas.dataset.ponton==='indisponible'?'Ponton du Goulet indisponible · Pause → Recharger les modèles 3D.':'Ponton du Goulet en chargement · attends avant la manœuvre.';}
 function action(){
   if(blocked())return;
-  if(identifiedBorrow&&!buildActive()&&!surveying&&selectedNativeMassifTravel(identifiedBorrow.session)==='enter-dent'){void returnIdentifiedBorrow();return;}
+  if(identifiedBorrow&&!buildActive()&&!surveying&&selectedIdentifiedBorrowTravel(identifiedBorrow)==='enter-dent'){void returnIdentifiedBorrow();return;}
   if(surveying){surveyAct('draw');return;}
   if(!buildActive()&&canotEmbarkBarrier(session,canotReady())){feedback(canvas.dataset.canot==='indisponible'?'Canot indisponible · réessaie depuis Pause.':'Canot en chargement · attends avant d’embarquer.',false);return;}
   if(session.excursion){
@@ -2312,7 +2318,7 @@ function hud(){
     bearing(hint,resourceCycleHud(s,fieldText,cycleAllowed),refugeWaiting||passReady?null:direction);
   }
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
-  const dentPassReady=!!identifiedBorrow&&!buildActive()&&!surveying&&selectedNativeMassifTravel(identifiedBorrow.session)==='enter-dent';
+  const dentPassReady=!!identifiedBorrow&&!buildActive()&&!surveying&&selectedIdentifiedBorrowTravel(identifiedBorrow)==='enter-dent';
   const actionLabel=dentPassReady?'Vers la Dent Blanche':passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
   // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
   const namedHarvest=foot?.kind==='gather'&&otherHarvestGuide!==null&&objectivePoint===otherHarvestGuide&&direction!==null;

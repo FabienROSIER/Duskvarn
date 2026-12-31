@@ -7,7 +7,9 @@ import {readIdentifiedDentSave,readIdentifiedMassifChantierSave,identityOf,sameI
 import {expeditionCodecCurrent,expeditionCodecOptions,expeditionNeedsJ6,expeditionJ6Forward,legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import type {ExpeditionSession} from './expedition-session.ts';
 import {inspectDentCopy,beginDentCopy} from './adventure-dent-copy.ts';
-import {inspectPreparedDentTransition,beginPreparedDentCommit,inspectMountedDentSave,beginMountedDentSave} from './adventure-dent-preparation.ts';
+import {inspectPreparedDentTransition,beginPreparedDentCommit,inspectMountedDentSave,beginMountedDentSave,type MountedIdentifiedDentOwner,type BorrowedIdentifiedDentOwner} from './adventure-dent-preparation.ts';
+import {prepareIdentifiedDentTravelRevision} from './adventure-dent-travel-revision.ts';
+import type {NativeDentTravel} from './adventure-dent-travel-native.ts';
 import {claimBelongsToLease} from './adventure-ownership.ts';
 import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 import {nativeMassifChantierForward} from './expedition-massif-store.ts';
@@ -390,7 +392,8 @@ export function inspectCommittedDentGenesis(result:unknown,ticket:unknown,prepar
 /** Caller must independently re-read both routes before cut, inside the actual
  * source claim. Consumption does not release a slot or mount the target. */
 export function consumeCommittedDentGenesis(result:unknown,ticket:unknown,prepared:unknown,repo:unknown):CommittedDentGenesisInspection|null{return accessCommittedDentGenesis(result,ticket,prepared,repo,true);}
-export type CommittedDentRevisionInspection=Readonly<{repo:IdentifiedDentRepository;ticket:unknown;identity:Identity;previous:SealedPair;row:SealedPair;unchanged:boolean}>;
+type CommittedDentRevisionBase=Readonly<{repo:IdentifiedDentRepository;ticket:unknown;identity:Identity;previous:SealedPair;row:SealedPair;unchanged:boolean;sourceSession:ExpeditionSession;session:ExpeditionSession}>;
+export type CommittedDentRevisionInspection=(CommittedDentRevisionBase&Readonly<{kind:'save';owner?:BorrowedIdentifiedDentOwner}>)|(CommittedDentRevisionBase&Readonly<{kind:'travel';owner:MountedIdentifiedDentOwner|BorrowedIdentifiedDentOwner;command:NativeDentTravel;unchanged:false}>);
 const committedRevisions=new WeakMap<object,{view:CommittedDentRevisionInspection;current:()=>boolean;checking:boolean}>();
 function accessCommittedDentRevision(result:unknown,ticket:unknown,repo:unknown,consume:boolean):CommittedDentRevisionInspection|null{
  if(typeof result!=='object'||result===null)return null;const state=committedRevisions.get(result);if(!state||state.checking||state.view.ticket!==ticket||state.view.repo!==repo)return null;
@@ -578,11 +581,11 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
    const initial=inspectMountedDentSave(ticket);if(!initial||initial.repo!==repo||!identifiedReposShareCatalogue(repo,initial.massifRepo)||!initial.current())return failure('authority');
    // Detached exact old row before first await: never infer it from new backup.
    const expected=snapshot(initial.row);if(!expected)return failure('codec');
-   const {claim,lease,identity,session,writerRef,raw,massifRepo}=initial;
-   if(!claimBelongsToLease(claim,lease)||!claim.matches(identity.stageId,session,writerRef)||lease.slot()!==null||!sameIdentity(identityOf(session),identity))return failure('authority');
+   const {claim,lease,identity,session,sourceSession,writerRef,raw,massifRepo}=initial;
+   if(!claimBelongsToLease(claim,lease)||!claim.matches(identity.stageId,sourceSession,writerRef)||lease.slot()!==null||!sameIdentity(identityOf(sourceSession),identity)||!sameIdentity(identityOf(session),identity)||initial.kind==='save'&&session!==sourceSession||initial.kind==='travel'&&session===sourceSession)return failure('authority');
    const done=await claim.run(async live=>{
     let receipt=initial,revoked=false;const requiresJ6=[expected.primary,expected.backup,raw].some(expeditionNeedsJ6);
-    const owner=(deep:boolean)=>{try{if(revoked||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()||lease.slot()!==null||!(deep?receipt.current():receipt.codecCurrent())||!live()||!claim.matches(identity.stageId,session,writerRef)||!lease.current()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
+    const owner=(deep:boolean)=>{try{if(revoked||!live()||!claim.matches(identity.stageId,sourceSession,writerRef)||!lease.current()||lease.slot()!==null||!(deep?receipt.current():receipt.codecCurrent())||!live()||!claim.matches(identity.stageId,sourceSession,writerRef)||!lease.current()){revoked=true;return false;}return true;}catch{revoked=true;return false;}};
     const admission=(deep:boolean)=>{if(!owner(deep))return {};const options=expeditionCodecOptions(provider);if(!owner(deep)||(requiresJ6&&options.j6LiveLabCodec!==true)){revoked=true;return {};}return options;};
     // The shallow callback guard is only for pure immutable-byte codec work.
     // The actual async/physical authority edges all use deep current(), and
@@ -628,8 +631,8 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
     try{
     confirmCurrent=current;
     if(!current())return failure('authority');
-    const candidate=await prepareDentRevision(expected,raw,info.profile,codec,decode);
-    if(!candidate||!current())return failure('codec');
+    const candidate=initial.kind==='travel'?await prepareIdentifiedDentTravelRevision(expected,initial.sourceRaw,raw,initial.command,info.profile,codec):await prepareDentRevision(expected,raw,info.profile,codec,decode);
+    if(!candidate||initial.kind==='travel'&&candidate.unchanged||!current())return failure('codec');
     const prior=await reads.observe(identity.adventureId);
     if(!current())return failure('authority');
     if(prior.kind!=='observed'||!sameIdentifiedPair(expected,prior.row))return failure(prior.kind==='unknown'?prior.reason:'collision');
@@ -650,7 +653,7 @@ export function makeIdentifiedDentRepository(driver:IdentifiedPairDriver,provide
     }finally{decoded.clear();}
    });
    if(done?.kind==='committed'){
-    if(!confirmCurrent())return failure('authority');const view=Object.freeze({repo,ticket,identity,previous:expected,row:done.row,unchanged:done.unchanged});committedRevisions.set(done,{view,current:confirmCurrent,checking:false});
+    if(!confirmCurrent())return failure('authority');const common={repo,ticket,identity,previous:expected,row:done.row,sourceSession,session};const view:CommittedDentRevisionInspection=initial.kind==='travel'?Object.freeze({...common,kind:'travel',owner:initial.owner,command:initial.command,unchanged:false}):Object.freeze({...common,kind:'save',owner:initial.owner,unchanged:done.unchanged});committedRevisions.set(done,{view,current:confirmCurrent,checking:false});
    }
    return done??failure('authority');
   }catch{return failure('error');}

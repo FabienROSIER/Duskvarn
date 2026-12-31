@@ -121,7 +121,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
    label(act,travel==='dock-massif'?'Accoster au Massif':travel==='dock-dent'?'Accoster à la Dent':travel==='return-goulet'?'Retour au Goulet':actions.gather?'Récolter '+resource:actions.goulet?'Retour au Goulet · non raccordé':actions.ordinary?'Action du rivage · non raccordée':actions.atSea?'Accoster':'Embarquer');
    if(!passage)visibleButton(act,playable&&actions.allowed);
    if(actions.massif){label(goMassif,'Vers le Massif enneigé');visibleButton(goMassif,playable&&(!actions.massifOwner||travel==='enter-massif'));}
-   if(actions.ordinary&&nativeDentPassage(s)){label(goDent,actions.massifOwner?'Passe vers Dent Blanche':'Passe Dent · reprise non raccordée');visibleButton(goDent,playable&&travel==='enter-dent');}
+   if(actions.ordinary&&nativeDentPassage(s)){label(goDent,travel==='enter-dent'?'Passe vers Dent Blanche':'Passe Dent · reprise non raccordée');visibleButton(goDent,playable&&travel==='enter-dent');}
    if(actions.repair){label(repair,actions.repair.ok?'Réparer · '+actions.repair.cost+' bois':'Réparation · '+actions.repair.cost+' bois requis');visibleButton(repair,playable&&actions.repair.ok);}
    if(actions.cape){label(cape,'Fabriquer cape · 2 cordes + 2 fibres');visibleButton(cape,playable);}
    if(actions.camp?.toit){label(campRoof,'Construire toit · '+campPrice(costs.toit));visibleButton(campRoof,playable);}
