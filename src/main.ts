@@ -1466,15 +1466,23 @@ function action(){
   outcome(r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois','erreur',false,lift&&r.ok);
 }
 function blocked(ignoreAlpineReservation=false){return ordinaryUiBlocked(ignoreAlpineReservation)||!!(j6FeatureEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function currentKnownNorth(){
+  if(session.world!==s)return false;
+  if(identifiedAdventureLab)return identifiedBorrowLive()&&identifiedBorrow!.session.dent?.seen===true;
+  return !!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true;
+}
 function openMap(trigger?:HTMLButtonElement){
-  if(session.excursion&&!session.seen)return;
+  const northSeen=currentKnownNorth(),knownAtlasOnly=!!session.excursion&&!session.seen;
+  if(knownAtlasOnly&&!northSeen)return;
   if(blocked())return;
   const active=document.activeElement;
   mapReturn=trigger??(active instanceof HTMLButtonElement&&cablePanel.contains(active)?active:mapButton);
   watching=null;
   if(buildActive())cancelBuild();closeSurvey();
-  drawMap(session,identifiedBorrowLive()?identifiedBorrow!.session.dent?.seen===true:!!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true);
-  map.hidden=false;lockControls();save();mapClose.focus();hud();
+  drawMap(session,northSeen);
+  // Consultation of the already known atlas before the first southern landing
+  // must not write a new checkpoint. All previously admitted map paths keep theirs.
+  map.hidden=false;lockControls();if(!knownAtlasOnly)save();mapClose.focus();hud();
 }
 function closeMap(){
   if(map.hidden)return;
@@ -2042,7 +2050,7 @@ function hud(){
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
     const precise=!!session.arpentage&&!session.arpentage.basic;buildTool.disabled=trip.atSea||!precise;buildTool.querySelector('span')!.textContent=precise?'Arpenter':'Construire';
     buildTool.querySelector('use')!.setAttribute('href',precise?'#act-chalk':'#act-tent');
-    mapButton.disabled=!session.seen||canotBlocked();
+    mapButton.disabled=(!session.seen&&!currentKnownNorth())||canotBlocked();
     document.body.classList.toggle('aboard',trip.atSea);
     quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
     const work=!trip.atSea&&!trip.action?forgeAction(session):null,learn=!work&&!trip.atSea&&!trip.action&&chalkAvailable(session);
