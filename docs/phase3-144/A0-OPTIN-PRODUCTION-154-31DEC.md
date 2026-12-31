@@ -1,0 +1,20 @@
+# A0 · Entrée publique indépendante progressive (candidat .154)
+
+**LAB — aucune publication.** Le premier accord de production .152 est indépendant de cet essai. La solution préparée garde la racine historique et propose un choix explicite au titre. Les anciens carnets ne sont ni convertis ni écrasés par l'ouverture du nouveau gestionnaire. Aucun mode par défaut modifié pour les visiteurs existants.
+
+## Candidat
+
+Branche `dot/lab-a0-optin-154-31dec`, commit `dfd82c7e3fbfe282ff0d58fa3d02262f590ef6c1`, arbre `73ef1f0584d7c3896d816e7e9192b0c78b94af8c`. Conserve la vraie optimisation J6, le gestionnaire A0 et la carte paysage .153, ajoute seulement la sélection de mode exacte à la compilation de production, le bouton au titre et ses gardes, ainsi que les tests. Voir spec et plan dans `docs/superpowers/{specs,plans}/2026-12-31-a0-production-optin*.md`.
+
+Arbitrage : 243 des 246 fichiers de la recette historique (794 des 797 cas) référencent les sauvegardes historiques ; changer par défaut d'espace de données invaliderait leur montage. Le mode historique restera donc sur la racine, tandis que `?carnets=independants` est une vraie sélection explicite, unique et exacte. URL inconnue/répétée ne bascule pas. La capacité est tracée dans le source et donc testable sur le vrai `npm run build` (pas une variable de CI disjointe).
+
+## État des preuves
+
+- [36 cas A0 sur véritable build production, 53000306039](https://github.com/FabienROSIER/Duskvarn/actions/runs/53000306039), **36/36 strictement verts**, 20 lanes, 0 échec/skip/flaky ; vraie entrée indépendante pour les scénarios produit, parcours voyage native/lab existant et preuve séparée union sans flag. Rajout du contrôle réel de carte paysage avec défilement tactile du récit et repère maintenu visible en 844×390 et 640×360. J6 PC96s/mobile118s, mêmes assertions et même limite180s. Les deux tests de mode historique prennent le vrai bouton titre, jouent la sauvegarde ancienne et reviennent explicitement à la nouvelle route sans modification des identités indépendantes.
+- [Neuf scénarios supplémentaires 53000445989](https://github.com/FabienROSIER/Duskvarn/actions/runs/53000445989), **9/9 strictement verts**, cinq lanes : vrai départ PC (69s) et mobile (57s) depuis stockage vide, choix de graine, vraie marche/joystick/collecte/hache/mur payé/retour-titre/rechargement même identité sans écrire l'ancien espace ; onglet historique réellement avancé après aperçu de copie, refus exact sans écrasement puis copie explicitement confirmée du bon original (17s) ; quatre URL non activantes ; deux titres 320×480/640×360 avec sauvegarde historique existante et retour, boutons réels accessibles ≥44px et anciens octets identiques. Aucun setter de pose, d'horloge de jeu ou de ressources pour les nouveaux départs ; la progression est provoquée par les gestes natifs.
+- Captures de titre inspectées visuellement : le bouton « Aventures indépendantes » et la reprise ancienne sont atteignables avec le récit « Tes anciens carnets restent séparés » ; nouveau titre sans panneau flottant, retour explicite « Jouer les anciens carnets ». L'expérience reste un choix, pas une migration cachée.
+- [Recette complète historique de production et natifs 53000495493](https://github.com/FabienROSIER/Duskvarn/actions/runs/53000495493) en cours. 797 scénarios existants préservés au titre par défaut, 417 fichiers/2318 natifs attendus. Aucun test de production n'est redirigé au mode historique pour cacher un défaut du mode indépendant.
+
+Les tests spécialisés établissent une bonne base fonctionnelle du mode facultatif, pas une couverture exhaustive de chaque mécanique sous activation par défaut. Les critères H0–H8 de compréhension, plaisir et smartphones physiques restent humains. Avant une éventuelle bascule par défaut, étendre les chemins réellement actifs et vérifier les usages de joueurs. 
+
+Aucune fusion ni publication sans accord explicite sur un lot entièrement qualifié et compatible avec la version publique au moment de la décision.
