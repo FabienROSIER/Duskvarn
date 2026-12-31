@@ -21,3 +21,9 @@ Périmètre : [plan directeur](https://github.com/FabienROSIER/Duskvarn/blob/e26
 - Le natif exact du cumul 5be27b2 est maintenant **2329/2329, 420 fichiers**, aucun fail/skip/cancel/todo. [Agrégation stricte du run standard](https://github.com/FabienROSIER/Duskvarn/actions/runs/53021007488/job/164180636839) : source, tests et manifeste conformes.
 - Les 53 scénarios spécifiques du **même cumul** sont tous verts : 37+10+6, vérification des 33 journaux de jobs et de leurs statistiques exactes, 0 fail/skip/flaky. Leurs liens ci-dessus restent les preuves de référence.
 - La recette standard navigateur reste en cours. L’ancienne recette 72244 avait exactement les cinq régressions d’espace déjà corrigées, aucune autre erreur navigateur attestée. Les critères H restent non mesurés.
+
+## Actualisation finale de la réception technique, 21 h 23 CET
+
+- Le gate navigateur du cumul 5be27b2 est **vert 819/819, 102 fichiers de distribution vérifiés**, zéro flaky/skip/fail ([agrégat strict 164192853219](https://github.com/FabienROSIER/Duskvarn/actions/runs/53021007488/job/164192853219)). 10 lots [83,77,87,83,75,65,74,99,94,82]. Le cumul technique est donc validé à 2329 natifs + 819 standard + 53 spécifiques.
+- A0 reste optionnel au titre et le fonctionnement historique reste par défaut. La recette LAB ne vaut pas autorisation ni publication. Le propriétaire a reçu la proposition de publication du cumul complet ; l’accord distinct est attendu. La version publique .148 est encore vérifiée par son build.txt et main.
+- Les limites humaines H1–H8 et matériel physique restent inchangées. Aucun score de plaisir, FPS physique ou validation humaine déduit des tests automatiques.
