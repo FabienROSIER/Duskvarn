@@ -1,0 +1,54 @@
+name: .155 narrow sea flow and dock notice strict proof
+on:
+  push:
+    branches: [dot/155-sea-hud-flow-proof]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: gear, files: 'tests/hud-gear.spec.ts', count: 10}
+          - {suite: quay, files: 'tests/repli-cale-passes.spec.ts tests/comparateur-court.spec.ts', count: 12}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
+          test "$(git rev-parse HEAD:src/hud.css)" = ce82882e7bd5dff7f5eeb3442e6fdc929a0280b3
+          test "$(git rev-parse HEAD:tests)" = 49ccbeca1d587459b9ea024a9f09ce3a77429067
+          git diff --exit-code HEAD^ HEAD -- tests index.html public
+          npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Original real browser reception cases, no retries
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
+          FILES: ${{ matrix.files }}
+        run: npx playwright test $FILES --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - name: Verify exact counts and no unstable/ignored results
+        env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';const n=Number(process.env.EXPECTED);const r=JSON.parse(fs.readFileSync('results.json'));console.log(r.stats);assert.equal(r.stats.expected,n);for(const k of ['unexpected','skipped','flaky'])assert.equal(r.stats[k],0);let tests=[];const walk=s=>{for(const p of s.specs??[])tests.push(...p.tests);for(const c of s.suites??[])walk(c);};r.suites.forEach(walk);assert.equal(tests.length,n);assert(tests.every(t=>t.status==='expected'&&t.results.length===1&&t.results[0].status==='passed'&&t.results[0].retry===0));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sea-quay-strict-${{ matrix.suite }}
+          path: |
+            results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 2
