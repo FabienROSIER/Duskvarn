@@ -28,7 +28,7 @@ async function mounted(ms=5000){
 
 test('Dent-only docking is a typed retained cut into a real dormant Dent frame; no Massif row or prior ordinary slot is written',async()=>{
  const f=await mounted();try{
-  const {owner:o,row,db,rig}=f,sourceRaw=saveIdentifiedExpedition(o.session),t=o.session.cloches.world.t,before=rig.witnessCount();
+  const {owner:o,row,db,rig}=f;assert.ok(o.step(.02,{throttle:0,steer:0}));assert.equal(nativeDentDockTarget(o.session),'goulet');const sourceRaw=saveIdentifiedExpedition(o.session),t=o.session.cloches.world.t,before=rig.witnessCount();assert.notEqual(sourceRaw,row.primary);
   assert.equal(o.interactDent().ok,false);assert.equal(saveIdentifiedExpedition(o.session),sourceRaw);assert.ok(o.current());
   const offer=D.createIdentifiedDentReturn(o,options);assert.ok(offer);assert.equal((await offer.confirm(false)).kind,'refused');assert.ok(o.current());
   let blocked=false;db.beforeWriteTransaction=()=>{blocked=!o.step(.05,{throttle:0,steer:0})&&!o.current();};
@@ -66,5 +66,21 @@ test('borrow only accepts an actual dormant mounted Dent, and forged ordinary re
   const dock=D.createIdentifiedDentReturn(f.owner,options);assert.ok(dock);const moved=await dock.confirm(true);assert.equal(moved.kind,'mounted');if(moved.kind!=='mounted')throw Error('dock');
   try{const offer=D.createIdentifiedDentOrdinaryBorrow(moved.owner,fake);assert.ok(offer);assert.equal((await offer.confirm(true)).kind,'refused');assert.ok(moved.owner.current());assert.equal(D.inspectBorrowedIdentifiedDent({...moved.owner,stage:'dent'}),null);assert.equal(D.createBorrowedIdentifiedDentReturn({...moved.owner,stage:'dent'},options),null);assert.deepEqual(f.db.writes,[dentName]);assert.equal(await dock.invalidatePage(),false);assert.ok(moved.owner.current());}
   finally{await moved.owner.abandon();}
+ }finally{await f.close();}
+});
+
+test('foreign Dent row backup seal changed at the actual travel CAS is preserved, no target mounted',async()=>{
+ const f=await mounted();try{
+  const {owner:o,db}=f,offer=D.createIdentifiedDentReturn(o,options);assert.ok(offer);let invoked=false;
+  db.beforeWriteTransaction=()=>{invoked=true;db.names.get(dentName)!.rows[0].backupSeal.digest='0'.repeat(64);};
+  const moved=await offer.confirm(true);assert.equal(moved.kind,'recovery');assert.ok(invoked);assert.equal(o.current(),false);assert.equal(db.names.get(dentName)!.rows[0].backupSeal.digest,'0'.repeat(64));assert.deepEqual(db.writes,[]);assert.equal(db.names.has(massifName),false);
+ }finally{await f.close();}
+});
+
+test('a newly occupied actual Massif sister cannot be bypassed by a retained Dent-only travel',async()=>{
+ const f=await mounted();try{
+  const {owner:o,row,db}=f,opaque={id:stageIdFor(o.identity.adventureId,'massif'),origin:'avent-'+o.identity.adventureId,future:'preserve'};
+  db.putFixture(massifName,[opaque]);const offer=D.createIdentifiedDentReturn(o,options);assert.ok(offer);
+  const moved=await offer.confirm(true);assert.equal(moved.kind,'recovery');assert.equal(o.current(),false);assert.ok(P.sameIdentifiedPair(db.names.get(dentName)!.rows[0],row));assert.deepEqual(db.names.get(massifName)!.rows,[opaque]);assert.deepEqual(db.writes,[]);
  }finally{await f.close();}
 });
