@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.155 · Reprise, lisibilité et aides de construction (candidat LAB)
+
+- Reprise des carnets indépendants et des mezzanines accélérée, sans modifier la propriété des sauvegardes. Une visée réelle de construction ne devient pas un appui ni ne prolonge le plafond de sauvegarde passive.
+- Le carnet du nord déjà connu reste consultable au départ vers le sud, sans révéler de nouvelle côte. La pose refusée peut indiquer les sabots lorsque ceux-ci résolvent réellement le problème. Les noms des ouvrages et le retour au quai sont plus naturels.
+- Lisibilité du titre à 200 % et des textes du HUD à 12 px ; présentation du comparateur adaptée aux petits écrans.
+
 ## 0.1.154 · Aventures indépendantes, un choix au titre (candidat LAB)
 
 - Le titre propose un accès explicite aux aventures indépendantes. Les anciens carnets restent accessibles séparément, sans conversion automatique ni confusion de propriétaire. Les nouveaux carnets utilisent la chaîne de sauvegarde identifiée ; les validations J6 payées évitent les comparaisons natives redondantes tout en préservant les vrais contrôles de paiement, de modèle et d’intégrité.
