@@ -1,0 +1,67 @@
+name: Duskvarn LAB — recette native exacte A0 paiement optimisé
+on:
+  push:
+    branches: [dot/lab-a0-native-perf-proof-152-31dec]
+permissions:
+  contents: read
+
+# Recette LAB native uniquement, aucun déploiement.
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [paid-1, paid-2, paid-3, paid-4, paid-5, paid-6, paid-7, paid-8, paid-9, paid-10, paid-11, paid-12, paid-13, paid-14, paid-15, native-1, native-2, native-3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = c84baa940e14de06910440658d56f60352f15ca4
+          test "$(git rev-parse HEAD:src)" = ee0616ba2b9c73ac04c155e5955167edc9b1430d
+          test "$(git rev-parse HEAD:tests)" = 87a3e47dda732fb320e7476f4bfcb60267da1e05
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+          git diff --exit-code HEAD^ HEAD -- src tests scripts public index.html package.json package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: python3 scripts/ci/native_gate.py inventory
+      - run: python3 scripts/ci/native_gate.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ github.run_attempt }}-${{ matrix.group }}-evidence
+          path: |
+            native.log
+            proof.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  native-verify:
+    needs: native
+    if: always() && !cancelled() && needs.native.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = c84baa940e14de06910440658d56f60352f15ca4
+          test "$(git rev-parse HEAD:src)" = ee0616ba2b9c73ac04c155e5955167edc9b1430d
+          test "$(git rev-parse HEAD:tests)" = 87a3e47dda732fb320e7476f4bfcb60267da1e05
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+          git diff --exit-code HEAD^ HEAD -- src tests scripts public index.html package.json package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-${{ github.run_attempt }}-*-evidence
+          path: proofs
+          merge-multiple: false
+      - run: python3 scripts/ci/native_gate.py aggregate
+
