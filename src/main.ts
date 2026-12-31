@@ -6,6 +6,7 @@ import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type C
 import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
 import {j6LabEnabled,j6FeatureEnabled,j6Codec} from './j6-lab-mode.ts';
+import {identifiedEntryMode,switchCarnetHref} from './identified-release-mode.ts';
 import type {createJ6LiveApp} from './construction-j6-live-app.ts';
 import {isOrdinaryCompositeLease,type OrdinaryCompositeLease} from './expedition-ordinary-borrow.ts';
 import {stepExpeditionSession} from './expedition-session.ts';
@@ -433,13 +434,14 @@ const alpineLabEnabled=import.meta.env.DEV&&import.meta.env.MODE==='alpine-lab'&
 const alpineCandidateEnabled=import.meta.env.PROD&&(import.meta.env.MODE==='alpine-candidate'||import.meta.env.MODE==='duskvarn-union-candidate');
 const alpineReleaseEnabled=import.meta.env.PROD&&import.meta.env.MODE==='production';
 const alpineEnabled=alpineLabEnabled||alpineCandidateEnabled||alpineReleaseEnabled;
-// Compile-only LAB: ordinary and Alpine identified paths are never mixed with
-// a writable historical runtime. The public/default build stays unchanged.
-const identifiedAdventureCandidate=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'&&import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1';
-// An explicit title navigation keeps one runtime per document. No historical
-// pair is copied or reattached just because the independent catalogue exists.
-const identifiedHistoricalEntry=identifiedAdventureCandidate&&new URLSearchParams(location.search).get('carnets')==='historiques';
-const identifiedAdventureLab=identifiedAdventureCandidate&&!identifiedHistoricalEntry;
+// The release supports a conservative, explicit opt-in from the title.
+// The root and ambiguous URLs remain historical; the LAB union keeps its
+// separate compile flag. No document switches a live writer in place.
+const identifiedUnionCandidate=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'&&import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1';
+const identifiedEntry=identifiedEntryMode(import.meta.env.PROD,import.meta.env.MODE,import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1',location.search);
+const identifiedAdventureCandidate=identifiedEntry!=='unavailable';
+const identifiedHistoricalEntry=identifiedEntry==='historical';
+const identifiedAdventureLab=identifiedEntry==='independent';
 type QualifiedOrdinary=Extract<OrdinaryAdmissionResult,{kind:'qualified'}>;
 type MountedIdentified={subject:IdentifiedOrdinarySubject;gate:ReturnType<typeof createIdentifiedOrdinaryGate>;lastVerified:Readonly<SlotBytes>};
 let identifiedAlpineApp:ReturnType<typeof import('./identified-alpine-app.ts').createIdentifiedAlpineApp>|undefined;
@@ -3280,10 +3282,10 @@ if(identifiedAdventureCandidate){
  historicalSwitch.title=identifiedHistoricalEntry?'Revenir au gestionnaire indépendant au titre.':'Reprendre séparément les sauvegardes historiques, sans les convertir.';
  historicalSwitch.onclick=()=>{
   if(started||intro.hidden||document.body.classList.contains('alpine-active')||alpineTitleLock||transferGate.locked()||identifiedTitleBusy||identifiedClosing||identifiedPageInvalid||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||identifiedAlpineApp?.blocksOrdinary()||borrowedOrdinary||identifiedBorrow)return;
-  const next=new URL(location.href);if(identifiedHistoricalEntry)next.searchParams.delete('carnets');else next.searchParams.set('carnets','historiques');location.assign(next.href);
+  location.assign(switchCarnetHref(location.href,identifiedHistoricalEntry?'historical':'independent',identifiedUnionCandidate));
  };
  $('manage-saves').after(historicalSwitch);
- if(identifiedHistoricalEntry){const modeNote=document.createElement('p');modeNote.className='history-play-note';modeNote.textContent='Carnets historiques · jeu séparé';historicalSwitch.after(modeNote);}
+ if(identifiedHistoricalEntry){const modeNote=document.createElement('p');modeNote.className='history-play-note';modeNote.textContent=identifiedUnionCandidate?'Carnets historiques · jeu séparé':'Tes anciens carnets restent séparés.';historicalSwitch.after(modeNote);}
 }
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);

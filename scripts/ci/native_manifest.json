@@ -1,8 +1,8 @@
 {
-  "sourceTree": "ee0616ba2b9c73ac04c155e5955167edc9b1430d",
-  "testsTree": "87a3e47dda732fb320e7476f4bfcb60267da1e05",
-  "expectedFiles": 416,
-  "expectedTests": 2316,
+  "sourceTree": "1a694b3d2f23ff23e98f3092537d4225ac3c84c7",
+  "testsTree": "7a1e07b3dd352b2257ca5629254db91c6f4038e9",
+  "expectedFiles": 417,
+  "expectedTests": 2318,
   "groups": [
     {
       "id": "paid-1",
@@ -95,6 +95,8 @@
       "id": "native-1",
       "concurrency": 2,
       "files": [
+        "tests/a6-construction-assist-witness.test.ts",
+        "tests/a9-presentation.test.ts",
         "tests/adventure-identity.test.ts",
         "tests/adventure-preservation.test.ts",
         "tests/aiguilles.test.ts",
@@ -167,6 +169,7 @@
         "tests/hero-upgrade-native.test.ts",
         "tests/heros-marche.test.ts",
         "tests/heros-rig.test.ts",
+        "tests/identified-release-mode.test.ts",
         "tests/indice-defile.test.ts",
         "tests/jonctions-liaison.test.ts",
         "tests/jonctions.test.ts",
@@ -207,9 +210,7 @@
         "tests/turn-stride.test.ts",
         "tests/veille.test.ts",
         "tests/voie-du-goulet.test.ts",
-        "tests/world-cable.test.ts",
-        "tests/a6-construction-assist-witness.test.ts",
-        "tests/a9-presentation.test.ts"
+        "tests/world-cable.test.ts"
       ]
     },
     {

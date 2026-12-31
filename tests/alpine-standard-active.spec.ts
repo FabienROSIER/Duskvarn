@@ -72,6 +72,18 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
     }));
     expect(captions.map(c=>c.text)).toEqual(expect.arrayContaining(['N','20 m']));
     for(const c of captions){expect(c.px,viewport.width+' map '+c.text+' actual CSS pixels').toBeGreaterThanOrEqual(12);expect(c.inside).toBe(true);}
+    if(viewport.width===844)for(const id of ['canot','refuge-2']){
+      const mark=panel.locator('button[data-journal-mark="'+id+'"]'),pin=readableChart.locator('[data-chart-pin="'+id+'"]');
+      await mark.scrollIntoViewIfNeeded();await expect(mark).toBeEnabled();await mark.tap();
+      await expect(mark).toHaveAttribute('aria-pressed','true');await expect(pin).toHaveAttribute('data-selected','true');
+      const visibility=await panel.evaluate((root,id)=>{
+        const p=root.getBoundingClientRect(),h=root.querySelector('header')!.getBoundingClientRect(),top=Math.max(p.top,h.bottom,0),bottom=Math.min(p.bottom,innerHeight),left=Math.max(p.left,0),right=Math.min(p.right,innerWidth);
+        const ratio=(e:Element)=>{const r=e.getBoundingClientRect();return Math.max(0,Math.min(r.right,right)-Math.max(r.left,left))*Math.max(0,Math.min(r.bottom,bottom)-Math.max(r.top,top))/(r.width*r.height);};
+        const pin=root.querySelector('[data-chart-pin="'+id+'"]')!,detail=root.querySelector('.alpine-chart-selection')!,r=pin.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        return {pin:ratio(pin),detail:ratio(detail),center:!!hit&&pin.contains(hit)};
+      },id);
+      expect(visibility.pin,id+' selected pin visible').toBeGreaterThanOrEqual(.99);expect(visibility.detail).toBeGreaterThanOrEqual(.99);expect(visibility.center).toBe(true);
+    }
   }
   await page.setViewportSize({width:320,height:480});
   expect(await row(page,dbName,initial.id)).toEqual(initial);await panel.getByRole('button',{name:'Fermer',exact:true}).tap();

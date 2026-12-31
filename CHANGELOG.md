@@ -1,5 +1,13 @@
 # Historique
 
+## 0.1.154 · Aventures indépendantes, un choix au titre (candidat LAB)
+
+- Le titre propose un accès explicite aux aventures indépendantes. Les anciens carnets restent accessibles séparément, sans conversion automatique ni confusion de propriétaire. Les nouveaux carnets utilisent la chaîne de sauvegarde identifiée ; les validations J6 payées évitent les comparaisons natives redondantes tout en préservant les vrais contrôles de paiement, de modèle et d’intégrité.
+
+## 0.1.153 · Carte et carnet côte à côte (candidat LAB)
+
+- En paysage sur smartphone, les repères choisis restent visibles pendant le défilement de la légende du carnet alpin. Le récit reste accessible, sans modification des coordonnées ni des sauvegardes.
+
 ## 0.1.152 · Carte alpine lisible (candidat LAB)
 
 - Le nord et l’échelle du carnet alpin restent lisibles sur smartphone en portrait et paysage ; repères, coordonnées natives et sauvegardes inchangés.
