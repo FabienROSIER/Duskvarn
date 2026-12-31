@@ -1,8 +1,8 @@
 {
-  "sourceTree": "9df23b346bfce58581eb643f3c6862c31729d1b6",
-  "testsTree": "76fd39c027bc30b1fbff9f16664125d58532527c",
-  "expectedFiles": 418,
-  "expectedTests": 2320,
+  "sourceTree": "041419d1d46d8db9fa2f047c802a48e87a064319",
+  "testsTree": "27faa8bd5a413acc8af2d6bbd959979342bf0693",
+  "expectedFiles": 419,
+  "expectedTests": 2324,
   "groups": [
     {
       "id": "paid-1",
@@ -482,6 +482,7 @@
       "concurrency": 1,
       "files": [
         "tests/alpine-journal-combe.test.ts",
+        "tests/identified-paid-invocation-work.test.ts",
         "tests/identified-paid-save-performance.test.ts",
         "tests/identified-title-hints.test.ts",
         "tests/identified-title-ui.test.ts",

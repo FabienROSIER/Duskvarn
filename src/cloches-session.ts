@@ -1,3 +1,4 @@
+import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 import {parseIdentityEnvelope,encodeIdentityEnvelope,type Identity} from './adventure-identity.ts';
 import {forgeAction,useForge,forgeWarmth,readFerrage,foursBlocked,METAL_CAPABILITY,type Ferrage} from './fours.ts';
 export {manageClochesSession} from './fours.ts';
@@ -301,6 +302,7 @@ export function saveIdentifiedClochesSession(s:ClochesSession,currentOptions:()=
  const bound=identifiedCloches.get(s);if(!bound||bound.world!==s.world||bound.seed!==s.world.seed)throw Error('Carnet identifié requis.');
  // Freeze the exact native snapshot before invoking caller/model callbacks.
  // A replaced core or a changed payload during qualification is not a save.
+ const facts=s.world.j6?.version===2?captureFrozenNativeFacts(s):null;
  const canonical=saveClochesPayload(s);
  const check=()=>{
   if(identifiedCloches.get(s)!==bound||bound.world!==s.world||bound.seed!==s.world.seed||saveClochesPayload(s)!==canonical)throw Error('Carnet identifié modifié pendant la sauvegarde.');
@@ -309,8 +311,12 @@ export function saveIdentifiedClochesSession(s:ClochesSession,currentOptions:()=
  const raw=bound.canonical===canonical?bound.raw:encodeIdentityEnvelope(bound.identity,canonical);
  const parsed=parseIdentityEnvelope(raw,'ordinary');
  if(parsed.kind!=='identified'||!readClochesSession(parsed.payload,first))throw Error('Carnet identifié incohérent ou modèles non admis.');
- const last=liveOptions(currentOptions());check();
+ const last=liveOptions(currentOptions());
+ // No provider callback follows. The intermediate equality observation
+ // can use the exact paid native graph; the final full canonical check below
+ // still revalidates geometry under the last provider's actual options.
+ if(facts){if(identifiedCloches.get(s)!==bound||bound.world!==s.world||bound.seed!==s.world.seed||!facts())throw Error('Carnet identifié modifié pendant la sauvegarde.');}else check();
  if(futureClochesSession(parsed.payload,last)||s.world.j6?.version===2&&!last.j6LiveLabCodec)throw Error('Modèles Mezzanine non admis : carnet préservé.');
  // No provider callback after this final observation.
- check();return raw;
+ check();if(facts&&(!facts()||identifiedCloches.get(s)!==bound||bound.world!==s.world||bound.seed!==s.world.seed))throw Error('Carnet identifié modifié pendant la sauvegarde.');return raw;
 }
