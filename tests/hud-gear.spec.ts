@@ -42,7 +42,7 @@ async function layout(page:Page,includeBuild=false,folded=false){
  if(folded){expect(samples.chips).toEqual([]);}else{expect(samples.rowInViewport).toBe(true);expect(samples.rowInside).toBe(true);expect(samples.overlap).toEqual([]);}
  expect(samples.rowPointer).toBe('none');expect(samples.readoutOverlap).toEqual([]);expect(samples.extraInteractive).toBe(0);
  for(const c of samples.targets){expect(c.w,c.id).toBeGreaterThanOrEqual(44);expect(c.h,c.id).toBeGreaterThanOrEqual(44);}
- for(const c of samples.chips){expect(c.inside,c.id).toBe(true);expect(c.graphic,c.id).toBe(true);expect(c.svgWidth,c.id).toBeGreaterThanOrEqual(19);expect(c.fontSizes.every(n=>n>=11),c.id).toBe(true);expect(c.textInside,c.id).toBe(true);expect(c.noPointer,c.id).toBe(true);}
+ for(const c of samples.chips){expect(c.inside,c.id).toBe(true);expect(c.graphic,c.id).toBe(true);expect(c.svgWidth,c.id).toBeGreaterThanOrEqual(19);expect(c.fontSizes.every(n=>n>=12),c.id).toBe(true);expect(c.textInside,c.id).toBe(true);expect(c.noPointer,c.id).toBe(true);}
 }
 async function mounted(page:Page,tier:'I'|'II',folded=false){
  const improved=tier==='II';await expect(scene(page)).toHaveAttribute('data-axe-version',improved?'Hache2':'base');await expect(scene(page)).toHaveAttribute('data-pic-version',improved?'Pic':'base');await expect(scene(page)).toHaveAttribute('data-cape-version',improved?'Veste':'base');
