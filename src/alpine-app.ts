@@ -86,6 +86,22 @@ const css=`
 #alpine-overlay .alpine-chart-legend button[aria-pressed=true]{outline:2px dashed #f6d79e;outline-offset:-4px;}
 #alpine-overlay .alpine-chart-legend button:focus-visible{outline:3px solid #fff4d2;outline-offset:-3px;}
 #alpine-overlay .alpine-chart-legend-badge{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#f5e7c6;color:#203b38;font-weight:700;}
+/* Sur un écran paysage assez large, le repère choisi reste visible pendant
+ * que la légende défile. Le récit reste lisible dans sa propre zone, sans
+ * faire défiler la carte ni masquer le bouton Fermer. Les carnets ordinaires
+ * à plusieurs cartes et la disposition portrait gardent leur flux initial. */
+@media (orientation:landscape) and (min-width:640px) and (min-height:360px) and (max-height:600px){
+ #alpine-overlay .alpine-craft:has(> div > .alpine-chart-sheet:only-child):not([hidden]){display:grid;max-width:780px;grid-template-columns:minmax(300px,42%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) min(74px,20dvh);grid-template-areas:"head head" "heading detail" "chart legend" "chart notes";gap:4px 10px;overflow:hidden}
+ #alpine-overlay .alpine-craft:has(> div > .alpine-chart-sheet:only-child)>header{grid-area:head;position:static}
+ #alpine-overlay .alpine-craft>div:has(>.alpine-chart-sheet:only-child),#alpine-overlay .alpine-chart-sheet:only-child{display:contents}
+ #alpine-overlay .alpine-chart-sheet:only-child .alpine-chart-heading{grid-area:heading;margin:0;align-self:start}
+ #alpine-overlay .alpine-chart-sheet:only-child .alpine-chart-selection{grid-area:detail;margin:0;align-self:start;overflow-wrap:anywhere}
+ #alpine-overlay .alpine-chart-sheet:only-child .alpine-chart-readable{grid-area:chart;min-height:0;height:100%;margin:0;align-self:start}
+ #alpine-overlay .alpine-chart-sheet:only-child .alpine-chart-legend{grid-area:legend;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;padding:2px}
+ #alpine-overlay .alpine-craft:has(>div>.alpine-chart-sheet:only-child)>.alpine-journal-copy{grid-area:notes;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;margin:0;padding:4px 2px 0;border-top:1px solid #667873}
+ #alpine-overlay .alpine-craft:has(>div>.alpine-chart-sheet:only-child):not(:has(.alpine-chart-legend))>.alpine-journal-copy{grid-row:3/5;border-top:0}
+}
+
 
 
 #alpine-resume{max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;}

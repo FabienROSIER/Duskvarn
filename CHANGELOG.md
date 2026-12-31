@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.153 · Carte et carnet côte à côte (candidat LAB)
+
+- En paysage sur smartphone, les repères choisis restent visibles pendant le défilement de la légende du carnet alpin. Le récit reste accessible, sans modification des coordonnées ni des sauvegardes.
+
 ## 0.1.152 · Carte alpine lisible (candidat LAB)
 
 - Le nord et l’échelle du carnet alpin restent lisibles sur smartphone en portrait et paysage ; repères, coordonnées natives et sauvegardes inchangés.
