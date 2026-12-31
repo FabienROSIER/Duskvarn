@@ -1,7 +1,7 @@
 import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
 import {createConstructionPrimaryClick,type OrdinaryPrimaryClickFacts} from './construction-primary-click.ts';
 import {materialQuantity,materialName} from './resource-gather.ts';
-import {constructionClues,constructionNotice,moveRegrowthNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
+import {constructionClues,constructionNotice,moveRegrowthNotice,elevationClues,constructionDetails,elevationDetails,wallFerrureAdvice} from './construction-diagnostic-presentation.ts';
 import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type ConstructionInspection} from './world.ts';
 import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
@@ -2200,7 +2200,9 @@ function hud(){
       check.why+(manque?' · Manque au sac : '+manque:''));
     const status=$('build-placement-status');
     const onFloor=isFloorMode()&&selectedFloor?floorPreview(s,selectedFloor,site):null;
-    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),warning=native?.result.ok&&check.ok&&!cableUnavailable&&!a6?.stale?constructionNotice(native):'',visibleLabel=(cableUnavailable?label+' · '+cableModelMessage():label)+(warning?' · '+warning:'');
+    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),warning=native?.result.ok&&check.ok&&!cableUnavailable&&!a6?.stale?constructionNotice(native):'';
+    const ferrureAdvice=mode==='mur'&&!useMetalFeet&&!check.ok&&native&&!a6?.stale&&!cableUnavailable&&check.why===native.result.why&&canvas.dataset.ferrureModele!=='indisponible'?wallFerrureAdvice(session,native,site,site.a,allowCrate):'';
+    const visibleLabel=[cableUnavailable?label+' · '+cableModelMessage():label,warning,ferrureAdvice].filter(Boolean).join(' · ');
     const floorLabel=onFloor?'Caillebotis n° '+onFloor.id.slice(5)+' · +11,24 cm · ':'';
     status.dataset.planName=mode==='caillebotis'?activeDeckIdentity(mode,site.angleSol,false).name:buildPlanIdentity(mode,!!s.atelier?.bench2).name;
     if(status.textContent!==floorLabel+visibleLabel)status.textContent=floorLabel+visibleLabel;
