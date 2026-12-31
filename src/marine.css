@@ -65,7 +65,8 @@
  #intro .intro-ident p{display:none}
  #intro .entry-actions{gap:4px}
  #intro .entry-actions button{min-height:44px}
- #intro .opening-layout{min-height:305px}
+ /* Do not center a taller title above the scroll origin when text grows. */
+ #intro .opening-layout{min-height:305px;align-items:safe center}
  #intro .intro-entry{width:96%;margin-top:4px}
 }
 /* The upper left of the print contains the lettering, the right holds two engraved margins. */

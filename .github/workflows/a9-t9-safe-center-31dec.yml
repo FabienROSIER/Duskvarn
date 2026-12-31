@@ -1,0 +1,58 @@
+name: Duskvarn LAB T9 — titre textuelle 100 et 200 %
+on:
+  push:
+    branches: [dot/lab-a9-t9-safe-center-green-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: portrait, grep: '320$', count: 2}
+          - {suite: paysage, grep: '640$', count: 3}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = a695fe9b78c632f5e95ad32dfbbc3611a0cb5376
+          test "$(git rev-parse HEAD:tests)" = 27faa8bd5a413acc8af2d6bbd959979342bf0693
+          test "$(git rev-parse HEAD:src/marine.css)" = 2b01c49bc773690b75e638031ad1220f02321e90
+          test "$(git rev-parse HEAD:diagnostics/t9-large-text/title.spec.ts)" = a674fd0d983accbba38e1ff22211ff1f0365a7c2
+          test "$(git rev-parse HEAD:playwright.t9-large-text.config.ts)" = 5cca07798ab5949234ce182ad61c56b12e6b8be8
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 4
+          git diff --exit-code HEAD^ HEAD -- tests scripts public index.html package.json package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: t9-report.json
+          GREP: ${{ matrix.grep }}
+        run: |
+          export DUSK_TEST_PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
+          npx playwright test --config playwright.t9-large-text.config.ts --grep "$GREP" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/t9
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('t9-report.json','utf8')),n=Number(process.env.EXPECTED);assert.equal(r.stats.expected,n);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);found.push(spec.id);}for(const q of s.suites??[])walk(q);};for(const s of r.suites)walk(s);assert.equal(found.length,n);assert.equal(new Set(found).size,n);console.log(JSON.stringify({stats:r.stats,cases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: t9-${{ matrix.suite }}
+          path: |
+            t9-report.json
+            test-results
+          if-no-files-found: warn
