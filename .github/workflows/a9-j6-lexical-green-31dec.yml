@@ -1,0 +1,66 @@
+name: Duskvarn LAB A9 — labels mezzanine naturels, autorité native intacte
+on:
+  push:
+    branches: [dot/lab-a9-j6-lexical-green-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: j6-names, config: 'playwright.a9-j6-lexical.config.ts', grep: 'two independent ouvrages'}
+          - {suite: j6-refusal, config: 'playwright.a9-j6-lexical.config.ts', grep: 'blocked lower flight'}
+          - {suite: a6-existing, config: 'playwright.config.ts', grep: 'A6 J6 actual paid L and blocked B route'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = a695fe9b78c632f5e95ad32dfbbc3611a0cb5376
+          test "$(git rev-parse HEAD:src/construction-j6-ui.ts)" = 1ef7ef539fd620d7cb66062e9f837eeb4f35b566
+          test "$(git rev-parse HEAD:src/construction-j6-live-app.ts)" = 0a87bdd26b4e7528a1c0e112d35b81c0a7d37d7c
+          test "$(git rev-parse HEAD:tests/a6-construction-assistance.spec.ts)" = 3567dd5b372ca35a10df66dc01eefd7eef084b48
+          test "$(git rev-parse HEAD:tests/a9-j6-live-labels.test.ts)" = 33e582de8d8efbcd22b923671d493b5cbf5c6a80
+          test "$(git rev-parse HEAD:diagnostics/a9-j6-lexical/preflight.spec.ts)" = 2b3503cf9965413a150167fdfdcd9af40b85fcda
+          test "$(git rev-parse HEAD:playwright.a9-j6-lexical.config.ts)" = b30260d17dab01af81d2637f44ba9c6f56c14dd5
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 7
+          git diff --exit-code HEAD^ HEAD -- scripts public index.html package.json package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - if: matrix.suite == 'j6-names'
+        run: node --experimental-strip-types --test tests/a9-j6-live-labels.test.ts tests/a9-presentation.test.ts tests/construction-j6-ui.test.ts
+      - run: npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a9-j6-report.json
+          CONFIG: ${{ matrix.config }}
+          GREP: ${{ matrix.grep }}
+        run: |
+          export DUSK_TEST_PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
+          if [ "$CONFIG" = "playwright.config.ts" ]; then
+            npx playwright test --config "$CONFIG" tests/a6-construction-assistance.spec.ts --grep "$GREP" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9
+          else
+            npx playwright test --config "$CONFIG" --grep "$GREP" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a9
+          fi
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a9-j6-report.json','utf8'));assert.equal(r.stats.expected,1);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);found.push(spec.id);}for(const q of s.suites??[])walk(q);};for(const s of r.suites)walk(s);assert.equal(found.length,1);console.log(JSON.stringify({stats:r.stats,cases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a9-j6-${{ matrix.suite }}
+          path: |
+            a9-j6-report.json
+            test-results
+          if-no-files-found: warn
