@@ -1,0 +1,79 @@
+name: Duskvarn LAB — retour Dent sans Massif obligatoire
+on:
+  push:
+    branches: [dot/lab-a0-dent-return-red-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: ordinary
+            count: 1
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = eb662d6fcb58e69cb10f332ee64ec3c37e84fce3
+          test "$(git rev-parse HEAD^^)" = 0314d401b70a5a931c95b6467f72e9d6458ba804
+          test "$(git rev-parse HEAD:src)" = 16d83d2fc38d3ba704d990979dcac08fa59f4ee5
+          test "$(git rev-parse HEAD:tests)" = a19e2d27c9cd4f91e85517fda2362629c7610ca1
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 9
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/preflight.spec.ts)" = cde7d97db2400acd78f969226ff0d3de0c6b663c
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/fixture.ts)" = 5a1a8e2544aea93e074b0d6dd067a043f3e9ade5
+          test "$(git rev-parse HEAD:diagnostics/a0e-alpine-history-main/preflight.spec.ts)" = 02a6e1628dc4bc761646562f4f9282a911e1e599
+          test "$(git rev-parse HEAD:playwright.a9-identified-proof.config.ts)" = a478ecb173dd12be60a7ae41af4d81d0f0127dba
+          test "$(git rev-parse HEAD:diagnostics/a0d-massif-travel-cut/preflight.spec.ts)" = e54df401f646afd1402da5ac80e73593dc4dc79a
+          test "$(git rev-parse HEAD:diagnostics/a0d-massif-travel-cut/fixture.ts)" = 92241f723ab8276c91cf6fa543f5adb17499c970
+          test "$(git rev-parse HEAD:diagnostics/a0d-massif-travel-cut/index.html)" = c904e496af1b573039012096000c34fadf266c1f
+          test "$(git rev-parse HEAD:playwright.a0d-massif-travel-cut.config.ts)" = 45dd5b0102c1c0c061c2019bd1cac22c91feeb59
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - if: matrix.suite == 'ordinary'
+        run: VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - if: matrix.suite == 'standard'
+        run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          SUITE: ${{ matrix.suite }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ea92-identified-report.json
+        run: |
+          set -e
+          case "$SUITE" in
+            title) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'genuine Massif row returned|same seed independent adventures|independent Dent copy confirmation' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ea92-title ;;
+            title-extra) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'empty title has no floating panel|close manager during genuine pending Massif resume' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/extra-title ;;
+            held-save) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified passive save must not' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/held-save ;;
+            standard) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'standard build without identified flag' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/standard ;;
+            ordinary) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'identified Dent-only may dock Goulet' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ordinary ;;
+            history) npx playwright test --config playwright.a9-identified-proof.config.ts --grep 'historical Dent and Massif distinct|explicit file archive preserves|actual immutable archive lost transaction ACK' --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ea92-history ;;
+            journey) npx playwright test --config playwright.a0d-massif-travel-cut.config.ts --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/ea92-journey ;;
+          esac
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('ea92-identified-report.json','utf8')),expected=Number(process.env.EXPECTED);
+          assert.equal(r.stats.expected,expected);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.skipped,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=(s,path=[])=>{const p=[...path,s.title];for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);assert(spec.id);found.push(JSON.stringify([spec.file,p,spec.id,t.projectId,t.projectName]));}for(const q of s.suites??[])walk(q,p);};for(const s of r.suites)walk(s);assert.equal(found.length,expected);assert.equal(new Set(found).size,expected);console.log(JSON.stringify({stats:r.stats,uniqueCases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: ea92-identified-${{ matrix.suite }}
+          path: |
+            ea92-identified-report.json
+            test-results
+          if-no-files-found: warn
