@@ -59,6 +59,21 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
   await expect(overlay.getByRole('button',{name:'Activer la Combe'})).toHaveCount(0);
   const journal=overlay.getByRole('button',{name:'Carnet',exact:true});await journal.tap();
   const panel=overlay.getByRole('region',{name:'Carnet ordinaire'});await expect(panel.getByRole('img',{name:'Carte alpine · repères connus'})).toBeVisible();await expect(panel).toContainText('Combe');await expect(panel).toContainText('Mouillage');await expect(panel).toContainText('Plancher incomplet : 3 bois rendent l’établi accessible.');await expect(panel).toContainText('Cape facultative : elle ralentit le refroidissement.');
+  // The actual SVG CTM determines font size in on-screen CSS pixels;
+  // the north and scale captions must remain readable after resizing.
+  const readableChart=panel.getByRole('img',{name:'Carte alpine · repères connus'});
+  for(const viewport of [{width:320,height:480},{width:844,height:390}]){
+    await page.setViewportSize(viewport);
+    const captions=await readableChart.locator('.alpine-chart-inscription').evaluateAll(elements=>elements.map(node=>{
+      const e=node as SVGTextElement,m=e.getScreenCTM();if(!m)throw Error('chart CTM');
+      const b=e.getBBox(),r=e.ownerSVGElement!.getBoundingClientRect();
+      const points=[[b.x,b.y],[b.x+b.width,b.y+b.height]].map(([x,y])=>new DOMPoint(x,y).matrixTransform(m));
+      return {text:e.textContent,px:parseFloat(getComputedStyle(e).fontSize)*Math.hypot(m.a,m.b),inside:points.every(q=>q.x>=r.left-.5&&q.x<=r.right+.5&&q.y>=r.top-.5&&q.y<=r.bottom+.5)};
+    }));
+    expect(captions.map(c=>c.text)).toEqual(expect.arrayContaining(['N','20 m']));
+    for(const c of captions){expect(c.px,viewport.width+' map '+c.text+' actual CSS pixels').toBeGreaterThanOrEqual(12);expect(c.inside).toBe(true);}
+  }
+  await page.setViewportSize({width:320,height:480});
   expect(await row(page,dbName,initial.id)).toEqual(initial);await panel.getByRole('button',{name:'Fermer',exact:true}).tap();
   const repair=overlay.getByRole('button',{name:'Réparer · 3 bois'});await expect(repair).toBeEnabled();await repair.tap();
   await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);

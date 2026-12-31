@@ -48,3 +48,23 @@ test('copie identifiée : inviter à confirmer la source lisible sans perdre son
  assert.match(s,/de « '\+selected\.sourceTitle\+' »/);
  assert.match(source('src/alpine-app.ts'),/fileNotice\('Carnet alpin importé\. Les anciens emplacements restent intacts\.'\)/);
 });
+
+test('les messages visibles de mezzanine, palier et terrasse expliquent le véritable blocage sans nom de chantier interne',()=>{
+ const save=main.slice(main.indexOf('function save(visible='),main.indexOf('function save(visible=')+5000);
+ const start=main.slice(main.indexOf('function begin(w:State'),main.indexOf('function begin(w:State')+1800);
+ const apply=main.slice(main.indexOf('function applyJ2(){'),main.indexOf('function applyJ2(){')+2200);
+ const warning=main.split('\n').find(l=>l.includes('if(constructionBarrier)constructionWarning.textContent'))!;
+ const switchSlot=main.split('\n').find(l=>l.includes('réessaie le modèle ou exporte le carnet avant de copier.'))!;
+ assert(save.includes('Mezzanine : montage non confirmé. Carnet conservé.'));
+ assert(save.includes('Terrasse : montage non confirmé. Carnet original conservé.'));
+ assert(save.includes('Palier sur pilotis : montage non confirmé. Carnet original conservé.'));
+ assert(start.includes('Attends que les deux modèles 3D de la mezzanine soient prêts. Carnet intact.'));
+ assert(apply.includes('Attends l’aperçu 3D de la rampe.')&&apply.includes('Attends l’aperçu 3D du palier.'));
+ for(const copy of [warning,switchSlot]){
+  assert.doesNotMatch(copy,/Terrasse J3|Palier J2|Montage J6|packs J6|kit J2 060/);
+  assert.match(copy,/Terrasse/);assert.match(copy,/Palier sur pilotis/);
+ }
+ // The technical pause-model inventory stays in its diagnostic context.
+ assert.match(main,/function modelStatus\(\)[\s\S]*?Palier J2 ·/);
+ assert.match(main,/canvas\.dataset\.j2PreviewFrame!=='visible'/);
+});

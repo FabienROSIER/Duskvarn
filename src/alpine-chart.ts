@@ -16,7 +16,7 @@ export function renderAlpineChart(data:Chart){
  const project=(p:Point):Point=>({x:tx+p.x*scale,y:ty+p.y*scale});
  const coast=svg('g',{transform:`translate(${tx} ${ty}) scale(${scale})`});
  for(const d of data.coasts)coast.append(svg('path',{d,fill:'#b1ac7f',stroke:'#69745e','stroke-width':'.8','vector-effect':'non-scaling-stroke'}));e.append(coast);
- const north=svg('g',{'data-chart-north':'true',transform:'translate(284 15)'}),n=svg('text',{x:'0',y:'-3','text-anchor':'middle',class:'alpine-chart-inscription'});n.textContent='N';north.append(n,svg('path',{d:'M0 0L4 10 0 7 -4 10Z',class:'alpine-chart-north'}));e.append(north);
+ const north=svg('g',{'data-chart-north':'true',transform:'translate(284 20)'}),n=svg('text',{x:'0',y:'-3','text-anchor':'middle',class:'alpine-chart-inscription'});n.textContent='N';north.append(n,svg('path',{d:'M0 0L4 10 0 7 -4 10Z',class:'alpine-chart-north'}));e.append(north);
  const me=data.marks[0],at=project(me),occupied:Point[]=[at],buttons=new Map<HTMLButtonElement,{mark:Chart['marks'][number];pin:SVGElement}>();
  const fits=(p:Point)=>p.x>=15&&p.x<=285&&p.y>=32&&p.y<=232&&occupied.every(q=>Math.max(Math.abs(p.x-q.x),Math.abs(p.y-q.y))>=26);
  function locate(anchor:Point){
