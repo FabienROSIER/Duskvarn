@@ -1,4 +1,4 @@
-import type {ConstructionInspection,P,State} from './world.ts';
+import type {BuildingMovePreview,ConstructionInspection,ConstructionRegrowthWarning,P,State} from './world.ts';
 import type {ElevationFailure,Platform} from './construction-elevation.ts';
 import {assemblyRampMarkers,type AssemblyFailure,type AssemblyPlan} from './construction-mezzanine-assembly.ts';
 import type {resourceNames} from './resource-gather.ts';
@@ -20,6 +20,13 @@ export function constructionClues(s:State,q:ConstructionInspection):Construction
   ...q.regrowth.map(n=>({kind:'regrowth' as const,point:point(n.point),entityId:n.id}))];
 }
 const resourceLabel:Record<keyof typeof resourceNames,string>={bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'};
+const regrowthSummary=(nodes:readonly ConstructionRegrowthWarning[])=>[...new Set(nodes.map(n=>resourceLabel[n.kind]))].join(', ')+' ('+nodes.length+(nodes.length===1?' ressource)':' ressources)');
+/** These are the differences in the same native obstruction rule, not a
+ * promise of immediate renewal before the timer or while a player is close. */
+export function moveRegrowthNotice(q:BuildingMovePreview):string{
+ if(!q.ok)return '';const blocked=q.regrowth??[],freed=q.releasedRegrowth??[];
+ return [blocked.length?'Repousse bloquée : '+regrowthSummary(blocked):'',freed.length?'Repousse rendue possible : '+regrowthSummary(freed):''].filter(Boolean).join(' · ');
+}
 export function constructionNotice(q:ConstructionInspection):string{
  if(!q.result.ok)return q.result.why;
  if(!q.regrowth.length)return '';

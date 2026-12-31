@@ -57,6 +57,16 @@ test('rendement restant réel, refus souffle/sac : aucune promesse de geste',()=
 });
 
 for(const seed of [42,233])test('vrai délai, joueur proche et vrai ouvrage payé bloquent la même repousse '+seed,()=>{
+ // Independent paid living-tree branch: the action still gathers normally,
+ // but the structure makes renewal impossible even before the deadline.
+ const live=paid(seed),living=live.nodes.find(n=>n.id==='wild-7')!;
+ const livePos=seed===42?{x:6.3168911703728154,z:45.66996490391555}:{x:-28.020228461851033,z:-29.401809271697118};
+ const liveSite=seed===42?{x:7.3610850254453855,z:45.22125716327845}:{x:-27.020228461851033,z:-29.401809271697118};
+ Object.assign(live.player,livePos);assert.equal(w.reach(live),living);assert.ok(w.place(live,'feu',liveSite,0).ok);const livingRaw=w.serialize(live);
+ const first=observe(live);assert.equal(first?.blockedBy,'building');assert.equal(first?.label,'repousse bloquée · +4/geste · −5 de souffle · 2 gestes');assert.equal(w.serialize(live),livingRaw);
+ while(living.left){live.player.stamina=100;assert.ok(w.gather(live).ok);}assert.equal(living.regrowAt,1400);assert.equal(w.footInteraction(live).kind,'none');
+ const blockedRaw=w.serialize(live),waiting=observe(live);assert.equal(waiting?.regrowth,'waiting');assert.equal(waiting?.seconds,300);assert.equal(waiting?.blockedBy,'building');assert.equal(waiting?.label,'Bois · ouvrage bloque la repousse');assert.equal(w.serialize(live),blockedRaw);
+ const paidFire=live.buildings.find(b=>b.kind==='feu')!;assert.ok(w.manage(live,paidFire.id,'remove').ok);assert.equal(observe(live)?.label,'Bois · repousse : 5 min jeu');until(live,1401);assert.equal(living.left,living.max);
  const s=paid(seed),n=exhaust(s,'wild-7');assert.equal(n.regrowAt,1400);
  const depleted=w.serialize(s);let info=observe(s);
  assert.equal(info?.regrowth,'waiting');assert.equal(info?.seconds,300);assert.equal(info?.label,'Bois · repousse : 5 min jeu');assert.equal(w.serialize(s),depleted);
@@ -70,6 +80,20 @@ for(const seed of [42,233])test('vrai délai, joueur proche et vrai ouvrage pay�
  until(s,1402.1);assert.equal(n.left,0);const fire=s.buildings.find(b=>b.kind==='feu')!;
  assert.ok(w.manage(s,fire.id,'remove').ok);until(s,1403.1);assert.equal(n.left,n.max);
  assert.equal(observe(s)?.amount,4);assert.equal(observe(s)?.regrowth,null);
+ // A paid relocatable workshop must warn about a new blockage at its exact
+ // destination and distinguish a resource freed by leaving the old position.
+ for(const kind of ['etabli','scierie','casier'] as const){
+  const moved=w.newWorld(seed);moved.bag={bois:100,pierre:100,fibre:100,baies:0};moved.t=1100;moved.dawn=true;moved.visits.ruins=true;
+  const origin=seed===42?{x:10,z:45}:kind==='scierie'?{x:-25,z:-29}:{x:-25,z:-27};
+  const dest=seed===42?{x:7,z:45}:kind==='scierie'?{x:-28,z:-29}:{x:-28,z:-28};
+  const pos=seed===42?{x:8.361085025445385,z:47.22125716327845}:kind==='scierie'?{x:-26.020228461851033,z:-27.401809271697118}:{x:-27.11291333678268,z:-25.90851144750466};
+  Object.assign(moved.player,pos);assert.ok(w.place(moved,kind,origin,0).ok);const b=moved.buildings[0],tree=moved.nodes.find(n=>n.id==='wild-7')!;assert.ok(w.dist(b,tree)>=4&&w.dist(dest,tree)<4);
+  const beforeMove=w.serialize(moved),bag={...moved.bag},serial=moved.serial,plan=w.previewBuildingMove(moved,b.id,dest,0,false);assert.ok(plan.ok&&plan.plan,plan.why);assert.ok(plan.regrowth?.some(x=>x.id===tree.id));assert.ok(!plan.releasedRegrowth?.some(x=>x.id===tree.id));assert.equal(w.serialize(moved),beforeMove);
+  assert.ok(w.commitBuildingMove(moved,plan.plan).ok);assert.equal(b.x,dest.x);assert.equal(b.z,dest.z);assert.equal(moved.serial,serial);assert.deepEqual(moved.bag,bag);
+  const turned=w.previewBuildingMove(moved,b.id,dest,Math.PI/4,false);if(turned.ok){assert.ok(!turned.regrowth?.some(x=>x.id===tree.id));assert.ok(!turned.releasedRegrowth?.some(x=>x.id===tree.id));}
+  if(seed===42&&kind==='etabli'){const other=w.restore(w.serialize(moved))!;assert.ok(w.place(other,'feu',{x:2,z:43},0).ok);const stillBlocked=w.previewBuildingMove(other,b.id,origin,0,false);assert.ok(stillBlocked.ok);assert.ok(!stillBlocked.releasedRegrowth?.some(x=>x.id===tree.id),'another actual paid structure still prevents renewal');}
+  const back=w.previewBuildingMove(moved,b.id,origin,0,false);assert.ok(back.ok&&back.plan,back.why);assert.ok(back.releasedRegrowth?.some(x=>x.id===tree.id));assert.ok(!back.regrowth?.some(x=>x.id===tree.id));assert.ok(w.commitBuildingMove(moved,back.plan).ok);assert.equal(b.x,origin.x);assert.equal(b.z,origin.z);assert.deepEqual(moved.bag,bag);assert.equal(moved.serial,serial);
+ }
 });
 
 test('épuisé définitif distinct de stock fini avant récolte, et ancien timer absent ne démarre pas dans le HUD',()=>{

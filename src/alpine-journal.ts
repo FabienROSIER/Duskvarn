@@ -22,5 +22,10 @@ export function alpineJournal(s:ExpeditionSession){
  }
  const all=[...points,...marks],left=Math.min(...all.map(p=>p.x))-12,top=Math.min(...all.map(p=>p.y))-12,width=Math.max(50,Math.max(...all.map(p=>p.x))-left+12),height=Math.max(40,Math.max(...all.map(p=>p.y))-top+12);
  const guidance=m?'La Combe et les abris offrent une halte. Reviens au mouillage pour repartir.':'Le refuge protège du froid. Une passe alpine se trouve au nord-est de la Dent.';
- return {copy:[seen?guidance:'Cherche le mouillage de cette côte.',alpinePreparation(s)].filter(Boolean).join('\n'),coasts,marks,heading:mapAzimuth(v.player.a),headingLabel:mapHeading(v.player.a),atSea:v.atSea,viewBox:`${left} ${top} ${width} ${height}`};
+ // The existing map reveals the workshop only after the actual landing.
+ // Explain why it is useful and never turn the optional repair into an order.
+ const a=stock(s.cloches.world),chantier=m&&seen?s.massifChantier:undefined;
+ const plancher=chantier?(chantier.phase==='restaure'?'Plancher réparé · établi accessible.':a.cape?'Plancher incomplet · tu peux te passer de l’établi.':'Plancher incomplet : 3 bois rendent l’établi accessible.'):'';
+ const cape=chantier?(a.cape?'Cape équipée.':'Cape facultative : elle ralentit le refroidissement. 2 cordes et 2 fibres (en stock : '+a.corde+'/2 cordes, '+s.cloches.world.bag.fibre+'/2 fibres).'):alpinePreparation(s);
+ return {copy:[seen?guidance:'Cherche le mouillage de cette côte.',plancher,cape].filter(Boolean).join('\n'),coasts,marks,heading:mapAzimuth(v.player.a),headingLabel:mapHeading(v.player.a),atSea:v.atSea,viewBox:`${left} ${top} ${width} ${height}`};
 }
