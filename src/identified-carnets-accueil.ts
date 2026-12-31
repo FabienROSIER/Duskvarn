@@ -95,6 +95,7 @@ export async function readIdentifiedMenu(admission:Admission,entry:WindowEntry|n
  let catalogueAvailable=false;
  try{if(typeof globalThis.indexedDB?.open==='function'){
   const [dent,massif]=await Promise.all([admission.dentRepo.list(),admission.massifRepo.list()]);
+  console.debug('ACTIVE_ORDINARY_LISTS '+JSON.stringify({now:performance.now(),dent:dent.kind==='unknown'?dent.reason:dent.kind,massif:massif.kind==='unknown'?massif.reason:massif.kind}));
   catalogueAvailable=dent.kind!=='unknown'&&massif.kind!=='unknown'&&typeof globalThis.indexedDB?.open==='function';
  }}catch{}
 
@@ -103,7 +104,7 @@ export async function readIdentifiedMenu(admission:Admission,entry:WindowEntry|n
  const knownStorage=!probes.some(p=>p.namespace==='identified'&&p.observation.kind==='unknown');
  const locked=(p:Probe,locks:LockView)=>locks.kind==='known'&&(locks.names.has('duskvarn-identity:slot:'+p.slot)||p.identities.some(id=>locks.names.has('duskvarn-identity:adventure:'+id)));
  if(initialLocks.kind==='known'&&knownStorage&&catalogueAvailable)await Promise.all(probes.filter(p=>p.namespace==='identified'&&p.stable&&p.nativeId&&!p.identities.some(id=>duplicate.has(id))&&!locked(p,initialLocks)).map(async p=>{
-  const id=p.nativeId!;try{const [dent,massif]=await Promise.all([admission.dentRepo.lookup(id),admission.massifRepo.lookup(id)]);const stable=(x:typeof dent)=>x.kind==='absent'||x.kind==='stable';routes.set(id,!stable(dent)||!stable(massif)?'unknown':dent.kind==='stable'||massif.kind==='stable'?'stable':'absent');}catch{routes.set(id,'unknown');}
+  const id=p.nativeId!;try{const [dent,massif]=await Promise.all([admission.dentRepo.lookup(id),admission.massifRepo.lookup(id)]);console.debug('ACTIVE_ORDINARY_LOOKUPS '+JSON.stringify({now:performance.now(),slot:p.slot,dent:dent.kind==='unknown'?dent.reason:dent.kind,massif:massif.kind==='unknown'?massif.reason:massif.kind}));const stable=(x:typeof dent)=>x.kind==='absent'||x.kind==='stable';routes.set(id,!stable(dent)||!stable(massif)?'unknown':dent.kind==='stable'||massif.kind==='stable'?'stable':'absent');}catch{routes.set(id,'unknown');}
  }));
  const finalLocks=await readLocks();const locks:LockView=initialLocks.kind==='known'&&finalLocks.kind==='known'?{kind:'known',names:new Set([...initialLocks.names,...finalLocks.names])}:{kind:'unknown'};
  // A vanished or re-read error at any represented key invalidates the displayed

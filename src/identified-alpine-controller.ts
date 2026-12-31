@@ -338,7 +338,7 @@ export function createIdentifiedAlpineController(ports:IdentifiedAlpinePorts){
   const current=()=>phase==='idle'&&ports.title()&&catalogueGeneration===g;
   const unavailable=(label:string)=>Object.freeze({kind:'catalogue' as const,label,status:'unavailable' as const});
   try{
-   const [ds,ms,oldDent,oldMassif,archives]=await Promise.all([dentRepo.list(),massifRepo.list(),legacyRead('dent'),legacyRead('massif'),listLegacyAlpineArchives(historicalFactory,dentRepo.profile,ports.timeout)]);if(!current())return entries;
+   const [ds,ms,oldDent,oldMassif,archives]=await Promise.all([dentRepo.list(),massifRepo.list(),legacyRead('dent'),legacyRead('massif'),listLegacyAlpineArchives(historicalFactory,dentRepo.profile,ports.timeout)]);console.debug('ACTIVE_ALPINE_LISTS '+JSON.stringify({now:performance.now(),dent:ds.kind==='unknown'?ds.reason:ds.kind,massif:ms.kind==='unknown'?ms.reason:ms.kind,oldDent:oldDent.kind,oldMassif:oldMassif.kind,archives:archives.kind,current:current()}));if(!current())return entries;
    if(ds.kind==='unknown')result.push(unavailable('Carnets Dent indisponibles · aucun octet modifié.'));
    if(ms.kind==='unknown')result.push(unavailable('Catalogue Massif indisponible · reprises Dent suspendues.'));
    for(const row of ds.kind==='present'?ds.observations:[]){

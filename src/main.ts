@@ -1125,6 +1125,7 @@ function showSave(){
     for(const id of ids)getEntry(id);
     const app=identifiedAlpineApp;if(!app){heroEntry();return;}
     void Promise.all([readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled),app.titleCatalogue.read()]).then(([result,alpineEntries])=>{
+      console.debug('ACTIVE_TITLE_CATALOGUES '+JSON.stringify({generation,currentEpoch:identifiedReadEpoch,now:performance.now(),ordinary:result.kind==='rows'?result.rows.map(x=>({namespace:x.namespace,slot:x.slot,status:x.status,stable:x.stable,model:x.model,canResume:x.canResume,destination:x.destination})):result.kind,alpine:alpineEntries?.map(x=>({kind:x.kind,namespace:x.namespace,status:x.status,destination:x.destination,hasResume:!!x.resume,label:x.label}))??null}));
       if(generation!==identifiedReadEpoch||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||app!==identifiedAlpineApp||app.blocksOrdinary())return;
       let any=true;let choice=false;
       if(result.kind==='rows'&&alpineEntries!==null){
