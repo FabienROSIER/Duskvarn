@@ -1,4 +1,4 @@
-name: .155 LAB J3 compact preview exact
+name: .155 LAB J3 compact preview exact V2
 on:
   push:
     branches: [dot/lab-155-j3-compact-preview-31dec]
@@ -11,9 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
-      - run: test "$(git rev-parse HEAD^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
+      - run: test "$(git rev-parse HEAD^^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -30,13 +30,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - run: |
-          test "$(git rev-parse HEAD^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
+          test "$(git rev-parse HEAD^^)" = 72244df15aaa07e25dc32aa6c3b34737d340ebc4
           test "$(git rev-parse HEAD:src/main.ts)" = b0bc1c2a5aa26c919458f1d1b281c6fc63a46922
+          test "$(git rev-parse HEAD:src/hud.css)" = 5a0430dfd8dfb842d09a45e3a8611bcf5e2c3ce1
           test "$(git rev-parse HEAD:tests/construction-j3-ui.spec.ts)" = 3506b0c8a566a2ccd0c1aa6d982d9f633a4fc296
-          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 3
+          test "$(git diff --name-only HEAD^^ HEAD | wc -l)" = 4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -56,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && !cancelled()
         with:
-          name: j3-compact-${{ strategy.job-index }}
+          name: j3-compact-v2-${{ strategy.job-index }}
           path: |
             j3-report.json
             test-results
