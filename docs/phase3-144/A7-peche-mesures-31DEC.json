@@ -1,0 +1,1928 @@
+{
+  "version": "0.1.151",
+  "method": "matinSansHache -> true gathered stock -> real chenal Goulet -> carry block -> place fire and two net/meal cycles -> cloned equal effort comparisons",
+  "results": [
+    {
+      "seed": 42,
+      "tDawn": 900.0199999996713,
+      "preparation": [
+        {
+          "id": "start-1",
+          "count": 4,
+          "elapsed": 3.1333333333304836,
+          "bag": {
+            "bois": 4,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "id": "start-4",
+          "count": 3,
+          "elapsed": 2.033333333331484,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "id": "start-5",
+          "count": 2,
+          "elapsed": 1.5333333333319388,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          }
+        },
+        {
+          "id": "start-7",
+          "count": 3,
+          "elapsed": 1.1666666666656056,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 3
+          }
+        }
+      ],
+      "packed": {
+        "t": 911.0533333329946,
+        "x": 9.818474727963608,
+        "z": 26.31631474690053,
+        "hp": 100,
+        "stamina": 90.7000000000001,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": null
+      },
+      "landed": {
+        "t": 945.2366666662969,
+        "x": 133.99099999999999,
+        "z": -1.435555475912988,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 90.96216608267237,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": "ground"
+      },
+      "carried": {
+        "t": 952.1366666662906,
+        "x": 166.33831640850767,
+        "z": 0.3836000057362852,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 97.51716608267229,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": "held"
+      },
+      "mounted": {
+        "t": 967.0033333329437,
+        "x": 134.25886440199002,
+        "z": -8.452588038005445,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": "mounted"
+      },
+      "phase1": {
+        "events": [
+          {
+            "phase": "approche",
+            "t": 967.0033333329437
+          },
+          {
+            "phase": "sur-filet",
+            "t": 970.5199999996072
+          }
+        ],
+        "elapsed": 3.8166666666631954,
+        "event": "Un poisson dans le filet, gardé en réserve. Braise-le au foyer pour récupérer vie et souffle."
+      },
+      "first": {
+        "t": 970.8199999996069,
+        "x": 134.25886440199002,
+        "z": -8.452588038005445,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": true,
+        "died": 0,
+        "fire": false,
+        "phase": "mounted"
+      },
+      "noFire": {
+        "preview": {
+          "why": "Foyer allumé requis",
+          "gain": null,
+          "text": "Foyer allumé requis"
+        },
+        "result": {
+          "ok": false,
+          "why": "Foyer allumé requis"
+        }
+      },
+      "unheatedBerry": {
+        "before": {
+          "t": 970.8199999996069,
+          "x": 134.25886440199002,
+          "z": -8.452588038005445,
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 0,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": true,
+          "died": 0,
+          "fire": false,
+          "phase": "mounted"
+        },
+        "after": {
+          "t": 970.8199999996069,
+          "x": 134.25886440199002,
+          "z": -8.452588038005445,
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 55,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 2
+          },
+          "caught": true,
+          "died": 0,
+          "fire": false,
+          "phase": "mounted"
+        }
+      },
+      "firePos": {
+        "x": 135.75163463166356,
+        "z": -7.935555475912988
+      },
+      "camp": {
+        "t": 970.8199999996069,
+        "x": 134.25886440199002,
+        "z": -8.452588038005445,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": true,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "firstMealPreview": {
+        "why": "",
+        "gain": {
+          "health": 0,
+          "stamina": 0,
+          "mealSeconds": 55
+        },
+        "text": "Récupération portée à 55 s"
+      },
+      "firstMeal": {
+        "t": 970.8199999996069,
+        "x": 134.25886440199002,
+        "z": -8.452588038005445,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "phase2": {
+        "events": [
+          {
+            "phase": "approche",
+            "t": 970.8199999996069
+          },
+          {
+            "phase": "sur-filet",
+            "t": 974.3366666662704
+          }
+        ],
+        "elapsed": 3.8166666666631954,
+        "event": "Un poisson dans le filet, gardé en réserve. Braise-le au foyer pour récupérer vie et souffle."
+      },
+      "second": {
+        "t": 974.6366666662701,
+        "x": 134.25886440199002,
+        "z": -8.452588038005445,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 51.18333333333355,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": true,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "secondMealPreview": {
+        "why": "",
+        "gain": {
+          "health": 0,
+          "stamina": 0,
+          "mealSeconds": 55
+        },
+        "text": "Récupération portée à 55 s"
+      },
+      "immediate": {
+        "t": 974.6366666662701,
+        "x": 134.25886440199002,
+        "z": -8.452588038005445,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "firstBerry": {
+        "t": 970.8199999996069,
+        "x": 134.25886440199002,
+        "z": -8.452588038005445,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 2
+        },
+        "caught": true,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "berry1": "Baie mangée. Ton endurance revient plus vite pendant un moment.",
+      "reserve": {
+        "elapsed": 55.99999999994918,
+        "preview": {
+          "why": "",
+          "gain": {
+            "health": 0,
+            "stamina": 0,
+            "mealSeconds": 55
+          },
+          "text": "Récupération portée à 55 s"
+        },
+        "after": {
+          "t": 1030.6366666662193,
+          "x": 134.25886440199002,
+          "z": -8.452588038005445,
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 55,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": false,
+          "died": 0,
+          "fire": true,
+          "phase": "mounted"
+        }
+      },
+      "branches": {
+        "poisson": {
+          "before": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Poisson braisé · +22 souffle · Récupération portée à 55 s."
+          },
+          "after": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 98.66666666666657,
+            "temp": 100,
+            "meal": 55,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": false,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        },
+        "baie": {
+          "before": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Baie mangée. Ton endurance revient plus vite pendant un moment."
+          },
+          "after": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 98.66666666666657,
+            "temp": 100,
+            "meal": 55,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 2
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        },
+        "foyer": {
+          "before": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Attente au foyer jusqu’au même souffle que le poisson"
+          },
+          "after": {
+            "t": 977.6866666662673,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 98.79999999999983,
+            "temp": 100,
+            "meal": 48.133333333333724,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 1.3833333333320752
+        },
+        "infusion": {
+          "before": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Infusion chaude · Rend 40 de chaleur et 35 de souffle au feu."
+          },
+          "after": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 1
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        },
+        "pansement": {
+          "before": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": false,
+            "why": "Vie pleine"
+          },
+          "after": {
+            "t": 976.3033333329353,
+            "x": 134.22038358379652,
+            "z": -8.453935038642607,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        }
+      },
+      "injury": {
+        "hit": {
+          "t": 981.719999999597,
+          "x": 154.4070701669189,
+          "z": -9.398220868661369,
+          "hp": 86,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 44.10000000000062,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": true,
+          "died": 0,
+          "fire": false,
+          "phase": "mounted"
+        },
+        "returned": {
+          "t": 988.1866666662578,
+          "x": 134.25910767028384,
+          "z": -8.497642426303276,
+          "hp": 86.73999999999985,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 37.63333333333432,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": true,
+          "died": 0,
+          "fire": true,
+          "phase": "mounted"
+        },
+        "comparisons": {
+          "poisson": {
+            "before": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.63333333333432,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Poisson braisé · ≈+13,3 vie · Récupération portée à 55 s."
+            },
+            "after": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 100,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 55,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": false,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          },
+          "baie": {
+            "before": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.63333333333432,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Baie mangée. Ton endurance revient plus vite pendant un moment."
+            },
+            "after": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 55,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 2
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          },
+          "pansement": {
+            "before": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.63333333333432,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Pansement · Soigne immédiatement 25 points de vie."
+            },
+            "after": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 100,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.63333333333432,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 0,
+                "baies": 2
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          },
+          "foyer": {
+            "before": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.63333333333432,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Attente au foyer jusqu’au même PV que le poisson"
+            },
+            "after": {
+              "t": 1010.2866666662377,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 100,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 15.533333333335527,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 22.0999999999799
+          },
+          "infusion": {
+            "before": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.63333333333432,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": false,
+              "why": "Déjà en forme"
+            },
+            "after": {
+              "t": 988.1866666662578,
+              "x": 134.25910767028384,
+              "z": -8.497642426303276,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.63333333333432,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          }
+        }
+      },
+      "shoalBerryNodes": 0,
+      "untouchedBasalt": 4,
+      "axe": false,
+      "stele": false
+    },
+    {
+      "seed": 233,
+      "tDawn": 900.0199999996713,
+      "preparation": [
+        {
+          "id": "start-1",
+          "count": 4,
+          "elapsed": 2.8666666666640594,
+          "bag": {
+            "bois": 4,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "id": "start-4",
+          "count": 3,
+          "elapsed": 1.966666666664878,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 0,
+            "baies": 0
+          }
+        },
+        {
+          "id": "start-5",
+          "count": 2,
+          "elapsed": 1.3999999999987267,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          }
+        },
+        {
+          "id": "start-7",
+          "count": 3,
+          "elapsed": 0.9333333333324845,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 3
+          }
+        }
+      ],
+      "packed": {
+        "t": 910.3533333329952,
+        "x": 8.514387003027423,
+        "z": 25.19284059532962,
+        "hp": 100,
+        "stamina": 90.20000000000012,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": null
+      },
+      "landed": {
+        "t": 943.6199999996317,
+        "x": 132.514,
+        "z": 6.171548408865929,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 90.62632495470586,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": "ground"
+      },
+      "carried": {
+        "t": 950.6533333329586,
+        "x": 165.51637111779942,
+        "z": 7.634641113623305,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 97.30799162137245,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": "held"
+      },
+      "mounted": {
+        "t": 965.7533333329449,
+        "x": 132.8636158709122,
+        "z": -0.8459519839691928,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": false,
+        "phase": "mounted"
+      },
+      "phase1": {
+        "events": [
+          {
+            "phase": "approche",
+            "t": 965.7533333329449
+          },
+          {
+            "phase": "sur-filet",
+            "t": 969.2699999996083
+          }
+        ],
+        "elapsed": 3.8166666666631954,
+        "event": "Un poisson dans le filet, gardé en réserve. Braise-le au foyer pour récupérer vie et souffle."
+      },
+      "first": {
+        "t": 969.5699999996081,
+        "x": 132.8636158709122,
+        "z": -0.8459519839691928,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 4,
+          "pierre": 3,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": true,
+        "died": 0,
+        "fire": false,
+        "phase": "mounted"
+      },
+      "noFire": {
+        "preview": {
+          "why": "Foyer allumé requis",
+          "gain": null,
+          "text": "Foyer allumé requis"
+        },
+        "result": {
+          "ok": false,
+          "why": "Foyer allumé requis"
+        }
+      },
+      "unheatedBerry": {
+        "before": {
+          "t": 969.5699999996081,
+          "x": 132.8636158709122,
+          "z": -0.8459519839691928,
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 0,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": true,
+          "died": 0,
+          "fire": false,
+          "phase": "mounted"
+        },
+        "after": {
+          "t": 969.5699999996081,
+          "x": 132.8636158709122,
+          "z": -0.8459519839691928,
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 55,
+          "bag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 2
+          },
+          "caught": true,
+          "died": 0,
+          "fire": false,
+          "phase": "mounted"
+        }
+      },
+      "firePos": {
+        "x": 134.36609225937724,
+        "z": -0.32845159113407085
+      },
+      "camp": {
+        "t": 969.5699999996081,
+        "x": 132.8636158709122,
+        "z": -0.8459519839691928,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 0,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": true,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "firstMealPreview": {
+        "why": "",
+        "gain": {
+          "health": 0,
+          "stamina": 0,
+          "mealSeconds": 55
+        },
+        "text": "Récupération portée à 55 s"
+      },
+      "firstMeal": {
+        "t": 969.5699999996081,
+        "x": 132.8636158709122,
+        "z": -0.8459519839691928,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "phase2": {
+        "events": [
+          {
+            "phase": "approche",
+            "t": 969.5699999996081
+          },
+          {
+            "phase": "sur-filet",
+            "t": 973.0866666662715
+          }
+        ],
+        "elapsed": 3.8166666666631954,
+        "event": "Un poisson dans le filet, gardé en réserve. Braise-le au foyer pour récupérer vie et souffle."
+      },
+      "second": {
+        "t": 973.3866666662713,
+        "x": 132.8636158709122,
+        "z": -0.8459519839691928,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 51.18333333333355,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": true,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "secondMealPreview": {
+        "why": "",
+        "gain": {
+          "health": 0,
+          "stamina": 0,
+          "mealSeconds": 55
+        },
+        "text": "Récupération portée à 55 s"
+      },
+      "immediate": {
+        "t": 973.3866666662713,
+        "x": 132.8636158709122,
+        "z": -0.8459519839691928,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 3
+        },
+        "caught": false,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "firstBerry": {
+        "t": 969.5699999996081,
+        "x": 132.8636158709122,
+        "z": -0.8459519839691928,
+        "hp": 100,
+        "stamina": 100,
+        "temp": 100,
+        "meal": 55,
+        "bag": {
+          "bois": 1,
+          "pierre": 0,
+          "fibre": 2,
+          "baies": 2
+        },
+        "caught": true,
+        "died": 0,
+        "fire": true,
+        "phase": "mounted"
+      },
+      "berry1": "Baie mangée. Ton endurance revient plus vite pendant un moment.",
+      "reserve": {
+        "elapsed": 55.99999999994918,
+        "preview": {
+          "why": "",
+          "gain": {
+            "health": 0,
+            "stamina": 0,
+            "mealSeconds": 55
+          },
+          "text": "Récupération portée à 55 s"
+        },
+        "after": {
+          "t": 1029.3866666662204,
+          "x": 132.8636158709122,
+          "z": -0.8459519839691928,
+          "hp": 100,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 55,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": false,
+          "died": 0,
+          "fire": true,
+          "phase": "mounted"
+        }
+      },
+      "branches": {
+        "poisson": {
+          "before": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Poisson braisé · +22 souffle · Récupération portée à 55 s."
+          },
+          "after": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 98.66666666666657,
+            "temp": 100,
+            "meal": 55,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": false,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        },
+        "baie": {
+          "before": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Baie mangée. Ton endurance revient plus vite pendant un moment."
+          },
+          "after": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 98.66666666666657,
+            "temp": 100,
+            "meal": 55,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 2
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        },
+        "foyer": {
+          "before": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Attente au foyer jusqu’au même souffle que le poisson"
+          },
+          "after": {
+            "t": 976.4366666662685,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 98.79999999999983,
+            "temp": 100,
+            "meal": 48.133333333333724,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 1.3833333333320752
+        },
+        "infusion": {
+          "before": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": true,
+            "why": "Infusion chaude · Rend 40 de chaleur et 35 de souffle au feu."
+          },
+          "after": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 100,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 0,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 1
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        },
+        "pansement": {
+          "before": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "preview": {
+            "why": "",
+            "gain": {
+              "health": 0,
+              "stamina": 22,
+              "mealSeconds": 55
+            },
+            "text": "+22 souffle · Récupération portée à 55 s"
+          },
+          "result": {
+            "ok": false,
+            "why": "Vie pleine"
+          },
+          "after": {
+            "t": 975.0533333329364,
+            "x": 132.82369272574218,
+            "z": -0.8478095294065665,
+            "hp": 100,
+            "stamina": 76.66666666666657,
+            "temp": 100,
+            "meal": 49.51666666666698,
+            "bag": {
+              "bois": 1,
+              "pierre": 0,
+              "fibre": 2,
+              "baies": 3
+            },
+            "caught": true,
+            "died": 0,
+            "fire": true,
+            "phase": "mounted"
+          },
+          "elapsed": 0
+        }
+      },
+      "injury": {
+        "hit": {
+          "t": 980.8033333329312,
+          "x": 154.13958384868693,
+          "z": -2.19348381318432,
+          "hp": 86,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 43.766666666667305,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": true,
+          "died": 0,
+          "fire": false,
+          "phase": "mounted"
+        },
+        "returned": {
+          "t": 987.5699999995917,
+          "x": 132.8657331193061,
+          "z": -0.8889208450088201,
+          "hp": 86.73999999999985,
+          "stamina": 100,
+          "temp": 100,
+          "meal": 37.00000000000102,
+          "bag": {
+            "bois": 1,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 3
+          },
+          "caught": true,
+          "died": 0,
+          "fire": true,
+          "phase": "mounted"
+        },
+        "comparisons": {
+          "poisson": {
+            "before": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.00000000000102,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Poisson braisé · ≈+13,3 vie · Récupération portée à 55 s."
+            },
+            "after": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 100,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 55,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": false,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          },
+          "baie": {
+            "before": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.00000000000102,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Baie mangée. Ton endurance revient plus vite pendant un moment."
+            },
+            "after": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 55,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 2
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          },
+          "pansement": {
+            "before": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.00000000000102,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Pansement · Soigne immédiatement 25 points de vie."
+            },
+            "after": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 100,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.00000000000102,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 0,
+                "baies": 2
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          },
+          "foyer": {
+            "before": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.00000000000102,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": true,
+              "why": "Attente au foyer jusqu’au même PV que le poisson"
+            },
+            "after": {
+              "t": 1009.6699999995716,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 100,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 14.900000000002162,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 22.0999999999799
+          },
+          "infusion": {
+            "before": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.00000000000102,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "preview": {
+              "why": "",
+              "gain": {
+                "health": 13.260000000000147,
+                "stamina": 0,
+                "mealSeconds": 55
+              },
+              "text": "≈+13,3 vie · Récupération portée à 55 s"
+            },
+            "result": {
+              "ok": false,
+              "why": "Déjà en forme"
+            },
+            "after": {
+              "t": 987.5699999995917,
+              "x": 132.8657331193061,
+              "z": -0.8889208450088201,
+              "hp": 86.73999999999985,
+              "stamina": 100,
+              "temp": 100,
+              "meal": 37.00000000000102,
+              "bag": {
+                "bois": 1,
+                "pierre": 0,
+                "fibre": 2,
+                "baies": 3
+              },
+              "caught": true,
+              "died": 0,
+              "fire": true,
+              "phase": "mounted"
+            },
+            "elapsed": 0
+          }
+        }
+      },
+      "shoalBerryNodes": 0,
+      "untouchedBasalt": 4,
+      "axe": false,
+      "stele": false
+    }
+  ]
+}
