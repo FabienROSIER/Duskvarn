@@ -1,0 +1,4 @@
+# Correction .150 du carnet du Massif
+- Base .149 e2394ee. Native RED sur deux vrais trajets 42/317 après arrivée : pas de raison ni de coût de réparation dans le texte, ancienne préparation générique inadaptée. Aucun changement de carte avant arrivée.
+- Réutiliser phase native du chantier + stock actuel, à partir de la visibilité existante (seen). Texte d'encouragement facultatif, coût3 bois et Cape2/2, stock véritable, phase réparée, équipement déjà porté.
+- Native 20 tests targeted sur vrais trajets réparation/cape et traces A4 vérifiant lecture pure et comportements historiques verts (pas de mutation ni nouveau but). Compléter deux parcours navigateur existants de réparation (journal avant/après) et cape payée (cape équipée, pas de nouveau devis). Garder le contrôle de texture/visée et toutes anciennes assertions.
