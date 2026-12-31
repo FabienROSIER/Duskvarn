@@ -3371,11 +3371,11 @@ function frame(now:number){
     }
     if(tookHit||tookPatelle)hud();
     if(!canotBlocked()&&!carreletHeldBlocked()&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()){saveTime+=dt;if(saveTime>4){
-      // A periodic borrowed save may wait across a genuine UI gesture,
-      // including desktop pointer presses and short sequences of commands.
-      // The original bounded overdue grace remains; explicit saves and the
-      // save-time input barrier are untouched. No command is ever replayed.
-      if(!identifiedBorrow||passiveTouchSaveGate.due(true,stopNativeTouchActions.some(stop=>stop.held())||passiveUiActivity.active(performance.now()),now)){saveTime=0;passiveTouchSaveGate.reset();save();}
+      // Quiet activity keeps its original bound; an admitted native press
+      // gets one absolute completion window across even an overdue deadline.
+      // No blocked command is buffered/replayed; explicit saves and ACK stay unchanged.
+      const activityNow=identifiedBorrow?performance.now():0,nativeHeld=!!identifiedBorrow&&stopNativeTouchActions.some(stop=>stop.held());
+      if(!identifiedBorrow||passiveTouchSaveGate.due(true,nativeHeld||passiveUiActivity.active(activityNow),activityNow,nativeHeld||passiveUiActivity.completing(activityNow))){saveTime=0;passiveTouchSaveGate.reset();save();}
     }else if(identifiedBorrow)passiveTouchSaveGate.due(false,false,now);}else active=false;
   }
   if(identifiedBorrowBusy()){lag=0;previousMotion=undefined;requestAnimationFrame(frame);return;}
