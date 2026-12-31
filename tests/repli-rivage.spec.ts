@@ -39,16 +39,35 @@ test('au premier orage le refuge sous roche connu indique une vraie entrée, pui
     const stickRadius=Math.max(22,Math.min(joystick.width,joystick.height)*.34);
     const approach=stickRadius*(TOUCH_DEAD_ZONE+.42*(1-TOUCH_DEAD_ZONE));
     const x=joystick.x+joystick.width/2,y=joystick.y+joystick.height/2+axis!.dy*approach;
+    // Read the actual native actor coordinates emitted by the compiled
+    // production renderer. Do not advance its clock or change movement.
+    await expect(p.locator('#scene')).toHaveAttribute('data-j6-actor',/"surface":"ground"/);
     await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    let inside:{x:number;z:number;distance:number;heat:number;text:string}|undefined;
     try {
-      await expect(vitals).toContainText('À l’abri de la pluie',{timeout:10_000});
-      // Une hausse réelle en avançant confirme une position à l’intérieur,
-      // pas seulement un passage instantané sur le bord de la couverture.
-      const justInside=await heat();
-      await expect.poll(heat).toBeGreaterThan(justInside);
+      // Release as soon as the actual frame is safely INSIDE the refuge.
+      // A cross-process heat poll while still walking can cross the far edge.
+      inside=await p.evaluate(({site,radius})=>new Promise<{x:number;z:number;distance:number;heat:number;text:string}>((resolve,reject)=>{
+        const deadline=performance.now()+10_000;
+        function sample(){
+          const raw=document.querySelector<HTMLCanvasElement>('#scene')?.dataset.j6Actor;
+          const text=document.getElementById('vitals')?.textContent??'';
+          const actor=raw?JSON.parse(raw):null;
+          const distance=actor&&actor.surface==='ground'&&Number.isFinite(actor.x)&&Number.isFinite(actor.z)?Math.hypot(actor.x-site.x,actor.z-site.z):Infinity;
+          const heat=Number(text.match(/Chaleur (\d+)/)?.[1]);
+          if(distance<radius-.5&&text.includes('À l’abri de la pluie')&&Number.isFinite(heat)){resolve({x:actor.x,z:actor.z,distance,heat,text});return;}
+          if(performance.now()>deadline){reject(Error('Native actor never reached a safe interior frame'));return;}
+          requestAnimationFrame(sample);
+        }sample();
+      }),{site:{x:site.x,z:site.z},radius:REFUGE_COVER_RADIUS});
     } finally { await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); }
+    expect(inside).toBeDefined();expect(inside!.distance).toBeLessThan(REFUGE_COVER_RADIUS-.5);
+    console.log('[refuge-real-release]',JSON.stringify(inside));
     await expect.poll(()=>knob.evaluate(el=>(el as HTMLElement).style.transform)).toBe('');
     await expect(vitals).toContainText('À l’abri de la pluie');
+    // The original real heat increase now occurs while stationary, not
+    // while deliberately continuing to walk past the sheltered destination.
+    await expect.poll(heat).toBeGreaterThan(inside!.heat);
     await expect(hint).not.toContainText('Froid :');
     const atPause=async()=>{
       await p.locator('#pause').tap();
