@@ -1,0 +1,61 @@
+name: Duskvarn LAB .154 — correctif causal accueil mezzanine
+on:
+  push:
+    branches: [dot/lab-a0-optin-title-repair-v2-154-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {scenario: 'ordinary ground real time', config: 'playwright.a0-active-reload.config.ts'}
+          - {scenario: 'ordinary ground original controlled clock', config: 'playwright.a0-active-reload.config.ts'}
+          - {scenario: 'paid J6 deck real time', config: 'playwright.a0-active-reload.config.ts'}
+          - {scenario: 'paid J6 deck original controlled clock', config: 'playwright.a0-active-reload.config.ts'}
+          - {scenario: 'native touch climb both flights', config: 'playwright.a0-optin-j6.config.ts'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = dfd82c7e3fbfe282ff0d58fa3d02262f590ef6c1
+          test "$(git rev-parse HEAD:src/main.ts)" = 4ddcb138dc563b91983c26bae447f162f72c6923
+          test "$(git rev-parse HEAD:src/identified-carnets-accueil.ts)" = 1a29fc0b785f2284ad6374bda6dafc011eb31958
+          test "$(git rev-parse HEAD:tests/identified-title-hints.test.ts)" = ea054b68d4af69c63f7e569f82f63f0074dcea89
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 8
+          git diff --exit-code HEAD^ HEAD -- scripts public index.html package.json package-lock.json
+          test "$(git rev-parse HEAD:diagnostics/a0-release-optin-reload/preflight.spec.ts)" = 9cb23c0c63c75a824d49c72214be9027f0da47a2
+          test "$(git rev-parse HEAD:playwright.a0-active-reload.config.ts)" = a01945fb5cc1916f33b9cb4d9b336355ae281f34
+          test "$(git rev-parse HEAD:diagnostics/a0-release-optin-j6/preflight.spec.ts)" = d32b8b3f2977712e9e1f2eef546abe9e6dd5a25a
+          test "$(git rev-parse HEAD:playwright.a0-optin-j6.config.ts)" = cc3478a702ba172e654b827f628a3b2da6e3b6e8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a0-reload-report.json
+          SCENARIO: ${{ matrix.scenario }}
+          CONFIG: ${{ matrix.config }}
+        run: npx playwright test --config "$CONFIG" --grep "$SCENARIO" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/reload
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a0-reload-report.json','utf8'));assert.equal(r.stats.expected,1);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);found.push(spec.id);}for(const q of s.suites??[])walk(q);};for(const s of r.suites)walk(s);assert.equal(found.length,1);console.log(JSON.stringify({stats:r.stats,cases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a0-title-repair-${{ strategy.job-index }}
+          path: |
+            a0-reload-report.json
+            test-results
+          if-no-files-found: warn

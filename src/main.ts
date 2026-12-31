@@ -49,7 +49,7 @@ import {bindTouchAction,createPassiveTouchSaveGate,createPassiveUiActivity} from
 import {emptySlot,slotWriter,InvalidSnapshotError,type SlotBytes} from './carnet-ecriture.ts';
 import {createOrdinaryAdmission,type OrdinaryAdmissionResult} from './adventure-ordinary-admission.ts';
 import {createIdentifiedOrdinaryGate,type IdentifiedOrdinarySubject} from './identified-ordinary-writer.ts';
-import {setupIdentifiedCarnets,readIdentifiedMenu,isCurrentOrdinaryMenuObservation,type OrdinaryMenuRow} from './identified-carnets-accueil.ts';
+import {setupIdentifiedCarnets,readIdentifiedMenu,isCurrentOrdinaryMenuObservation,createIdentifiedTitleHints,type OrdinaryMenuRow} from './identified-carnets-accueil.ts';
 import {createIdentifiedTitleUiGate} from './identified-title-ui.ts';
 import {resumeLabels} from './verified-resume-destination.ts';
 import type {AlpineSelection} from './identified-alpine-controller.ts';
@@ -495,6 +495,16 @@ const storageKey=(n=slot)=>saveKey(n);
 
 const windowEntryOptions=()=>({guardedEntry:true,modelReady:canvas.dataset.fenetre==='blender',shuttersReady:canvas.dataset.fenetreII==='blender',...admittedJ6Codec()});
 const identifiedAdmission=identifiedAdventureLab?createOrdinaryAdmission({profile:'production',j6Enabled:j6FeatureEnabled,entryOptions:windowEntryOptions}):null;
+const titleEntryHints=createIdentifiedTitleHints(id=>identifiedAdmission?.observe('identified',id)??{kind:'unknown',reason:'shape'});
+function getTitleHints(id:string){
+ if(identifiedBorrow)return null;
+ const h=titleEntryHints(id,windowEntryOptions(),j6FeatureEnabled);
+ if(h?.windowModelBlocked&&canvas.dataset.fenetre==='attente')scene?.requestFenetre();
+ if(h?.shuttersModelBlocked&&canvas.dataset.fenetreII==='attente')scene?.requestFenetreII();
+ if(j6FeatureEnabled&&h?.j6ModelBlocked&&canvas.dataset.j6LabStatus==='waiting')void scene?.loadJ6Lab();
+ return h;
+}
+
 function getEntry(id=slot){
   // Borrowed Massif has no ordinary slot. Even title-model retries cannot observe one.
   if(identifiedBorrow)return null;
@@ -714,8 +724,8 @@ function refreshAxeBook(){
 
 function heroEntry(){
   const ready=heroReady(),failed=canvas.dataset.hero==='indisponible';
-  const old=getEntry(),entries=ids.map(id=>getEntry(id)),needsWindowI=entries.some(e=>e?.windowModelBlocked),needsWindowII=entries.some(e=>e?.shuttersModelBlocked),needsWindow=needsWindowI||needsWindowII,failedWindowI=needsWindowI&&canvas.dataset.fenetre==='indisponible',failedWindowII=needsWindowII&&canvas.dataset.fenetreII==='indisponible',windowFailed=failedWindowI||failedWindowII,windowLabel=failedWindowII||!failedWindowI&&needsWindowII?'Mur à fenêtre II':'Mur à fenêtre I',needsAxe=ready&&!!old?.state?.axe&&!old.session?.excursion&&!atSea(old.state);
-  const entryAxe=old?.state?axeStatus(old.state):axeStatus();
+  const hints=identifiedAdmission&&!started?ids.map(getTitleHints):null,old=hints?null:getEntry(),oldHint=hints?.[ids.indexOf(slot)],entries=hints??ids.map(id=>getEntry(id)),needsWindowI=entries.some(e=>e?.windowModelBlocked),needsWindowII=entries.some(e=>e?.shuttersModelBlocked),needsWindow=needsWindowI||needsWindowII,failedWindowI=needsWindowI&&canvas.dataset.fenetre==='indisponible',failedWindowII=needsWindowII&&canvas.dataset.fenetreII==='indisponible',windowFailed=failedWindowI||failedWindowII,windowLabel=failedWindowII||!failedWindowI&&needsWindowII?'Mur à fenêtre II':'Mur à fenêtre I',needsAxe=ready&&(hints?!!oldHint?.needsAxe:!!old?.state?.axe&&!old.session?.excursion&&!atSea(old.state));
+  const entryAxe=hints&&oldHint?.hasWorld?effectiveAxeStatus(canvas.dataset.axeModel,canvas.dataset.heroUpgrades,oldHint.axeUpgrade):old?.state?axeStatus(old.state):axeStatus();
   const waitAxe=needsAxe&&['attente','chargement'].includes(entryAxe),failedAxe=needsAxe&&entryAxe==='indisponible';
   ($<HTMLButtonElement>('start')).disabled=!ready||identifiedAdventureLab&&(identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());($<HTMLButtonElement>('continue')).disabled=!ready||waitAxe&&!identifiedReadyAlpine||identifiedAdventureLab&&(!identifiedReadyRow&&!identifiedReadyAlpine||identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());
   const needsJ6=entries.some(e=>e?.j6ModelBlocked),failedJ6=needsJ6&&canvas.dataset.j6LabStatus==='error';
@@ -1117,14 +1127,20 @@ function occupied(id:string){
   catch{return false;}
 }
 function clearIdentifiedTitleChoice(){identifiedReadEpoch++;identifiedReadyRow=null;identifiedReadyAlpine=null;$('continue').hidden=true;}
+let identifiedTitleReadInFlight=false,identifiedTitleReadOwed=false;
 function showSave(){
   if(identifiedAdmission){
     if(started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open)return;
     clearIdentifiedTitleChoice();const generation=identifiedReadEpoch;
+    // Coalesce asset/storage events while a title catalogue read is in flight.
+    // The epoch invalidates its old choice immediately; never apply stale rows.
+    if(identifiedTitleReadInFlight){identifiedTitleReadOwed=true;return;}
     // Actual model prerequisites and both catalogues, never a seed/date guess.
-    for(const id of ids)getEntry(id);
-    const app=identifiedAlpineApp;if(!app){heroEntry();return;}
-    void Promise.all([readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled),app.titleCatalogue.read()]).then(([result,alpineEntries])=>{
+    const app=identifiedAlpineApp;if(!app){for(const id of ids)getTitleHints(id);heroEntry();return;}
+    // Mark before requesting models: a synchronous asset callback can request
+    // another refresh. It must invalidate, not start a parallel catalogue job.
+    identifiedTitleReadInFlight=true;
+    void (async()=>{for(const id of ids)getTitleHints(id);return Promise.all([readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled),app.titleCatalogue.read()]);})().then(([result,alpineEntries])=>{
       if(generation!==identifiedReadEpoch||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||app!==identifiedAlpineApp||app.blocksOrdinary())return;
       let any=true;let choice=false;
       if(result.kind==='rows'&&alpineEntries!==null){
@@ -1136,7 +1152,7 @@ function showSave(){
       }
       $('continue').hidden=!choice;$('start').classList.toggle('primary',!any&&!choice);$('manage-saves').classList.toggle('primary',any&&!choice);
       intro.classList.toggle('has-carnets',any);heroEntry();
-    }).catch(()=>{if(generation===identifiedReadEpoch){$('start').classList.remove('primary');$('manage-saves').classList.add('primary');heroEntry();}});
+    }).catch(()=>{if(generation===identifiedReadEpoch){$('start').classList.remove('primary');$('manage-saves').classList.add('primary');heroEntry();}}).finally(()=>{identifiedTitleReadInFlight=false;if(identifiedTitleReadOwed){identifiedTitleReadOwed=false;showSave();}});
     return;
   }
   if(transferGate.locked())return;
