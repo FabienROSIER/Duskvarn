@@ -1,8 +1,8 @@
 {
-  "sourceTree": "1b9bf5ea4d0857df229ac427fd6f071196a5603c",
-  "testsTree": "0ddf9e7237ecf13f9f2b5434363036b479bf41de",
-  "expectedFiles": 415,
-  "expectedTests": 2313,
+  "sourceTree": "ee0616ba2b9c73ac04c155e5955167edc9b1430d",
+  "testsTree": "87a3e47dda732fb320e7476f4bfcb60267da1e05",
+  "expectedFiles": 416,
+  "expectedTests": 2316,
   "groups": [
     {
       "id": "paid-1",
@@ -481,10 +481,11 @@
       "concurrency": 1,
       "files": [
         "tests/alpine-journal-combe.test.ts",
+        "tests/identified-paid-save-performance.test.ts",
         "tests/identified-title-ui.test.ts",
+        "tests/passive-touch-save.test.ts",
         "tests/touch-owner.test.ts",
-        "tests/verified-resume-destination.test.ts",
-        "tests/passive-touch-save.test.ts"
+        "tests/verified-resume-destination.test.ts"
       ]
     },
     {

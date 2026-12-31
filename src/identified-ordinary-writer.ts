@@ -102,8 +102,15 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
    if(s.binding)return structuralCurrent(s,owner)?owner:null;
    // First publication requires exact actual qualified primary, not just a
    // native session object. Provider can reenter, retire or replace the source.
-   const stamp=saveClochesPayload(s.session),e=epoch,revision=invalidation;
-   const stateCurrent=()=>revision===invalidation&&!blocked&&!held?.invalid&&epoch===e&&sameSubject(observed,owner)&&!s.binding&&actualOwner(owner,profile)&&saveClochesPayload(s.session)===stamp;
+   // A paid ordinary native graph may use the same exact, operation-local
+   // plain-data witness as a frozen transfer. It is an equality observation,
+   // not an admission or a retained codec/readiness result. Keep the first
+   // canonical serialization and the last full native qualification below.
+   // Unsupported objects retain the original serializer at every boundary.
+   const facts=s.session.world.j6?.version===2?captureFrozenNativeFacts(s.session):null;
+   const stamp=saveClochesPayload(s.session),e=epoch,revision=invalidation,generation=s.generation;
+   const bindingCurrent=()=>revision===invalidation&&!blocked&&!held?.invalid&&epoch===e&&sameSubject(observed,owner)&&!s.binding&&s.generation===generation&&actualOwner(owner,profile);
+   const stateCurrent=()=>bindingCurrent()&&(facts?facts():saveClochesPayload(s.session)===stamp);
    const still=()=>stateCurrent()&&exact(s.storage,s.address,s.remembered)&&stateCurrent();
    if(!still())return null;
    const first=optionsOf(hooks.entryOptions);if(!still()||!qualified(s.remembered,s.identity,first,j6))return null;
@@ -111,6 +118,9 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
    const last=optionsOf(hooks.entryOptions);
    // Reobserve the exact source after arbitrary synchronous provider callbacks.
    if(!sameSubject(hooks.subject(),owner)||!still()||!qualified(s.remembered,s.identity,last,j6)||raw!==s.remembered.raw||saveIdentifiedClochesSession(s.session,()=>codec(last,j6))!==raw||!still())return null;
+   // A final actual physical read has occurred in still(). Re-run the
+   // canonical native validator after that read, before publishing a binding.
+   if(facts&&(saveClochesPayload(s.session)!==stamp||!facts()||!bindingCurrent()))return null;
    s.binding={gate:gateId,epoch:e,claim:owner.claim,live:()=>structuralCurrent(s,owner)};return owner;
   }catch{invalidate();return null;}finally{observing=false;}
  }
@@ -166,7 +176,12 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
    else if(permit!==undefined)return false;
    s=writers.get(owner.writer);if(!s||!structuralCurrent(s,owner))return false;
    authorized=true;s.ack=false;
-   const w=s,original={...w.remembered},stamp=saveClochesPayload(w.session),phase=held,facts=phase?.baseline.facts??(phase&&w.session.world.j6?.version===2?captureFrozenNativeFacts(w.session):null);
+   const w=s,original={...w.remembered},phase=held,generation=w.generation;
+   // Ordinary paid saves are synchronous too. Observe the actual graph only
+   // for this write; a subsequent save must capture it anew. Keep the frozen
+   // transfer path unchanged. Nothing is retained in writer/ACK state.
+   const ordinaryFacts=!phase&&w.session.world.j6?.version===2?captureFrozenNativeFacts(w.session):null;
+   const stamp=saveClochesPayload(w.session),facts=phase?.baseline.facts??(phase&&w.session.world.j6?.version===2?captureFrozenNativeFacts(w.session):ordinaryFacts);
    let expected=original;
    const stat=()=>structuralCurrent(w,owner)&&held===phase&&(!phase||!phase.invalid&&!phase.released)&&(facts?facts():saveClochesPayload(w.session)===stamp);
    function boundary(){if(!sameOwner(current(),owner)||!stat()||!exact(w.storage,w.address,expected)||!stat())throw Error('source changed');}
@@ -181,6 +196,11 @@ export function createIdentifiedOrdinaryGate(hooks:Hooks){
     if(!qualified(expected,w.identity,entry,j6,next)||saveIdentifiedClochesSession(w.session,()=>codec(entry,j6))!==next)throw Error('unqualified slot');
     // Last checks are data/brand/claim checks, not another external provider.
     if(!stat()||!exact(w.storage,w.address,expected)||!stat())throw Error('source changed');
+    // Keep a full canonical geometry revalidation after the actual physical
+    // pair read and before each setItem or ACK. Codec qualification, live
+    // provider callbacks, owner/claim tests and partial-write handling above
+    // are unchanged; only repeated synchronous equality comparisons use facts.
+    if(ordinaryFacts&&(saveClochesPayload(w.session)!==stamp||!ordinaryFacts()||!structuralCurrent(w,owner)||held!==phase||w.generation!==generation))throw Error('source changed');
    }
    qualify();
    if(expected.raw!==next){
