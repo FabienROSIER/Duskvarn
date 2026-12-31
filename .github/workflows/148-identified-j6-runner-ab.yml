@@ -1,0 +1,96 @@
+name: Duskvarn LAB — comparaison J6 sur un même runner
+on:
+  push:
+    branches: [dot/diag-a0-j6-runner-ab-31dec]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: PC
+            order: old new
+          - profile: mobile
+            order: new old
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          test "$(git rev-parse HEAD^)" = 3023eab39e7dd2cf3ebb20d7f7610b8977447848
+          test "$(git rev-parse HEAD:src)" = 76d016511e8be7df92f0244dcd4f3afd5ac5eca2
+          test "$(git rev-parse HEAD:tests)" = 8ba2c96d79497834383b52985324790d4e5f4035
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+          git fetch --depth=1 origin eb662d6fcb58e69cb10f332ee64ec3c37e84fce3 272c34a97521a56270e4e3e0e9f6b383a26c473f
+          mkdir -p "$RUNNER_TEMP/j6-ab/results" "$RUNNER_TEMP/j6-ab/harness"
+          git archive 272c34a97521a56270e4e3e0e9f6b383a26c473f diagnostics/a1-title-owner-red/fixture.ts diagnostics/a1-title-owner-red/preflight.spec.ts playwright.a9-identified-proof.config.ts | tar -x -C "$RUNNER_TEMP/j6-ab/harness"
+          for side in old new; do
+            if [ "$side" = old ]; then sha=eb662d6fcb58e69cb10f332ee64ec3c37e84fce3; src=16d83d2fc38d3ba704d990979dcac08fa59f4ee5; tests=a19e2d27c9cd4f91e85517fda2362629c7610ca1; else sha=3023eab39e7dd2cf3ebb20d7f7610b8977447848; src=76d016511e8be7df92f0244dcd4f3afd5ac5eca2; tests=8ba2c96d79497834383b52985324790d4e5f4035; fi
+            git worktree add --detach "$RUNNER_TEMP/j6-ab/$side" "$sha"
+            (cd "$RUNNER_TEMP/j6-ab/$side"; test "$(git rev-parse HEAD:src)" = "$src"; test "$(git rev-parse HEAD:tests)" = "$tests"; cp -r "$RUNNER_TEMP/j6-ab/harness/." .; npm ci --no-audit --no-fund; VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate)
+          done
+          cd "$RUNNER_TEMP/j6-ab/old"
+          npx playwright install --with-deps chromium
+          lscpu
+          free -m
+          nproc
+      - env:
+          ORDER: ${{ matrix.order }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          root="$RUNNER_TEMP/j6-ab"
+          failures=0
+          for side in $ORDER; do
+            (
+              cd "$root/$side"
+              export PLAYWRIGHT_JSON_OUTPUT_FILE="$root/results/$side-report.json"
+              echo "=== $PROFILE $side start $(date -u +%FT%TZ) ==="
+              npx playwright test --config playwright.a9-identified-proof.config.ts --grep "identified legacy paid mezzanine copy.* $PROFILE$" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=on --output="$root/results/$side-traces"
+            ) || failures=1
+          done
+          python - "$root/results" <<'PY'
+          import sys,json,pathlib,zipfile
+          root=pathlib.Path(sys.argv[1]); results={}
+          for side in ('old','new'):
+              item={}
+              p=root/(side+'-report.json')
+              if p.exists():
+                  d=json.loads(p.read_text());item['stats']=d['stats']
+              traces=[]
+              for t in (root/(side+'-traces')).rglob('trace.zip'):
+                  z=zipfile.ZipFile(t); spans=[]
+                  for name in z.namelist():
+                      if name!='test.trace':continue
+                      ev=[json.loads(l) for l in z.read(name).splitlines()]
+                      starts={}
+                      for e in ev:
+                          if e['type']=='before': starts[e['callId']]=e
+                          elif e['type']=='after' and e['callId'] in starts:
+                              b=starts.pop(e['callId']); spans.append(dict(api=b.get('apiName'),method=b.get('method'),locator=b.get('params',{}).get('locator'),time=b.get('startTime'),ms=e['endTime']-b['startTime'],error=bool(e.get('error'))))
+                      item['pending']=[dict(api=b.get('apiName'),locator=b.get('params',{}).get('locator'),time=b.get('startTime')) for b in starts.values()]
+                  traces.append(spans)
+              item['traces']=traces;results[side]=item
+          (root/'comparison.json').write_text(json.dumps(results,indent=2));print(json.dumps({s:i.get('stats') for s,i in results.items()}))
+          PY
+          test "$failures" = 0
+          node - "$root/results" <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),root=process.argv[2];
+          for(const s of ['old','new']){const r=JSON.parse(fs.readFileSync(root+'/'+s+'-report.json','utf8'));assert.equal(r.stats.expected,1);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.skipped,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a0-j6-ab-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/j6-ab/results/comparison.json
+            ${{ runner.temp }}/j6-ab/results/*-report.json
+          if-no-files-found: error
