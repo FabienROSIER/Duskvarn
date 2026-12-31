@@ -1,0 +1,45 @@
+name: .155 strict refuge interior release proof (diagnostic only)
+on:
+  push:
+    branches: [dot/155-refuge-release-strict-proof-31dec]
+permissions:
+  contents: read
+jobs:
+  refuge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD^)" = f0963f1bab0017932055013f00eccaa73328854a
+          test "$(git rev-parse HEAD:src)" = de65df7448d5536934af9a25af35160816263088
+          test "$(git rev-parse HEAD:tests/repli-rivage.spec.ts)" = 5b4af37ad14dfc76bf3a521b271619996a7b4626
+          npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Strict actual touch shelter journey three independent repetitions
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: refuge.json
+        run: npx playwright test tests/repli-rivage.spec.ts --repeat-each=3 --workers=1 --retries=0 --forbid-only --reporter=list,json --output=refuge-traces
+      - name: Exact counts
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('refuge.json'));console.log(r.stats);assert.equal(r.stats.expected,3);for(const k of ['unexpected','flaky','skipped'])assert.equal(r.stats[k],0);let tests=[];const walk=s=>{for(const p of s.specs??[])tests.push(...p.tests);for(const c of s.suites??[])walk(c);};r.suites.forEach(walk);assert.equal(tests.length,3);assert(tests.every(t=>t.status==='expected'&&t.results.length===1&&t.results[0].status==='passed'&&t.results[0].retry===0));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refuge-release-strict
+          path: |
+            refuge.json
+            refuge-traces/
+          if-no-files-found: warn
+          retention-days: 2
