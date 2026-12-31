@@ -1,0 +1,29 @@
+# Boucle de développement du 31 décembre 2026 — situation à 16 h 35 CET
+
+Période demandée : 31/12 13 h 53 → 01/01 13 h 53 CET. Travaux cloud, dépôt GitHub FabienROSIER/Duskvarn. Pas de nouvelle fusion sans accord explicite ; l'accord .148 est acquis et exécuté. Les conclusions d'audit et la version publique restent distinctes des expérimentations activables seulement en LAB.
+
+## Publication
+
+- .147 publique : `7060b5ce3659767e45431c9644eaefe03714259c`, contrôlée le 31/12 à 00 h 56 (2 293 natifs, 789 navigateur, 102 fichiers HTTP).
+- .148 PR #145 : candidate `b2a5ff3b69e4ad7c5acf135a4572d1e23f3d05bf`, recette [52974071192](https://github.com/FabienROSIER/Duskvarn/actions/runs/52974071192) 2 293 natifs, 793 navigateur, zéro échec. Fusion squash autorisée à 16 h 14, `main` `c1da216c46782fad4c90734d900a75e936b0b5a6` arbre identique `6ec9a7d7ab115a197f61cff2a96481e7e673bac9`. [Production #305](https://github.com/FabienROSIER/Duskvarn/actions/runs/52988580944) en cours ; ne pas annoncer en ligne avant contrôle des octets HTTP. Repli recette complète : association du head .148 à PR145 ET au brouillon empilé PR146, refus de réutilisation voulu par garde stricte. Éviter les PR empilées avant publication de leur base.
+- .150 cumul .149/.150 : PR146 brouillon (pas main), [recette 52983687453](https://github.com/FabienROSIER/Duskvarn/actions/runs/52983687453) 2 293 natifs, 797 navigateur, zéro échec/skip/flaky ; candidate exacte `8da9a08737453b251de2ea7745643bf1a87c71ce`. Corrige lisibilité de l'obstruction de repousse autour des ateliers et journal camp/cape Massif.
+- .151 cumulée .149–.151 : `dot/151-cumulative-148-31dec` `01951b6ad6ef1f1226f25daee5ae4adf893d87a0`, arbre `60c1c9349cb7e15a7ebf9173820e36c11a4b2fb0` parent main squash .148. Remplace libellés techniques J2/J3/J6 par palier/terrasse/mezzanine, sans dégrader protections. TSC, 13 natifs, [3 vrais cas chargement/reprise](https://github.com/FabienROSIER/Duskvarn/actions/runs/52987576471) verts. Recette complète sur la future PR vers main (2 294 natifs, 797 navigateurs attendus) nécessaire après .148 publiée. Aucune activation A0.
+
+## A0 — aventures indépendantes (LAB uniquement)
+
+Identité/seal/admission, 4e/5e aventure, sauvegardes historiques non écrasées, reprise ordinaire et Massif/Dent, montage/retour Goulet y compris Dent sans Massif. Voir `docs/phase3-144/A0-DENT-RETOUR-31DEC.md`. Accès historique explicite. Propriétaire unique et ACK durable. Réceptions fonctionnelles tests contrôlés, pas validation humaine de plaisir/compréhension.
+
+- Ancien candidat `3023eab39e7dd2cf3ebb20d7f7610b8977447848`, [33 parcours](https://github.com/FabienROSIER/Duskvarn/actions/runs/52988134921) : 32 verts, seule liaison Lié→Libre échouée après sauvegarde passive malgré premier correctif. Trace data : actionnable à 25.024s, clic 25.425–25.549s, disabled à 25.563s sans bascule.
+- [RED v3](https://github.com/FabienROSIER/Duskvarn/actions/runs/52990583083) : vrai pointerdown déjà admis à 814.5ms après début overdue, disabled au-delà de l'échéance 1200ms, pointerup sans clic, reste Lié. Grâce passive initiale confondait activité récente et commande réellement engagée.
+- [GREEN 4 parcours](https://github.com/FabienROSIER/Duskvarn/actions/runs/52990934218) : ancienne traversée, cas nouveau cap, parcours original récolte/hache/mur, vrai ACK retenu avec disabled visuellement distinct. Nouveau cas v3 même pointerdown à 814.3ms, toujours habilité à 1359.6ms, vrai up/clic à 1638ms, Libre, véritable sauvegarde ensuite. Pas d'événement rejoué, grâce ordinaire 1200ms inchangée, unique extension bornée 500ms pour le geste admis, ACK et sauvegarde explicite intacts ; CSS désactivé distinct de doré actif.
+- Candidat final actuel `dot/lab-a0-cap-150-31dec` `b355111846ca92c18bcb2c7909ac19e0e1d35d8b` arbre `960ff876328bf3ec106798ca640b8310bb1b08aa`, 415 fichiers natifs, 2 312 tests attendus, TSC + 15 natifs ciblés verts. [34 parcours cumulés](https://github.com/FabienROSIER/Duskvarn/actions/runs/52991589103) et 18 groupes natifs cloud local en cours, ne pas annoncer terminés. Les tests de migration et de réserve restent fail-closed. A/B ancien et nouveau J6 même runner : PC durée similaire, mobile candidat pass et ancienne version timeout, pas de dégradation systématique prouvée.
+- Ne pas activer les carnets identifiés ni substituer la scène standard par une partielle avant réception cumulative, rebase sur base produit suivante et accord spécifique.
+
+## A7 et A8 — études
+
+- [Scierie A7](https://github.com/FabienROSIER/Duskvarn/blob/dot/lab-a7-paper-31dec/docs/phase3-144/A7-ETUDE-LOTS-SCIERIE-31DEC.md) : à règles constantes, 3→3 planches ; I 45 s, II 22.5 s, auvent 40.5/20.25 s ; deux machines réellement parallèles donnent 6. Deux lots prépayés séquentiels économiseraient seulement un trajet, intérêt non établi. Aucun nouveau système.
+- [Finale A8](https://github.com/FabienROSIER/Duskvarn/blob/dot/lab-a8-paper-31dec/docs/phase3-144/A8-ETUDE-FINALE-31DEC.md) : vrais A/R deux graines, sac généreux existant, service fret générique sans valeur suffisante ; garder conséquences locales, hypothèse C objet entier/travée à étudier seulement si deux usages durables crédibles. Pas de prototype sans accord.
+- Deuxième pêche volontaire vs alternatives, deux camps sur deux graines et diagnostic lisibilité carte alpine/tactile réel A1 : analyses indépendantes en cours. A1 carte existe déjà ; mesure réelle d'un seuil de lisibilité et d'un repère après sélection à produire, aucune coordonnée nouvelle. Ne pas traiter les études comme fonctionnalités autorisées.
+
+## Reprise
+Vérifier #305 et HTTP d'abord, rester sur branches séparées, vérifier strictement chaque recette sans supprimer ni assouplir les tests. À 13 h 53 CET le 01/01 : rapport des changements, preuves exactes, limites humaines et chantiers restants ; ne pas prolonger la boucle sans demande.
