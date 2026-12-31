@@ -165,7 +165,12 @@ export function drawAlpineJournal(s:ExpeditionSession,journalCopy:HTMLElement,jo
 export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpineProjection(s),ordinary=presentationNativeAlpineOrdinary(s),resourceHint=!ordinary&&!v?.atSea&&!v?.action?nativeCombeResourceHint(s):''){
  if(!v)return notice;const w=s.cloches.world,zone=ordinary?(w.region==='shoal'?'Goulet noir':'Premier Rivage'):s.massif?.trip?'Massif enneigé':'Dent Blanche',a=stock(w);
  const target=Math.round(Math.hypot(v.player.x-v.target.x,v.player.z-v.target.z));
- return zone+(v.atSea?' · Mer':' · À pied')+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape facultative : 2 cordes + 2 fibres.':'')+(resourceHint?'\n'+resourceHint:'')+(notice?'\n'+notice:'');
+ // Même taux que le pas thermique du Massif : pas de prédiction en mer, ni de
+ // hausse/baisse fictive lorsque la chaleur est déjà à sa borne.
+ const rate='thermalRate' in v?v.thermalRate:null,thermal=rate===null?'':rate>0&&w.player.temp<100?' ↑':rate<0&&w.player.temp>0?' ↓':' =';
+ const exposure='thermalRate' in v&&rate!==null?v.exposure:null;
+ const shelter=!exposure?'':'fire' in exposure&&exposure.fire?' · Au feu':exposure.covered?' · À couvert':exposure.leeward?' · Sous le vent':'';
+ return zone+(v.atSea?' · Mer':' · À pied')+shelter+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+thermal+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape facultative : 2 cordes + 2 fibres.':'')+(resourceHint?'\n'+resourceHint:'')+(notice?'\n'+notice:'');
 }
 export function alpineMovement(keys:ReadonlySet<string>,pointers:ReadonlyMap<number,string>,angle:number,touch={x:0,z:0}){
  const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;

@@ -71,7 +71,7 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
  const initialRead=await readMassifCampLabCopies(committed);assert.ok(initialRead.kind==='stable');assert.equal(committed.primary,saveExpedition(copy.session));r.replace(initialRead.session);
  const initial=saveExpedition(s());for(const dt of [0,-1,NaN,Infinity])stepExpeditionSession(s(),dt,idle);assert.equal(saveExpedition(s()),initial);assert.equal(readNativeMassifSave(initial).kind,'future');assert.equal(readNativeDentSave(initial).kind,'future');assert.equal(readExpeditionSave(initial).kind,'future');
  const f=massifIsland(seed,initialMassifProfile(seed)),g=combeGeometry(f),pose=()=>presentationNativeMassif(s())!.player;
- const beforeSea=saveExpedition(s());assert.doesNotMatch(alpineReadout(s(),''),/renouvelable|repousse :/);assert.equal(massifFieldControls(s(),true).build,'none');assert.equal(massifFieldControls(s(),false).action,'none');assert.equal(enableNativeCombe(s(),true).ok,false);assert.equal(saveExpedition(s()),beforeSea);
+ const beforeSea=saveExpedition(s());assert.doesNotMatch(alpineReadout(s(),''),/renouvelable|repousse :|Chaleur \d+ [↑↓=]|À couvert|Au feu|Sous le vent/);assert.equal(massifFieldControls(s(),true).build,'none');assert.equal(massifFieldControls(s(),false).action,'none');assert.equal(enableNativeCombe(s(),true).ok,false);assert.equal(saveExpedition(s()),beforeSea);
  r.row(f.dock.berth,()=>poseNativeMassif(s()));assert.ok(interactNativeMassif(s()).ok);
  assert.deepEqual(s().massifCamp!.nodes!.map(n=>n.left),[6,5,5,3]);assert.deepEqual(massifFieldControls(s(),true),{action:'embark',build:'camp'});assert.equal(enableNativeCombe(s(),false).ok,false);assert.equal(enableNativeCombe(s(),true).ok,false);
  const legacy=readNativeMassifCampSave(saveExpedition(s()));assert.equal(legacy.kind,'composite');delete legacy.session.massifCamp!.nodes;
@@ -91,7 +91,7 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
   const n=s().massifCamp!.nodes![i];r.walk(g.center,pose);
   const q=i<2?{x:n.x+(i===0?1.6:-1.6),z:n.z}:{x:n.x,z:n.z-1.6};
   r.walk(q,pose,.04);let acts=0;
-  if(i===0){const raw=saveExpedition(s());assert.match(alpineReadout(s(),''),/Bois : 6 · renouvelable/);assert.equal(saveExpedition(s()),raw,'HUD read-only before gathering');}
+  if(i===0){const raw=saveExpedition(s());assert.ok(presentationNativeMassif(s())!.thermalRate!<0);assert.match(alpineReadout(s(),''),/Chaleur \d+ ↓/);assert.match(alpineReadout(s(),''),/Bois : 6 · renouvelable/);assert.equal(saveExpedition(s()),raw,'HUD read-only before gathering');}
   while(s().massifCamp!.nodes![i].left>0){const current=s().massifCamp!.nodes![i],prev=w().bag[current.kind],left=current.left;const local=massifFieldControls(s(),true);assert.equal(local.action,'gather');assert.equal(local.resource?.id,current.id);
    if(!gatherNativeCombe(s(),current.id).ok){r.tick(.25);assert.ok(++acts<150);continue;}
    assert.equal(w().bag[current.kind]-prev,left-current.left);acts++;assert.ok(acts<150);
@@ -120,9 +120,11 @@ for(const [seed,paid] of [[42,true],[317,false]] as const)test('real Massif heat
  const geo=nativeCampGeometry(s())!;assert.equal(geo.roof!.feet.length,4);assert.ok(geo.roof!.feet.every(q=>q.y===f.height(q)));assert.ok(nativeCampFireBurns(s()));
  const built=await reload();campFixtures.set(seed,built);assert.equal(placeNativeMassifCamp(s(),'toit',target).ok,false);assert.equal(placeNativeMassifCamp(s(),'feu',f.dock.land).ok,false);assert.equal(saveExpedition(s()),built);
  r.walk({x:target.x+1.15,z:target.z},pose);assert.equal(presentationNativeMassif(s())!.exposure.covered,true);assert.equal(presentationNativeMassif(s())!.thermalRate,14);assert.equal(presentationNativeMassif(s())!.site.standable(target),false);
+ {const raw=saveExpedition(s());if(seed===42){assert.ok(w().player.temp<100);assert.match(alpineReadout(s(),''),/Chaleur \d+ ↑/);}else{assert.equal(w().player.temp,100);assert.match(alpineReadout(s(),''),/Chaleur 100 =/);}assert.match(alpineReadout(s(),''),/À pied · Au feu/);assert.equal(saveExpedition(s()),raw);}
  for(let i=0;!isWet(w().t)&&i<10000;i++)r.tick(.25);assert.ok(isWet(w().t));assert.ok(nativeCampFireBurns(s()));
  const exposed=readNativeMassifCampSave(saveExpedition(s()));assert.ok(exposed.kind==='composite');delete exposed.session.massifCamp!.roof;assert.equal(nativeCampFireBurns(exposed.session),false);assert.equal(presentationNativeMassif(exposed.session)!.exposure.covered,false); // thermal contrast on unit clone only, no remove action.
  r.warm();assert.equal(w().died,0);
+ r.tick(.25);assert.equal(w().player.temp,100);assert.match(alpineReadout(s(),''),/Chaleur 100 =/);
  r.walk(stand,pose);r.walk({x:target.x+3.5,z:target.z+5},pose);r.walk(f.west[5],pose);r.walk(f.west[6],pose);r.walk(f.dock.land,pose);assert.ok(interactNativeMassif(s()).ok);
  for(const q of [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z},d.dock.berth])r.row(q,()=>poseNativeMassif(s()));assert.ok(interactNativeMassif(s()).ok);assert.equal(s().massif?.trip,undefined);await reload();
  // Independent real redock on a clone from the freshly sealed Dent return.

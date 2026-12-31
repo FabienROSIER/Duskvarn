@@ -19,3 +19,8 @@ En mer et au quai pas d'information fictive ; position réellement joignable ; l
 - [ ] Afficher dans `alpineReadout` et transmettre la sélection courante des deux interfaces. Aucun changement de geste, aucun rendu d'aperçu.
 - [ ] Exécuter `node --experimental-strip-types --test tests/expedition-massif-camp.test.ts`, tests ciblés de ressource et typecheck. Lancer navigateur et recette standard sur candidat exact après regroupement.
 - [ ] Commit de la tranche, preuve et checkpoint. Pas de modification main.
+
+## Complément chaleur (31 décembre)
+- RED : sur les vraies approches natives graines 42 et 317, la projection thermique est négative mais aucune flèche sur le HUD.
+- Correction limitée au texte partagé `alpineReadout`, à partir du taux/couverture natifs ; pas de second pas, d'approximation de distance ou de changement économique.
+- Vérifier les trajets avec foyer payé, montée réelle et saturation, et absence de fausse tendance maritime. Élargir les deux tests WebGL de récolte et les deux tests toit/foyer existants : même état réel, même layout, même protections de paiement et de sauvegarde.

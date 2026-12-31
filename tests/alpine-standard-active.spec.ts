@@ -125,7 +125,7 @@ for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test
   await page.screenshot({path:info.outputPath('camp-viser-toit.png')});await gesture(pos);await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);
   await expect(overlay.getByRole('status')).toContainText('Toit monté.');const paid=await row(page,dbName,initial.id);expect(paid.backup).toBe(initial.primary);expect(JSON.parse(paid.primary).modules.massifCamp.data.roof).toBeTruthy();await expect(roof).toBeHidden();
   const fire=overlay.getByRole('button',{name:'Construire foyer',exact:true});await expect(fire).toBeEnabled();await gesture(fire);await aim();await expect(pos).toBeEnabled();await expect(overlay.getByRole('status')).toContainText('3 pierres');expect(await row(page,dbName,initial.id)).toEqual(paid);
-  await gesture(pos);await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+2);await expect(overlay.getByRole('status')).toContainText('Foyer monté.');await expect(fire).toBeHidden();
+  await gesture(pos);await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+2);await expect(overlay.getByRole('status')).toContainText('Foyer monté.');await expect(readout).toContainText('À pied · Au feu');await expect(readout).toContainText(/Chaleur \d+ [↑=]/);await expect(fire).toBeHidden();
   const final=await row(page,dbName,initial.id);expect(final.backup).toBe(paid.primary);const after=readNativeMassifChantierSave(final.primary);expect(after.kind).toBe('composite');if(after.kind!=='composite')throw Error('save');
   const bag=read.session.cloches.world.bag;expect(after.session.cloches.world.bag).toEqual({...bag,bois:bag.bois-7,pierre:bag.pierre-3,fibre:bag.fibre-3});expect(after.session.massifCamp?.roof).toBeTruthy();expect(after.session.massifCamp?.fire).toBeTruthy();
   await page.screenshot({path:info.outputPath('camp-toit-foyer-montes.png')});
@@ -168,7 +168,7 @@ for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test
   const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene'),readout=overlay.getByRole('status');await gesture(page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}));await expect(scene).toHaveAttribute('data-alpine-frame','massif');
   const read=readNativeMassifChantierSave(initial.primary);expect(read.kind).toBe('composite');if(read.kind!=='composite')throw Error('fixture');
   const n=read.session.massifCamp!.nodes![0],bag=read.session.cloches.world.bag.bois;expect(n.left).toBe(6);
-  await expect(readout).toContainText('Bois : 6 · renouvelable');expect(await row(page,dbName,initial.id)).toEqual(initial);
+  await expect(readout).toContainText('Bois : 6 · renouvelable');await expect(readout).toContainText(/Chaleur \d+ ↓/);expect(await row(page,dbName,initial.id)).toEqual(initial);
   const layout=async()=>await expect.poll(async()=>{const a=await readout.boundingBox(),b=await overlay.locator('.alpine-cameras').boundingBox();return !!a&&!!b&&a.x>=0&&a.y>=0&&a.x+a.width<=width&&a.y+a.height<=b.y;}).toBe(true);
   await layout();await page.screenshot({path:info.outputPath('combe-resource-before.png')});
   const gather=overlay.getByRole('button',{name:'Récolter bois',exact:true});let remaining=6;

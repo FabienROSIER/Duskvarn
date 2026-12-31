@@ -1,8 +1,9 @@
 # Historique
 
-## 0.1.148 · Combe : repères de récolte (candidat LAB)
+## 0.1.148 · Combe : récolte et chaleur (candidat LAB)
 
 - Au Massif, le HUD indique le stock local renouvelable, le temps de repousse ou son blocage par un ouvrage ou le joueur. Rien ne change aux coûts, aux sauvegardes ni aux règles de récolte.
+- À pied au Massif, la chaleur indique sa tendance réelle (↑/↓/=) et si le joueur profite d’un foyer, d’un abri ou du versant sous le vent. Aucun changement de survie ; pas de tendance alpine inventée en mer.
 
 ## 0.1.147 · Contours plus légers et bois renouvelé
 
