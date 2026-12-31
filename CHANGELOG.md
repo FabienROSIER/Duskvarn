@@ -1,5 +1,9 @@
 # Historique
 
+## 0.1.151 · Construction : messages compréhensibles (candidat LAB)
+
+- Lors du chargement ou du refus d’un palier sur pilotis, d’une terrasse ou d’une mezzanine, le jeu nomme l’ouvrage visible et l’action utile plutôt que son identifiant technique interne. L’aperçu à attendre distingue palier et rampe ; protections de paiement, modèles 3D, sauvegarde et diagnostic avancé inchangés.
+
 ## 0.1.150 · Massif : comprendre l’ancien chantier (candidat LAB)
 
 - Le carnet du Massif explique pourquoi un plancher à réparer peut être utile : accéder à l’établi, pour fabriquer une cape facultative qui ralentit le refroidissement. Indication de coût et de stock réels, puis statut réparé ou cape équipée ; aucun nouvel objectif imposé.

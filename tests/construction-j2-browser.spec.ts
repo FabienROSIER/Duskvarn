@@ -128,7 +128,7 @@ test('J2 restored near missing real GLB preserves original, distinct retry mount
  await page.route('**/construction-j2-060*.glb*',async r=>{urls.push(r.request().url());if(fail)await r.abort();else await r.continue();});
  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw});
  await page.goto('/');await page.locator('#continue').click();
- const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-j2-model','indisponible');await expect(page.locator('#construction-model-warning')).toContainText('Palier J2');
+ const canvas=page.locator('#scene');await expect(canvas).toHaveAttribute('data-j2-model','indisponible');await expect(page.locator('#construction-model-warning')).toContainText('Palier sur pilotis : modèle indisponible. Partie en pause pour éviter un obstacle invisible.');await expect(page.locator('#construction-model-warning')).not.toContainText('J2');
  await expect(page.locator('#resume')).toBeDisabled();
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(raw);
  fail=false;await page.locator('#retry-construction').click();
