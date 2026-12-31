@@ -5,7 +5,7 @@ import {resumeLabels,destinationNames} from './verified-resume-destination.ts';
 import {createAlpineShell,alpineButton,alpineReadout,alpineMovement,drawAlpineJournal,alpineNativeCommandDefault,resetAlpineJournal,alpineJournalSelection,selectAlpineJournalMark} from './alpine-app.ts';
 import {nativeDentPassage} from './expedition-dent.ts';
 import {costs} from './world.ts';
-import type {CampKind} from './expedition-massif-camp.ts';
+import {nativeCombeResourceHint,type CampKind} from './expedition-massif-camp.ts';
 import type {MountedMassifCampQuote} from './adventure-massif-runtime.ts';
 import {ARCHIVE_SEALED_MAX_BYTES} from './adventure-storage.ts';
 import {download} from './carnets-accueil.ts';
@@ -100,7 +100,9 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
   if(!active)journalOpen=false;
   if((repairConfirm||capeDraft||campMode)&&(!active||state.paused||state.session!==fieldSession||state.row!==fieldRow))clearField();
   if(campDraft&&performance.now()-lastQuoteCheck>=300){lastQuoteCheck=performance.now();if(!app.campQuoteCurrent(campDraft)){invalidateAim();campNotice='Visée périmée · vise de nouveau.';}}
-  const message=[campNotice||state.notice,uiNotice].filter(Boolean).join('\n');const summary=s?alpineReadout(s,message):message;if(readout.textContent!==summary)readout.textContent=summary;
+  const actions=active&&s&&!repairConfirm&&!capeDraft&&!campMode?app.actionState():null;
+  const resourceHint=s&&actions?.massifOwner&&!actions.travel&&!actions.ordinary&&!actions.atSea&&!state.paused&&!launching&&!journalOpen?nativeCombeResourceHint(s,actions.gather?.id??null):'';
+  const message=[campNotice||state.notice,uiNotice].filter(Boolean).join('\n');const summary=s?alpineReadout(s,message,undefined,undefined,resourceHint):message;if(readout.textContent!==summary)readout.textContent=summary;
   overlay.classList.toggle('crafting',journalOpen);overlay.classList.toggle('camp-aiming',!!campMode||repairConfirm||!!capeDraft);journalPanel.hidden=!journalOpen;shell.craftPanel.hidden=shell.citePanel.hidden=true;if(!campMode)reticle.hidden=true;
   const fieldMode=!!campMode||repairConfirm||!!capeDraft,playable=active&&!state.paused&&!journalOpen&&!fieldMode&&!launching;
   touch.reflect(playable);label(touchPreference,touchMode()==='buttons'?'Déplacement : quatre touches':'Déplacement : manche');touchPreference.setAttribute('aria-pressed',String(touchMode()==='buttons'));
@@ -113,8 +115,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
   if(active&&s&&repairConfirm){const q=app.actionState().repair;label(repair,'Confirmer la réparation · '+(q?.cost??3)+' bois');visibleButton(repair,!!q?.ok);label(campCancel,'Annuler la réparation');visibleButton(campCancel);}
   else if(active&&s&&capeDraft){label(cape,'Confirmer la cape · '+capePrice(capeDraft));visibleButton(cape);label(campCancel,'Annuler la fabrication');visibleButton(campCancel);}
   else if(active&&s&&campMode){label(campPlace,campDraft?'Poser ici · '+campPrice(campDraft.cost):'Poser ici');visibleButton(campPlace,!!campDraft);label(campCancel,'Annuler la pose');visibleButton(campCancel);if(campMode==='toit'){label(campRotate,'Pivoter · '+Math.round(campAngle*180/Math.PI)+'°');visibleButton(campRotate);}}
-  else if(active&&s){
-   const actions=app.actionState();
+  else if(active&&s&&actions){
    const travel=actions.travel,passage=travel==='enter-massif'||travel==='enter-dent';
    const resource=actions.gather?.kind==='bois'?'bois':actions.gather?.kind==='pierre'?'pierre':'fibres';
    label(act,travel==='dock-massif'?'Accoster au Massif':travel==='dock-dent'?'Accoster à la Dent':travel==='return-goulet'?'Retour au Goulet':actions.gather?'Récolter '+resource:actions.goulet?'Retour au Goulet · non raccordé':actions.ordinary?'Action du rivage · non raccordée':actions.atSea?'Accoster':'Embarquer');

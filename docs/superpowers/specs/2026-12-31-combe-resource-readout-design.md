@@ -1,0 +1,7 @@
+# Combe du Massif : ressources compréhensibles (.148 LAB)
+
+Le Rivage indique déjà stock, renouvelabilité et délai réel. Sur le Massif, le bouton « Récolter bois » et le sac n'indiquent ni la réserve locale, ni la repousse, ni pourquoi un arbre reste absent. Prolonger la correction .147 et le lot A7 approuvé dans ce lieu, sans changer l'économie ni la navigation.
+
+Approches : ajouter un écran de gestion serait coûteux et éloignerait du geste ; recolorer les arbres appellerait de nouveaux assets et une convention à apprendre. Retenir une ligne courte dans le HUD alpin existant, uniquement pour une ressource réellement à portée (stock actif prioritaire sur épuisé). Afficher stock et caractère renouvelable, ou le délai réel après épuisement, puis le blocage par ouvrage ou présence du joueur. Conserver la distance de mouillage et les messages d'action. Le compte à rebours est en temps du jeu ; aucun gain hors ligne, aucune mutation en consultation. Ce chantier ne change ni coût, ni cadence, ni règles d'appui, ni sauvegardes, ni modèles. Pas d'activation du gestionnaire identifié dans le build public.
+
+Le même calcul doit servir les deux interfaces alpines sans nouvelle commande ni double calcul de sélection par frame ; la vérification d'une ressource épuisée ne saurait autoriser la récolte. Vérifier vrais parcours de la Combe (graines 42/317), libellé et bytes du carnet avant/après lecture, modèle de repousse bloquée, refus en mer/à distance. Vérifier ensuite navigateur PC/mobile et recette complète sur branche produit; observation humaine séparée.

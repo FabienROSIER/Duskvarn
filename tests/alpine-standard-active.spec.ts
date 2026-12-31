@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
+import {makeTrialResourceRow,makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
 import {readNativeDentSave,readNativeMassifChantierSave} from '../src/expedition-save.ts';
@@ -154,3 +154,33 @@ test('real restored Massif Cape purchase refuses missing authored asset, then ex
  }finally{await ctx.close();}
 });
 
+
+// Actual native approach saved through the repository; the browser performs
+// every harvest against the existing canonical alpine owner, not a pose setter.
+for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test('Massif Combe resource readout '+width+' and honest regrowth after real harvest',async({browser},info)=>{
+ const initial=await makeTrialResourceRow(),ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));const gesture=async(l:ReturnType<Page['locator']>)=>touch?l.tap():l.click();
+ try{
+  await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+   const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+   q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+  }),{name:dbName,initial});await page.goto(entryUrl);
+  const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene'),readout=overlay.getByRole('status');await gesture(page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}));await expect(scene).toHaveAttribute('data-alpine-frame','massif');
+  const read=readNativeMassifChantierSave(initial.primary);expect(read.kind).toBe('composite');if(read.kind!=='composite')throw Error('fixture');
+  const n=read.session.massifCamp!.nodes![0],bag=read.session.cloches.world.bag.bois;expect(n.left).toBe(6);
+  await expect(readout).toContainText('Bois : 6 · renouvelable');expect(await row(page,dbName,initial.id)).toEqual(initial);
+  const layout=async()=>await expect.poll(async()=>{const a=await readout.boundingBox(),b=await overlay.locator('.alpine-cameras').boundingBox();return !!a&&!!b&&a.x>=0&&a.y>=0&&a.x+a.width<=width&&a.y+a.height<=b.y;}).toBe(true);
+  await layout();await page.screenshot({path:info.outputPath('combe-resource-before.png')});
+  const gather=overlay.getByRole('button',{name:'Récolter bois',exact:true});let remaining=6;
+  for(let i=0;i<6&&remaining>0;i++){
+   await expect(gather).toBeEnabled();await gesture(gather);
+   await expect.poll(async()=>{const t=await readout.textContent();const m=t?.match(/Bois : (\d+) · renouvelable/);return m?Number(m[1]):t?.includes('Bois · repousse :')?0:remaining;}).toBeLessThan(remaining);
+   const t=await readout.textContent(),m=t?.match(/Bois : (\d+) · renouvelable/);remaining=m?Number(m[1]):0;
+  }
+  expect(remaining).toBe(0);await expect(readout).toContainText('Bois · repousse : 5 min jeu');await expect(gather).toHaveCount(0);await layout();await page.screenshot({path:info.outputPath('combe-resource-depleted.png')});
+  await gesture(overlay.getByRole('button',{name:'Sauver',exact:true}));await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);
+  const saved=await row(page,dbName,initial.id),after=readNativeMassifChantierSave(saved.primary);expect(after.kind).toBe('composite');if(after.kind!=='composite')throw Error('save');
+  expect(after.session.cloches.world.bag.bois).toBe(bag+6);const cut=after.session.massifCamp!.nodes![0];expect(cut.left).toBe(0);expect(cut.regrowAt!-after.session.cloches.world.t).toBeGreaterThan(240);expect(cut.regrowAt!-after.session.cloches.world.t).toBeLessThanOrEqual(300);expect(saved.backup).toBe(initial.primary);
+  expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+ }finally{await ctx.close();}
+});

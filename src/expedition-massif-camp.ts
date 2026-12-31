@@ -2,7 +2,7 @@
 import type {ExpeditionSession} from './expedition-session.ts';
 import {massifIsland,initialMassifProfile,type MassifSite} from './massif-terrain.ts';
 import {costs,dist,isWet,invalidateLocalSupply,type Node} from './world.ts';
-import {regrowDelay,regrowSavedLimit,shortenRegrowTimer,solidRadius,planSelectedResourceGather,applySelectedResourceGather} from './resource-gather.ts';
+import {regrowDelay,regrowSavedLimit,shortenRegrowTimer,solidRadius,planSelectedResourceGather,applySelectedResourceGather,resourceNames} from './resource-gather.ts';
 import {ancienChantierGeometry,ancienChantierSite,chantierOverlaps,chantierFloorAt,chantierMissingOverlaps,chantierMayUseBench} from './ancien-chantier-geometry.ts';
 import {PLAYER_CLEARANCE} from './solides.ts';
 import type {NavPoint} from './navigation.ts';
@@ -114,13 +114,31 @@ export function previewNativeCombe(s:ExpeditionSession){
 export function enableNativeCombe(s:ExpeditionSession,explicit:boolean){
  if(explicit!==true)return no('activation','Arrivée non confirmée.');const plan=previewNativeCombe(s);if(!plan.ok)return plan;s.massifCamp=plan.next;return {ok:true as const,why:plan.why};
 }
-function reachable(s:ExpeditionSession,p:NavPoint,n:Node){
- if(n.left<=0||dist(n,p)>2.65)return false;
+function reachableGeometry(s:ExpeditionSession,p:NavPoint,n:Node){
+ if(dist(n,p)>2.65)return false;
  const f=nativeCampSite(s),g=base(s);if(!f.standable(p)||Math.abs(g.height(p)-g.height(n))>.9)return false;
  const len=dist(p,n),end=solidRadius(n)+PLAYER_CLEARANCE+.04,d=Math.max(0,len-end),steps=Math.max(1,Math.ceil(d/.05));
  let last=p;for(let i=1;i<=steps;i++){const t=len?d*i/(len*steps):0,q={x:p.x+(n.x-p.x)*t,z:p.z+(n.z-p.z)*t};if(!f.walkable(last,q))return false;last=q;}return true;
 }
-export function reachNativeCombe(s:ExpeditionSession){const p=foot(s);return p?s.massifCamp?.nodes?.filter(n=>reachable(s,p,n)).sort((a,b)=>dist(a,p)-dist(b,p))[0]:undefined;}
+export function reachNativeCombe(s:ExpeditionSession){const p=foot(s);return p?s.massifCamp?.nodes?.filter(n=>n.left>0&&reachableGeometry(s,p,n)).sort((a,b)=>dist(a,p)-dist(b,p))[0]:undefined;}
+function combeRegrowthBlockers(s:ExpeditionSession,n:Node){
+ const p=foot(s),m=s.massifCamp;return {player:!!p&&dist(p,n)<2,building:!!m&&[m.roof,m.fire].some(q=>q&&dist(q,n)<4)};
+}
+/** Read the real local resource without authorizing or advancing a harvest.
+ * Callers with a current native selection supply its id to avoid walking the
+ * same reachability ray twice in a frame; null means none is selected. */
+export function nativeCombeResourceHint(s:ExpeditionSession,selectedId?:string|null):string{
+ const p=foot(s),nodes=s.massifCamp?.nodes;if(!p||!nodes)return '';
+ const active=selectedId===undefined?reachNativeCombe(s):nodes.find(n=>n.id===selectedId&&n.left>0);
+ const n=active??nodes.filter(n=>n.left===0&&reachableGeometry(s,p,n)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(!n)return '';
+ const material=resourceNames[n.kind],name=material[0].toUpperCase()+material.slice(1),delay=regrowDelay(n);
+ if(n.left>0)return name+' : '+n.left+' · '+(delay?'renouvelable':'stock fini');
+ if(!delay)return name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement');
+ if(n.regrowAt===undefined)return name+' · repousse à venir';
+ const seconds=Math.max(0,Math.ceil(Math.min(n.regrowAt-s.cloches.world.t,n.kind==='bois'?delay:Infinity)));
+ if(seconds>0)return name+' · repousse : '+Math.ceil(seconds/60)+' min jeu';
+ const b=combeRegrowthBlockers(s,n);return name+(b.building?' · ouvrage bloque la repousse':b.player?' · repousse : éloigne-toi':' · repousse à venir');
+}
 export function gatherNativeCombe(s:ExpeditionSession,id?:string){
  const w=s.cloches.world;invalidateLocalSupply(w);
  const n=reachNativeCombe(s);if(!n||id!==undefined&&n.id!==id)return no('reach','Approche une vraie ressource à pied.');
@@ -148,11 +166,11 @@ export function placeNativeMassifCamp(s:ExpeditionSession,kind:CampKind,p:NavPoi
 /** One call after the actual world's elapsed tick, even when Massif is dormant. */
 export function advanceNativeCombe(s:ExpeditionSession){
  const m=s.massifCamp;if(!m?.nodes)return;
- const p=foot(s),t=s.cloches.world.t;
+ const t=s.cloches.world.t;
  for(const n of m.nodes){
   if(n.left!==0||!regrowDelay(n)||n.regrowAt===undefined)continue;
   shortenRegrowTimer(n,t);
-  if(n.regrowAt>t||p&&dist(p,n)<2||[m.roof,m.fire].some(q=>q&&dist(q,n)<4))continue;
+  if(n.regrowAt>t)continue;const blockers=combeRegrowthBlockers(s,n);if(blockers.player||blockers.building)continue;
   n.left=n.max;
   if(!campGeometry(combeSite(s,base(s)),m)){n.left=0;continue;}
   delete n.regrowAt;
