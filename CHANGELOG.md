@@ -3,6 +3,7 @@
 ## 0.1.149 · Repousse : les obstacles sont visibles immédiatement (candidat LAB)
 
 - Au Rivage et au Goulet, une ressource encore récoltable indique si un ouvrage empêche son renouvellement. Après épuisement, le HUD ne promet plus une repousse à la fin du délai si un ouvrage la bloque déjà ; après démontage, le vrai état redevient visible. Le rendement et la priorité des actions ne changent pas.
+- Déplacer un établi, un casier ou une scierie annonce avant confirmation les ressources dont la repousse serait bloquée ou rendue possible par la nouvelle position ; aucun matériau consommé, mêmes ancrages et collisions.
 
 ## 0.1.148 · Combe : récolte et chaleur (candidat LAB)
 

@@ -1182,7 +1182,7 @@ export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCr
 /** Short relocation: ordinary workbench, idle standalone sawmill or grounded Rivage crate. */
 type MovePose=P&{a:number};
 export type BuildingMovePlan=Readonly<{id:string;origin:Readonly<MovePose>;pose:Readonly<MovePose>;epoch:object}>;
-export type BuildingMovePreview=Result&{pose?:MovePose;plan?:BuildingMovePlan;anchor?:JointAnchor};
+export type BuildingMovePreview=Result&{pose?:MovePose;plan?:BuildingMovePlan;anchor?:JointAnchor;regrowth?:ConstructionRegrowthWarning[];releasedRegrowth?:ConstructionRegrowthWarning[]};
 const MOVE_REACH=3.5;
 // Ephemeral owner token, never serialized: an A→B→A move or a fresh loaded
 // world must not revive an old confirmation, even when coordinates match.
@@ -1275,7 +1275,16 @@ export function previewBuildingMove(s:State,id:string,p:P,a:number,linked=true):
   const plan=result.ok?Object.freeze({id,origin:Object.freeze(movePose(b)),pose:Object.freeze(movePose(pose)),epoch:moveEpoch(b)}):undefined;
   if(plan&&b.kind==='scierie')sawmillMovePlans.set(plan,{state:s,building:b});
   if(plan&&b.kind==='casier')crateMovePlans.set(plan,{state:s,building:b,crate:b.crate,stock:JSON.stringify(b.crate),nav:s.nav,died:s.died});
-  return {...result,pose,anchor:resolved.anchor,...(plan?{plan}:{})};
+  // Compare the actual original arrangement with the proposed destination.
+  // The source is removed only in the read-only view; existing other blockers
+  // and a move within the same exclusion radius must not promise a release.
+  const shore=legacyBuildingShore(pose),regrowth:ConstructionRegrowthWarning[]=[],releasedRegrowth:ConstructionRegrowthWarning[]=[];
+  if(result.ok&&(pose.x!==b.x||pose.z!==b.z))for(const n of nodesOn(s,shore)){
+    if(!regenerates(s,n))continue;const was=structureBlocksRegrowth(b,shore,n),next=structureBlocksRegrowth(pose,shore,n);
+    if(was===next||buildingBlocksRegrowth(view,shore,n))continue;
+    (next?regrowth:releasedRegrowth).push({id:n.id,kind:n.kind,point:{x:n.x,z:n.z}});
+  }
+  return {...result,pose,anchor:resolved.anchor,...(plan?{plan,regrowth,releasedRegrowth}:{})};
 }
 export function commitBuildingMove(s:State,plan:BuildingMovePlan):Result{
   invalidateLocalSupply(s);
