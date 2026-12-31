@@ -1,0 +1,50 @@
+name: .155 strict keyboard wall proof (diagnostic only)
+on:
+  push:
+    branches: [dot/155-mur-keyboard-strict-proof-31dec]
+permissions:
+  contents: read
+jobs:
+  mur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: |
+          test "$(git rev-parse HEAD^)" = f0963f1bab0017932055013f00eccaa73328854a
+          test "$(git rev-parse HEAD:src)" = de65df7448d5536934af9a25af35160816263088
+          npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Strict real keyboard journey three independent repetitions
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: three.json
+        run: npx playwright test tests/mur-browser.spec.ts --grep 'pose clavier en mode Lié' --repeat-each=3 --workers=1 --retries=0 --forbid-only --reporter=list,json --output=three-traces
+      - name: Negative actual keyboard before frame, then fresh gesture
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: negative.json
+        run: npx playwright test tests/mur-browser.spec.ts --grep 'diagnostic keyboard E before' --workers=1 --retries=0 --forbid-only --reporter=list,json --output=negative-traces
+      - name: Exact counts
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          for(const [file,n] of [['three.json',3],['negative.json',1]]){const r=JSON.parse(fs.readFileSync(file));console.log(file,r.stats);assert.equal(r.stats.expected,n);for(const k of ['unexpected','flaky','skipped'])assert.equal(r.stats[k],0);let tests=[];const walk=s=>{for(const p of s.specs??[])tests.push(...p.tests);for(const c of s.suites??[])walk(c);};r.suites.forEach(walk);assert.equal(tests.length,n);assert(tests.every(t=>t.status==='expected'&&t.results.length===1&&t.results[0].status==='passed'&&t.results[0].retry===0));}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mur-keyboard-strict
+          path: |
+            three.json
+            negative.json
+            three-traces/
+            negative-traces/
+          if-no-files-found: warn
+          retention-days: 2
