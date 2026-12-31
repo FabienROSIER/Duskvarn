@@ -1,0 +1,35 @@
+[paid-native-work] {"label":"ordinary mount","ms":105,"serialize":31,"restore":20,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary same","ms":51,"serialize":28,"restore":11,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary advance","ms":148,"serialize":42,"restore":26,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary same after rotation","ms":69,"serialize":28,"restore":11,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary second advance (two physical writes)","ms":198,"serialize":56,"restore":41,"validate":0,"derive":0}
+[paid-native-work] {"label":"paid mount","ms":23223,"serialize":31,"restore":20,"validate":51,"derive":51}
+[paid-native-work] {"label":"paid same","ms":19098,"serialize":28,"restore":11,"validate":39,"derive":39}
+[paid-native-work] {"label":"paid advance","ms":33352,"serialize":42,"restore":26,"validate":68,"derive":68}
+[paid-native-work] {"label":"paid same after rotation","ms":21476,"serialize":28,"restore":11,"validate":39,"derive":39}
+[paid-native-work] {"label":"paid second advance (two physical writes)","ms":43068,"serialize":56,"restore":41,"validate":97,"derive":97}
+✖ real paid ordinary mount and synchronous save do not reserialize the same unchanged native graph at each boundary (148057.777209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155369.561983
+
+✖ failing tests:
+
+test at tests/identified-paid-save-performance.test.ts:68:1
+✖ real paid ordinary mount and synchronous save do not reserialize the same unchanged native graph at each boundary (148057.777209ms)
+  AssertionError [ERR_ASSERTION]: mount repeated full paid serializer work: {"serialize":31,"restore":20,"validate":51,"derive":51}
+      at TestContext.<anonymous> (file:///workspace/scratch/ef9dd331e0cf/duskvarn-a0-j6-perf-baseline/tests/identified-paid-save-performance.test.ts:103:161)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

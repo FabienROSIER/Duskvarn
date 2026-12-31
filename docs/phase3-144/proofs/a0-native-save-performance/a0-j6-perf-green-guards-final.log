@@ -1,0 +1,11 @@
+[paid-native-work] {"label":"paid fallback same","ms":15672,"serialize":28,"restore":11,"validate":39,"derive":39}
+✔ paid writer refuses a provider mutation of native data not represented in ordinary save bytes (36873.479827ms)
+✔ unsupported paid graph retains full canonical provider validation, stale old bytes still fail closed (37739.696968ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81085.568868

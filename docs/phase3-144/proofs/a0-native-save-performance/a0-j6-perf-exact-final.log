@@ -1,0 +1,47 @@
+✔ exact complete native data graph witnesses detect nested geometry, data not serialized, and equivalent replacement refs (3.444093ms)
+✔ exact native witness rejects unsupported or changed descriptors without evaluating accessors or functions (1.000394ms)
+✔ identified writer binds canonical storage and exact issued owner; no-op ACK and real native advance rotate only its two keys (414.302635ms)
+✔ forged key/namespace cannot issue writer, wrong slot or UUID or profile cannot issue owner (20.344695ms)
+✔ spreading genuine writer/claim or swapping session/identity or attempting second gate cannot authorize a save (83.023431ms)
+✔ protected actual paid J6 backup refuses both no-op and rotation; legacy canRotate=false remains historical (762.880304ms)
+✔ opaque or different UUID backup is never admitted as current writer after qualification (45.251437ms)
+✔ private checkpoint writes exactly once while frozen and release cannot thaw or revive a source (352.95482ms)
+✔ a fake checkpoint callback returning true without private write cannot release (327.759468ms)
+✔ provider reentrant native mutation, ABA owner transition or substituted storage refuses before first actual write (331.125175ms)
+✔ revoked claim after backup write never writes primary, ACK generation does not advance, retry denied (203.977461ms)
+✔ actual paid J6 provider revocation after backup stops primary; restored option cannot retry partial writer (4013.879989ms)
+✔ foreign bytes or denied primary after backup preserve exact observed partial data without ACK or retry (602.777037ms)
+✔ same bytes ABA quarantine, old epoch and changed source pair cannot reuse an ordinary writer (77.0614ms)
+✔ current owner rejects noncanonical caller address before taking its canonical writer snapshot (4.768213ms)
+✔ reentrant initial subject observation cannot launder the invalidation into a current owner (4.689756ms)
+✔ checkpoint callback after a real write cannot hide a native change or release stale ACK (244.211227ms)
+✔ callback false after real write is not checkpoint confirmation; changed source after checkpoint cannot release (545.603998ms)
+✔ provider disappearance after durable no-op invalidates checkpoint or later release without another write (520.367438ms)
+✔ checkpoint hook and release provider cannot reenter thaw and restart source scheduler (351.142567ms)
+✔ genuine claim from adventure A slot2 cannot borrow a different genuine lease B slot1 (4.941759ms)
+✔ failed checkpoint callback that introduces opaque source bytes or revokes provider cannot thaw (411.684557ms)
+✔ clean declined pre-write checkpoint may thaw genuine unsaved live state without forcing persisted equality (676.493241ms)
+✔ real checkpoint may thaw before target only from exact current ACK and freeze live state (644.21304ms)
+✔ checkpoint private permit cannot turn native tick after freeze into a valid new payment; false after consumed permit cannot thaw (504.646149ms)
+✔ thaw resume callback introducing foreign bytes re-locks and quarantines, no new source write (195.34815ms)
+✔ safe thaw checks live claim again after actual final pair read, even if a storage boundary invalidates it synchronously (469.280768ms)
+[paid-native-work] {"label":"ordinary mount","ms":97,"serialize":31,"restore":20,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary same","ms":50,"serialize":28,"restore":11,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary advance","ms":118,"serialize":42,"restore":26,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary same after rotation","ms":48,"serialize":28,"restore":11,"validate":0,"derive":0}
+[paid-native-work] {"label":"paid mount","ms":15442,"serialize":16,"restore":20,"validate":36,"derive":36}
+[paid-native-work] {"label":"paid same","ms":10234,"serialize":13,"restore":11,"validate":24,"derive":24}
+[paid-native-work] {"label":"paid advance","ms":20418,"serialize":22,"restore":26,"validate":48,"derive":48}
+[paid-native-work] {"label":"paid same after rotation","ms":12649,"serialize":13,"restore":11,"validate":24,"derive":24}
+[paid-native-work] {"label":"paid fallback same","ms":18473,"serialize":28,"restore":11,"validate":39,"derive":39}
+✔ real paid ordinary mount and synchronous save do not reserialize the same unchanged native graph at each boundary (62146.093304ms)
+✔ paid writer refuses a provider mutation of native data not represented in ordinary save bytes (40974.117743ms)
+✔ unsupported paid graph retains full canonical provider validation, stale old bytes still fail closed (48298.74524ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158004.597123

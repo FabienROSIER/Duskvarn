@@ -1,0 +1,19 @@
+[paid-native-work] {"label":"ordinary mount","ms":132,"serialize":31,"restore":20,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary same","ms":74,"serialize":28,"restore":11,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary advance","ms":173,"serialize":42,"restore":26,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary same after rotation","ms":71,"serialize":28,"restore":11,"validate":0,"derive":0}
+[paid-native-work] {"label":"ordinary second advance (two physical writes)","ms":249,"serialize":56,"restore":41,"validate":0,"derive":0}
+[paid-native-work] {"label":"paid mount","ms":17174,"serialize":16,"restore":20,"validate":36,"derive":36}
+[paid-native-work] {"label":"paid same","ms":10133,"serialize":13,"restore":11,"validate":24,"derive":24}
+[paid-native-work] {"label":"paid advance","ms":24210,"serialize":22,"restore":26,"validate":48,"derive":48}
+[paid-native-work] {"label":"paid same after rotation","ms":12852,"serialize":13,"restore":11,"validate":24,"derive":24}
+[paid-native-work] {"label":"paid second advance (two physical writes)","ms":37910,"serialize":31,"restore":41,"validate":72,"derive":72}
+✔ real paid ordinary mount and synchronous save do not reserialize the same unchanged native graph at each boundary (109454.965658ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117704.692793
