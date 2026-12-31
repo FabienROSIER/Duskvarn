@@ -45,6 +45,14 @@ function identicalEconomy(a:W.State,b:W.State){expect(a.bag).toEqual(b.bag);expe
 for(const control of ['touch'] as const)test.describe('J6 whole real staircase circuit '+control,()=>{test.use({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});test('native '+control+' climb both flights, reload high deck, descend to the ground without new purchases',async({page},info)=>{
  test.setTimeout(240000);
  const {s}=fixture(['D','L','B','H']);stand(s,worldPoint(P42,-1.37,-2.05));
+ // Observe only: preserve the genuine Web Locks query result and all existing gameplay assertions.
+ page.on('console',message=>{if(message.text().startsWith('J6_LOCK_SNAPSHOT'))console.log(message.text());});
+ page.on('pageerror',error=>console.log('J6_PAGE_ERROR',String(error)));
+ await page.addInitScript(()=>{
+  const manager=navigator.locks;if(!manager)return;
+  const original=manager.query.bind(manager);
+  manager.query=()=>original().then(result=>{console.debug('J6_LOCK_SNAPSHOT '+JSON.stringify({time:Date.now(),url:location.href,result}));return result;});
+ });
  await page.clock.install({time:new Date('2026-12-26T14:00:00Z')});await boot(page,s,true);
  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+3000));
  const input=control==='touch'?await page.context().newCDPSession(page):undefined;
@@ -72,7 +80,12 @@ for(const control of ['touch'] as const)test.describe('J6 whole real staircase c
  await gain('x',.65);expect((await actor(page)).surface).toBe('landing:high');
  await gain('z',.1);const deck=await actor(page);expect(deck.surface).toBe('deck');expect(deck.y).toBeGreaterThan(W.walkingHeight(s,deck.x,deck.z)+2);sameVisibleFoot(deck,deck.y);sameActorPosition(deck);await page.screenshot({path:info.outputPath('j6-deck-haut.png')});
  await page.locator('#pause').tap();await page.clock.runFor(64);const saved=await read(page);expect(saved.j6?.version===2?saved.j6.on?.surfaceId:undefined).toBe('deck');identicalEconomy(saved,s);
- await page.clock.resume();await page.reload();expect(new URL(page.url()).searchParams.get('carnets')).toBe('independants');await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready',{timeout:60000});await expect(page.locator('#continue')).toBeEnabled({timeout:60000});await page.locator('#continue').tap();await waitRefugeReady(page);await expect.poll(async()=> (await actor(page)).surface).toBe('deck');
+ await page.clock.resume();await page.reload();expect(new URL(page.url()).searchParams.get('carnets')).toBe('independants');await expect(page.locator('#scene')).toHaveAttribute('data-j6-lab-status','ready',{timeout:60000});try{await expect(page.locator('#continue')).toBeEnabled({timeout:60000});}catch(error){
+  console.log('J6_RELOAD_OBSERVATION',JSON.stringify(await page.evaluate(async k=>({locks:await navigator.locks.query(),pair:[localStorage.getItem(k),localStorage.getItem(k+'-backup')],db:await indexedDB.databases(),title:document.querySelector('#intro')?.textContent,now:Date.now()}),key)));
+  await page.screenshot({path:info.outputPath('j6-reload-failure-title.png')});
+  try{await page.locator('#manage-saves').tap({timeout:5000});await expect(page.locator('#carnet-list [data-namespace="identified"]')).toHaveCount(3,{timeout:10000});console.log('J6_RELOAD_MANAGER',await page.locator('#carnet-list').innerText());await page.screenshot({path:info.outputPath('j6-reload-failure-manager.png')});}catch(managerError){console.log('J6_RELOAD_MANAGER_ERROR',String(managerError));}
+  throw error;
+ }await page.locator('#continue').tap();await waitRefugeReady(page);await expect.poll(async()=> (await actor(page)).surface).toBe('deck');
  const menu=page.locator('#pause-panel');if(await menu.isVisible()){await expect(page.locator('#resume')).toBeEnabled();await page.locator('#resume').tap();}await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+3000));
  await gain('z',-6.62);expect((await actor(page)).surface).toBe('landing:high');await gain('x',-1.37);expect((await actor(page)).surface).toBe('landing:low');await gain('z',-1.82);
  // The ground draw intentionally interpolates XZ, unlike an occupied J6
