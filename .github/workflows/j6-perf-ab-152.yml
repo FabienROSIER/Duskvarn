@@ -1,0 +1,115 @@
+name: Duskvarn LAB — comparaison J6 save payé, même runner et télémétrie réelle
+on:
+  push:
+    branches: [dot/diag-a0-j6-perf-ab-152-31dec]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: PC
+            order: old new
+          - profile: mobile
+            order: new old
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          test "$(git rev-parse HEAD^)" = c84baa940e14de06910440658d56f60352f15ca4
+          test "$(git rev-parse HEAD:src)" = ee0616ba2b9c73ac04c155e5955167edc9b1430d
+          test "$(git rev-parse HEAD:tests)" = 87a3e47dda732fb320e7476f4bfcb60267da1e05
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+          git fetch --depth=1 origin 27b5a770e9f52b6989638023bc8f16b3bddebb41 79848f622cbe79f686ba27e834d4349457de0540
+          mkdir -p "$RUNNER_TEMP/j6-ab/results" "$RUNNER_TEMP/j6-ab/harness"
+          git archive 79848f622cbe79f686ba27e834d4349457de0540 diagnostics/a1-title-owner-red/fixture.ts diagnostics/a1-title-owner-red/preflight.spec.ts playwright.a9-identified-proof.config.ts | tar -x -C "$RUNNER_TEMP/j6-ab/harness"
+          test "$(git hash-object "$RUNNER_TEMP/j6-ab/harness/diagnostics/a1-title-owner-red/preflight.spec.ts")" = 43a8a36ec8ae62c0e9c8e9186d609ef04dc7dfaa
+          python3 - "$RUNNER_TEMP/j6-ab/harness/diagnostics/a1-title-owner-red/preflight.spec.ts" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1]);s=p.read_text()
+          n="let fail=mobile;"
+          assert s.count(n)==1
+          s=s.replace(n,n+"""
+           await page.addInitScript(()=>{
+            const a:any[]=[];(window as any).__paidJ6Perf=a;
+            try{new PerformanceObserver(l=>{for(const r of l.getEntries())a.push({kind:'longtask',start:r.startTime,duration:r.duration});}).observe({type:'longtask',buffered:true});}catch{}
+            for(const type of ['click','touchend'])window.addEventListener(type,e=>{const target=e.target instanceof Element?e.target.closest('#pause,#return-title'):null;if(!target||!e.isTrusted)return;const start=performance.now();setTimeout(()=>a.push({kind:type,id:target.id,start,elapsed:performance.now()-start}),0);},true);
+           });
+          """)
+          n="await expect.poll(async()=>page.evaluate(async()=>(await navigator.locks.query()).held.length)).toBe(0);await page.reload();await expect(requireBoth)"
+          assert s.count(n)==1
+          s=s.replace(n,"await expect.poll(async()=>page.evaluate(async()=>(await navigator.locks.query()).held.length)).toBe(0);console.log('[j6-trusted-handler-perf]',JSON.stringify(await page.evaluate(()=>(window as any).__paidJ6Perf)));await page.reload();await expect(requireBoth)")
+          p.write_text(s)
+          PY
+          for side in old new; do
+            if [ "$side" = old ]; then sha=27b5a770e9f52b6989638023bc8f16b3bddebb41; src=1b9bf5ea4d0857df229ac427fd6f071196a5603c; tests=0ddf9e7237ecf13f9f2b5434363036b479bf41de; else sha=c84baa940e14de06910440658d56f60352f15ca4; src=ee0616ba2b9c73ac04c155e5955167edc9b1430d; tests=87a3e47dda732fb320e7476f4bfcb60267da1e05; fi
+            git worktree add --detach "$RUNNER_TEMP/j6-ab/$side" "$sha"
+            (cd "$RUNNER_TEMP/j6-ab/$side"; test "$(git rev-parse HEAD:src)" = "$src"; test "$(git rev-parse HEAD:tests)" = "$tests"; cp -r "$RUNNER_TEMP/j6-ab/harness/." .; npm ci --no-audit --no-fund; VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate)
+          done
+          cd "$RUNNER_TEMP/j6-ab/old"
+          npx playwright install --with-deps chromium
+          lscpu
+          free -m
+          nproc
+      - env:
+          ORDER: ${{ matrix.order }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          root="$RUNNER_TEMP/j6-ab"
+          failures=0
+          for side in $ORDER; do
+            (
+              cd "$root/$side"
+              export PLAYWRIGHT_JSON_OUTPUT_FILE="$root/results/$side-report.json"
+              echo "=== $PROFILE $side start $(date -u +%FT%TZ) ==="
+              npx playwright test --config playwright.a9-identified-proof.config.ts --grep "identified legacy paid mezzanine copy.* $PROFILE$" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=on --output="$root/results/$side-traces"
+            ) || failures=1
+          done
+          python - "$root/results" <<'PY'
+          import sys,json,pathlib,zipfile
+          root=pathlib.Path(sys.argv[1]); results={}
+          for side in ('old','new'):
+              item={}
+              p=root/(side+'-report.json')
+              if p.exists():
+                  d=json.loads(p.read_text());item['stats']=d['stats']
+              traces=[]
+              for t in (root/(side+'-traces')).rglob('trace.zip'):
+                  z=zipfile.ZipFile(t); spans=[]
+                  for name in z.namelist():
+                      if name!='test.trace':continue
+                      ev=[json.loads(l) for l in z.read(name).splitlines()]
+                      starts={}
+                      for e in ev:
+                          if e['type']=='before': starts[e['callId']]=e
+                          elif e['type']=='after' and e['callId'] in starts:
+                              b=starts.pop(e['callId']); spans.append(dict(api=b.get('apiName'),method=b.get('method'),locator=b.get('params',{}).get('locator'),time=b.get('startTime'),ms=e['endTime']-b['startTime'],error=bool(e.get('error'))))
+                      item['pending']=[dict(api=b.get('apiName'),locator=b.get('params',{}).get('locator'),time=b.get('startTime')) for b in starts.values()]
+                  traces.append(spans)
+              item['traces']=traces;results[side]=item
+          (root/'comparison.json').write_text(json.dumps(results,indent=2));print(json.dumps({s:i.get('stats') for s,i in results.items()}))
+          PY
+          test "$failures" = 0
+          node - "$root/results" <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),root=process.argv[2];
+          for(const s of ['old','new']){const r=JSON.parse(fs.readFileSync(root+'/'+s+'-report.json','utf8'));assert.equal(r.stats.expected,1);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.skipped,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a0-j6-ab-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/j6-ab/results/comparison.json
+            ${{ runner.temp }}/j6-ab/results/*-report.json
+          if-no-files-found: error
