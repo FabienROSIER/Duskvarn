@@ -1,0 +1,53 @@
+name: Duskvarn LAB .154 — A0 visée réelle avant sauvegarde passive
+on:
+  push:
+    branches: [dot/lab-a0-dent-aim-overdue-red-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ['diagnostic Dent actual construction aim precedes first passive overdue frame']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = a695fe9b78c632f5e95ad32dfbbc3611a0cb5376
+          test "$(git rev-parse HEAD:src)" = 041419d1d46d8db9fa2f047c802a48e87a064319
+          test "$(git rev-parse HEAD:tests)" = 27faa8bd5a413acc8af2d6bbd959979342bf0693
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 4
+          git diff --exit-code HEAD^ HEAD -- src tests scripts public index.html package.json package-lock.json
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/preflight.spec.ts)" = cdb606217f512036989f725d9c3849076d453604
+          test "$(git rev-parse HEAD:playwright.a9-identified-proof.config.ts)" = a478ecb173dd12be60a7ae41af4d81d0f0127dba
+          test "$(git rev-parse HEAD:diagnostics/a1-title-owner-red/fixture.ts)" = 5a1a8e2544aea93e074b0d6dd067a043f3e9ade5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a0-reload-report.json
+          SCENARIO: ${{ matrix.scenario }}
+        run: npx playwright test --config playwright.a9-identified-proof.config.ts --grep "$SCENARIO" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/reload
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a0-reload-report.json','utf8'));assert.equal(r.stats.expected,1);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);found.push(spec.id);}for(const q of s.suites??[])walk(q);};for(const s of r.suites)walk(s);assert.equal(found.length,1);console.log(JSON.stringify({stats:r.stats,cases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a0-dent-aim-${{ strategy.job-index }}
+          path: |
+            a0-reload-report.json
+            test-results
+          if-no-files-found: warn
