@@ -1,0 +1,52 @@
+name: Duskvarn LAB .154 — rechargement actif, contrôle factoriel
+on:
+  push:
+    branches: [dot/lab-a0-optin-active-reload-154-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ['ordinary ground real time', 'ordinary ground original controlled clock', 'paid J6 deck real time', 'paid J6 deck original controlled clock']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = dfd82c7e3fbfe282ff0d58fa3d02262f590ef6c1
+          test "$(git rev-parse HEAD:src)" = 1a694b3d2f23ff23e98f3092537d4225ac3c84c7
+          test "$(git rev-parse HEAD:tests)" = 7a1e07b3dd352b2257ca5629254db91c6f4038e9
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 3
+          git diff --exit-code HEAD^ HEAD -- src tests scripts public index.html package.json package-lock.json
+          test "$(git rev-parse HEAD:diagnostics/a0-release-optin-reload/preflight.spec.ts)" = fd0e2bb94066749eef9b35ed15f112b4f10c9958
+          test "$(git rev-parse HEAD:playwright.a0-active-reload.config.ts)" = a01945fb5cc1916f33b9cb4d9b336355ae281f34
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a0-reload-report.json
+          SCENARIO: ${{ matrix.scenario }}
+        run: npx playwright test --config playwright.a0-active-reload.config.ts --grep "$SCENARIO" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/reload
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a0-reload-report.json','utf8'));assert.equal(r.stats.expected,1);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);found.push(spec.id);}for(const q of s.suites??[])walk(q);};for(const s of r.suites)walk(s);assert.equal(found.length,1);console.log(JSON.stringify({stats:r.stats,cases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a0-active-reload-${{ strategy.job-index }}
+          path: |
+            a0-reload-report.json
+            test-results
+          if-no-files-found: warn
