@@ -1,0 +1,30 @@
+{
+  "id": "paid-6",
+  "sourceTree": "379ef26bb2636fac593cdfdf19d077839f510978",
+  "testsTree": "e2ab15fd25fa838670923e4eee61c21e46c62241",
+  "head": "6d700dc67ea9a6b9c580e31819edcba43c2f4f11",
+  "tree": "960ff876328bf3ec106798ca640b8310bb1b08aa",
+  "manifestSHA": "5c481619624446c5de13b4af52d165364f9631916f08b613d8946eebc3fa7996",
+  "run": "local",
+  "attempt": "local",
+  "files": [
+    "tests/identified-alpine-history.test.ts",
+    "tests/identified-dent-copy.test.ts",
+    "tests/identified-massif-camp-placement.test.ts",
+    "tests/identified-massif-ordinary-borrow-entry.test.ts",
+    "tests/identified-massif-presentation-refresh.test.ts",
+    "tests/identified-massif-repair-pagehide.test.ts",
+    "tests/identified-dent-retained-return.test.ts"
+  ],
+  "concurrency": 1,
+  "processExit": 0,
+  "totals": {
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "logSHA": "5f6f7947a4ee933339f33c268748963749fb3c2c1e5a135f041a3827c43814d1"
+}

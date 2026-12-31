@@ -1,0 +1,28 @@
+{
+  "id": "paid-10",
+  "sourceTree": "379ef26bb2636fac593cdfdf19d077839f510978",
+  "testsTree": "e2ab15fd25fa838670923e4eee61c21e46c62241",
+  "head": "6d700dc67ea9a6b9c580e31819edcba43c2f4f11",
+  "tree": "960ff876328bf3ec106798ca640b8310bb1b08aa",
+  "manifestSHA": "5c481619624446c5de13b4af52d165364f9631916f08b613d8946eebc3fa7996",
+  "run": "local",
+  "attempt": "local",
+  "files": [
+    "tests/alpine-journal-combe.test.ts",
+    "tests/identified-title-ui.test.ts",
+    "tests/touch-owner.test.ts",
+    "tests/verified-resume-destination.test.ts",
+    "tests/passive-touch-save.test.ts"
+  ],
+  "concurrency": 1,
+  "processExit": 0,
+  "totals": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "logSHA": "96956b128933f1e21f69a5aadd01438f783595b682207e6c14c9511c34999b43"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "paid-2",
+  "sourceTree": "379ef26bb2636fac593cdfdf19d077839f510978",
+  "testsTree": "e2ab15fd25fa838670923e4eee61c21e46c62241",
+  "head": "6d700dc67ea9a6b9c580e31819edcba43c2f4f11",
+  "tree": "960ff876328bf3ec106798ca640b8310bb1b08aa",
+  "manifestSHA": "5c481619624446c5de13b4af52d165364f9631916f08b613d8946eebc3fa7996",
+  "run": "local",
+  "attempt": "local",
+  "files": [
+    "tests/adventure-pair-store.test.ts",
+    "tests/expedition-dent-admission.test.ts",
+    "tests/expedition-massif-chantier-cape.test.ts",
+    "tests/identified-dent-mounted-performance.test.ts",
+    "tests/identified-dent-mounted-save.test.ts",
+    "tests/identified-massif-close-resume.test.ts",
+    "tests/identified-massif-mount.test.ts",
+    "tests/identified-massif-preparation.test.ts",
+    "tests/identified-massif-runtime.test.ts",
+    "tests/massif-overview-camera.test.ts"
+  ],
+  "concurrency": 1,
+  "processExit": 0,
+  "totals": {
+    "tests": 98,
+    "pass": 98,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "logSHA": "d56ec2244c1895648599cf2cc5dc2a14ab27807005d57ac996b2677c2c8880f7"
+}

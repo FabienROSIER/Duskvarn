@@ -1,0 +1,23 @@
+✔ actual Cité fixation then belvédère sees current work 42 (40.436671ms)
+✔ actual Cité fixation then belvédère sees current work 233 (18.53381ms)
+✔ south first actual landing and forge never erase northern lead 42 (230.709552ms)
+✔ south first actual landing and forge never erase northern lead 317 (163.181044ms)
+✔ optional cape advice remains when only fibres missing (71.186618ms)
+✔ south first returns to real northern navigation window 42 forge=false (110.196599ms)
+✔ south first returns to real northern navigation window 42 forge=true (128.635289ms)
+✔ south first returns to real northern navigation window 317 forge=false (158.899545ms)
+✔ south first returns to real northern navigation window 317 forge=true (121.547787ms)
+✔ north first: real Dent landing and return preserve north discovery, never reveal south 42 (135.130654ms)
+✔ north first: real Dent landing and return preserve north discovery, never reveal south 317 (148.462938ms)
+✔ cape stock boundary hints are pure, optional and disappear when equipped (57.765207ms)
+✔ real forge work consumes remaining wood; pending cold iron advice only when actually useful (80.059492ms)
+✔ ponton and canceled terrace preview retain only true current roof observation 42 (9.907912ms)
+✔ ponton and canceled terrace preview retain only true current roof observation 233 (7.918144ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1879.834427

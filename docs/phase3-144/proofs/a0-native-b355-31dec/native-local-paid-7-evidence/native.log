@@ -1,0 +1,17 @@
+actual Cape guard ms {"deep":177.8940799999982,"codec":19.9120019999973}
+actual Cape CAS ms 10161
+actual Cape carried rope native {"nativeDentSteps":4029,"mountedSteps":533,"revision":4,"bag":{"bois":8,"pierre":5,"fibre":1,"baies":0},"stock":{"corde":0,"planche":0,"pic":false,"cape":true,"lame":false},"hp":100}
+✔ actual repaired native bench, real carried rope/fibre and prospective authentic cape before one paid mounted cut (64089.461774ms)
+✔ real prospective cape asset missing: no debit, no mounted change, exact old source thaws (50691.593621ms)
+✔ actual prospective cape geometry revoked during write boundary: no put or stale payment (54447.831686ms)
+actual Cape last source callback {"total":12,"count":12,"changed":true,"current":false}
+✔ actual final source provider callback mutates hidden prospective cape: no stale full proof or payment (53226.306802ms)
+✔ actual hidden prospective cape mutation after final durable read: no ACK brand or obsolete source, true title resume one payment (57301.156689ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280314.168164

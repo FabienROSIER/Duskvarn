@@ -1,0 +1,54 @@
+✔ actual historical alpine cards stay separate and preserve exact observed copies and stale bytes without any writer (25.11427ms)
+✔ absent historical database never created and blocked read is explicitly not absence (1.438643ms)
+✔ genuine sealed v11 selected backup creates independent Dent identity and actual resumed native presentation, originals untouched (982.452636ms)
+✔ identified linked Dent copy refuses held source then new explicit copy retains old identity lineage and opaque sister (316.127509ms)
+✔ actual changed legacy source blocks stale and opaque selections; no target DB creation (89.767352ms)
+✔ real target ID/origin collision at add transaction does not replace existing opaque destination or source (159.881345ms)
+✔ real lost copy commit ACK leaves one durable independent Dent row, read-only recovery, never a second add (285.271527ms)
+✔ source changed after actual add signals recovery with one captured independent row, no rollback or repeated add (168.889215ms)
+✔ actual title explicit copy creates a distinct ready card without mounting; explicit second resume owns new scene (1006.860134ms)
+✔ five deliberately confirmed independent Dent copies of one historical pair are not capped by three slots (849.705451ms)
+✔ pagehide at genuine copy add request result aborts provisional row and releases target lock, no revival (160.18142ms)
+✔ Dent-only docking is a typed retained cut into a real dormant Dent frame; no Massif row or prior ordinary slot is written (4626.50827ms)
+lost Dent travel ACK { kind: 'recovery', reason: 'timeout' } [
+  'readonly:duskvarn-identity-dent-v1',
+  'open:duskvarn-identity-massif-v1',
+  'open:duskvarn-identity-dent-v1',
+  'readonly:duskvarn-identity-dent-v1',
+  'open:duskvarn-identity-dent-v1',
+  'readonly:duskvarn-identity-dent-v1',
+  'open:duskvarn-identity-massif-v1',
+  'open:duskvarn-identity-dent-v1',
+  'readonly:duskvarn-identity-dent-v1',
+  'open:duskvarn-identity-dent-v1',
+  'readonly:duskvarn-identity-dent-v1',
+  'open:duskvarn-identity-massif-v1',
+  'open:duskvarn-identity-dent-v1',
+  'readwrite:duskvarn-identity-dent-v1'
+] [ 'duskvarn-identity-dent-v1' ]
+✔ Dent-only docking lost ACK preserves the durable dormant successor and never republishes source or mounts twice (7476.707765ms)
+✔ pagehide during Dent-only return retires only actual pending cut and releases lease, with no unauthorized persisted target (2698.498166ms)
+✔ borrow only accepts an actual dormant mounted Dent, and forged ordinary renderer cannot create a playable owner or write (4451.208637ms)
+✔ foreign Dent row backup seal changed at the actual travel CAS is preserved, no target mounted (2585.036211ms)
+✔ a newly occupied actual Massif sister cannot be bypassed by a retained Dent-only travel (2133.188362ms)
+actual canonical camp placement native {"steps":199,"revision":4,"bag":{"bois":4,"pierre":2,"fibre":0,"baies":0},"hp":100}
+✔ actual encoded camp ray quote, camera/frame stale refusal, native paid roof then fire and authentic mounted GLB cuts (46288.822277ms)
+✔ real camp quote camera changed at actual write boundary: no put or stale owner revival (29681.77088ms)
+✔ real active Massif sea owner cannot borrow ordinary field; forged renderer callbacks never called (7927.704134ms)
+✔ actual latest Massif presentation refresh makes new real frame, invalidates quote without native movement or write; refuses forged and busy (31060.935593ms)
+actual mounted sea→Massif berth steps 25
+✔ actual repair busy write pagehide before physical put releases exact owner and both unchanged rows (39978.192781ms)
+actual mounted sea→Massif berth steps 25
+✔ actual repair durable receipt pagehide before fresh mount preserves paid successor and forbids stale mount (43869.494357ms)
+actual mounted sea→Massif berth steps 25
+✔ actual repair successor rejects wrong travel cut and stale old hide; latest real hide releases same lease (41319.472799ms)
+actual mounted sea→Massif berth steps 25
+✔ actual travel ACK cannot enter repair cut or lose its real travel authority (13285.351718ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285135.00141

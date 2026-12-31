@@ -1,0 +1,26 @@
+actual mounted sea→Massif berth steps 25
+✔ real unknown coastline: one canot/player marker, true native cap, no disclosed dock or shelter (9935.677341ms)
+actual mounted sea→Massif berth steps 25
+✔ true Combe route: boat berth is separate from land dock, three distinct native shelters and heading; no mutation (41834.72623ms)
+✔ one title UI reservation; stale/cancelled modal cannot authorize another gesture before exact cleanup (1.735649ms)
+✔ passive save waits for one native held action, bounded from first overdue, resets after release or explicit reset (1.378552ms)
+✔ passive UI activity protects real desktop press through release and short command quiet time (0.482611ms)
+✔ native UI quiet hint starts only on eligible activity and cannot extend the bounded passive-save grace (0.275905ms)
+✔ tracked keys and cancelled pointers cannot keep a stale owner activity hint alive (0.357217ms)
+✔ already admitted press at the soft deadline has a separate bounded completion window (0.330476ms)
+✔ only one hard completion deadline is allowed even with multiple incoming presses (0.215642ms)
+✔ quiet-only hover cannot gain any completion grace and denied or cancelled input is not a press (0.158436ms)
+✔ release tail expires without a click and reset or rollback revokes completion (0.342059ms)
+✔ hard-bound quiet period does not cut an already admitted real press (0.336768ms)
+✔ owner reset releases captured pointer and rejects its subsequent move/end; fresh gesture drives analog (1.906779ms)
+✔ mixed keyboard and joystick stay within native helm authority bounds (0.33236ms)
+✔ ordinary new Rivage and actual sailing to northern gate have truthful destinations without native mutation (81.804148ms)
+✔ actual native Dent/Massif ground and sailing fixtures (seeds 42/317), not storage stage, predict the place (256.396581ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53845.622348

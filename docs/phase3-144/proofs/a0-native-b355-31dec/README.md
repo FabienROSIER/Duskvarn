@@ -1,0 +1,5 @@
+# A0 — preuve native exacte (cloud local), 31 décembre
+
+Candidat GitHub b355111846ca92c18bcb2c7909ac19e0e1d35d8b, arbre 960ff876328bf3ec106798ca640b8310bb1b08aa. Les exécutions ont été réalisées sur trois worktrees cloud identiques à la même référence locale 6d700dc67ea9a6b9c580e31819edcba43c2f4f11 (arbre strictement identique au candidat GitHub, hash commit différent). Aucun ordinateur utilisateur. Les 18 groupes sont complets, 415 fichiers et 2312/2312 natifs ; zéro échec, skip, todo ou annulation. Agrégation `python3 scripts/ci/native_gate.py aggregate` répétée avec succès en local après réception.
+
+Chaque groupe contient native.log et proof.json. Le SHA256 du log figure dans proof.json, le sourceTree/testsTree et manifestSHA sont identiques et l'agrégat exige l'inventaire exact. Les fichiers contiennent uniquement des sorties de tests/fixtures synthétiques, aucune sauvegarde de joueur. Ces preuves concernent cet arbre seulement, ne sont pas un run GitHub Actions de production et ne qualifient pas un candidat ultérieur .152 ni l'expérience humaine. Le candidat A0 reste désactivé dans la build standard tant que les validations ne sont pas toutes terminées.

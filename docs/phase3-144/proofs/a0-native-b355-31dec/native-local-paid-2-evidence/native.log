@@ -1,0 +1,128 @@
+✔ native v12 Dent immutable exact genesis and revision chain verified; seal vector independent hash (123.066851ms)
+✔ exact parent identity, native decoder, revision chain, profile and seal all required (52.397314ms)
+✔ detached snapshot survives caller mutation during SHA (21.215143ms)
+✔ read only absence requires completed index AND id lookup; DB genesis abort never creates (7.771363ms)
+✔ lookup collision/opacity preserved; stable exact export re-reads both keys (62.535493ms)
+✔ blocked, malformed schema, abort/lost ack, invalid identity and wrong brand never absent (122.491265ms)
+✔ Massif observations preserve present rows until stage codec qualified; catalogue never writes (20.19009ms)
+J6 Massif cross {"steps":14138,"invoices":[{"bois":18,"pierre":4,"planche":2,"corde":1},{"bois":9,"pierre":4,"planche":2,"corde":1},{"bois":6,"pierre":4,"planche":3,"corde":1},{"bois":13,"pierre":6,"planche":4,"corde":1}],"returned":"home","home":{"x":62.20953934600131,"z":6.921798409555968},"serial":6,"funds":{"bag":{"bois":8,"pierre":40,"fibre":58,"baies":0},"atelier":{"corde":0,"planche":1,"pic":false,"cape":true,"lame":false,"bench2":true},"camp":"[{\"x\":134,\"z\":-233,\"a\":0},{\"x\":134,\"z\":-233},{\"phase\":\"restaure\"}]"},"refs":1}
+✔ Dent provider revoked during qualification or after initial export lookup refuses genuine paid native checkpoint (60475.043839ms)
+✔ late missing database open aborts upgrade and closes without absence inference (75.315463ms)
+✔ export refuses row changed after first committed read during async qualification (41.405928ms)
+✔ native time advances through rev2 and rev3; correctly hashed rollback preserves both copies (45.05078ms)
+✔ parent and digest exactly 64 lowercase hex characters, no newline accepted even if rehashed (9.598031ms)
+✔ four same-seed identified adventurers have independent IDs and exact production/J6 namespace seals (112.047204ms)
+✔ opaque structured metadata in catalogue remains detached, no playable export from an opaque row (15.098596ms)
+✔ prepared Dent genesis is a frozen exact native pair candidate with deterministic keys, profile seal and no writes (77.850788ms)
+✔ prepared revision preserves old primary and exact old seal as backup; no-op does not increment or reseal (98.931477ms)
+✔ pure revision refuses forged old seal, mixed full identity, native time rollback, cross-profile and overflow (134.83665ms)
+✔ pure candidate uses detached initial row when caller mutates during SHA, not later mutable input (20.150924ms)
+J6 Massif cross {"steps":14138,"invoices":[{"bois":18,"pierre":4,"planche":2,"corde":1},{"bois":9,"pierre":4,"planche":2,"corde":1},{"bois":6,"pierre":4,"planche":3,"corde":1},{"bois":13,"pierre":6,"planche":4,"corde":1}],"returned":"home","home":{"x":62.20953934600131,"z":6.921798409555968},"serial":6,"funds":{"bag":{"bois":8,"pierre":40,"fibre":58,"baies":0},"atelier":{"corde":0,"planche":1,"pic":false,"cape":true,"lame":false,"bench2":true},"camp":"[{\"x\":134,\"z\":-233,\"a\":0},{\"x\":134,\"z\":-233},{\"phase\":\"restaure\"}]"},"refs":1}
+✔ genuine paid Dent J6 provider revoked while candidate SHA runs refuses genesis, revision and byte-identical no-op (65689.979869ms)
+✔ released authority is actual gate scoped and single-use; no receipt before checkpoint/release or after quarantine (74.697829ms)
+✔ read-only offer/decline/cancel and outside true north gate do not checkpoint or load a real GLB (144.999887ms)
+✔ three genuinely reached origins install exactly one native session each from actual fresh writer ACK + GLTF + sealed row; same-byte saves coalesce and native progress saves target only (2238.264139ms)
+✔ actual missing asset or late real image parse cancelled after checkpoint refuses target and thaws only exact ordinary owner (280.516969ms)
+✔ actual committed row is preserved but transformed parent refuses release, no native mount, old ordinary remains frozen without rollback (242.524409ms)
+✔ actual target changed by another valid sealed writer after handoff but before final install is preserved, no stage/owner (294.298782ms)
+✔ actual competing sealed writer retires mounted save on conflict; export last acknowledged pair remains exact and no close overwrites newer row (492.636784ms)
+✔ actual final target read error after committed/left source reports created and preserves durable row, not refusal without checkpoint (280.566267ms)
+✔ scene attachment event that retires ordinary authority synchronously cannot install claimed candidate (423.729522ms)
+✔ fresh ACK captured before actual GLTF is retired by an unexpected same-byte writer generation change; no target (122.804805ms)
+✔ actual another sealed update during close final row check prevents close; export original ack retained (447.762344ms)
+✔ actual newer target after a successful writer ACK but before ack publication freezes mount instead of acknowledging stale row (454.436267ms)
+✔ structural clone of the actual transfer gate is not the canonical issued authority and cannot prepare any candidate (12.055867ms)
+✔ one live runtime activates native target only after static admission; old ordinary gate retirement cannot revoke target, fresh lease gates real step/save/action and explicit recovery (794.537837ms)
+✔ failed one-shot runtime acquisition cannot fall back to bench writer; explicit abandon preserves exact sealed target and old source (380.323652ms)
+✔ queued game save does not write after actual visual loss while previous real write was already authorized; export durable ACK only (494.157791ms)
+✔ canonical actual model host is mandatory before real release, frame token gates runtime action/save until actual native pose/model witness (1146.389487ms)
+✔ failed canonical draw for the same native token invalidates previous presentation; no invisible step, interaction or save until actual new draw (615.055827ms)
+✔ true native steering reaches Goulet return dock; explicit transition seals once and resumes the same ordinary Dent owner (3959.554805ms)
+✔ canonical host disposal detaches only its actual native stage before or after runtime binding without disposing stage-owned geometry (1032.130455ms)
+canonical 317 cold death witness {"seed":317,"steps":325,"death":1,"bagBefore":{"bois":12,"pierre":9,"fibre":6,"baies":3},"bagAfter":{"bois":9,"pierre":7,"fibre":5,"baies":3},"revision":2,"sourceWrites":2}
+✔ canonical source 317 slot3: real native Dent accostage, cold death consequences and fresh frame/ACK before save/close; other ordinary slots unchanged (1138.773636ms)
+✔ canonical late real image preflight invalidation: explicit cancellation thaws exactly original; stale source epoch remains quarantined, no target and no second owner (901.517222ms)
+✔ canonical preactivation guard: same-byte save and close refuse before repo, first current CPU draw required (756.421004ms)
+✔ canonical preactivation guard: retired host, synthetic target stock mutation, explicit recovery without writes (942.844798ms)
+✔ actual ordinary→Dent→north gate then sealed Massif handoff; old ordinary and Dent source remain exact false (4336.831988ms)
+✔ actual ordinary→Dent→north gate then sealed Massif handoff; old ordinary and Dent source remain exact true (4272.537696ms)
+✔ actual sealed Dent title resume: no source write, single genuine owner, new native progression and exact backup (1020.450545ms)
+✔ Dent resume concurrent valid sealed revision during real model preflight never installs stale owner (912.817865ms)
+✔ ordinary paid Cape canonical benchmark, true dawn/materials/bench, no state setters (80.149026ms)
+actual Cape native route {"seed":42,"steps":14413,"min":48.051822224310634,"hp":100,"temp":48.051822224310634,"base":-0.15,"withCape":-0.075,"drop0":0.037499999999965894,"drop1":0.018749999999982947,"bag":{"bois":0,"pierre":0,"fibre":0,"baies":0},"stock":{"corde":0,"planche":0,"pic":false,"cape":true,"lame":false},"revision":4,"returned":true}
+✔ Cape I at genuinely restored Massif bench 42: carried rope, real fibre and paid repair, actual thermal effect and sealed return (1500.689889ms)
+actual Cape native route {"seed":317,"steps":14654,"min":45.74959619968232,"hp":100,"temp":45.74959619968232,"base":-0.75,"withCape":-0.375,"drop0":0.18750000000004263,"drop1":0.09374999999991473,"bag":{"bois":0,"pierre":0,"fibre":0,"baies":0},"stock":{"corde":0,"planche":0,"pic":false,"cape":true,"lame":false},"revision":4,"returned":true}
+✔ Cape I at genuinely restored Massif bench 317: carried rope, real fibre and paid repair, actual thermal effect and sealed return (1282.897904ms)
+actual-ten-native-step ms {"durations":[9,9,9,9,11,11,15,15,16,19],"median":11,"max":19,"total":122}
+✔ ten actual native Dent steps each draw and retain the same current owner (3953.206178ms)
+✔ actual render group provider mutates same-ref nonserialized shelter; no native owner is republished (3515.265792ms)
+✔ actual canonical actor detached on new draw invalidates frame and owner, never saves (3445.70922ms)
+no-op ms 697
+step ms 10
+changed save ms 677 saved null
+✔ genuine mounted native step and exact save rotate only current row; no-op does not put (5755.999631ms)
+✔ arbitrary or copied mounted save data never permits repo mutation (3658.937137ms)
+✔ both CAS keys compare all old fields including backup seal; foreign row preserved (4095.245469ms)
+✔ busy blocks reentrant native step and save while exact CAS is in flight (5346.64956ms)
+✔ actual claim revoked before CAS put refuses mutation, durable old row preserved (4270.611074ms)
+✔ lost transaction completion after put preserves durable successor in recovery without replay (9070.722951ms)
+✔ missing existing catalogue is never initialized by mounted save (3442.248563ms)
+✔ actual native graph changes after final read before tracked ACK: durable row recovery, never publish new owner row (4179.015298ms)
+✔ provider callback cannot bless an externally mutated mounted native graph; no new write (3533.237607ms)
+✔ actual mounted Massif closes with final true save and fresh title resume retains historical lineage (10886.876473ms)
+✔ actual pending Massif save completes under distinct closing token; new actions and saves denied (9218.11274ms)
+✔ actual durable lost ACK during Massif close reports recovery, no retry and explicit abandon releases (12057.138396ms)
+✔ fresh local Massif resume refuses missing opaque or mismatched parent and stale selected row, no fallback or write (8938.204989ms)
+✔ actual late postdraw title cancellation prevents publication and releases fresh lease (8355.247881ms)
+✔ actual Massif close teardown failure is not clean close; final durable row remains and actual lock releases (8186.703822ms)
+J6 Massif cross {"steps":14138,"invoices":[{"bois":18,"pierre":4,"planche":2,"corde":1},{"bois":9,"pierre":4,"planche":2,"corde":1},{"bois":6,"pierre":4,"planche":3,"corde":1},{"bois":13,"pierre":6,"planche":4,"corde":1}],"returned":"home","home":{"x":62.20953934600131,"z":6.921798409555968},"serial":6,"funds":{"bag":{"bois":8,"pierre":40,"fibre":58,"baies":0},"atelier":{"corde":0,"planche":1,"pic":false,"cape":true,"lame":false,"bench2":true},"camp":"[{\"x\":134,\"z\":-233,\"a\":0},{\"x\":134,\"z\":-233},{\"phase\":\"restaure\"}]"},"refs":1}
+✔ actual paid native route close/reopen retains graph and real provider admission (180051.934386ms)
+✔ actual held adventure denies Massif title resume, then pagehide during genuine write retires fresh owner (10330.258218ms)
+✔ actual D3 installer final presented gear callback queues late lease retirement before outer publication (6172.504115ms)
+✔ actual D3 installer final presented gear callback queues old offer cancellation before outer publication (6754.870239ms)
+✔ actual committed Massif transfers same adventure, terminal Dent, actual first frame (7381.059914ms)
+✔ actual committed source row physical conflict refuses cut and preserves target, no source restart (5997.166041ms)
+✔ actual late target provider revokes same adventure after irreversible source cut, no active Massif (6429.678581ms)
+✔ actual first target scene attach revocation and postdraw physical conflict never publish owner (12872.897521ms)
+J6 Massif cross {"steps":14138,"invoices":[{"bois":18,"pierre":4,"planche":2,"corde":1},{"bois":9,"pierre":4,"planche":2,"corde":1},{"bois":6,"pierre":4,"planche":3,"corde":1},{"bois":13,"pierre":6,"planche":4,"corde":1}],"returned":"home","home":{"x":62.20953934600131,"z":6.921798409555968},"serial":6,"funds":{"bag":{"bois":8,"pierre":40,"fibre":58,"baies":0},"atelier":{"corde":0,"planche":1,"pic":false,"cape":true,"lame":false,"bench2":true},"camp":"[{\"x\":134,\"z\":-233,\"a\":0},{\"x\":134,\"z\":-233},{\"phase\":\"restaure\"}]"},"refs":1}
+actual paid native steps 14138
+✔ actual paid J6 full native route mounts real Massif with exact paid graph and retained adventure lease (138596.02356ms)
+✔ actual final source read queues late claim retirement before cut; durable target preserved (5700.842188ms)
+✔ actual old offer cancellation during new target attach revokes provisional context only (6147.436391ms)
+actual postdraw model proof 2 1
+actual postdraw model proof 2 2
+actual postdraw model proof 4 3
+actual postdraw model proof 4 4
+actual postdraw model proof 4 5
+✔ actual final presented Massif gear callback substitutes boat geometry before publication (6455.709319ms)
+✔ actual target renderer teardown callback throws: abandon reports false but releases lease and preserves both rows (6401.287448ms)
+✔ actual active gate checkpoint and detached native Massif candidate, strict one shot (2812.172619ms)
+✔ actual missing Blender asset safely thaws only exact clean preattempt route, no target writes (2032.782877ms)
+✔ opaque Massif found after actual resume is preserved and source cannot silently thaw (627.838391ms)
+✔ genuine prepared source cancellation before target attempt thaws; forged ticket and owner never issue (2470.618471ms)
+J6 Massif cross {"steps":14138,"invoices":[{"bois":18,"pierre":4,"planche":2,"corde":1},{"bois":9,"pierre":4,"planche":2,"corde":1},{"bois":6,"pierre":4,"planche":3,"corde":1},{"bois":13,"pierre":6,"planche":4,"corde":1}],"returned":"home","home":{"x":62.20953934600131,"z":6.921798409555968},"serial":6,"funds":{"bag":{"bois":8,"pierre":40,"fibre":58,"baies":0},"atelier":{"corde":0,"planche":1,"pic":false,"cape":true,"lame":false,"bench2":true},"camp":"[{\"x\":134,\"z\":-233,\"a\":0},{\"x\":134,\"z\":-233},{\"phase\":\"restaure\"}]"},"refs":1}
+✔ actual paid native full cross gate checkpoints real graph without debit; provider revocation sticky after preparation (97173.713888ms)
+✔ transient actual target unknown cannot be treated as clean absence even if later readable (695.07804ms)
+✔ actual candidate same-reference hidden native mutation revokes ticket; exact clean source can still thaw before begin (2405.033983ms)
+✔ actual old source claim retirement during asynchronous Blender qualification cannot publish ticket (1832.910502ms)
+✔ actual source physical row replaced during detached target asset load is preserved; no target genesis or thaw (2224.04663ms)
+✔ genuine postseal final callback mutation returns terminal begin, never false clean refusal or thaw (5261.238294ms)
+✔ actual provider revoked between genuine offer and source reserve is recovery, not clean refusal (693.852768ms)
+✔ actual Massif mounted native steps keep exact lease/subject and one real draw per step; local actions refuse at sea (7063.131213ms)
+✔ actual Massif input getter mutates hidden same-reference native graph; no movement or false frame, sticky owner revoke (6765.132736ms)
+actual rejected structural cell 80:-64 → 80:-65
+✔ actual Massif moving terrain cell requires deep old geometry proof, rejects hidden same-ref Blender mesh substitution before new visual frame (7003.815979ms)
+J6 Massif cross {"steps":14138,"invoices":[{"bois":18,"pierre":4,"planche":2,"corde":1},{"bois":9,"pierre":4,"planche":2,"corde":1},{"bois":6,"pierre":4,"planche":3,"corde":1},{"bois":13,"pierre":6,"planche":4,"corde":1}],"returned":"home","home":{"x":62.20953934600131,"z":6.921798409555968},"serial":6,"funds":{"bag":{"bois":8,"pierre":40,"fibre":58,"baies":0},"atelier":{"corde":0,"planche":1,"pic":false,"cape":true,"lame":false,"bench2":true},"camp":"[{\"x\":134,\"z\":-233,\"a\":0},{\"x\":134,\"z\":-233},{\"phase\":\"restaure\"}]"},"refs":1}
+actual native paid steps 14138
+actual paid Massif 30 native steps+canonical draws ms 780
+✔ actual paid native mounted Massif movement keeps J6 graph, time and single actual draw across terrain cells, live provider revoke sticky (142898.872179ms)
+✔ Vue montagne : plafond y adapté à dimensions CSS, garde gain réel et refus des dimensions invalides (3.142916ms)
+✔ Vue montagne : vrai skin Naufrage 4914 vertices, taille CSS mesurée puis cap ou refus, frustum même caméra et vrai picking terrain (355.169405ms)
+ℹ tests 98
+ℹ suites 0
+ℹ pass 98
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 956953.571883

@@ -1,0 +1,15 @@
+J6 Massif cross {"steps":14138,"invoices":[{"bois":18,"pierre":4,"planche":2,"corde":1},{"bois":9,"pierre":4,"planche":2,"corde":1},{"bois":6,"pierre":4,"planche":3,"corde":1},{"bois":13,"pierre":6,"planche":4,"corde":1}],"returned":"home","home":{"x":62.20953934600131,"z":6.921798409555968},"serial":6,"funds":{"bag":{"bois":8,"pierre":40,"fibre":58,"baies":0},"atelier":{"corde":0,"planche":1,"pic":false,"cape":true,"lame":false,"bench2":true},"camp":"[{\"x\":134,\"z\":-233,\"a\":0},{\"x\":134,\"z\":-233},{\"phase\":\"restaure\"}]"},"refs":1}
+actual paid outward cross steps 14138
+paid native Massif prep false prepared null 17338
+paid native Massif target false committed null 13215
+paid native Massif prep true prepared null 17059
+paid native Massif target true recovery error 8976
+✔ actual paid native Dent gate creates durable Massif genesis, dynamic paid provider revoke before add preserves target (175800.423856ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176554.52731
