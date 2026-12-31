@@ -96,3 +96,7 @@ Vérifier #305 et HTTP d'abord, rester sur branches séparées, vérifier strict
 - Revue de réception A0–A9 : voir `RECEPTION-A0-A9-155-31DEC.md`, limites humaines explicites, étude A8 terminée sans prototype autorisé.
 - Audit indépendant des modèles 3D : voir `AUDIT-BLENDER-155-31DEC.md`. 79 GLB, 73 .blend ; 60 URLs GLB dont 59 actives, tous exports déclarés Blender ; aucune substitution procédurale finale identifiée dans les chemins examinés. Dette documentaire/ancien module renforts orphelin et antériorité de certaines planches historiques non attestée, aucune refabrication aveugle.
 - Audit durée CI : voir `AUDIT-CI-DUREE-155-31DEC.md`. Dix lots natifs navigateur partagés inégalement (17–34min). Simulation du planificateur existant après mise à jour des durées historiques : chemin critique 27.3min contre 34.3, gain estimé 5–8min hors file, sans nouveau runner ni test supprimé. Ne pas modifier le cumul validé ni promettre le gain avant mesure.
+
+## Mise à jour 21 h 27
+
+- Optimisation CI préparée sur branche isolée `dot/lab-ci-history-155-31dec` commit `d01dd982a72660182db28227262e7ec67013f4a7`. Archive officielle verte 53021007488, SHA vérifié, rapport exact strict 819/254. Ajout du seul historique de timing exact, union nouvelle liste réelle 819/254, neuf tests planificateur verts. Simulation mêmes dix lots/mêmes tests : max27.33 min contre34.26. Aucun workflow lancé ni modification du cumul .155 validé. Fabien informé du gain estimé et de l'audit Blender.
