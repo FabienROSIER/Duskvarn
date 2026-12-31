@@ -1,0 +1,86 @@
+name: Duskvarn LAB — J6 comparaison coût screencast sur même runner
+on:
+  push:
+    branches: [dot/diag-a0-j6-screencast-ab-31dec]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: PC
+            order: on off
+          - profile: mobile
+            order: off on
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = b355111846ca92c18bcb2c7909ac19e0e1d35d8b
+          test "$(git rev-parse HEAD:src)" = 379ef26bb2636fac593cdfdf19d077839f510978
+          test "$(git rev-parse HEAD:tests)" = e2ab15fd25fa838670923e4eee61c21e46c62241
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 1
+          git fetch --depth=1 origin 79848f622cbe79f686ba27e834d4349457de0540
+          git archive FETCH_HEAD diagnostics/a1-title-owner-red/fixture.ts diagnostics/a1-title-owner-red/preflight.spec.ts diagnostics/a0e-alpine-history-main/preflight.spec.ts playwright.a9-identified-proof.config.ts | tar -x
+          test "$(git hash-object diagnostics/a1-title-owner-red/preflight.spec.ts)" = 43a8a36ec8ae62c0e9c8e9186d609ef04dc7dfaa
+          test "$(git hash-object playwright.a9-identified-proof.config.ts)" = a478ecb173dd12be60a7ae41af4d81d0f0127dba
+          cp playwright.a9-identified-proof.config.ts playwright.j6-trace-on.config.ts
+          sed "s/trace:'retain-on-failure'/trace:{mode:'on',screenshots:false,snapshots:true,sources:true}/" playwright.a9-identified-proof.config.ts > playwright.j6-trace-off.config.ts
+          sed -i "s/trace:'retain-on-failure'/trace:{mode:'on',screenshots:true,snapshots:true,sources:true}/" playwright.j6-trace-on.config.ts
+          grep -q "screenshots:false,snapshots:true,sources:true" playwright.j6-trace-off.config.ts
+          grep -q "screenshots:true,snapshots:true,sources:true" playwright.j6-trace-on.config.ts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: VITE_DUSKVARN_IDENTIFIED_LAB=1 npm exec -- vite build --mode duskvarn-union-candidate
+      - run: npx playwright install --with-deps chromium
+      - env:
+          ORDER: ${{ matrix.order }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/trace-ab"
+          root="$RUNNER_TEMP/trace-ab"
+          failures=0
+          for side in $ORDER; do
+            export PLAYWRIGHT_JSON_OUTPUT_FILE="$root/$side-report.json"
+            echo "=== $PROFILE $side start $(date -u +%FT%TZ) ==="
+            npx playwright test --config "playwright.j6-trace-$side.config.ts" --grep "identified legacy paid mezzanine copy.* $PROFILE$" --workers=1 --retries=0 --forbid-only --reporter=list,json --output="$root/$side-traces" || failures=1
+          done
+          python - "$root" <<'PY'
+          import sys,json,pathlib,zipfile
+          root=pathlib.Path(sys.argv[1]);out={}
+          for side in ('on','off'):
+            result={};p=root/(side+'-report.json')
+            if p.exists():result['stats']=json.loads(p.read_text())['stats']
+            for t in (root/(side+'-traces')).rglob('trace.zip'):
+              with zipfile.ZipFile(t) as z:
+                rows=[json.loads(l) for l in z.read('test.trace').splitlines()]
+                before={r['callId']:r for r in rows if r.get('type')=='before'}
+                result['steps']=[{'title':before[r['callId']].get('title'),'subtitle':before[r['callId']].get('subtitle'),'ms':r['endTime']-before[r['callId']]['startTime'],'error':bool(r.get('error'))} for r in rows if r.get('type')=='after' and r['callId'] in before]
+                frames=[]
+                for name in z.namelist():
+                  if name.endswith('-trace.trace'):
+                    frames.extend(r['timestamp'] for r in (json.loads(l) for l in z.read(name).splitlines()) if r.get('type')=='screencast-frame')
+                result['screencastFrames']=len(frames)
+                result['maxScreencastGap']=max((b-a for a,b in zip(sorted(frames),sorted(frames)[1:])),default=0)
+            out[side]=result
+          (root/'comparison.json').write_text(json.dumps(out,indent=2)); print(json.dumps({s:{'stats':v.get('stats'),'frames':v.get('screencastFrames'),'maxGap':v.get('maxScreencastGap')} for s,v in out.items()}))
+          PY
+          test "$failures" = 0
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: j6-screencast-ab-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/trace-ab/comparison.json
+            ${{ runner.temp }}/trace-ab/*-report.json
+            ${{ runner.temp }}/trace-ab/*-traces
+          if-no-files-found: error
