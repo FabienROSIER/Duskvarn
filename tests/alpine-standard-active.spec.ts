@@ -58,7 +58,22 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
   const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene');await expect(overlay).toBeVisible();await expect(scene).toHaveAttribute('data-alpine-frame','massif');
   await expect(overlay.getByRole('button',{name:'Activer la Combe'})).toHaveCount(0);
   const journal=overlay.getByRole('button',{name:'Carnet',exact:true});await journal.tap();
-  const panel=overlay.getByRole('region',{name:'Carnet ordinaire'});await expect(panel.getByRole('img',{name:'Carte alpine · repères connus'})).toBeVisible();await expect(panel).toContainText('Combe');await expect(panel).toContainText('Mouillage');
+  const panel=overlay.getByRole('region',{name:'Carnet ordinaire'});await expect(panel.getByRole('img',{name:'Carte alpine · repères connus'})).toBeVisible();await expect(panel).toContainText('Combe');await expect(panel).toContainText('Mouillage');await expect(panel).toContainText('Plancher incomplet : 3 bois rendent l’établi accessible.');await expect(panel).toContainText('Cape facultative : elle ralentit le refroidissement.');
+  // The actual SVG CTM determines font size in on-screen CSS pixels;
+  // the north and scale captions must remain readable after resizing.
+  const readableChart=panel.getByRole('img',{name:'Carte alpine · repères connus'});
+  for(const viewport of [{width:320,height:480},{width:844,height:390}]){
+    await page.setViewportSize(viewport);
+    const captions=await readableChart.locator('.alpine-chart-inscription').evaluateAll(elements=>elements.map(node=>{
+      const e=node as SVGTextElement,m=e.getScreenCTM();if(!m)throw Error('chart CTM');
+      const b=e.getBBox(),r=e.ownerSVGElement!.getBoundingClientRect();
+      const points=[[b.x,b.y],[b.x+b.width,b.y+b.height]].map(([x,y])=>new DOMPoint(x,y).matrixTransform(m));
+      return {text:e.textContent,px:parseFloat(getComputedStyle(e).fontSize)*Math.hypot(m.a,m.b),inside:points.every(q=>q.x>=r.left-.5&&q.x<=r.right+.5&&q.y>=r.top-.5&&q.y<=r.bottom+.5)};
+    }));
+    expect(captions.map(c=>c.text)).toEqual(expect.arrayContaining(['N','20 m']));
+    for(const c of captions){expect(c.px,viewport.width+' map '+c.text+' actual CSS pixels').toBeGreaterThanOrEqual(12);expect(c.inside).toBe(true);}
+  }
+  await page.setViewportSize({width:320,height:480});
   expect(await row(page,dbName,initial.id)).toEqual(initial);await panel.getByRole('button',{name:'Fermer',exact:true}).tap();
   const repair=overlay.getByRole('button',{name:'Réparer · 3 bois'});await expect(repair).toBeEnabled();await repair.tap();
   await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);
@@ -91,7 +106,7 @@ test('genuine sealed Massif repair-ready row resumes in portrait, real purchase 
   await page.screenshot({path:info.outputPath('massif-vue-montagne-paysage.png')});
   await overlay.getByRole('button',{name:'Vue rapprochée',exact:true}).tap();await expect(mountain).toHaveAttribute('aria-pressed','false');
   const close=JSON.parse((await overlay.getAttribute('data-mountain-readout'))!);expect(close.after.cameraId).toBe(wider.after.cameraId);expect(close.after.halfY).toBeCloseTo(wider.before.halfY,5);expect((await row(page,dbName,initial.id)).primary).toBe(paid.primary);
-  await page.setViewportSize({width:320,height:480});
+  await page.setViewportSize({width:320,height:480});await journal.tap();await expect(panel).toContainText('Plancher réparé · établi accessible.');await expect(panel).not.toContainText('3 bois rendent l’établi');expect((await row(page,dbName,initial.id)).primary).toBe(paid.primary);await panel.getByRole('button',{name:'Fermer',exact:true}).tap();
   await overlay.getByRole('button',{name:'Sauver et quitter'}).tap();await expect(page.locator('#alpine-resume')).toBeVisible();
   await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(repair).toBeHidden();
   const resumed=await row(page,dbName,initial.id);expect(resumed.revision).toBeGreaterThanOrEqual(paid.revision);expect(JSON.parse(resumed.primary).modules.massifChantier.data.phase).toBe('restaure');
@@ -148,7 +163,7 @@ test('real restored Massif Cape purchase refuses missing authored asset, then ex
   const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene');await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(scene).toHaveAttribute('data-alpine-gear',/"cape":"none"/i);
   const cape=overlay.getByRole('button',{name:'Cape · 2 cordes + 2 fibres',exact:true});await expect(cape).toBeEnabled();await cape.tap();await expect.poll(()=>requests).toBe(1);await expect(overlay.getByRole('status')).toContainText('Action refusée');await expect(cape).toBeEnabled();expect(await row(page,dbName,initial.id)).toEqual(initial);expect(JSON.parse((await scene.getAttribute('data-alpine-gear'))!).cape).toBe('none');
   fail=false;await cape.tap();await expect.poll(()=>requests).toBe(2);await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);await expect(overlay.getByRole('status')).toContainText('Cape fabriquée et équipée.');await expect(cape).toBeHidden();expect(JSON.parse((await scene.getAttribute('data-alpine-gear'))!).cape).toBe('base');
-  const paid=await row(page,dbName,initial.id);expect(paid.backup).toBe(initial.primary);const native=readNativeMassifChantierSave(paid.primary);if(native.kind!=='composite')throw Error('Cape');expect(native.session.cloches.world.bag.fibre).toBe(0);expect(native.session.cloches.world.atelier?.corde).toBe(0);expect(native.session.cloches.world.atelier?.cape).toBe(true);expect(native.session.massifChantier?.phase).toBe('restaure');await page.screenshot({path:info.outputPath('cape-authentique-payee.png')});
+  const paid=await row(page,dbName,initial.id);expect(paid.backup).toBe(initial.primary);const native=readNativeMassifChantierSave(paid.primary);if(native.kind!=='composite')throw Error('Cape');expect(native.session.cloches.world.bag.fibre).toBe(0);expect(native.session.cloches.world.atelier?.corde).toBe(0);expect(native.session.cloches.world.atelier?.cape).toBe(true);expect(native.session.massifChantier?.phase).toBe('restaure');await page.screenshot({path:info.outputPath('cape-authentique-payee.png')});await overlay.getByRole('button',{name:'Carnet',exact:true}).tap();const journal=overlay.getByRole('region',{name:'Carnet ordinaire'});await expect(journal).toContainText('Cape équipée.');await expect(journal).not.toContainText('Cape facultative');expect((await row(page,dbName,initial.id)).primary).toBe(paid.primary);await journal.getByRole('button',{name:'Fermer',exact:true}).tap();
   await overlay.getByRole('button',{name:'Sauver et quitter',exact:true}).tap();await page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}).tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(cape).toBeHidden();expect(JSON.parse((await scene.getAttribute('data-alpine-gear'))!).cape).toBe('base');await page.screenshot({path:info.outputPath('cape-authentique-reprise.png')});
   expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
  }finally{await ctx.close();}

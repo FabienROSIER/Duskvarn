@@ -73,7 +73,7 @@ const css=`
 #alpine-overlay .alpine-chart-heading,#alpine-overlay .alpine-chart-selection{margin:4px 0 8px;font-size:14px;line-height:1.35;}
 #alpine-overlay .alpine-chart-readable{max-height:250px;overflow:hidden;-webkit-text-size-adjust:none;text-size-adjust:none;}
 #alpine-overlay .alpine-chart-readable text{font:700 12px/1 Source Sans 3,sans-serif;fill:#182b2c;-webkit-text-size-adjust:none;text-size-adjust:none;}
-#alpine-overlay .alpine-chart-readable .alpine-chart-inscription{font-size:11px;}
+#alpine-overlay .alpine-chart-readable .alpine-chart-inscription{font-size:14px;}
 #alpine-overlay .alpine-chart-badge{fill:#f5e7c6;stroke:#354d48;stroke-width:1.5;}
 #alpine-overlay [data-selected=true] .alpine-chart-badge{stroke:#162e32;stroke-width:3;stroke-dasharray:3 1;}
 #alpine-overlay .alpine-chart-player{fill:#a74e37;stroke:#fff4d2;stroke-width:1.6;}

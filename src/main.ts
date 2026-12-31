@@ -1,7 +1,7 @@
 import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
 import {createConstructionPrimaryClick,type OrdinaryPrimaryClickFacts} from './construction-primary-click.ts';
 import {materialQuantity,materialName} from './resource-gather.ts';
-import {constructionClues,constructionNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
+import {constructionClues,constructionNotice,moveRegrowthNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
 import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type ConstructionInspection} from './world.ts';
 import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
@@ -596,13 +596,13 @@ function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>
     else if(!identifiedCtx||identifiedPageInvalid||identifiedRecovery||!identifiedOwnerLive()||identifiedClosing&&(!closeToken||closeToken!==identifiedCloseToken)||identifiedAlpineApp?.blocksOrdinary()&&permit===undefined||alpineTitleLock)return false;
   }else if(borrowedOrdinary){if(permit!==undefined||!borrowedOrdinary.active())return false;}else{if(alpineTitleLock)return false;if(!transferGate.authorizeSave(permit))return false;}
   if(!started)return false;
-  if(j6Blocked()){if(visible)feedback('Montage J6 en attente. Carnet conservé.',false);return false;}
+  if(j6Blocked()){if(visible)feedback('Mezzanine : montage non confirmé. Carnet conservé.',false);return false;}
   if(fenetreBlocked()){if(visible)feedback(windowGuardName()+' : montage en attente, carnet original conservé.',false);return false;}
   if(canotBlocked()||boatResumeOwed){if(visible)feedback('Canot indisponible : carnet original conservé.',false);return false;}
   if(carreletHeldBlocked()){if(visible)feedback('Contrepoids en attente : le carnet original reste intact.',false);return false;}
   if(cablePreserveEntry&&cableTransitBarrier()){if(visible)feedback('Carnet original conservé · attends le modèle avant la sauvegarde.',false);return false;}
-  if(j3Blocked()){if(visible)feedback('Terrasse J3 en attente : carnet original conservé.',false);return false;}
-  if(j2PreserveEntry&&j2Blocked()){if(visible)feedback('Palier J2 en attente : carnet original conservé.',false);return false;}
+  if(j3Blocked()){if(visible)feedback('Terrasse : montage non confirmé. Carnet original conservé.',false);return false;}
+  if(j2PreserveEntry&&j2Blocked()){if(visible)feedback('Palier sur pilotis : montage non confirmé. Carnet original conservé.',false);return false;}
   cablePreserveEntry=false;j2PreserveEntry=false;
   if(identifiedAdventureLab&&identifiedBorrow){const job=queueIdentifiedBorrowSave(visible);borrowedAck?.(job);return false;}
   if(identifiedAdventureLab){
@@ -811,7 +811,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  async function exportBorrowed(){const lease=borrowedOrdinary;if(!lease||borrowedClosing)return;if(lease.active()&&(!borrowedModelSaveReady()||!await lease.save())){feedback('Sauvegarde non confirmée. Export de la dernière copie enregistrée.',false);}const raw=await lease.exportCopy();if(raw&&borrowedOrdinary===lease)download(raw,'duskvarn-carnet-alpin-'+lease.acknowledged().id);else feedback('Export de la paire indisponible.',false);}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   if(identifiedAdventureLab)return false;
-  if(j6FeatureEnabled&&w.j6?.version===2&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){feedback('Attends les deux vrais packs J6. Carnet intact.',false);return false;}
+  if(j6FeatureEnabled&&w.j6?.version===2&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){feedback('Attends que les deux modèles 3D de la mezzanine soient prêts. Carnet intact.',false);return false;}
   if(alpineTitleLock||borrowedOrdinary)return false;
   if(transferGate.locked())return false;
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
@@ -1002,7 +1002,7 @@ function guardLisiere(){
   constructionWarning.hidden=!constructionBarrier;
   const failedJ6=j6Blocked()&&canvas.dataset.j6LabStatus==='error';
   const failed=failedJ6||fenetreBlocked()&&windowGuardFailure()||j3Blocked()&&j3Failed()||j2Blocked()&&canvas.dataset.j2Model==='indisponible'||boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true)||roofsBlocked(true)||canopyBlocked(true)||(forgeModelBlocked()&&canvas.dataset.foursModele==='indisponible')||(metalBlocked()&&canvas.dataset.ferrureModele==='indisponible');
-    if(constructionBarrier)constructionWarning.textContent=j6Blocked()?(failedJ6?'Mezzanine : modèles indisponibles. Partie en pause, carnet conservé. Réessaie.':'Mezzanine : attends le montage réel. Partie en pause, carnet conservé.'):fenetreBlocked()?(windowGuardFailure()?windowGuardName()+' : modèle indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie.':windowGuardName()+' : attends le montage réel. Partie en pause. Carnet conservé.'):j3Blocked()?(j3Failed()?'Terrasse J3 : modèle ou assemblage indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie ou retourne à l’accueil.':'Terrasse J3 : chargement des deux dalles et huit pilotis. Partie en pause. Carnet conservé.') :j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier J2 : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier J2 : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
+    if(constructionBarrier)constructionWarning.textContent=j6Blocked()?(failedJ6?'Mezzanine : modèles indisponibles. Partie en pause, carnet conservé. Réessaie.':'Mezzanine : attends le montage réel. Partie en pause, carnet conservé.'):fenetreBlocked()?(windowGuardFailure()?windowGuardName()+' : modèle indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie.':windowGuardName()+' : attends le montage réel. Partie en pause. Carnet conservé.'):j3Blocked()?(j3Failed()?'Terrasse : modèle ou assemblage indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie ou retourne à l’accueil.':'Terrasse : chargement des deux dalles et huit pilotis. Partie en pause. Carnet conservé.') :j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier sur pilotis : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier sur pilotis : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
     ?'Construction : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.'
     :'Construction : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.';
   $('retry-construction').hidden=!failed;
@@ -1650,7 +1650,7 @@ function applyJ2(){
    const r=attachJ3Extension(s,id);if(r.ok){cancelBuild();scene.presentJ3(s);}outcome(r,'poser','erreur',true);renderGhost();hud();return;
  }
  const check=currentJ2Preview(),ramp=j2Mode==='ramp';
- if(canvas.dataset.j2Model!=='blender'||!check.platform||canvas.dataset.j2PreviewKey!==j2PreviewKey(check.platform,ramp,ramp)||canvas.dataset.j2Preview!=='valide'||canvas.dataset.j2PreviewFrame!=='visible'||j2ChooserOpen()){feedback(check.ok?'Attends l’aperçu exact du kit J2 060.':check.why,false);return;}
+ if(canvas.dataset.j2Model!=='blender'||!check.platform||canvas.dataset.j2PreviewKey!==j2PreviewKey(check.platform,ramp,ramp)||canvas.dataset.j2Preview!=='valide'||canvas.dataset.j2PreviewFrame!=='visible'||j2ChooserOpen()){feedback(check.ok?(ramp?'Attends l’aperçu 3D de la rampe.':'Attends l’aperçu 3D du palier.'):check.why,false);return;}
  const r=j2Mode==='kit'?placeJ2Kit(s,j2Pose()):attachJ2Ramp(s,j2Target??'');
  if(r.ok){cancelBuild();scene.presentJ2(s);}
  outcome(r,'poser','erreur',true);renderGhost();hud();
@@ -1722,7 +1722,7 @@ function renderGhost(inFrame=false){
     if(!unavailable&&cableBuildBlocked(s,cableAssetsReady(),kind,p))
       shown=movePreview.show(s,movingId,raw,angle,!!liaisonActive(),cableModelMessage());
     ferrurePreviewValid=false;scene.setGhost?.(kind,p,p.a,shown.ok,undefined,{owner:s,id:b.id,plan:shown.plan});
-    const status=$('build-placement-status'),label=shown.ok?'0 matériaux · Déplacement possible':shown.why;
+    const status=$('build-placement-status'),label=shown.ok?readyMoveLabel(shown):shown.why;
     if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(shown.ok);
     updateAnchorStatus(shown.anchor,shown.ok);updatePlaceAppearance(shown.ok);
     // A native valid plan is not itself a drawn saw preview. In the synchronous
@@ -1742,12 +1742,16 @@ function renderGhost(inFrame=false){
   scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined,undefined,manualTicket(),a6?.ticket?{key:a6.ticket,choice:a6.index<0?'primary':'alternative'}:undefined);
   if(a6&&!inFrame)syncA6Confirm();
 }
+function readyMoveLabel(shown:ReturnType<typeof movePreview.current>,crate=false){
+ const warning=shown?moveRegrowthNotice(shown):'';
+ return '0 matériaux · '+(crate?'Stock conservé · ':'')+'Déplacement possible'+(warning?' · '+warning:'');
+}
 function syncSawmillMoveUI(){
   if(!movingId||mode!=='scierie')return;
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.sawmillMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function syncBenchMoveUI(){
@@ -1755,7 +1759,7 @@ function syncBenchMoveUI(){
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.benchMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function syncCrateMoveUI(){
@@ -1763,7 +1767,7 @@ function syncCrateMoveUI(){
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.crateMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);updateAnchorStatus(shown?.anchor,ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Stock conservé · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown,true):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function prepareBuild(selected?:Build){
@@ -3136,7 +3140,7 @@ slots.addEventListener('change',()=>{
   if(identifiedAdventureLab){slots.value=slot;feedback('Retourne au titre pour reprendre ou copier un autre carnet.',false);return;}
   if(borrowedOrdinary||transferGate.locked()){slots.value=slot;return;}
   localSupplyUI.clear();sawmillUI.clear();const selected=slots.value;
-  if((fenetreBlocked()||canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(fenetreBlocked()?windowGuardName()+' en attente : réessaie le modèle ou exporte le carnet avant de copier.':j3Blocked()?'Terrasse J3 en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier J2 en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
+  if((fenetreBlocked()||canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(fenetreBlocked()?windowGuardName()+' en attente : réessaie le modèle ou exporte le carnet avant de copier.':j3Blocked()?'Terrasse en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier sur pilotis en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
   if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes,existing.session,existing.canRotate);feedback('Emplacement '+slot+' repris.');}
