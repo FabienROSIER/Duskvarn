@@ -24,3 +24,8 @@ En mer et au quai pas d'information fictive ; position réellement joignable ; l
 - RED : sur les vraies approches natives graines 42 et 317, la projection thermique est négative mais aucune flèche sur le HUD.
 - Correction limitée au texte partagé `alpineReadout`, à partir du taux/couverture natifs ; pas de second pas, d'approximation de distance ou de changement économique.
 - Vérifier les trajets avec foyer payé, montée réelle et saturation, et absence de fausse tendance maritime. Élargir les deux tests WebGL de récolte et les deux tests toit/foyer existants : même état réel, même layout, même protections de paiement et de sauvegarde.
+
+## Complément construction et repousse
+- RED : sur le vrai site bloquant de la graine 317, la visée ne mentionne pas les quatre ressources renouvelables touchées. Dans une branche native créée depuis le voyage réel de la graine 42, un foyer payé bloque un pin encore vivant mais le HUD promet une repousse.
+- Partager le prédicat de distance déjà appliqué par `advanceNativeCombe` entre le devis, le HUD et la repousse ; comparer état actuel et proposé, afficher seulement les blocages nouveaux. Préserver la priorité de l'action et tous les refus natifs.
+- Deux parcours navigateur réels supplémentaires (portrait tactile 320×480, paysage souris 844×390) : après récolte native effectivement payée, viser le toit à un endroit bloquant, voir le devis et l'avertissement, annuler, vérifier les octets du carnet, viser de nouveau et payer une fois. Contrôler emplacement et dimensions tactiles ; aucune mutation du slot ordinaire.

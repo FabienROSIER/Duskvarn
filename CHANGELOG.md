@@ -4,6 +4,7 @@
 
 - Au Massif, le HUD indique le stock local renouvelable, le temps de repousse ou son blocage par un ouvrage ou le joueur. Rien ne change aux coûts, aux sauvegardes ni aux règles de récolte.
 - À pied au Massif, la chaleur indique sa tendance réelle (↑/↓/=) et si le joueur profite d’un foyer, d’un abri ou du versant sous le vent. Aucun changement de survie ; pas de tendance alpine inventée en mer.
+- Avant de poser un toit ou un foyer, la visée prévient des ressources renouvelables dont cette nouvelle construction empêchera la repousse ; le joueur peut déplacer ou annuler la pose. Le HUD signale le blocage même avant la fin du délai. Les distances, coûts et appuis natifs restent inchangés.
 
 ## 0.1.147 · Contours plus légers et bois renouvelé
 

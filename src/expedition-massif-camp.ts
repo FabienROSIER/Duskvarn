@@ -121,8 +121,10 @@ function reachableGeometry(s:ExpeditionSession,p:NavPoint,n:Node){
  let last=p;for(let i=1;i<=steps;i++){const t=len?d*i/(len*steps):0,q={x:p.x+(n.x-p.x)*t,z:p.z+(n.z-p.z)*t};if(!f.walkable(last,q))return false;last=q;}return true;
 }
 export function reachNativeCombe(s:ExpeditionSession){const p=foot(s);return p?s.massifCamp?.nodes?.filter(n=>n.left>0&&reachableGeometry(s,p,n)).sort((a,b)=>dist(a,p)-dist(b,p))[0]:undefined;}
+// Same clearance for the prospective construction and actual regrowth.
+const campBlocksRegrowth=(m:Camp|undefined,n:Node)=>!!m&&[m.roof,m.fire].some(q=>q&&dist(q,n)<4);
 function combeRegrowthBlockers(s:ExpeditionSession,n:Node){
- const p=foot(s),m=s.massifCamp;return {player:!!p&&dist(p,n)<2,building:!!m&&[m.roof,m.fire].some(q=>q&&dist(q,n)<4)};
+ const p=foot(s);return {player:!!p&&dist(p,n)<2,building:campBlocksRegrowth(s.massifCamp,n)};
 }
 /** Read the real local resource without authorizing or advancing a harvest.
  * Callers with a current native selection supply its id to avoid walking the
@@ -132,12 +134,14 @@ export function nativeCombeResourceHint(s:ExpeditionSession,selectedId?:string|n
  const active=selectedId===undefined?reachNativeCombe(s):nodes.find(n=>n.id===selectedId&&n.left>0);
  const n=active??nodes.filter(n=>n.left===0&&reachableGeometry(s,p,n)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(!n)return '';
  const material=resourceNames[n.kind],name=material[0].toUpperCase()+material.slice(1),delay=regrowDelay(n);
- if(n.left>0)return name+' : '+n.left+' · '+(delay?'renouvelable':'stock fini');
+ const building=!!delay&&campBlocksRegrowth(s.massifCamp,n);
+ if(n.left>0)return name+' : '+n.left+' · '+(building?'repousse bloquée':delay?'renouvelable':'stock fini');
  if(!delay)return name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement');
+ if(building)return name+' · ouvrage bloque la repousse';
  if(n.regrowAt===undefined)return name+' · repousse à venir';
  const seconds=Math.max(0,Math.ceil(Math.min(n.regrowAt-s.cloches.world.t,n.kind==='bois'?delay:Infinity)));
  if(seconds>0)return name+' · repousse : '+Math.ceil(seconds/60)+' min jeu';
- const b=combeRegrowthBlockers(s,n);return name+(b.building?' · ouvrage bloque la repousse':b.player?' · repousse : éloigne-toi':' · repousse à venir');
+ const b=combeRegrowthBlockers(s,n);return name+(b.player?' · repousse : éloigne-toi':' · repousse à venir');
 }
 export function gatherNativeCombe(s:ExpeditionSession,id?:string){
  const w=s.cloches.world;invalidateLocalSupply(w);
@@ -157,7 +161,10 @@ export function previewNativeMassifCamp(s:ExpeditionSession,kind:CampKind,p:NavP
  // A nearby inherited ramp needs its full continuous foot clearance, not just the centre point.
  if(s.massifChantier&&!nativeCampSite({...s,massifCamp:next}).standable(walker))return no('occupied','Préserve tout ton appui actuel.');
  const b=s.cloches.world.bag,price=costs[kind];if(b.bois<price.bois||b.pierre<price.pierre||b.fibre<price.fibre)return no('materials','Matériaux manquants.');
- return {ok:true as const,why:r.why,geometry:r.geometry,next};
+ // Warn before the paid gesture, including living resources that would fail
+ // to regrow later. Only new blockage is attributed to the proposed piece.
+ const blocked=[...new Set(m.nodes.filter(n=>regrowDelay(n)>0&&!campBlocksRegrowth(m,n)&&campBlocksRegrowth(next,n)).map(n=>resourceNames[n.kind]))];
+ return {ok:true as const,why:r.why+(blocked.length?' Empêche la repousse : '+blocked.join(', ')+'.':''),geometry:r.geometry,next};
 }
 export function placeNativeMassifCamp(s:ExpeditionSession,kind:CampKind,p:NavPoint,a=0){
  const r=previewNativeMassifCamp(s,kind,p,a);if(!r.ok)return r;

@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialResourceRow,makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
+import {makeTrialBlockingCampRow,makeTrialResourceRow,makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
 import {readNativeDentSave,readNativeMassifChantierSave} from '../src/expedition-save.ts';
@@ -181,6 +181,34 @@ for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test
   await gesture(overlay.getByRole('button',{name:'Sauver',exact:true}));await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);
   const saved=await row(page,dbName,initial.id),after=readNativeMassifChantierSave(saved.primary);expect(after.kind).toBe('composite');if(after.kind!=='composite')throw Error('save');
   expect(after.session.cloches.world.bag.bois).toBe(bag+6);const cut=after.session.massifCamp!.nodes![0];expect(cut.left).toBe(0);expect(cut.regrowAt!-after.session.cloches.world.t).toBeGreaterThan(240);expect(cut.regrowAt!-after.session.cloches.world.t).toBeLessThanOrEqual(300);expect(saved.backup).toBe(initial.primary);
+  expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+ }finally{await ctx.close();}
+});
+
+// A real harvested Combe: the player sees lost renewal before paying, can
+// cancel without changing the saved row, and may deliberately build anyway.
+for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test('Massif Combe construction regrowth warning '+width+' before any payment',async({browser},info)=>{
+ const initial=await makeTrialBlockingCampRow(),ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));const gesture=async(l:ReturnType<Page['locator']>)=>touch?l.tap():l.click();
+ try{
+  await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+   const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+   q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+  }),{name:dbName,initial});await page.goto(entryUrl);
+  const read=readNativeMassifChantierSave(initial.primary);expect(read.kind).toBe('composite');if(read.kind!=='composite')throw Error('fixture');
+  const s=read.session,v=presentationNativeMassif(s)!,p=v.player,pin=s.massifCamp!.nodes![0],target={x:pin.x+3,z:pin.z+1};expect(pin.left).toBe(0);expect(s.massifCamp!.roof).toBeUndefined();
+  const a=width/height,y=Math.max(20.7,Math.min(28.7,23.9+(1-a)*7.4))*.84*.5,h=v.height(p.x,p.z),camera=new T.OrthographicCamera(-y*a,y*a,y,-y,.18,176);
+  camera.position.set(p.x,h+.39+Math.sin(.785)*62,p.z+Math.cos(.785)*62);camera.lookAt(p.x,h+.39,p.z);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  const projected=new T.Vector3(target.x,v.height(target.x,target.z),target.z).project(camera),x=(projected.x+1)/2*width,yCss=(1-projected.y)/2*height;
+  const overlay=page.locator('#alpine-overlay'),scene=page.locator('#scene'),status=overlay.getByRole('status');await gesture(page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true}));await expect(scene).toHaveAttribute('data-alpine-frame','massif');
+  const roof=overlay.getByRole('button',{name:'Construire toit',exact:true}),place=overlay.getByRole('button',{name:'Poser ici',exact:true}),cancel=overlay.getByRole('button',{name:'Annuler le camp',exact:true});
+  const aim=async()=>{await gesture(roof);await expect(place).toBeDisabled();if(touch)await page.touchscreen.tap(x,yCss);else await page.mouse.click(x,yCss);await expect(place).toBeEnabled();await expect(status).toContainText('Empêche la repousse : bois, pierre, fibre.');await expect(status).toContainText('4 bois');await expect(status).toContainText('3 fibres');expect(await row(page,dbName,initial.id)).toEqual(initial);};
+  await aim();await expect.poll(async()=>{const a=await status.boundingBox(),b=await overlay.locator('.alpine-cameras').boundingBox();return !!a&&!!b&&a.x+a.width<=width&&a.y+a.height<=b.y;}).toBe(true);
+  for(const button of [place,cancel]){const r=await button.boundingBox();expect(r!.width).toBeGreaterThanOrEqual(44);expect(r!.height).toBeGreaterThanOrEqual(44);expect(await button.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);}
+  await page.screenshot({path:info.outputPath('combe-construction-avant-paiement.png')});await gesture(cancel);await expect(place).toBeHidden();await expect(status).not.toContainText('Empêche la repousse');expect(await row(page,dbName,initial.id)).toEqual(initial);
+  await aim();await gesture(place);await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);await expect(status).toContainText('Toit monté.');
+  const saved=await row(page,dbName,initial.id),after=readNativeMassifChantierSave(saved.primary);expect(after.kind).toBe('composite');if(after.kind!=='composite')throw Error('save');
+  const bag=s.cloches.world.bag;expect(after.session.cloches.world.bag).toEqual({...bag,bois:bag.bois-4,fibre:bag.fibre-3});expect(after.session.massifCamp!.roof).toBeTruthy();expect(after.session.massifCamp!.nodes!.map(n=>n.left)).toEqual([0,0,0,0]);expect(saved.backup).toBe(initial.primary);
   expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });
