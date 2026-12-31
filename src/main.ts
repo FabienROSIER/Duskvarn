@@ -1,7 +1,7 @@
 import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
 import {createConstructionPrimaryClick,type OrdinaryPrimaryClickFacts} from './construction-primary-click.ts';
 import {materialQuantity,materialName} from './resource-gather.ts';
-import {constructionClues,constructionNotice,moveRegrowthNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
+import {constructionClues,constructionNotice,moveRegrowthNotice,elevationClues,constructionDetails,elevationDetails,wallFerrureAdvice} from './construction-diagnostic-presentation.ts';
 import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type ConstructionInspection} from './world.ts';
 import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
@@ -1466,15 +1466,23 @@ function action(){
   outcome(r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois','erreur',false,lift&&r.ok);
 }
 function blocked(ignoreAlpineReservation=false){return ordinaryUiBlocked(ignoreAlpineReservation)||!!(j6FeatureEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function currentKnownNorth(){
+  if(session.world!==s)return false;
+  if(identifiedAdventureLab)return identifiedBorrowLive()&&identifiedBorrow!.session.dent?.seen===true;
+  return !!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true;
+}
 function openMap(trigger?:HTMLButtonElement){
-  if(session.excursion&&!session.seen)return;
+  const northSeen=currentKnownNorth(),knownAtlasOnly=!!session.excursion&&!session.seen;
+  if(knownAtlasOnly&&!northSeen)return;
   if(blocked())return;
   const active=document.activeElement;
   mapReturn=trigger??(active instanceof HTMLButtonElement&&cablePanel.contains(active)?active:mapButton);
   watching=null;
   if(buildActive())cancelBuild();closeSurvey();
-  drawMap(session,identifiedBorrowLive()?identifiedBorrow!.session.dent?.seen===true:!!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true);
-  map.hidden=false;lockControls();save();mapClose.focus();hud();
+  drawMap(session,northSeen);
+  // Consultation of the already known atlas before the first southern landing
+  // must not write a new checkpoint. All previously admitted map paths keep theirs.
+  map.hidden=false;lockControls();if(!knownAtlasOnly)save();mapClose.focus();hud();
 }
 function closeMap(){
   if(map.hidden)return;
@@ -2042,7 +2050,7 @@ function hud(){
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
     const precise=!!session.arpentage&&!session.arpentage.basic;buildTool.disabled=trip.atSea||!precise;buildTool.querySelector('span')!.textContent=precise?'Arpenter':'Construire';
     buildTool.querySelector('use')!.setAttribute('href',precise?'#act-chalk':'#act-tent');
-    mapButton.disabled=!session.seen||canotBlocked();
+    mapButton.disabled=(!session.seen&&!currentKnownNorth())||canotBlocked();
     document.body.classList.toggle('aboard',trip.atSea);
     quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
     const work=!trip.atSea&&!trip.action?forgeAction(session):null,learn=!work&&!trip.atSea&&!trip.action&&chalkAvailable(session);
@@ -2155,7 +2163,7 @@ function hud(){
   const localCarrelet=$('carrelet-model-local');localCarrelet.hidden=!localModel;if(localModel&&localCarrelet.textContent!==localModel)localCarrelet.textContent=localModel;
   const localQuay=$('quay-model-local');
   // Un retour marin garde son repère natif et la vraie cale au sol, même si les bois sont indisponibles.
-  const modelHint=(foot?quayReason(foot.kind):'')||(sailAtQuay?quayReason('sailcloth'):'')||(nearReturnQuay(voyage)&&!quayReady()?(canvas.dataset.quaiRivage==='indisponible'?'Quai 3D indisponible · mouillage natif utilisable.':'Quai 3D en chargement · mouillage natif utilisable.'):'');
+  const modelHint=(foot?quayReason(foot.kind):'')||(sailAtQuay?quayReason('sailcloth'):'')||(nearReturnQuay(voyage)&&!quayReady()?(canvas.dataset.quaiRivage==='indisponible'?'Le quai ne s’affiche pas, mais tu peux accoster.':'Le quai se charge, mais tu peux accoster.'):'');
   localQuay.hidden=!modelHint;if(modelHint&&localQuay.textContent!==modelHint)localQuay.textContent=modelHint;
   if(leavingQuayAction&&!blocked()&&!buildActive())$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
@@ -2200,7 +2208,9 @@ function hud(){
       check.why+(manque?' · Manque au sac : '+manque:''));
     const status=$('build-placement-status');
     const onFloor=isFloorMode()&&selectedFloor?floorPreview(s,selectedFloor,site):null;
-    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),warning=native?.result.ok&&check.ok&&!cableUnavailable&&!a6?.stale?constructionNotice(native):'',visibleLabel=(cableUnavailable?label+' · '+cableModelMessage():label)+(warning?' · '+warning:'');
+    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),warning=native?.result.ok&&check.ok&&!cableUnavailable&&!a6?.stale?constructionNotice(native):'';
+    const ferrureAdvice=mode==='mur'&&!useMetalFeet&&!check.ok&&native&&!a6?.stale&&!cableUnavailable&&check.why===native.result.why&&canvas.dataset.ferrureModele!=='indisponible'?wallFerrureAdvice(session,native,site,site.a,allowCrate):'';
+    const visibleLabel=[cableUnavailable?label+' · '+cableModelMessage():label,warning,ferrureAdvice].filter(Boolean).join(' · ');
     const floorLabel=onFloor?'Caillebotis n° '+onFloor.id.slice(5)+' · +11,24 cm · ':'';
     status.dataset.planName=mode==='caillebotis'?activeDeckIdentity(mode,site.angleSol,false).name:buildPlanIdentity(mode,!!s.atelier?.bench2).name;
     if(status.textContent!==floorLabel+visibleLabel)status.textContent=floorLabel+visibleLabel;
@@ -2448,7 +2458,15 @@ canvas.addEventListener('pointerdown',e=>{
 for(const event of ['pointercancel','lostpointercapture'] as const)canvas.addEventListener(event,e=>{if(e.pointerType==='mouse')seriesPressGuard.cancel(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{
   if(manualActive||deckSeries.active()||!buildActive()||blocked()||e.pointerType==='touch'||isFloorMode()||j2Mode==='extension')return;
-  aimBuild(e.clientX,e.clientY);
+  const aimed=aimBuild(e.clientX,e.clientY);
+  // A genuinely admitted, valid mouse construction aim is quiet activity,
+  // not a press. blocked() also checks the live borrowed owner and its ACK.
+  // The existing first-overdue deadline is never restarted by this hint.
+  if(aimed&&identifiedBorrow&&e.isTrusted&&e.isPrimary&&e.pointerType==='mouse'&&e.buttons===0&&e.target===canvas&&document.elementFromPoint(e.clientX,e.clientY)===canvas&&
+    mode&&!movingId&&!manualActive&&!deckSeries.active()&&!j2Mode&&!isFloorMode()&&!construction.hidden&&!catalogueBrowsing()&&s.cameraMode==='construction'&&!document.hidden&&!blocked()&&
+    $('build-placement-status').dataset.valid==='true'&&!$<HTMLButtonElement>('place').disabled&&buildModelStatus(mode,getPlace())==='blender'){
+    passiveUiActivity.observe('pointermove',e.pointerId,true,performance.now());
+  }
 });
 canvas.addEventListener('pointerup',e=>{
   const press=ordinaryPrimaryPress;ordinaryPrimaryPress=undefined;

@@ -1,8 +1,8 @@
 {
-  "sourceTree": "041419d1d46d8db9fa2f047c802a48e87a064319",
-  "testsTree": "27faa8bd5a413acc8af2d6bbd959979342bf0693",
-  "expectedFiles": 419,
-  "expectedTests": 2324,
+  "sourceTree": "de65df7448d5536934af9a25af35160816263088",
+  "testsTree": "d2af72a9704d1d65205cb56fa0b8ae426ca6aeaf",
+  "expectedFiles": 420,
+  "expectedTests": 2329,
   "groups": [
     {
       "id": "paid-1",
@@ -338,6 +338,8 @@
       "id": "native-3",
       "concurrency": 2,
       "files": [
+        "tests/a6-construction-presentation.test.ts",
+        "tests/a9-j6-live-labels.test.ts",
         "tests/adventure-ownership.test.ts",
         "tests/aiguilles-construction-acces.test.ts",
         "tests/alpine-live-lease.test.ts",
@@ -385,6 +387,7 @@
         "tests/construction-mezzanine-partition.test.ts",
         "tests/construction-mezzanine-u-native.test.ts",
         "tests/construction-mezzanine-u-wide.test.ts",
+        "tests/construction-primary-click.test.ts",
         "tests/construction-rocher.test.ts",
         "tests/construction-tap.test.ts",
         "tests/construction-window-missions-extra.test.ts",
@@ -450,9 +453,7 @@
         "tests/veille-pluie.test.ts",
         "tests/vestiges-modele.test.ts",
         "tests/walk-and-collide.test.ts",
-        "tests/world.test.ts",
-        "tests/a6-construction-presentation.test.ts",
-        "tests/construction-primary-click.test.ts"
+        "tests/world.test.ts"
       ]
     },
     {

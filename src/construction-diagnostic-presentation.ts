@@ -2,6 +2,8 @@ import type {BuildingMovePreview,ConstructionInspection,ConstructionRegrowthWarn
 import type {ElevationFailure,Platform} from './construction-elevation.ts';
 import {assemblyRampMarkers,type AssemblyFailure,type AssemblyPlan} from './construction-mezzanine-assembly.ts';
 import type {resourceNames} from './resource-gather.ts';
+import type {ClochesSession} from './cloches-session.ts';
+import {canPlaceFerrure} from './fours.ts';
 
 export type ConstructionClue={kind:'failure'|'support'|'route'|'regrowth';point:P;y?:number;entityId?:string;polygon?:P[]};
 const point=(p:P):P=>({x:p.x,z:p.z});
@@ -31,6 +33,11 @@ export function constructionNotice(q:ConstructionInspection):string{
  if(!q.result.ok)return q.result.why;
  if(!q.regrowth.length)return '';
  return 'Repousse bloquée par cette pose : '+[...new Set(q.regrowth.map(n=>resourceLabel[n.kind]))].join(', ')+' ('+q.regrowth.length+(q.regrowth.length===1?' gisement).':' gisements).');
+}
+// A suggestion only, using the same native metal placement/capability rules.
+export function wallFerrureAdvice(session:ClochesSession,q:Readonly<ConstructionInspection>,p:P,a:number,allowCrate=false):string{
+ if(q.result.ok||q.failure?.cause!=='wall-foot')return '';
+ return canPlaceFerrure(session,p,a,allowCrate).ok?'Des sabots permettent cette pose.':'';
 }
 type Ramp={foot:P;top:P;exit:P};
 export function elevationClues(s:State,q:{result:{ok:boolean;platform?:Platform};failure?:ElevationFailure;ramp?:Ramp;connection?:{point:P;height:number}}):ConstructionClue[]{
