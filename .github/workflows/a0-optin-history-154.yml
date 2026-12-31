@@ -1,0 +1,57 @@
+name: Duskvarn LAB .154 — entrée publique réelle et propriétaires indépendants
+on:
+  push:
+    branches: [dot/lab-a0-optin-history-154-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: history-navigation
+            grep: "browser back and forward retire live owner"
+            count: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = dfd82c7e3fbfe282ff0d58fa3d02262f590ef6c1
+          test "$(git rev-parse HEAD:src)" = 1a694b3d2f23ff23e98f3092537d4225ac3c84c7
+          test "$(git rev-parse HEAD:tests)" = 7a1e07b3dd352b2257ca5629254db91c6f4038e9
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 3
+          git diff --exit-code HEAD^ HEAD -- src tests scripts public index.html package.json package-lock.json
+          test "$(git rev-parse HEAD:diagnostics/a0-release-opt-in/preflight.spec.ts)" = 677bde707262caca459720e73d9d4603ce184f39
+          test "$(git rev-parse HEAD:playwright.a0-release-opt-in.config.ts)" = a61b4084bbe5ae780f7518abf6b40ebcdae3b1ee
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          GREP: ${{ matrix.grep }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a0-release-report.json
+        run: npx playwright test --config playwright.a0-release-opt-in.config.ts --grep "$GREP" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/opt-in
+      - env:
+          EXPECTED: ${{ matrix.count }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a0-release-report.json','utf8')),n=Number(process.env.EXPECTED);assert.equal(r.stats.expected,n);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);found.push(spec.id);}for(const q of s.suites??[])walk(q);};for(const s of r.suites)walk(s);assert.equal(found.length,n);assert.equal(new Set(found).size,n);console.log(JSON.stringify({stats:r.stats,cases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a0-optin-${{ matrix.suite }}
+          path: |
+            a0-release-report.json
+            test-results
+          if-no-files-found: warn
