@@ -12,11 +12,32 @@ import {isIdentifiedSlotWriter} from './identified-ordinary-writer.ts';
 import {identityOf,sameIdentity} from './adventure-codec.ts';
 import type {IdentifiedTitleUiGate,TitleUiReservation,AlpineTitleAdapter} from './identified-title-ui.ts';
 import type {IdentifiedAlpineEntry} from './identified-alpine-controller.ts';
+import {atSea} from './world.ts';
+import {desiredAxeUpgrade} from './hero-upgrade-native.ts';
 
 type Admission=ReturnType<typeof createOrdinaryAdmission>;
 type Observation=ReturnType<Admission['observe']>;
 type Observed=Extract<Observation,{kind:'observed'}>;
 type Slot='1'|'2'|'3';
+type TitleHints=Readonly<{windowModelBlocked:boolean;shuttersModelBlocked:boolean;j6ModelBlocked:boolean;hasWorld:boolean;needsAxe:boolean;axeUpgrade:ReturnType<typeof desiredAxeUpgrade>}>;
+/** Presentation-only memo: never retains a session, writer, observation or
+ * playable authority. Every display read obtains the physical pair anew.
+ * Exact bytes and all model guards must match; failed reads evict the hint.
+ * Resume / admission / menu qualification continue to read and validate anew. */
+export function createIdentifiedTitleHints(observe:(slot:string)=>Observation){
+ const slots=new Map<string,{raw:string|null;backup:string|null;flags:string;hint:TitleHints}>();
+ return (slot:string,entry:WindowEntry,j6:boolean):TitleHints|null=>{
+  try{
+   const observation=observe(slot);if(observation.kind!=='observed'){slots.delete(slot);return null;}
+   const {raw,backup}=observation.pair,flags=[entry.guardedEntry,entry.modelReady,entry.shuttersReady,entry.j6LiveLabCodec,j6].map(Boolean).join(':');
+   const old=slots.get(slot);if(old&&old.raw===raw&&old.backup===backup&&old.flags===flags)return old.hint;
+   const q=readIdentifiedCarnetBytes(observation.pair,entry,j6),w=q.state;
+   const hint=Object.freeze({windowModelBlocked:q.windowModelBlocked,shuttersModelBlocked:q.shuttersModelBlocked,j6ModelBlocked:q.j6ModelBlocked,hasWorld:!!w,needsAxe:!!w?.axe&&!q.session?.excursion&&!atSea(w),axeUpgrade:w?desiredAxeUpgrade(w.axe,w.atelier?.lame,w.atelier?.axe2):null});
+   slots.set(slot,{raw,backup,flags,hint});return hint;
+  }catch{slots.delete(slot);return null;}
+ };
+}
+
 const slots=['1','2','3'] as const;
 const namespaceList=['identified','legacy'] as const;
 type LockView={kind:'known';names:Set<string>}|{kind:'unknown'};
