@@ -122,7 +122,7 @@ test('ancien carnet en mer : retour de sécurité via le vrai mouillage natif ma
  const s=quay(1140);s.dawn=true;s.visits.ruins=true;s.choice='treuil';s.cargo='pris';
  expect(act(s)).toMatchObject({ok:true});expect(atSea(s)).toBe(true);
  await page.route(asset,r=>r.abort());await resume(page,s);const canvas=page.locator('canvas');await expect(canvas).toHaveAttribute('data-quai-rivage','indisponible');
- await expect(page.locator('#quay-model-local')).toContainText('mouillage natif utilisable');
+ await expect(page.locator('#quay-model-local')).toHaveText('Le quai ne s’affiche pas, mais tu peux accoster.');
  await expect(page.locator('#gather')).toHaveAccessibleName('Revenir au quai');await expect(page.locator('#gather')).toBeEnabled();await page.locator('#gather').click();
  await expect(page.locator('#gather')).toHaveAccessibleName('Embarquer vers l’autre rive');await expect(page.locator('#gather')).toBeDisabled();
  const landed=await read(page);expect(atSea(landed)).toBe(false);expect(landed.region).toBe('home');expect(landed.chart.docks.home).toEqual(s.chart.docks.home);expect(landed.bag).toEqual(s.bag);
