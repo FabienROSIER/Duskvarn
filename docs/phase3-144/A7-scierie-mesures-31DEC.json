@@ -1,0 +1,514 @@
+{
+  "source": "3023eab39e7dd2cf3ebb20d7f7610b8977447848",
+  "scope": "controlled test camp, actual native place/upgrade/pay/collect and world clock, no queue implemented; identical initial stock",
+  "rows": [
+    {
+      "covered": false,
+      "improved": false,
+      "n": 1,
+      "mode": "unattended",
+      "costs": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "planches": 0,
+        "cordes": 0
+      },
+      "durations": [
+        45
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 45,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 90,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        }
+      ]
+    },
+    {
+      "covered": false,
+      "improved": false,
+      "n": 1,
+      "mode": "present",
+      "costs": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "planches": 0,
+        "cordes": 0
+      },
+      "durations": [
+        45
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 45,
+          "available": 3,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        }
+      ]
+    },
+    {
+      "covered": false,
+      "improved": true,
+      "n": 1,
+      "mode": "unattended",
+      "costs": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "planches": 2,
+        "cordes": 1
+      },
+      "durations": [
+        22.5
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 45,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 90,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        }
+      ]
+    },
+    {
+      "covered": false,
+      "improved": true,
+      "n": 1,
+      "mode": "present",
+      "costs": {
+        "bois": 6,
+        "pierre": 4,
+        "fibre": 2,
+        "planches": 2,
+        "cordes": 1
+      },
+      "durations": [
+        22.5
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 3,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 45,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        }
+      ]
+    },
+    {
+      "covered": true,
+      "improved": false,
+      "n": 1,
+      "mode": "unattended",
+      "costs": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "planches": 0,
+        "cordes": 0
+      },
+      "durations": [
+        40.5
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 45,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 90,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        }
+      ]
+    },
+    {
+      "covered": true,
+      "improved": false,
+      "n": 1,
+      "mode": "present",
+      "costs": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "planches": 0,
+        "cordes": 0
+      },
+      "durations": [
+        40.5
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 45,
+          "available": 3,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        }
+      ]
+    },
+    {
+      "covered": true,
+      "improved": true,
+      "n": 1,
+      "mode": "unattended",
+      "costs": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "planches": 2,
+        "cordes": 1
+      },
+      "durations": [
+        20.25
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 45,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 90,
+          "available": 0,
+          "readyUncollected": 3,
+          "woodPaid": 3
+        }
+      ]
+    },
+    {
+      "covered": true,
+      "improved": true,
+      "n": 1,
+      "mode": "present",
+      "costs": {
+        "bois": 12,
+        "pierre": 4,
+        "fibre": 6,
+        "planches": 2,
+        "cordes": 1
+      },
+      "durations": [
+        20.25
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 3
+        },
+        {
+          "seconds": 30,
+          "available": 3,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 45,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        }
+      ]
+    },
+    {
+      "covered": false,
+      "improved": false,
+      "n": 2,
+      "mode": "unattended",
+      "costs": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "planches": 0,
+        "cordes": 0
+      },
+      "durations": [
+        45,
+        45
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 45,
+          "available": 0,
+          "readyUncollected": 6,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 0,
+          "readyUncollected": 6,
+          "woodPaid": 6
+        }
+      ]
+    },
+    {
+      "covered": false,
+      "improved": false,
+      "n": 2,
+      "mode": "present",
+      "costs": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "planches": 0,
+        "cordes": 0
+      },
+      "durations": [
+        45,
+        45
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 45,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        }
+      ]
+    },
+    {
+      "covered": false,
+      "improved": true,
+      "n": 2,
+      "mode": "unattended",
+      "costs": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "planches": 4,
+        "cordes": 2
+      },
+      "durations": [
+        22.5,
+        22.5
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 30,
+          "available": 0,
+          "readyUncollected": 6,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 45,
+          "available": 0,
+          "readyUncollected": 6,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 0,
+          "readyUncollected": 6,
+          "woodPaid": 6
+        }
+      ]
+    },
+    {
+      "covered": false,
+      "improved": true,
+      "n": 2,
+      "mode": "present",
+      "costs": {
+        "bois": 12,
+        "pierre": 8,
+        "fibre": 4,
+        "planches": 4,
+        "cordes": 2
+      },
+      "durations": [
+        22.5,
+        22.5
+      ],
+      "output": [
+        {
+          "seconds": 15,
+          "available": 0,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 30,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 45,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        },
+        {
+          "seconds": 90,
+          "available": 6,
+          "readyUncollected": 0,
+          "woodPaid": 6
+        }
+      ]
+    }
+  ]
+}
