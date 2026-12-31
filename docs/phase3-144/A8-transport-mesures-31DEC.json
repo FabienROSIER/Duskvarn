@@ -1,0 +1,242 @@
+{
+  "source": "3023eab39e7dd2cf3ebb20d7f7610b8977447848",
+  "scope": "simulation native issue from genuine resource gather; unloaded comparison cloned diagnostic only; not human playtest",
+  "rows": [
+    {
+      "seed": 42,
+      "passage": "chenal",
+      "gatherSeconds": 19.466666666648962,
+      "departureClock": 939.9866666663016,
+      "cargo": {
+        "seconds": 17.383333333317523,
+        "distance": 72.81816921987749,
+        "temperatureLoss": 9.037833917327632,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "control": {
+        "seconds": 17.383333333317523,
+        "distance": 72.81816921987749,
+        "temperatureLoss": 9.037833917327632,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "homeCargo": {
+        "seconds": 17.58333333331734,
+        "distance": 72.7090561664613,
+        "temperatureLoss": 9.113665853627936,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "homeControl": {
+        "seconds": 17.58333333331734,
+        "distance": 72.7090561664613,
+        "temperatureLoss": 9.113665853627936,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "roundTripCargo": 34.966666666634865,
+      "roundTripControl": 34.966666666634865,
+      "deltaSeconds": 0,
+      "deltaDistance": 0,
+      "deltaTemp": 0
+    },
+    {
+      "seed": 42,
+      "passage": "large",
+      "gatherSeconds": 19.466666666648962,
+      "departureClock": 939.9866666663016,
+      "cargo": {
+        "seconds": 12.033333333322389,
+        "distance": 53.93280865599417,
+        "temperatureLoss": 9.411260729699876,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "control": {
+        "seconds": 12.033333333322389,
+        "distance": 53.93280865599417,
+        "temperatureLoss": 9.411260729699876,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "homeCargo": {
+        "seconds": 12.04999999998904,
+        "distance": 53.91816363322326,
+        "temperatureLoss": 9.42477763157683,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "homeControl": {
+        "seconds": 12.04999999998904,
+        "distance": 53.91816363322326,
+        "temperatureLoss": 9.42477763157683,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "roundTripCargo": 24.08333333331143,
+      "roundTripControl": 24.08333333331143,
+      "deltaSeconds": 0,
+      "deltaDistance": 0,
+      "deltaTemp": 0
+    },
+    {
+      "seed": 233,
+      "passage": "chenal",
+      "gatherSeconds": 19.799999999981992,
+      "departureClock": 938.7866666663027,
+      "cargo": {
+        "seconds": 18.099999999983538,
+        "distance": 76.03286381244668,
+        "temperatureLoss": 9.373675045294135,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "control": {
+        "seconds": 18.099999999983538,
+        "distance": 76.03286381244668,
+        "temperatureLoss": 9.373675045294135,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "homeCargo": {
+        "seconds": 18.083333333316887,
+        "distance": 75.93800288656035,
+        "temperatureLoss": 9.40845528511619,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "homeControl": {
+        "seconds": 18.083333333316887,
+        "distance": 75.93800288656035,
+        "temperatureLoss": 9.40845528511619,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "roundTripCargo": 36.183333333300425,
+      "roundTripControl": 36.183333333300425,
+      "deltaSeconds": 0,
+      "deltaDistance": 0,
+      "deltaTemp": 0
+    },
+    {
+      "seed": 233,
+      "passage": "large",
+      "gatherSeconds": 19.799999999981992,
+      "departureClock": 938.7866666663027,
+      "cargo": {
+        "seconds": 12.749999999988404,
+        "distance": 57.80313021877158,
+        "temperatureLoss": 10.125394407697883,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "control": {
+        "seconds": 12.749999999988404,
+        "distance": 57.80313021877158,
+        "temperatureLoss": 10.125394407697883,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "shoal"
+      },
+      "homeCargo": {
+        "seconds": 12.733333333321752,
+        "distance": 57.817772433442876,
+        "temperatureLoss": 10.111871760306542,
+        "bag": {
+          "bois": 7,
+          "pierre": 3,
+          "fibre": 3,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "homeControl": {
+        "seconds": 12.733333333321752,
+        "distance": 57.817772433442876,
+        "temperatureLoss": 10.111871760306542,
+        "bag": {
+          "bois": 0,
+          "pierre": 0,
+          "fibre": 0,
+          "baies": 0
+        },
+        "arrived": "home"
+      },
+      "roundTripCargo": 25.483333333310156,
+      "roundTripControl": 25.483333333310156,
+      "deltaSeconds": 0,
+      "deltaDistance": 0,
+      "deltaTemp": 0
+    }
+  ]
+}
