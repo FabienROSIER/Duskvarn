@@ -731,12 +731,18 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet Massif';$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
   document.body.classList.add('in-game');document.body.classList.remove('alpine-active');azimuth=scene.viewAngle();lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet Massif repris dans le monde ordinaire.');return identifiedBorrowLive(owner);
  }
- const identifiedBorrowInputState=new Map<HTMLButtonElement,boolean>();
+ type BorrowInput=HTMLButtonElement|HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement;
+ const identifiedBorrowInputState=new Map<BorrowInput,boolean>();
+ // The capture barrier suppresses all these native UI inputs during a durable
+ // Massif write. Reflect that same state, including the liaison toggle and
+ // catalogue selectors, so a displayed enabled command is not silently lost.
+ const borrowedControlScopes='#tools,#hud,nav.cameras,#build-panel,#survey-panel,#workshop,#map-panel,#choice-panel,#finale-dialog,#forge-dialog,#voyage-bar,#cable-panel,#pause-panel';
  function syncIdentifiedBorrowButtons(){
   if(!identifiedBorrow)return;const busy=identifiedClosing||identifiedBorrowBusy();
-  // Native controls visibly lock during the durable write, not just at event dispatch.
-  if(busy){for(const id of ['gather','craft','build','pause','close-book','place','rotate','cancel-build']){const b=$<HTMLButtonElement>(id);if(!identifiedBorrowInputState.has(b))identifiedBorrowInputState.set(b,b.disabled);b.disabled=true;}}
-  else {for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();}
+  if(busy){
+   const controls=document.querySelectorAll<BorrowInput>(`:is(${borrowedControlScopes}) :is(button,input,select,textarea),#voyage-expand,#watch,#quay-sail,#quay-lift`);
+   for(const b of controls){if(['save','resume','return-title','export'].includes(b.id))continue;if(!identifiedBorrowInputState.has(b))identifiedBorrowInputState.set(b,b.disabled);b.disabled=true;}
+  }else {for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();}
   $<HTMLButtonElement>('save').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('resume').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('return-title').disabled=busy;$<HTMLButtonElement>('export').disabled=busy;
  }
  function freezeIdentifiedBorrow(){discardOuvragePreview();passiveTouchSaveGate.reset();stopNativeTouchActions.forEach(stop=>stop());stopMovement();stopOrbit();stopBuildTap();localSupplyUI.clear();sawmillUI.clear();lag=0;previousMotion=undefined;watching=null;}
