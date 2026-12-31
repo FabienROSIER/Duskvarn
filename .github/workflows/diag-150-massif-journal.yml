@@ -1,0 +1,51 @@
+name: Duskvarn .150 — carnet du chantier alpin
+on:
+  push:
+    branches: [dot/diag-150-massif-journal-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 5bc4cc1d99399f4b50005608bdcd2ea834d40f8e
+          test "$(git rev-parse HEAD:src)" = 53b4a9a44336d0289a2bacda2bc0484c84f29830
+          test "$(git rev-parse HEAD:tests)" = bfe417f9d064085bad080f7c64206e881787f801
+          git diff --exit-code HEAD^ HEAD -- src tests package.json package-lock.json index.html art
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          WIDTH: ${{ matrix.width }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: journal-results.json
+        run: |
+          npx playwright test tests/alpine-standard-active.spec.ts --grep "genuine sealed Massif repair-ready row|real restored Massif Cape purchase" --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('journal-results.json','utf8')),results=[];
+          const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);results.push(spec.id);}for(const q of s.suites??[])walk(q);};
+          r.suites.forEach(walk);assert.equal(results.length,2);assert.equal(new Set(results).size,2);assert.equal(r.stats.expected,2);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.skipped,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);console.log(JSON.stringify({stats:r.stats,results}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: journal-${{ matrix.width }}-${{ github.run_attempt }}
+          path: |
+            journal-results.json
+            test-results/
+          if-no-files-found: warn
