@@ -18,3 +18,11 @@ Arbitrage : 243 des 246 fichiers de la recette historique (794 des 797 cas) réf
 Les tests spécialisés établissent une bonne base fonctionnelle du mode facultatif, pas une couverture exhaustive de chaque mécanique sous activation par défaut. Les critères H0–H8 de compréhension, plaisir et smartphones physiques restent humains. Avant une éventuelle bascule par défaut, étendre les chemins réellement actifs et vérifier les usages de joueurs. 
 
 Aucune fusion ni publication sans accord explicite sur un lot entièrement qualifié et compatible avec la version publique au moment de la décision.
+
+## Complément de qualification (17h44 CET)
+
+- [6 comportements A3/A6 53001100069](https://github.com/FabienROSIER/Duskvarn/actions/runs/53001100069), **6/6 strictement verts** : quatre parcours achat réel, contrôle devis périmé, porte fermée, puis deux alternatives d'implantation de scierie avec aperçu Blender et paiement natif unique sur PC/mobile. Conservation des octets historiques.
+- [Navigation navigateur précédent/suivant 53001649394](https://github.com/FabienROSIER/Duskvarn/actions/runs/53001649394), **1/1 vert** : l'ancien propriétaire indépendant est révoqué à la navigation puis la reprise identique fonctionne, sans écriture de l'ancien espace. Le premier diagnostic avait confondu les deux verrous réels du propriétaire ordinaire (aventure + case 1) avec l'unique verrou du propriétaire Massif emprunté ; la correction concerne seulement les assertions exactes de diagnostic. Zéro verrou durant la retraite ; mêmes deux verrous à la reprise.
+- [Circuit complet des deux volées J6 53001428169](https://github.com/FabienROSIER/Duskvarn/actions/runs/53001428169), **RED** : véritable montée tactile jusqu'au plancher haut, sauvegarde et économie conformes, mais après rechargement réel le bouton de reprise demeure masqué/désactivé 60 s alors que la scène affiche ready. Cause non établie ; investigation du montage, des octets sauvegardés, de l'identité et du mécanisme de reprise en cours. Aucun assouplissement du test, aucune modification du candidat à ce stade. Ne pas considérer la qualification terminée.
+
+Cumul spécialisé : 52 réussites, 1 circuit rouge non résolu. Recette standard encore en cours (17/18 lanes natives + build verts). La .148 reste publique ; la .152 est prête à publier mais attend l'autorisation exacte.
