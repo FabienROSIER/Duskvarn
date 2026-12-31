@@ -71,11 +71,11 @@ test.describe('Repousse locale et geste prioritaire 320×480',()=>{
   test.setTimeout(80000);const s=paid(42),n=exhaust(s,'wild-7'),q={x:n.x+2.8,z:n.z};
   assert.ok(place(s,'jardin',q,0).ok);const jardin=s.buildings.find(b=>b.kind==='jardin')!;
   assert.ok(manage(s,jardin.id,'lin').ok);until(s,1176);
-  assert.equal(footInteraction(s).kind,'production');await start(page,s);
+  assert.equal(footInteraction(s).kind,'production');const blocked=restore(serialize(s))!;until(blocked,n.regrowAt!+1);assert.equal(blocked.nodes.find(x=>x.id===n.id)?.left,0,'le potager payé bloque vraiment la repousse');await start(page,s);
   await expect(page.locator('#gather')).toHaveAccessibleName('Récolter 5 fibres au potager');
   await expect(page.locator('#hint')).toHaveText('Récolter 5 fibres au potager');await layout(page);
   await page.locator('#gather').tap();await expect(page.locator('#notice')).toContainText('Récolte');expect((await read(page)).bag.fibre).toBe(s.bag.fibre+5);
-  await expect(page.locator('#gather')).toHaveAccessibleName('Agir');await expect(page.locator('#hint')).toHaveText('Bois · repousse : 4 min jeu',{timeout:25000});
+  await expect(page.locator('#gather')).toHaveAccessibleName('Agir');await expect(page.locator('#hint')).toHaveText('Bois · ouvrage bloque la repousse',{timeout:25000});
   await layout(page);await page.screenshot({path:info.outputPath('repousse-attente.png')});expect((await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(0);
  });
 });
@@ -91,5 +91,22 @@ test.describe('Repousse bloquée 844×390',()=>{
   await layout(page);await page.screenshot({path:info.outputPath('repousse-ouvrage.png')});
   await page.locator('#pause').tap();const after=await read(page);expect(after.bag).toEqual(s.bag);expect(after.buildings).toEqual(s.buildings);
   expect(after.nodes.find(x=>x.id===n.id)?.left).toBe(0);
+ });
+});
+
+// The obstruction is not merely an expired countdown: a real paid building
+// prevents renewal of a still-harvestable pine, including during the wait.
+for(const [seed,viewport,pos,site] of [
+ [42,{width:320,height:480},{x:6.3168911703728154,z:45.66996490391555},{x:7.3610850254453855,z:45.22125716327845}],
+ [233,{width:844,height:390},{x:-28.020228461851033,z:-29.401809271697118},{x:-27.020228461851033,z:-29.401809271697118}],
+] as const)test.describe('Repousse déjà bloquée '+viewport.width+'×'+viewport.height,()=>{
+ test.use({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ test('pin vivant récoltable et blocage avant échéance après deux vrais gestes',async({page},info)=>{
+  test.setTimeout(80000);const s=paid(seed),n=s.nodes.find(n=>n.id==='wild-7')!;Object.assign(s.player,pos,{stamina:100,temp:100});assert.equal(reach(s),n);assert.ok(place(s,'feu',site,0).ok);assert.equal(footInteraction(s).kind,'gather');
+  const before=s.bag.bois,left=n.left;assert.equal(left,7);await start(page,s,Math.hypot(s.player.x-s.shelter.x,s.player.z-s.shelter.z)<38);
+  const action=page.locator('#gather'),hint=page.locator('#hint');await expect(action).toHaveAccessibleName('Couper le bois');await expect(hint).toHaveText('Couper le bois · 7 rest. · repousse bloquée · +4/geste · −5 de souffle · 2 gestes',{timeout:25000});await layout(page);await page.screenshot({path:info.outputPath('pin-vivant-repousse-bloquee.png')});
+  await expect(action).toBeEnabled();await action.tap();await expect.poll(async()=>(await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(3);await expect(hint).toHaveText(/3 rest\. · repousse bloquée/);
+  await expect(action).toBeEnabled();await action.tap();await expect.poll(async()=>(await read(page)).nodes.find(x=>x.id===n.id)?.left).toBe(0);await expect(action).toHaveAccessibleName('Agir');await expect(hint).toHaveText('Bois · ouvrage bloque la repousse');await layout(page);await page.screenshot({path:info.outputPath('pin-epuise-avant-echeance.png')});
+  const saved=await read(page),cut=saved.nodes.find(n=>n.id==='wild-7')!;expect(saved.bag.bois).toBe(before+7);expect(cut.regrowAt!-saved.t).toBeGreaterThan(240);expect(cut.regrowAt!-saved.t).toBeLessThanOrEqual(300);expect(saved.buildings).toEqual(s.buildings);
  });
 });

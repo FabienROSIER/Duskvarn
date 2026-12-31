@@ -2310,23 +2310,25 @@ function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
   const n=active?reach(s):nodesOn(s,s.region).filter(n=>n.left===0&&dist(n,s.player)<=HARVEST_RANGE)
     .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
   if(!n)return null;
-  const renewable=regenerates(s,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,staminaCost:null,gesturesToExhaust:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
+  const renewable=regenerates(s,n),building=renewable&&buildingBlocksRegrowth(s,s.region,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,staminaCost:null,gesturesToExhaust:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
   if(active){
     const plan=gatherPlan(s),current='n' in plan&&plan.n===n?plan:null;
     const amount=current?.amount??null,staminaCost=current?.staminaCost??null;
     // Conditional count with this tool and the entire remainder fitting in the bag.
     // Future stamina/route are not predicted; the actual action keeps its own guard.
     const gesturesToExhaust=current&&current.amount>0&&MATERIAL_LIMIT-s.bag[n.kind]>=n.left?Math.ceil(n.left/current.amount):null;
-    const label=(renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
+    const label=(building?'repousse bloquée':renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
       (gesturesToExhaust===null?'':' · '+gesturesToExhaust+' geste'+(gesturesToExhaust===1?'':'s')):'');
-    return {...base,amount,staminaCost,gesturesToExhaust,label};
+    return {...base,amount,staminaCost,gesturesToExhaust,blockedBy:building?'building':null,label};
   }
   const name=names[n.kind][0].toUpperCase()+names[n.kind].slice(1);
   if(!renewable)return {...base,regrowth:'none',label:name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement')};
-  if(n.regrowAt===undefined)return {...base,regrowth:'unstarted',label:name+' · repousse à venir'};
+  // A fixed obstruction already guarantees the resource cannot regrow here.
+  // Preserve the actual timer and only report transient player blockage once due.
+  if(n.regrowAt===undefined)return {...base,regrowth:'unstarted',blockedBy:building?'building':null,label:name+(building?' · ouvrage bloque la repousse':' · repousse à venir')};
   const seconds=Math.max(0,Math.ceil(n.regrowAt-s.t));
-  if(seconds>0)return {...base,regrowth:'waiting',seconds,label:name+' · repousse : '+Math.ceil(seconds/60)+' min jeu'};
-  const player=playerBlocksRegrowth(s,s.region,n),building=buildingBlocksRegrowth(s,s.region,n);
+  if(seconds>0)return {...base,regrowth:'waiting',seconds,blockedBy:building?'building':null,label:name+(building?' · ouvrage bloque la repousse':' · repousse : '+Math.ceil(seconds/60)+' min jeu')};
+  const player=playerBlocksRegrowth(s,s.region,n);
   return {...base,regrowth:'due',seconds,blockedBy:building?(player?'both':'building'):player?'player':null,
     label:name+(building?' · ouvrage bloque la repousse':player?' · repousse : éloigne-toi':' · repousse à venir')};
 }

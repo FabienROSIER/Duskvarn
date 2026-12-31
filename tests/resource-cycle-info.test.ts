@@ -57,6 +57,16 @@ test('rendement restant réel, refus souffle/sac : aucune promesse de geste',()=
 });
 
 for(const seed of [42,233])test('vrai délai, joueur proche et vrai ouvrage payé bloquent la même repousse '+seed,()=>{
+ // Independent paid living-tree branch: the action still gathers normally,
+ // but the structure makes renewal impossible even before the deadline.
+ const live=paid(seed),living=live.nodes.find(n=>n.id==='wild-7')!;
+ const livePos=seed===42?{x:6.3168911703728154,z:45.66996490391555}:{x:-28.020228461851033,z:-29.401809271697118};
+ const liveSite=seed===42?{x:7.3610850254453855,z:45.22125716327845}:{x:-27.020228461851033,z:-29.401809271697118};
+ Object.assign(live.player,livePos);assert.equal(w.reach(live),living);assert.ok(w.place(live,'feu',liveSite,0).ok);const livingRaw=w.serialize(live);
+ const first=observe(live);assert.equal(first?.blockedBy,'building');assert.equal(first?.label,'repousse bloquée · +4/geste · −5 de souffle · 2 gestes');assert.equal(w.serialize(live),livingRaw);
+ while(living.left){live.player.stamina=100;assert.ok(w.gather(live).ok);}assert.equal(living.regrowAt,1400);assert.equal(w.footInteraction(live).kind,'none');
+ const blockedRaw=w.serialize(live),waiting=observe(live);assert.equal(waiting?.regrowth,'waiting');assert.equal(waiting?.seconds,300);assert.equal(waiting?.blockedBy,'building');assert.equal(waiting?.label,'Bois · ouvrage bloque la repousse');assert.equal(w.serialize(live),blockedRaw);
+ const paidFire=live.buildings.find(b=>b.kind==='feu')!;assert.ok(w.manage(live,paidFire.id,'remove').ok);assert.equal(observe(live)?.label,'Bois · repousse : 5 min jeu');until(live,1401);assert.equal(living.left,living.max);
  const s=paid(seed),n=exhaust(s,'wild-7');assert.equal(n.regrowAt,1400);
  const depleted=w.serialize(s);let info=observe(s);
  assert.equal(info?.regrowth,'waiting');assert.equal(info?.seconds,300);assert.equal(info?.label,'Bois · repousse : 5 min jeu');assert.equal(w.serialize(s),depleted);
