@@ -433,7 +433,11 @@ const alpineReleaseEnabled=import.meta.env.PROD&&import.meta.env.MODE==='product
 const alpineEnabled=alpineLabEnabled||alpineCandidateEnabled||alpineReleaseEnabled;
 // Compile-only LAB: ordinary and Alpine identified paths are never mixed with
 // a writable historical runtime. The public/default build stays unchanged.
-const identifiedAdventureLab=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'&&import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1';
+const identifiedAdventureCandidate=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'&&import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1';
+// An explicit title navigation keeps one runtime per document. No historical
+// pair is copied or reattached just because the independent catalogue exists.
+const identifiedHistoricalEntry=identifiedAdventureCandidate&&new URLSearchParams(location.search).get('carnets')==='historiques';
+const identifiedAdventureLab=identifiedAdventureCandidate&&!identifiedHistoricalEntry;
 type QualifiedOrdinary=Extract<OrdinaryAdmissionResult,{kind:'qualified'}>;
 type MountedIdentified={subject:IdentifiedOrdinarySubject;gate:ReturnType<typeof createIdentifiedOrdinaryGate>;lastVerified:Readonly<SlotBytes>};
 let identifiedAlpineApp:ReturnType<typeof import('./identified-alpine-app.ts').createIdentifiedAlpineApp>|undefined;
@@ -3244,8 +3248,19 @@ if(identifiedAdmission)void import('./identified-alpine-app.ts').then(({createId
   refreshIdentifiedTitleSurface();
 }).catch(()=>{feedback('Catalogue alpin identifié indisponible.',false);});
 else if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
-  alpineApp=createAlpineApp({publicRelease:alpineReleaseEnabled,borrowEnabled:alpineBorrowEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
+  alpineApp=createAlpineApp({publicRelease:alpineReleaseEnabled||identifiedHistoricalEntry,borrowEnabled:alpineBorrowEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
 });
+if(identifiedAdventureCandidate){
+ const historicalSwitch=document.createElement('button');historicalSwitch.type='button';historicalSwitch.id='switch-carnet-mode';
+ historicalSwitch.textContent=identifiedHistoricalEntry?'Aventures indépendantes':'Jouer les anciens carnets';
+ historicalSwitch.title=identifiedHistoricalEntry?'Revenir au gestionnaire indépendant au titre.':'Reprendre séparément les sauvegardes historiques, sans les convertir.';
+ historicalSwitch.onclick=()=>{
+  if(started||intro.hidden||document.body.classList.contains('alpine-active')||alpineTitleLock||transferGate.locked()||identifiedTitleBusy||identifiedClosing||identifiedPageInvalid||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||identifiedAlpineApp?.blocksOrdinary()||borrowedOrdinary||identifiedBorrow)return;
+  const next=new URL(location.href);if(identifiedHistoricalEntry)next.searchParams.delete('carnets');else next.searchParams.set('carnets','historiques');location.assign(next.href);
+ };
+ $('manage-saves').after(historicalSwitch);
+ if(identifiedHistoricalEntry){const modeNote=document.createElement('p');modeNote.className='history-play-note';modeNote.textContent='Carnets historiques · jeu séparé';historicalSwitch.after(modeNote);}
+}
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
 hud();
