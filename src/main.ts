@@ -1,7 +1,7 @@
 import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
 import {createConstructionPrimaryClick,type OrdinaryPrimaryClickFacts} from './construction-primary-click.ts';
 import {materialQuantity,materialName} from './resource-gather.ts';
-import {constructionClues,constructionNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
+import {constructionClues,constructionNotice,moveRegrowthNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
 import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type ConstructionInspection} from './world.ts';
 import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
@@ -1722,7 +1722,7 @@ function renderGhost(inFrame=false){
     if(!unavailable&&cableBuildBlocked(s,cableAssetsReady(),kind,p))
       shown=movePreview.show(s,movingId,raw,angle,!!liaisonActive(),cableModelMessage());
     ferrurePreviewValid=false;scene.setGhost?.(kind,p,p.a,shown.ok,undefined,{owner:s,id:b.id,plan:shown.plan});
-    const status=$('build-placement-status'),label=shown.ok?'0 matériaux · Déplacement possible':shown.why;
+    const status=$('build-placement-status'),label=shown.ok?readyMoveLabel(shown):shown.why;
     if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(shown.ok);
     updateAnchorStatus(shown.anchor,shown.ok);updatePlaceAppearance(shown.ok);
     // A native valid plan is not itself a drawn saw preview. In the synchronous
@@ -1742,12 +1742,16 @@ function renderGhost(inFrame=false){
   scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined,undefined,manualTicket(),a6?.ticket?{key:a6.ticket,choice:a6.index<0?'primary':'alternative'}:undefined);
   if(a6&&!inFrame)syncA6Confirm();
 }
+function readyMoveLabel(shown:ReturnType<typeof movePreview.current>,crate=false){
+ const warning=shown?moveRegrowthNotice(shown):'';
+ return '0 matériaux · '+(crate?'Stock conservé · ':'')+'Déplacement possible'+(warning?' · '+warning:'');
+}
 function syncSawmillMoveUI(){
   if(!movingId||mode!=='scierie')return;
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.sawmillMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function syncBenchMoveUI(){
@@ -1755,7 +1759,7 @@ function syncBenchMoveUI(){
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.benchMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function syncCrateMoveUI(){
@@ -1763,7 +1767,7 @@ function syncCrateMoveUI(){
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.crateMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);updateAnchorStatus(shown?.anchor,ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Stock conservé · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown,true):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function prepareBuild(selected?:Build){

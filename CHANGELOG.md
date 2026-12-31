@@ -1,5 +1,14 @@
 # Historique
 
+## 0.1.150 · Massif : comprendre l’ancien chantier (candidat LAB)
+
+- Le carnet du Massif explique pourquoi un plancher à réparer peut être utile : accéder à l’établi, pour fabriquer une cape facultative qui ralentit le refroidissement. Indication de coût et de stock réels, puis statut réparé ou cape équipée ; aucun nouvel objectif imposé.
+
+## 0.1.149 · Repousse : les obstacles sont visibles immédiatement (candidat LAB)
+
+- Au Rivage et au Goulet, une ressource encore récoltable indique si un ouvrage empêche son renouvellement. Après épuisement, le HUD ne promet plus une repousse à la fin du délai si un ouvrage la bloque déjà ; après démontage, le vrai état redevient visible. Le rendement et la priorité des actions ne changent pas.
+- Déplacer un établi, un casier ou une scierie annonce avant confirmation les ressources dont la repousse serait bloquée ou rendue possible par la nouvelle position ; aucun matériau consommé, mêmes ancrages et collisions.
+
 ## 0.1.148 · Combe : récolte et chaleur (candidat LAB)
 
 - Au Massif, le HUD indique le stock local renouvelable, le temps de repousse ou son blocage par un ouvrage ou le joueur. Rien ne change aux coûts, aux sauvegardes ni aux règles de récolte.
