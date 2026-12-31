@@ -22,7 +22,7 @@ import {presentationNativeAlpineOrdinary,presentationNativeAlpineBorrowable} fro
 import {nativeDentPassage,presentationNativeDent,nativeDentDockTarget} from './expedition-dent.ts';
 import {nativeMassifPassage,nativeMassifDockTarget,presentationNativeMassif} from './expedition-massif.ts';
 import {massifFieldControls} from './massif-app-camp.ts';
-import {previewNativeChantierRepair,previewNativeCombe,type CampKind} from './expedition-massif-camp.ts';
+import {previewNativeChantierRepair,previewNativeCombe,nativeCombeResourceHint,type CampKind} from './expedition-massif-camp.ts';
 import {previewNativeChantierCape} from './expedition-massif-craft.ts';
 import {stock} from './world.ts';
 import {detailFixationCaisson,type OuvrageCite} from './cite.ts';
@@ -162,10 +162,15 @@ export function drawAlpineJournal(s:ExpeditionSession,journalCopy:HTMLElement,jo
   if(data?.atlas){const a=data.atlas;charts.push(map(`${a.left??0} 0 ${a.width} ${a.height}`,'Carte de l’archipel',[...a.coasts.map(c=>c.path),a.reef],[],a.marks,[{path:a.route.path,alt:false},{path:a.alternative.path,alt:true}]));}
   journalMaps.replaceChildren(...charts);journalViews.set(journalMaps,{session:s,chart});
  }
-export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpineProjection(s),ordinary=presentationNativeAlpineOrdinary(s)){
+export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpineProjection(s),ordinary=presentationNativeAlpineOrdinary(s),resourceHint=!ordinary&&!v?.atSea&&!v?.action?nativeCombeResourceHint(s):''){
  if(!v)return notice;const w=s.cloches.world,zone=ordinary?(w.region==='shoal'?'Goulet noir':'Premier Rivage'):s.massif?.trip?'Massif enneigé':'Dent Blanche',a=stock(w);
  const target=Math.round(Math.hypot(v.player.x-v.target.x,v.player.z-v.target.z));
- return zone+(v.atSea?' · Mer':' · À pied')+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape facultative : 2 cordes + 2 fibres.':'')+(notice?'\n'+notice:'');
+ // Même taux que le pas thermique du Massif : pas de prédiction en mer, ni de
+ // hausse/baisse fictive lorsque la chaleur est déjà à sa borne.
+ const rate='thermalRate' in v?v.thermalRate:null,thermal=rate===null?'':rate>0&&w.player.temp<100?' ↑':rate<0&&w.player.temp>0?' ↓':' =';
+ const exposure='thermalRate' in v&&rate!==null?v.exposure:null;
+ const shelter=!exposure?'':'fire' in exposure&&exposure.fire?' · Au feu':exposure.covered?' · À couvert':exposure.leeward?' · Sous le vent':'';
+ return zone+(v.atSea?' · Mer':' · À pied')+shelter+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+thermal+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape facultative : 2 cordes + 2 fibres.':'')+(resourceHint?'\n'+resourceHint:'')+(notice?'\n'+notice:'');
 }
 export function alpineMovement(keys:ReadonlySet<string>,pointers:ReadonlyMap<number,string>,angle:number,touch={x:0,z:0}){
  const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
@@ -195,7 +200,7 @@ export function createAlpineApp(ports:Ports){
  function refreshHud(){
   const s=session(),v=s&&canonicalAlpineProjection(s),ordinary=s&&presentationNativeAlpineOrdinary(s),w=s?.cloches.world,ready=!!runtime()?.actionReady()&&!busy&&!paused;
   const field=s&&massif?massifFieldControls(s,ready):null;
-  const summary=s&&v&&w?alpineReadout(s,notice,v,ordinary):notice;
+  const summary=s&&v&&w?alpineReadout(s,notice,v,ordinary,ready&&field&&!ordinary&&!v.atSea&&!v.action?nativeCombeResourceHint(s,field.resource?.id??null):''):notice;
   if(readout.textContent!==summary)readout.textContent=summary;
   const ordinaryFoot=!!ordinary&&!ordinary.atSea;
   if(!ordinaryFoot)crafting=false;if(!s)journalOpen=false;
