@@ -1,0 +1,62 @@
+name: Duskvarn LAB — A1 carte et geste réel standard
+on:
+  push:
+    branches: [dot/diag-a1-standard-152-margin-31dec]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: standard-map
+            grep: "A1C standard actual Massif map"
+            config: playwright.a1-map-touch.config.ts
+          - suite: permanent-repair
+            grep: "genuine sealed Massif repair-ready row resumes"
+            config: playwright.config.ts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD^)" = 5b79704aa819f28513fe4872d964e5cccc592e75
+          test "$(git rev-parse HEAD:src)" = 10a5680cbc661cfcb997cb4f89080ffd61b60ee5
+          test "$(git rev-parse HEAD:tests)" = f03e997c8a692f23c77c9e7d7d661125e1f5ccc2
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" = 5
+          git diff --exit-code HEAD^ HEAD -- src tests index.html public package.json package-lock.json
+          test "$(git rev-parse HEAD:diagnostics/a1-map-touch-31dec/common.ts)" = e3e1cf361db937f2fc5e6ffaf560885b42bf35c8
+          test "$(git rev-parse HEAD:diagnostics/a1-map-touch-31dec/standard-map.spec.ts)" = 82ec65ac0b5237874b1cd8e950bb16c0fbd1908f
+          test "$(git rev-parse HEAD:diagnostics/a1-map-touch-31dec/identified-map-touch.spec.ts)" = 7d076f729a772c869b688fb02a6400f29ee79cd2
+          test "$(git rev-parse HEAD:playwright.a1-map-touch.config.ts)" = 66f4b38de110dfbe0396e800a55f77413d54ae11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - env:
+          GREP: ${{ matrix.grep }}
+          CONFIG: ${{ matrix.config }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: a1-report.json
+        run: npx playwright test --config "$CONFIG" --grep "$GREP" --workers=1 --retries=0 --forbid-only --reporter=list,json --trace=retain-on-failure --output=test-results/a1
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import assert from 'node:assert/strict';
+          const r=JSON.parse(fs.readFileSync('a1-report.json','utf8'));assert.equal(r.stats.expected,1);assert.equal(r.stats.skipped,0);assert.equal(r.stats.unexpected,0);assert.equal(r.stats.flaky,0);assert.equal(r.errors?.length??0,0);
+          const found=[];const walk=s=>{for(const spec of s.specs??[])for(const t of spec.tests){assert.equal(t.status,'expected');assert.equal(t.expectedStatus,'passed');assert.equal(t.results.length,1);assert.equal(t.results[0].status,'passed');assert.equal(t.results[0].retry,0);found.push(spec.id);}for(const q of s.suites??[])walk(q);};for(const s of r.suites)walk(s);assert.equal(found.length,1);console.log(JSON.stringify({stats:r.stats,cases:found}));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: a1-${{ matrix.suite }}
+          path: |
+            a1-report.json
+            test-results
+          if-no-files-found: warn
