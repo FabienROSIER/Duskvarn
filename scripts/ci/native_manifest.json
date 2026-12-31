@@ -1,8 +1,8 @@
 {
-  "sourceTree": "53b4a9a44336d0289a2bacda2bc0484c84f29830",
-  "testsTree": "531a17174d3ab27d3d8bbeebbb9fa393ef377c0e",
-  "expectedFiles": 413,
-  "expectedTests": 2293,
+  "sourceTree": "31d8147f840ae58a43942b47377390146b8cc1b9",
+  "testsTree": "d1152aeeb446cd4ac7974813602eca3c17c141e3",
+  "expectedFiles": 415,
+  "expectedTests": 2303,
   "groups": [
     {
       "id": "paid-1",
@@ -74,7 +74,8 @@
         "tests/identified-massif-pagehide.test.ts",
         "tests/identified-massif-local-revision.test.ts",
         "tests/identified-massif-repair-preparation.test.ts",
-        "tests/identified-massif-repair-commit.test.ts"
+        "tests/identified-massif-repair-commit.test.ts",
+        "tests/identified-dent-travel-revision.test.ts"
       ]
     },
     {
@@ -86,7 +87,8 @@
         "tests/identified-massif-camp-placement.test.ts",
         "tests/identified-massif-ordinary-borrow-entry.test.ts",
         "tests/identified-massif-presentation-refresh.test.ts",
-        "tests/identified-massif-repair-pagehide.test.ts"
+        "tests/identified-massif-repair-pagehide.test.ts",
+        "tests/identified-dent-retained-return.test.ts"
       ]
     },
     {

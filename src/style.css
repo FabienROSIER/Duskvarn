@@ -337,6 +337,8 @@ body.aboard .field-tools{display:flex;width:auto}body.aboard .field-tools :is(#a
 .voyage-bar.voyage-compact{width:auto;padding:5px 9px;min-height:44px;font-size:.76rem}
 
 #manage-saves, #close-carnets { width:100%; margin-top:7px; color:var(--light) }
+#switch-carnet-mode { width:100%; min-height:44px; margin-top:7px; color:var(--light) }
+.history-play-note { margin:4px 0 0; color:var(--light); font-size:.85em; }
 #carnets { width:min(430px,94vw); max-height:92dvh; padding:16px; }
 #carnets::backdrop { background:#091a20d9 }
 #carnets .carnet-import { width:100%; min-height:44px; margin-top:8px; }

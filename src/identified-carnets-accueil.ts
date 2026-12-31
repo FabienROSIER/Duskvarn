@@ -314,7 +314,7 @@ export function setupIdentifiedCarnets(ports:IdentifiedCarnetsPorts){
   }
   if(free.length){heading('Emplacements disponibles');for(const item of free)renderItem(list,item);}
   if(preserveItems.length||alpineEntries===null){heading('États à préserver');if(alpineEntries===null)note(list,'Catalogue alpin non vérifié. Réactualise avant de choisir une suite.');for(const item of preserveItems)renderItem(list,item,false);}
-  if(history.length){heading('Historique et fichiers originaux');for(const item of history)renderItem(list,item,false);}
+  if(history.length){heading('Historique et fichiers originaux');if(history.some(item=>item.kind==='alpine'&&item.entry.kind==='massif'&&item.entry.namespace==='legacy'&&!item.entry.archive))note(list,'Pour continuer une ancienne expédition Massif, ferme ce menu et choisis « Jouer les anciens carnets » au titre.');for(const item of history)renderItem(list,item,false);}
  }
  async function refresh(text='Reprends un carnet identifié ou crée une copie indépendante. Rien n’est écrasé.'){if(!dialog.open||closed||busy||operation||!manageable())return;
   const v=++version;display=null;list.replaceChildren();fileButton.hidden=true;input.disabled=true;setCatalogueReading(v);message.textContent='Lecture des carnets et des verrous…';

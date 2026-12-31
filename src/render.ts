@@ -2960,12 +2960,16 @@ export function makeRenderer(canvas:HTMLCanvasElement,options:{alpineLab?:boolea
         const [{identityOf,sameIdentity},{claimBelongsToLease},{captureFrozenNativeFacts},{presentationNativeAlpineBorrowable},{isCanonicalLabHero},{isCanonicalLabBoat}]=await Promise.all([
           import('./adventure-codec.ts'),import('./adventure-ownership.ts'),import('./identified-native-facts.ts'),import('./alpine-ordinary-projection.ts'),import('./heros-blender.ts'),import('./canot-blender.ts')]);
         const {session,identity,lease,claim,writerRef}=binding,native=identityOf(session),world=session.cloches.world;
-        if(!native||native.stage!=='massif'||!sameIdentity(native,identity)||!claimBelongsToLease(claim,lease))return null;
+        if(!native||(native.stage!=='massif'&&native.stage!=='dent')||!sameIdentity(native,identity)||!claimBelongsToLease(claim,lease))return null;
+        // Dent-only borrowing is permitted solely for a dormant, genuinely
+        // identified Dent session, never an ordinary slot or synthetic Massif.
+        const ordinaryNative=()=>native.stage==='massif'||native.stage==='dent'&&!!session.dent&&!session.dent.trip&&!session.massif&&!session.massifCamp&&!session.massifChantier;
+        if(!ordinaryNative())return null;
         const ownerCurrent=()=>!dead&&!document.hidden&&!renderer.getContext().isContextLost()&&!alpineShown&&
           // The renderer observes absence only; runtime owns real canonical retirement.
           !stage.children.some(o=>o.name==='alpine-static-stage'||o.name==='alpine-ordinary-owner')&&
           binding.session===session&&binding.identity===identity&&binding.lease===lease&&binding.claim===claim&&binding.writerRef===writerRef&&
-          identityOf(session)===native&&sameIdentity(native,identity)&&session.cloches.world===world&&!!presentationNativeAlpineBorrowable(session)&&
+          identityOf(session)===native&&sameIdentity(native,identity)&&session.cloches.world===world&&ordinaryNative()&&!!presentationNativeAlpineBorrowable(session)&&
           lease.current()&&lease.slot()===null&&claim.matches(native.stageId,session,writerRef);
         if(ordinaryProofGeneration!==startGeneration||!ownerCurrent()||ordinaryDisplayBinding&&ordinaryDisplayBinding!==binding&&ordinaryDisplayBinding.claim.current())return null;
         const facts=captureFrozenNativeFacts(session);if(!facts||!facts())return null;
