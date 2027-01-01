@@ -1,0 +1,34 @@
+name: Audit .155 — préserver deux mondes historiques
+on:
+  push:
+    branches: [dot/proofs-audit-155-cross-seed]
+permissions:
+  contents: read
+jobs:
+  cross-seed-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Conflits et gestion de carnets réels
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-cross-seed-results.json
+        run: npx playwright test tests/audit-155-cross-seed-carnets.spec.ts tests/fours-ui.spec.ts tests/carnets-accueil.spec.ts --grep 'deux compétences divergentes|deux mondes historiques|trois carnets pleins' --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-cross-seed-results
+          path: |
+            audit-cross-seed-results.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 2
