@@ -1,0 +1,34 @@
+name: Audit .155 — non-régression native ordinaire
+on:
+  push:
+    branches: [dot/proofs-audit-155-native-ordinary]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [native-1, native-2, native-3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: python3 scripts/ci/native_gate.py inventory
+      - run: python3 scripts/ci/native_gate.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ github.run_attempt }}-${{ matrix.group }}-evidence
+          path: |
+            native.log
+            proof.json
+          if-no-files-found: warn
+          retention-days: 2
