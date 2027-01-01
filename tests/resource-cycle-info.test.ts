@@ -171,3 +171,34 @@ for(const seed of [42,233])test('premier contact frais : stock local avant aube,
  assert.ok(w.gather(s).ok);assert.equal(s.bag.bois,1);assert.equal(n.left,3);
  assert.equal(hint(s,f.hint),f.hint+' · 3 rest. · stock fini · +1/geste · −4 de souffle · 3 gestes');
 });
+
+// A155-02 : an actually paid closed wall crosses the direct harvest line.
+// A nearby resource should not be harvestable through the constructed wall;
+// dismantling restores the original interaction without changing the deposit.
+test('récolte locale : un mur payé intercepte le geste, son démontage libère le bois',()=>{
+ for(const seed of [42,233]){
+  const s=w.newWorld(seed),n=s.nodes.find(n=>n.id==='start-0')!;
+  Object.assign(s.player,{x:n.x,z:n.z-2.4});s.bag={bois:20,pierre:20,fibre:20,baies:0};
+  assert.equal(w.reach(s),n);assert.equal(w.footInteraction(s).kind,'gather');
+  assert.ok(w.place(s,'mur',{x:n.x,z:n.z-1.2},0).ok);assert.equal(s.bag.bois,17);
+  const raw=w.serialize(s),back=w.restore(raw)!;assert.ok(back);const wood=back.nodes.find(n=>n.id==='start-0')!;
+  assert.equal(wood.left,4);assert.equal(w.reach(back),undefined,'la cible ne doit plus être annoncée comme récoltable');
+  assert.notEqual(w.footInteraction(back).kind,'gather');assert.equal(w.resourceCycleInfo(back),null);
+  const blocked=w.serialize(back);assert.equal(w.gather(back).ok,false);assert.equal(w.serialize(back),blocked);
+  assert.ok(w.manage(back,back.buildings[0].id,'remove').ok);assert.equal(w.reach(back),wood);
+  const bag=back.bag.bois;assert.ok(w.gather(back).ok);assert.equal(back.bag.bois,bag+1);assert.equal(wood.left,3);
+ }
+});
+
+test('récolte locale : la porte fermée intercepte, son vrai battant ouvert libère la ligne centrale',()=>{
+ for(const seed of [42,233]){
+  const s=w.newWorld(seed),n=s.nodes.find(n=>n.id==='start-0')!;
+  Object.assign(s.player,{x:n.x,z:n.z-2.4});s.bag={bois:40,pierre:20,fibre:20,baies:0};
+  assert.ok(w.place(s,'etabli',{x:s.player.x+2,z:s.player.z},0).ok);
+  assert.ok(w.place(s,'porte',{x:n.x,z:n.z-1.2},0).ok);
+  const raw=w.serialize(s);assert.equal(w.footInteraction(s).kind,'porte');
+  assert.equal(w.reach(s),undefined);assert.equal(w.gather(s).ok,false);assert.equal(w.serialize(s),raw);
+  assert.ok(w.act(s).ok);assert.equal(s.buildings[1].doorOpen,true);
+  assert.equal(w.reach(s),n);const before=s.bag.bois;assert.ok(w.gather(s).ok);assert.equal(s.bag.bois,before+1);assert.equal(n.left,3);
+ }
+});

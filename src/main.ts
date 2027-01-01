@@ -3232,6 +3232,12 @@ $<HTMLInputElement>('import').addEventListener('change',async e=>{
 });
 
 let closingBookWithEnter=false;
+// Tab expresses keyboard navigation of controls. A real pointer gesture
+// returns to play, even when the browser leaves focus on the clicked HUD
+// button (Space remains the combat shortcut after a mouse/touch action).
+let keyboardControlFocus=false;
+window.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Tab')keyboardControlFocus=true;},true);
+window.addEventListener('pointerdown',e=>{if(e.isTrusted)keyboardControlFocus=false;},true);
 window.addEventListener('keydown',e=>{
   if(ordinaryUiBlocked())return;
   const k=e.key.toLowerCase();
@@ -3258,8 +3264,9 @@ window.addEventListener('keydown',e=>{
   if(blocked())return;
   // Ces commandes au clavier doivent activer le bouton, sans lancer un coup.
   if(k===' '&&(e.target===quayLift||e.target===quaySail||e.target===mapButton||e.target===surveyOpen||e.target===surveyAlign||e.target===ferrureButton||
-    (e.target instanceof HTMLButtonElement&&(cablePanel.contains(e.target)||surveyPanel.contains(e.target)||construction.contains(e.target)))))return;
+    (e.target instanceof HTMLButtonElement&&(keyboardControlFocus||cablePanel.contains(e.target)||surveyPanel.contains(e.target)||construction.contains(e.target)))))return;
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  if(e.isTrusted&&['z','q','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))keyboardControlFocus=false;
   keys.add(k);
   if(k==='e')action();
   else if(k===' ')strike();

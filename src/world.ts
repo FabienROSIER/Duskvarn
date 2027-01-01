@@ -538,9 +538,22 @@ export function newWorld(seed:number):State{
     dawn:false,died:0,meal:0,fight:0,launchAt:0,enemySeen:false,serial:0,condition:'',seen:[],
     chart,nav:initialNavigation(),region:'home',shoal,passage:'large',shoalVisited:false};
 }
+/** The direct gathering gesture cannot cross a constructed wall. Use the
+ * actual current outlines, including the open door's posts and leaf, without
+ * enlarging them to the movement radius or inventing a pathfinding rule. */
+function harvestLineClear(s:State,n:Node):boolean{
+  const max=dist(s.player,n)+3;
+  return !s.buildings.some(b=>paroi(b.kind)&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=max&&(()=>{
+    const f=buildingFrame(b,b.kind,b.a),a=f.local(s.player),z=f.local(n);
+    return buildingBodies(b).some(body=>lineBlocked(body,a,z));
+  })());
+}
+const nearHarvest=(s:State,n:Node)=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE;
+const obstructedHarvest=(s:State)=>!atSea(s)&&nodesOn(s,s.region).some(n=>nearHarvest(s,n)&&!harvestLineClear(s,n));
+const harvestObstruction='Une paroi bloque la récolte. Fais le tour ou ouvre la porte.';
 export function reach(s:State):Node|undefined{
   if(atSea(s))return undefined;
-  return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  return nodesOn(s,s.region).filter(n=>nearHarvest(s,n)&&harvestLineClear(s,n)).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
 }
 export function discover(s:State){
   if(atSea(s))return;
@@ -601,7 +614,7 @@ function gatherPlan(s:State){
   if(j6On(s))return refused('Redescends au sol pour récolter.');
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
-  if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
+  if(!n)return refused(obstructedHarvest(s)?harvestObstruction:'Approche une branche, un amas de pierre ou une touffe de fibres.');
   return planSelectedResourceGather(s,n);
 }
 export function gather(s:State):Result{
@@ -2300,7 +2313,7 @@ export function footInteraction(s:State):FootInteraction{
   if(door){const label=door.doorOpen?'Fermer':'Ouvrir';return {kind:'porte',building:door,label,hint:label+' la porte'};}
   if(!n&&patelleOnLand(s)&&!s.shoalWindKnown&&dist(s.player,worldPatelleSite(s).relic)<1.65)
     return {kind:'vestige',label:'Étudier',hint:'Étudier le pare-vent de la crête'};
-  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'});
+  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:obstructedHarvest(s)?harvestObstruction:'Explore le littoral et les sous-bois.'});
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
