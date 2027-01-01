@@ -1,0 +1,36 @@
+name: Audit .155 - preuve clavier HUD
+on:
+  push:
+    branches:
+      - dot/proofs-audit-155-keyboard-red
+      - dot/proofs-audit-155-keyboard-green
+permissions:
+  contents: read
+jobs:
+  keyboard-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Vrais gestes Tab, Espace et combat souris
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-155-keyboard-results.json
+        run: npx playwright test tests/audit-155-keyboard-hud.spec.ts tests/audit-155-harvest-wall.spec.ts tests/heros-browser.spec.ts tests/voile-clavier.spec.ts tests/carte-cable-compacte.spec.ts --grep 'un mur payé bloque|Tab puis Espace|dernier coup de hache|Tab ne quitte|quitter le choix|Espace' --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: audit-155-keyboard-proof-${{ github.run_attempt }}
+          path: |
+            audit-155-keyboard-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
