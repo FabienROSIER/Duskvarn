@@ -50,7 +50,7 @@ function audit(seed:number){
  const w=()=>s.cloches.world,v=()=>presentationNativeMassif(s)!,pose=()=>v().player,f=massifIsland(seed,s.massif!.profile),g=combeGeometry(f);
  let stage='sail',reads=0,steps=0,minHp=100;const check=()=>{minHp=Math.min(minHp,w().player.hp);assert.equal(w().died,0);};
  const tick=(dt:number,h=idle,dir={x:0,z:0})=>{stepExpeditionSession(s,dt,h,dir);check();steps++;};
- const row=(q:{x:number;z:number})=>{for(let i=0;i<22000;i++){const p=poseNativeMassif(s),L=dist(p,q);if(L<.87&&Math.abs(p.speed)<.35)return;const d=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));tick(1/60,{steer:Math.max(-1,Math.min(1,d*3)),throttle:Math.abs(d)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.fail('sail '+JSON.stringify(q));};
+ const row=(q:{x:number;z:number},boat=()=>poseNativeMassif(s))=>{for(let i=0;i<22000;i++){const p=boat(),L=dist(p,q);if(L<.87&&Math.abs(p.speed)<.35)return;const d=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));tick(1/60,{steer:Math.max(-1,Math.min(1,d*3)),throttle:Math.abs(d)<.3&&L>.74?Math.min(.75,L*.48):0});}assert.fail('sail '+JSON.stringify(q));};
  const walk=(q:{x:number;z:number},gap=.045,dt=.25)=>{let stuck=0;for(let i=0;i<3000;i++){const p=pose(),L=dist(p,q);if(L<gap)return;const a=Math.min(1,L/(4.7*dt));tick(dt,idle,{x:(q.x-p.x)/L*a,z:(q.z-p.z)/L*a});if(dist(pose(),p)<1e-6)assert.ok(++stuck<20,'walk blocked '+JSON.stringify({p,q,stage}));else stuck=0;}assert.fail('walk '+JSON.stringify(q));};
  const warm=()=>{for(let i=0;w().player.temp<96&&i<1600;i++)tick(.25);assert.ok(w().player.temp>=96);};
  const reload=()=>{const raw=saveExpedition(s),r=readNativeMassifChantierSave(raw);assert.equal(r.kind,'composite');if(r.kind!=='composite')throw Error('read');assert.equal(saveExpedition(r.session),raw);s=r.session;reads++;};
@@ -71,14 +71,45 @@ function audit(seed:number){
  walk({x:target.x+1.15,z:target.z});assert.equal(v().exposure.covered,true);assert.equal(v().thermalRate,14);assert.ok(nativeCampFireBurns(s));warm();
  for(let i=0;!isWet(w().t)&&i<10000;i++)tick(.25);assert.ok(isWet(w().t));assert.ok(nativeCampFireBurns(s));assert.equal(v().thermalRate,14);reload();
  const camp={t:w().t,bag:{...w().bag},hp:w().player.hp};
+ // Stay by the real paid fire until the fibre deadline. No set-time or
+ // force-regrow; all native timers advance once with expedition time.
+ stage='camp regrowth';const fibre=()=>s.massifCamp!.nodes![3],due=fibre().regrowAt!;assert.equal(fibre().left,0);
+ assert.ok(due>w().t);const beforeWait=w().t;
+ while(w().t+.25<due)tick(.25);
+ assert.equal(fibre().left,0);reload();
+ while(w().t<due)tick(.25);
+ assert.equal(fibre().left,3);assert.equal(fibre().regrowAt,undefined);assert.equal(w().bag.fibre,0);
+ assert.deepEqual(s.massifCamp!.nodes!.slice(0,2).map(n=>n.left),[6,5]);
+ assert.equal(s.massifCamp!.nodes![2].left,0);reload();
+ const regrowth={due,wait:w().t-beforeWait,stock:s.massifCamp!.nodes!.map(n=>n.left)};
+ // Exit by the open side of the roof, not through its posts.
+ walk(stand);
+ const doCape=(expectedWood:number,expectedStone:number,expectedFibre:number)=>{
+  stage='return to shelter';for(const q of [g.center,g.approaches[0],...(s.massifCamp?.roof?[{x:target.x+3.5,z:target.z+5}]:[f.west[4]]),f.west[5],f.west[6],f.at(0,122),f.shelters[2].approach,f.shelters[2].center])walk(q);warm();walk(f.shelters[2].approach);
+  stage='repair approach';const ch=nativeChantierGeometry(s)!,r=ch.full.ramp!;
+  const approach=[f.at(0,122),...(f.profile==='legacy'?(s.massifCamp?.roof?[...f.west.slice(5).reverse(),{x:target.x+3.5,z:target.z+5},{x:target.x+3.5,z:target.z-4}]:f.west.slice(4).reverse()):f.east.slice(3).reverse()),{x:r.approach.x+3,z:r.approach.z+5},{x:r.approach.x+3,z:r.approach.z},r.approach,{x:r.inner.x,z:r.inner.z-.45}];
+  for(const q of approach)walk(q,.035,.05);
+  stage='repair';assert.ok(previewNativeChantierRepair(s).ok,JSON.stringify(previewNativeChantierRepair(s)));assert.ok(repairNativeChantier(s,true).ok);assert.equal(w().bag.bois,expectedWood);reload();
+  stage='cape';walk({x:ch.full.assise.x,z:ch.full.assise.z-.5},.025,.05);assert.ok(chantierMayUseBench(v().site,ch,pose()));assert.ok(previewNativeChantierCape(s).ok,JSON.stringify(previewNativeChantierCape(s)));assert.ok(craftNativeChantierCape(s,true).ok);assert.deepEqual(w().bag,{bois:expectedWood,pierre:expectedStone,fibre:expectedFibre,baies:0});assert.equal(stock(w()).corde,0);assert.equal(stock(w()).cape,true);reload();
+  const capeAt=w().t;
+  stage='return cape';for(const q of approach.slice().reverse())walk(q,.035,.05);
+  walk(f.dock.land);assert.ok(interactNativeMassif(s).ok);const d=dentIsland(seed),dock=w().chart.docks.shoal;
+  for(const q of [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z},d.dock.berth])row(q);
+  assert.ok(interactNativeMassif(s).ok);assert.equal(s.massif?.trip,undefined);reload();
+  assert.ok(interactNativeDent(s).ok);for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z},dock.berth])row(q,()=>poseNativeDent(s));
+  assert.ok(interactNativeDent(s).ok);assert.equal(s.dent?.trip,undefined);assert.equal(w().region,'shoal');assert.equal(w().nav.mode,'moored');reload();
+  assert.deepEqual(w().bag,{bois:expectedWood,pierre:expectedStone,fibre:expectedFibre,baies:0});assert.equal(stock(w()).cape,true);
+  return {capeAt,homewardAt:w().t,bag:{...w().bag},hp:w().player.hp};
+ };
+ // Actual fibre harvest after cooldown; avoid the newly grown pine bodies.
+ stage='camp fibre';for(const q of [{x:target.x+3.5,z:target.z+5},g.approaches[0],g.center])walk(q);
+ const nf=fibre();walk({x:nf.x,z:nf.z-1.6});for(let i=0;i<2;i++){assert.equal(reachNativeCombe(s)?.id,nf.id);assert.ok(gatherNativeCombe(s,nf.id).ok);tick(.25);}
+ assert.equal(w().bag.fibre,2);assert.equal(fibre().left,1);reload();
+ const campThenCape=doCape(1,2,0);
  const returned=readNativeMassifChantierSave(fork);assert.equal(returned.kind,'composite');if(returned.kind!=='composite')throw Error('fork');s=returned.session;
- // Cape branch: use actual 3 wood at inherited ramp, no materials granted.
- stage='return to shelter';for(const q of [g.center,g.approaches[0],f.west[4],f.west[5],f.west[6],f.at(0,122),f.shelters[2].approach,f.shelters[2].center])walk(q);warm();walk(f.shelters[2].approach);
- stage='repair approach';const ch=nativeChantierGeometry(s)!,r=ch.full.ramp!;
- for(const q of [f.at(0,122),...(f.profile==='legacy'?f.west.slice(4).reverse():f.east.slice(3).reverse()),{x:r.approach.x+3,z:r.approach.z+5},{x:r.approach.x+3,z:r.approach.z},r.approach,{x:r.inner.x,z:r.inner.z-.45}])walk(q,.035,.05);
- stage='repair';assert.ok(previewNativeChantierRepair(s).ok,JSON.stringify(previewNativeChantierRepair(s)));assert.ok(repairNativeChantier(s,true).ok);assert.equal(w().bag.bois,8);reload();
- stage='cape';walk({x:ch.full.assise.x,z:ch.full.assise.z-.5},.025,.05);assert.ok(chantierMayUseBench(v().site,ch,pose()));assert.ok(previewNativeChantierCape(s).ok,JSON.stringify(previewNativeChantierCape(s)));assert.ok(craftNativeChantierCape(s,true).ok);assert.deepEqual(w().bag,{bois:8,pierre:5,fibre:1,baies:0});assert.equal(stock(w()).corde,0);assert.equal(stock(w()).cape,true);reload();
- return {seed,profile:f.profile,steps:steps+gate.steps,reads,minHp,t:w().t,bag:w().bag,camp};
+ // Cape-first alternative from the original actual harvested save.
+ const capeFirst=doCape(8,5,1);
+ return {seed,profile:f.profile,steps:steps+gate.steps,reads,minHp,camp,regrowth,campThenCape,capeFirst};
  }catch(e){return {seed,profile:f.profile,stage,blocked:String(e),steps,reads,minHp,t:w().t,bag:w().bag};}
 }
 const results=[42,233,317,8,0,1,7,77,118,5,13,34,89,144,377,610].map(seed=>{const r=audit(seed);console.log(JSON.stringify(r));return r;});assert.equal(results.filter(r=>'blocked' in r).length,0,'some calculated routes did not complete');
