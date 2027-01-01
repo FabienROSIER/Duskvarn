@@ -1133,7 +1133,12 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     const ponton=pontoonChart(s).docks.shoal;
     if(landingFoot(s,ponton)&&!landingFoot(s,ponton,q=>dist(p,q)<(kind==='auvent'?CANOPY_POST_RADIUS:2)&&blocks(q)))return no('access','Laisse un passage libre au ponton de l’Aulnaie.');
   }
-  const trunk=nodesOn(s,s.region).find(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&(dist(n,p)<1.17||kind==='auvent'&&(()=>{const q=frame(p,-a).local(n);return Math.abs(q.x)<2.10+.64&&q.z>-1.90-.64&&q.z<2.10+.64;})()));if(trunk)return no('collision','Tronc sur l’emplacement',{nodeId:trunk.id,point:{x:trunk.x,z:trunk.z}});
+  // The centre clearance alone misses a live pine intersecting the end of
+  // a wall or the actual oriented furniture footprint. Keep the historical
+  // minimum and canopy envelope, and reuse the native trunk radius/body.
+  const trunk=nodesOn(s,s.region).find(n=>n.kind==='bois'&&solidRadius(n)>0&&(dist(n,p)<1.17||
+    kind==='auvent'&&(()=>{const q=frame(p,-a).local(n);return Math.abs(q.x)<2.10+.64&&q.z>-1.90-.64&&q.z<2.10+.64;})()||
+    !!footprint&&bodies.some(body=>occupied(body,footprint.local(n),solidRadius(n)))));if(trunk)return no('collision','Tronc sur l’emplacement',{nodeId:trunk.id,point:{x:trunk.x,z:trunk.z}});
   // Ordinary solid buildings must not occupy a still-active physical rock.
   // Reuse the walking footprint and radius; the destination-only check keeps
   // old overlapping saves readable and allows leaving that historic overlap.
