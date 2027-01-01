@@ -42,7 +42,22 @@ for(const {label,raw} of corpus){
 }
 let sameSeedUnchanged=0,crossSeedProtected=0,previouslyPermissive=0,identifiedMixedProtected=0;
 const signature=q=>JSON.stringify([q.future,q.divergent,q.selectedRaw,q.canRotate(q.bytes.raw??''),q.canRotate(q.bytes.backup??''),q.candidates.map(c=>[c.source,c.raw])]);
-for(const a of observed)for(const b of observed){
+// Deterministic bounded pair coverage: every qualified fixture appears in
+// both positions, with itself, one other same-seed snapshot when available,
+// and representatives of up to two different seeds; no quadratic CI work.
+console.log(JSON.stringify({phase:'single-records',files:files.length,records:corpus.length,admitted,unreadable,canonicalChanges,identities,destinations,qualifiedMenuSingles:observed.length}));
+const pairs=new Set();
+function add(i,j){pairs.add(i+':'+j);pairs.add(j+':'+i);}
+for(const [i,a] of observed.entries()){
+ add(i,i);
+ const same=observed.findIndex((b,j)=>j!==i&&b.seed===a.seed);
+ if(same>=0)add(i,same);
+ const others=new Map();
+ for(const [j,b] of observed.entries())if(b.seed!==a.seed&&!others.has(b.seed))others.set(b.seed,j);
+ for(const j of [...others.values()].slice(0,2))add(i,j);
+}
+for(const pairKey of pairs){
+ const [i,j]=pairKey.split(':').map(Number),a=observed[i],b=observed[j];
  const pair={raw:a.raw,backup:b.raw};
  const before=oldMenu.readCarnetBytes(pair,true,entry,true),after=newMenu.readCarnetBytes(pair,true,entry,true);
  if(a.seed===b.seed){assert.equal(signature(after),signature(before),a.label+' / '+b.label+' same-seed selection changed');sameSeedUnchanged++;}
@@ -51,4 +66,4 @@ for(const a of observed)for(const b of observed){
   const pair12={raw:a.envelope,backup:b.envelope},q=newMenu.readIdentifiedCarnetBytes(pair12,entry,true);assert.equal(q.preserve,true);assert.equal(q.selectedRaw,null);assert.equal(q.canRotate(a.envelope),false);assert.deepEqual(q.bytes,pair12);identifiedMixedProtected++;
  }
 }
-console.log(JSON.stringify({files:files.length,records:corpus.length,admitted,unreadable,unreadableLabels,canonicalChanges,identities,destinations,qualifiedMenuSingles:observed.length,sameSeedUnchanged,crossSeedProtected,previouslyPermissive,identifiedMixedProtected},null,2));
+console.log(JSON.stringify({files:files.length,records:corpus.length,admitted,unreadable,unreadableLabels,canonicalChanges,identities,destinations,qualifiedMenuSingles:observed.length,pairs:pairs.size,sameSeedUnchanged,crossSeedProtected,previouslyPermissive,identifiedMixedProtected},null,2));
