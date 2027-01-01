@@ -40,9 +40,9 @@ test('premier geste au bois avant aube : quantité visible puis réellement déb
  test.setTimeout(80000);const ctx=await browser.newContext({viewport:{width:360,height:640},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),page=await ctx.newPage();try{const s=newWorld(42),n=s.nodes.find(n=>n.id==='start-0')!;Object.assign(s.player,{x:n.x,z:n.z,stamina:100,temp:100});
  await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:serialize(s)});
  await page.goto('/');await page.locator('#continue').tap();await waitRefugeReady(page);
- await expect(page.locator('#hint')).toContainText('Ramasser du bois · 4 rest. · stock fini · +1/geste',{timeout:25000});
+ await expect(page.locator('#hint')).toContainText('Ramasser du bois · 4 rest. · non renouvelable · +1/geste',{timeout:25000});
  await page.locator('#gather').tap();await expect(page.locator('#notice')).toContainText('+1 bois');
  const after=restore(await page.evaluate(k=>localStorage.getItem(k)!,key))!;expect(after.dawn).toBe(false);expect(after.bag.bois).toBe(1);expect(after.nodes.find(x=>x.id===n.id)?.left).toBe(3);
- await expect(page.locator('#hint')).toContainText('3 rest. · stock fini',{timeout:25000});
+ await expect(page.locator('#hint')).toContainText('3 rest. · non renouvelable',{timeout:25000});
  }finally{await ctx.close();}
 });

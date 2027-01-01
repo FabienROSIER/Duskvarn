@@ -2339,7 +2339,7 @@ function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
     // Conditional count with this tool and the entire remainder fitting in the bag.
     // Future stamina/route are not predicted; the actual action keeps its own guard.
     const gesturesToExhaust=current&&current.amount>0&&MATERIAL_LIMIT-s.bag[n.kind]>=n.left?Math.ceil(n.left/current.amount):null;
-    const label=(building?'repousse bloquée':renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
+    const label=(building?'repousse bloquée':renewable?'repousse':'non renouvelable')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
       (gesturesToExhaust===null?'':' · '+gesturesToExhaust+' geste'+(gesturesToExhaust===1?'':'s')):'');
     return {...base,amount,staminaCost,gesturesToExhaust,blockedBy:building?'building':null,label};
   }

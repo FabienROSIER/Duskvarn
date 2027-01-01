@@ -27,7 +27,7 @@ function exhaust(s:State,id:string){
 function until(s:State,t:number){while(s.t<t-1e-8)w.stepOffshoreClock(s,Math.min(.25,t-s.t));}
 const pick=(x:Cycle|null)=>x&&({id:x.id,resource:x.resource,remaining:x.remaining,renewable:x.renewable,amount:x.amount,staminaCost:x.staminaCost,gesturesToExhaust:x.gesturesToExhaust,regrowth:x.regrowth,seconds:x.seconds,blockedBy:x.blockedBy,label:x.label});
 
-for(const seed of [42,233])test('vrai rendement et stock fini/renouvelable, sans modifier cible ou geste natif '+seed,()=>{
+for(const seed of [42,233])test('vrai rendement et non renouvelable/renouvelable, sans modifier cible ou geste natif '+seed,()=>{
  const raw=w.serialize(paid(seed));assert.equal(w.serialize(w.restore(raw)!),raw);
  const rows=seed===42?[['wild-7',true],['wild-0',false],['wild-2',true],['wild-51',false]] as const:
   [['wild-7',true],['wild-3',false],['wild-2',true],['wild-9',false]] as const;
@@ -40,7 +40,7 @@ for(const seed of [42,233])test('vrai rendement et stock fini/renouvelable, sans
  }
  console.log('P2 true yield '+JSON.stringify({seed,witness}));
  for(const item of witness as {id:string;resource:string;renewable:boolean;amount:number;remaining:number;info:unknown;ui:string}[]){
-  const amount=item.renewable?4:3,staminaCost=item.resource==='bois'?5:item.renewable?3:4,gesturesToExhaust=Math.ceil(item.remaining/amount),label=(item.renewable?'repousse':'stock fini')+' · +'+amount+'/geste · −'+staminaCost+' de souffle · '+gesturesToExhaust+' geste'+(gesturesToExhaust===1?'':'s');
+  const amount=item.renewable?4:3,staminaCost=item.resource==='bois'?5:item.renewable?3:4,gesturesToExhaust=Math.ceil(item.remaining/amount),label=(item.renewable?'repousse':'non renouvelable')+' · +'+amount+'/geste · −'+staminaCost+' de souffle · '+gesturesToExhaust+' geste'+(gesturesToExhaust===1?'':'s');
   assert.equal(item.amount,amount);
   assert.deepEqual(item.info,{id:item.id,resource:item.resource,remaining:item.remaining,renewable:item.renewable,amount,staminaCost,gesturesToExhaust,regrowth:null,seconds:null,blockedBy:null,label});
   assert.ok(item.ui.endsWith(' · '+item.remaining+' rest. · '+label));
@@ -96,7 +96,7 @@ for(const seed of [42,233])test('vrai délai, joueur proche et vrai ouvrage pay�
  }
 });
 
-test('épuisé définitif distinct de stock fini avant récolte, et ancien timer absent ne démarre pas dans le HUD',()=>{
+test('épuisé définitif distinct de non renouvelable avant récolte, et ancien timer absent ne démarre pas dans le HUD',()=>{
  const s=paid(42),finite=exhaust(s,'wild-0'),v=observe(s);assert.equal(finite.regrowAt,undefined);
  assert.equal(v?.renewable,false);assert.equal(v?.regrowth,'none');assert.equal(v?.label,'Bois épuisé définitivement');
  const old=paid(42),n=stand(old,'wild-7');n.left=0;assert.equal(n.regrowAt,undefined);
@@ -166,10 +166,10 @@ test('basalte épuisé définitivement, accord grammatical et lieu du Goulet con
 for(const seed of [42,233])test('premier contact frais : stock local avant aube, aucun détour ni mutation de consultation '+seed,()=>{
  const s=w.newWorld(seed),n=stand(s,'start-0');assert.equal(s.dawn,false);assert.equal(n.left,4);
  const f=w.footInteraction(s),raw=w.serialize(s);
- assert.equal(hint(s,f.hint),f.hint+' · 4 rest. · stock fini · +1/geste · −4 de souffle · 4 gestes');assert.equal(w.serialize(s),raw);
+ assert.equal(hint(s,f.hint),f.hint+' · 4 rest. · non renouvelable · +1/geste · −4 de souffle · 4 gestes');assert.equal(w.serialize(s),raw);
  assert.equal(hint(s,'Cherche : pierre'),'Cherche : pierre');assert.equal(hint(s,f.hint,false),f.hint);
  assert.ok(w.gather(s).ok);assert.equal(s.bag.bois,1);assert.equal(n.left,3);
- assert.equal(hint(s,f.hint),f.hint+' · 3 rest. · stock fini · +1/geste · −4 de souffle · 3 gestes');
+ assert.equal(hint(s,f.hint),f.hint+' · 3 rest. · non renouvelable · +1/geste · −4 de souffle · 3 gestes');
 });
 
 // A155-02 : an actually paid closed wall crosses the direct harvest line.

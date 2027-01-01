@@ -135,7 +135,7 @@ export function nativeCombeResourceHint(s:ExpeditionSession,selectedId?:string|n
  const n=active??nodes.filter(n=>n.left===0&&reachableGeometry(s,p,n)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(!n)return '';
  const material=resourceNames[n.kind],name=material[0].toUpperCase()+material.slice(1),delay=regrowDelay(n);
  const building=!!delay&&campBlocksRegrowth(s.massifCamp,n);
- if(n.left>0)return name+' : '+n.left+' · '+(building?'repousse bloquée':delay?'renouvelable':'stock fini');
+ if(n.left>0)return name+' : '+n.left+' · '+(building?'repousse bloquée':delay?'renouvelable':'non renouvelable');
  if(!delay)return name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement');
  if(building)return name+' · ouvrage bloque la repousse';
  if(n.regrowAt===undefined)return name+' · repousse à venir';
