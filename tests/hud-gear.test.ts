@@ -50,7 +50,7 @@ test('HUD strip has only three non-interactive prehidden owned slots, real globa
  assert.doesNotMatch(strip,/<button|tabindex|role="button"|<a\b/);assert.equal((h.match(/id="pack-axe"/g)||[]).length,1);
  for(const id of ['axe','axe2','pic','pick2','cape','jacket2'])assert.ok(h.indexOf('id="woodcut-'+id+'"')<h.indexOf('<dialog id="workshop"'));
  assert.match(h,/<small id="axe-level-badge" aria-hidden="true" hidden><\/small>/);
- assert.match(css(),/#gear-strip\s*\{[^}]*pointer-events:none/);assert.match(css(),/#gear-strip[^\n]*\{[^}]*font-size:11px/);
+ assert.match(css(),/#gear-strip\s*\{[^}]*pointer-events:none/);assert.match(css(),/#gear-strip[^\n]*\{[^}]*font-size:12px/);
 });
 test('new native gear HUD syncs before early excursion branch and after real render without fake dataset writes',()=>{
  const m=body();assert.match(m,/import \{gearHud\} from '\.\/hud-gear\.ts'/);

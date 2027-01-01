@@ -1,3 +1,4 @@
+import {moveRegrowthNotice} from '../src/construction-diagnostic-presentation.ts';
 import {createConstructionPrimaryClick} from '../src/construction-primary-click.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,10 +16,10 @@ import {createSeriesPressGuard} from '../src/construction-tap.ts';
 const source=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8');
 const fn=(name:string)=>{const start=source.indexOf('\nfunction '+name+'(');assert.ok(start>=0,name);return source.slice(start+1,source.indexOf('\n}',start)+2);};
 function harness(s:W.State){
- const pieces=['prepareMove','seriesAllowed','seriesContextValid','reflectSeriesControl','renderGhost','syncCrateMoveUI','applyBuild','switchFloorMode','appendCrateMoveButton','reflectMoveReason','reflectStructureDetails'].map(fn).join('\n');
+ const pieces=['prepareMove','seriesAllowed','seriesContextValid','reflectSeriesControl','renderGhost','readyMoveLabel','syncCrateMoveUI','applyBuild','switchFloorMode','appendCrateMoveButton','reflectMoveReason','reflectStructureDetails'].map(fn).join('\n');
  const code=stripTypeScriptTypes(`(function(input){
  let s=input.s,mode=null,movingId=null,moveLinked=false,placement=null,angle=0,watching=null,allowCrate=false,useMetalFeet=false,explicitAlignment=false,ferrurePreviewValid=false,selectedFloor=null,j2Mode=null,floorMode=false;
- const transferGate=input.transferGate,movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();const book={open:true,close(){this.open=false;}};
+ const moveRegrowthNotice=input.moveRegrowthNotice,transferGate=input.transferGate,movePreview=input.createMovePreview(),session={excursion:false},construction={hidden:true},els=new Map();const book={open:true,close(){this.open=false;}};
  const element=()=>{const attrs=new Map();return {disabled:false,textContent:'',title:'',dataset:{},focus(){},setAttribute(k,v){attrs.set(k,v)},getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),removeAttribute:k=>attrs.delete(k)}},$=k=>{if(!els.has(k))els.set(k,element());return els.get(k)};
  const structureDetails=$('build-structure-details'),structureText=$('build-structure-text');let structureOwner,structureScope,structurePlan='';
  const clearOrdinaryPrimaryClick=input.createConstructionPrimaryClick().clear; // No desktop pointer reservation in this move-only fixture.
@@ -36,7 +37,7 @@ const blocked=()=>ordinaryUiBlocked(),buildModelStatus=()=>'blender',buildModelM
  return {prepareMove,renderGhost,applyBuild,draw(){drawn=requested;syncCrateMoveUI();},source(v){sourceReady=v;},aim(p,a){placement=p;angle=a;renderGhost();},switch: switchFloorMode, floor:()=>[floorMode,floorRequests],cancel:cancelBuild,mode:()=>mode,shown:()=>movePreview.current(),disabled:()=>$('place').disabled,requested:()=>requested,hidden(v){document.hidden=v;},card(b){let c=[];const card={querySelector(sel){return c.find(e=>'#'+e.id===sel);},append(...nodes){for(const x of nodes){x.parentElement=card;x.after=y=>{const i=c.indexOf(x);y.parentElement=card;c.splice(i+1,0,y);};c.push(x);}}};appendCrateMoveButton(card,b);return c;}};
  })`);
  const writer=slotWriter('test-casier',emptySlot()),session=clochesSession(s);const transferGate=createCanonicalTransferLock({subject:()=>({slotId:'1',session,writer}),mayFreeze:()=>true,pause:()=>{},checkpoint:()=>false,resume:()=>{}});
- return new Function('return '+code)()({s,transferGate,createMovePreview,createDeckSeries,createSeriesPressGuard,createConstructionPrimaryClick,eligible:W.buildingMoveEligibility,atSea:W.atSea});
+ return new Function('return '+code)()({s,transferGate,createMovePreview,createDeckSeries,createSeriesPressGuard,createConstructionPrimaryClick,moveRegrowthNotice,eligible:W.buildingMoveEligibility,atSea:W.atSea});
 }
 function setup(loaded:boolean){const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:14.2});s.bag={bois:60,pierre:20,fibre:20,baies:0};assert.ok(W.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(W.place(s,'casier',{x:-7.5,z:15},0).ok);const b=s.buildings[1];if(loaded)for(let i=0;i<12;i++)assert.ok(W.transferCrate(s,b.id,'bois','deposit').ok);return {s,b,ui:harness(s)};}
 for(const loaded of [false,true])test('actual main casier '+loaded+' : source indépendamment établi, garde sol, ancien/faux reçu et confirmation exacte',()=>{

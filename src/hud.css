@@ -32,13 +32,13 @@
 #gauge-hp {color:#f18a73}
 #gauge-stamina {color:var(--sea)}
 #gauge-temp {color:var(--coin)}
-#thermal-trend {display:block;text-align:center;font-size:11px;line-height:1.15;color:var(--linen);margin-top:3px;text-wrap:balance}
+#thermal-trend {display:block;text-align:center;font-size:12px;line-height:1.15;color:var(--linen);margin-top:3px;text-wrap:balance}
 #thermal-trend[hidden] {display:none}
 .pack-strip {margin-top:5px;border-top:1px solid #e4c18845;padding-top:4px;flex-wrap:wrap;gap:4px 11px}
 .pack-strip span {gap:3px}
 /* Pictogrammes acquis, pas de commande ni de déclaration de prise en main fictive. */
 #gear-strip {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 6px;margin-top:3px;padding-top:3px;border-top:1px solid #e4c18845;pointer-events:none}
-#gear-strip small,#gear-strip b {font-size:11px;line-height:1.04;white-space:nowrap}
+#gear-strip small,#gear-strip b {font-size:12px;line-height:1.04;white-space:nowrap}
 #gear-strip > small {color:var(--linen);font-weight:600}
 #gear-strip .gear-item {display:grid;grid-template-columns:19px max-content;gap:1px 3px;align-items:center;min-width:0}
 #gear-strip .gear-item svg {grid-row:span 2;width:19px;height:19px;fill:none;stroke:#122835;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -120,7 +120,6 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
 @media(max-width:850px){
   #hud .quest-panel {padding:6px 18px 6px 51px;min-height:51px;max-width:49%}
   #hud .quest-sigil {width:50px;height:50px}
-  #hud .time-line {font-size:10px}
   #objective {font-size:13px}
   #hud .readouts {padding:6px 9px}
   .health-strip {gap:8px}
@@ -284,6 +283,47 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
     pointer-events:auto;
   }
 }
+
+/* Narrow dock portrait: preserve the 12px weather and heading together when
+   they fit, and recover only decorative breathing room. The measured HUD
+   remains in normal flow; enlarged text may wrap and grow naturally. */
+@media (orientation:portrait) and (max-width:380px) and (451px <= height <= 680px) {
+  body:not(.aboard):not(:has(#cable-panel:not([hidden]))):has(#voyage-bar:not([hidden])) #hud .quest-panel {
+    padding-right:6px;
+    padding-block:4px;
+  }
+  body:not(.aboard):not(:has(#cable-panel:not([hidden]))):has(#voyage-bar:not([hidden])) #hud .time-line {
+    letter-spacing:0;
+    gap:2px;
+  }
+}
+
+
+/* At sea on a narrow portrait the weather/vitals may also grow. Keep the
+   existing voyage readout below their real measured flow, not a fixed offset. */
+@media (orientation:portrait) and (max-width:380px) and (451px <= height <= 680px) {
+  body.aboard:has(#voyage-bar:not([hidden])) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-content:start;
+  }
+  body.aboard:has(#voyage-bar:not([hidden])) #hud {
+    position:relative;
+    inset:auto;
+    grid-area:1 / 1;
+    margin:var(--edge-top) var(--edge-right) 4px var(--edge-x);
+    gap:4px;
+  }
+  body.aboard #voyage-bar:not([hidden]) {
+    position:relative;
+    inset:auto;
+    grid-area:2 / 1;
+    justify-self:end;
+    margin-right:var(--edge-right);
+  }
+}
+
 @media (orientation:portrait) and (max-width:589px) and (451px <= height <= 540px) {
   body:not(.aboard):not(:has(#cable-panel:not([hidden]))) #voyage-expand:not([hidden]) {
     /* Même côté que le comparateur ouvert : la caméra reste à droite. */
@@ -346,6 +386,9 @@ body:has(#voyage-bar:not([hidden]),#voyage-expand:not([hidden]),#cable-panel:not
  .builder button:not([aria-pressed=true]),.builder select{border-color:#f6e5bb;color:#fff5d9}
 }
 
+/* Une commande réellement désactivée (dont l’ACK de sauvegarde)
+   ne doit pas garder l’apparence dorée d’une sélection actionnable. */
+#build-panel button:disabled,#build-panel #place:disabled{background:#344448;color:#e2d7bd;border-color:#94a19c;border-style:dashed;cursor:not-allowed}
 #build-panel .build-card button:disabled{background:#344448;color:#e2d7bd;border-style:dashed;cursor:not-allowed}
 #build-panel .build-card button:disabled :is(.build-card-meta,.build-card-meta small){color:#e2d7bd}
 
@@ -394,4 +437,11 @@ body:has(.veil:not([hidden])) #ordinary-touch-group{visibility:hidden}
  #build-panel[data-fire-active=true][data-catalogue=ouvert] #build-compact-bar {margin-bottom:1px}
  #build-panel[data-fire-active=true][data-catalogue=ouvert] > .build-family-nav {margin-bottom:0}
  #build-panel[data-fire-active=true][data-catalogue=ouvert] #build-options {margin-bottom:1px}
+}
+
+/* Small portrait J3 construction: recover decorative HUD spacing only.
+   Actual text, bars, controls, geometry and exposure margins are unchanged. */
+@media (orientation:portrait) and (max-width:380px) and (451px <= height <= 520px) {
+  body:has(#build-panel:not([hidden])[data-j2-active=true][data-catalogue=compact] #build-j2-extension[aria-pressed=true]) #hud {gap:3px}
+  body:has(#build-panel:not([hidden])[data-j2-active=true][data-catalogue=compact] #build-j2-extension[aria-pressed=true]) #hud .readouts {padding-block:3px}
 }

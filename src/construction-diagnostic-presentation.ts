@@ -1,7 +1,9 @@
-import type {ConstructionInspection,P,State} from './world.ts';
+import type {BuildingMovePreview,ConstructionInspection,ConstructionRegrowthWarning,P,State} from './world.ts';
 import type {ElevationFailure,Platform} from './construction-elevation.ts';
 import {assemblyRampMarkers,type AssemblyFailure,type AssemblyPlan} from './construction-mezzanine-assembly.ts';
 import type {resourceNames} from './resource-gather.ts';
+import type {ClochesSession} from './cloches-session.ts';
+import {canPlaceFerrure} from './fours.ts';
 
 export type ConstructionClue={kind:'failure'|'support'|'route'|'regrowth';point:P;y?:number;entityId?:string;polygon?:P[]};
 const point=(p:P):P=>({x:p.x,z:p.z});
@@ -20,10 +22,22 @@ export function constructionClues(s:State,q:ConstructionInspection):Construction
   ...q.regrowth.map(n=>({kind:'regrowth' as const,point:point(n.point),entityId:n.id}))];
 }
 const resourceLabel:Record<keyof typeof resourceNames,string>={bois:'bois',pierre:'pierre',fibre:'fibres',baies:'baies'};
+const regrowthSummary=(nodes:readonly ConstructionRegrowthWarning[])=>[...new Set(nodes.map(n=>resourceLabel[n.kind]))].join(', ')+' ('+nodes.length+(nodes.length===1?' ressource)':' ressources)');
+/** These are the differences in the same native obstruction rule, not a
+ * promise of immediate renewal before the timer or while a player is close. */
+export function moveRegrowthNotice(q:BuildingMovePreview):string{
+ if(!q.ok)return '';const blocked=q.regrowth??[],freed=q.releasedRegrowth??[];
+ return [blocked.length?'Repousse bloquée : '+regrowthSummary(blocked):'',freed.length?'Repousse rendue possible : '+regrowthSummary(freed):''].filter(Boolean).join(' · ');
+}
 export function constructionNotice(q:ConstructionInspection):string{
  if(!q.result.ok)return q.result.why;
  if(!q.regrowth.length)return '';
  return 'Repousse bloquée par cette pose : '+[...new Set(q.regrowth.map(n=>resourceLabel[n.kind]))].join(', ')+' ('+q.regrowth.length+(q.regrowth.length===1?' gisement).':' gisements).');
+}
+// A suggestion only, using the same native metal placement/capability rules.
+export function wallFerrureAdvice(session:ClochesSession,q:Readonly<ConstructionInspection>,p:P,a:number,allowCrate=false):string{
+ if(q.result.ok||q.failure?.cause!=='wall-foot')return '';
+ return canPlaceFerrure(session,p,a,allowCrate).ok?'Des sabots permettent cette pose.':'';
 }
 type Ramp={foot:P;top:P;exit:P};
 export function elevationClues(s:State,q:{result:{ok:boolean;platform?:Platform};failure?:ElevationFailure;ramp?:Ramp;connection?:{point:P;height:number}}):ConstructionClue[]{

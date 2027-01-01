@@ -15,7 +15,29 @@ type Intent={action:'new'|'add';kind:J6Member}|{action:'remove';memberId:string}
 type NativeAuthority={ok:false;why:string}|{ok:true;ticket:{intent:Intent;memberId:string;refId:string;cost:Cost;direction:'debit'|'refund';before:{stock:Funds;references:readonly Reference[]};preview:{plans:Plans}}};
 const kinds=['D','L','B','H'] as const;
 const resources=['bois','pierre','planche','corde'] as const;
-const labels={D:'Dalle D',L:'Palier L',B:'Volée basse B',H:'Volée haute H'} as const;
+const labels={D:'Dalle',L:'Palier',B:'Volée basse',H:'Volée haute'} as const;
+// Display the stable native number, not the current array position. The
+// exact reference/member IDs remain separate selection values in the UI.
+function ouvrageLabel(refId:string){const number=/^j6-([1-9][0-9]*)$/.exec(refId)?.[1];return number?'Ouvrage n° '+number:'Ouvrage';}
+export function j6ReferenceLabel(refId:string,members:readonly J6Member[]){return ouvrageLabel(refId)+' · '+members.map(kind=>labels[kind]).join(', ');}
+export function j6RemovalLabel(refId:string,kind:J6Member){return 'Démonter '+(kind==='L'?'le ':'la ')+labels[kind].toLocaleLowerCase('fr')+' · '+ouvrageLabel(refId);}
+/** The live UI alone uses these player-facing words. Read-only native
+ * diagnostics, authority results, obstacle IDs and save data stay exact. */
+export function j6LiveNotice(why:string):string{
+ switch(why){
+  case 'Accès historique non qualifié : feu':return 'Le feu gêne l’accès à l’ouvrage. Dégage le passage.';
+  case 'Contexte J6 indisponible.':return 'Construction indisponible. Réessaie.';
+  case 'Terrain J6 indisponible.':return 'Le terrain de cet ouvrage est indisponible. Réessaie.';
+  case 'Assise J6 sur le sol du Rivage, Établi II acquis et joueur à terre requis.':return 'Place-toi au sol sur le Rivage, avec un Établi II.';
+  case 'Carnet J6 incohérent.':return 'Les éléments de cet ouvrage ne peuvent pas être vérifiés. Aucune modification effectuée.';
+  case 'Ouvrage J6 LAB posé.':return 'Ouvrage posé.';
+  case 'Ouvrage J6 LAB démonté.':return 'Ouvrage démonté.';
+ }
+ if(why.startsWith('Accès historique non qualifié : '))return 'Un obstacle existant gêne l’accès à l’ouvrage. Dégage le passage.';
+ if(why.startsWith('Coexistence historique non qualifiée : '))return 'Cet emplacement chevauche un ouvrage existant. Éloigne la construction.';
+ if(why.startsWith('Géométrie historique non qualifiée : '))return 'Un ouvrage voisin ne peut pas être vérifié. Choisis un autre emplacement.';
+ return why;
+}
 const dependency:Record<J6Member,readonly J6Member[]>={D:[],L:[],B:['L'],H:['D','L']};
 const detail={D:'Indépendante · cap avant',L:'Indépendant · caps bas et haut',B:'Se raccorde à L depuis le sol',H:'Relie L et D · sans B, îlot haut isolé du sol'};
 const path={

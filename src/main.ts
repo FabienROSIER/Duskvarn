@@ -1,15 +1,18 @@
 import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
 import {createConstructionPrimaryClick,type OrdinaryPrimaryClickFacts} from './construction-primary-click.ts';
 import {materialQuantity,materialName} from './resource-gather.ts';
-import {constructionClues,constructionNotice,elevationClues,constructionDetails,elevationDetails} from './construction-diagnostic-presentation.ts';
+import {constructionClues,constructionNotice,moveRegrowthNotice,elevationClues,constructionDetails,elevationDetails,wallFerrureAdvice} from './construction-diagnostic-presentation.ts';
 import {inspectConstruction,inspectJ2Kit,inspectJ2Ramp,inspectJ3Extension,type ConstructionInspection} from './world.ts';
 import {inspectFerrureConstruction} from './fours.ts';
 import {benchNeedsAssises} from './etabli-assises-v3.ts';
 import {j6LabEnabled,j6FeatureEnabled,j6Codec} from './j6-lab-mode.ts';
+import {identifiedEntryMode,switchCarnetHref} from './identified-release-mode.ts';
 import type {createJ6LiveApp} from './construction-j6-live-app.ts';
 import {isOrdinaryCompositeLease,type OrdinaryCompositeLease} from './expedition-ordinary-borrow.ts';
 import {stepExpeditionSession} from './expedition-session.ts';
 import {inspectBorrowedIdentifiedMassif,type BorrowedIdentifiedMassifOwner} from './adventure-massif-runtime.ts';
+import {inspectBorrowedIdentifiedDent,type BorrowedIdentifiedDentOwner} from './adventure-dent-preparation.ts';
+import {selectedNativeDentTravel} from './adventure-dent-travel-native.ts';
 import {selectedNativeMassifTravel} from './adventure-massif-travel-native.ts';
 import {gearHud} from './hud-gear.ts';
 import {appendBenchComparison,benchComparisonEligible,benchOnCurrentShore} from './bench-comparison.ts';
@@ -42,11 +45,11 @@ import {feedbackDuration,rememberFeedback,type FeedbackEntry} from './feedback-w
 import {createPassiveNoticePlacement,passiveNoticeHintPolicy} from './passive-notice-placement.ts';
 import {clochesSession,readClochesSession,saveClochesSession,stepClochesSession,interactClochesSession,presentationCloches,clochesBarHint,clochesFootHint,nomsExcursion,clochesPassageDisponible,type ClochesSession} from './cloches-session.ts';
 import {legacyBuildingShore} from './rive-ouvrages.ts';
-import {bindTouchAction,createPassiveTouchSaveGate} from './action-tactile.ts';
+import {bindTouchAction,createPassiveTouchSaveGate,createPassiveUiActivity} from './action-tactile.ts';
 import {emptySlot,slotWriter,InvalidSnapshotError,type SlotBytes} from './carnet-ecriture.ts';
 import {createOrdinaryAdmission,type OrdinaryAdmissionResult} from './adventure-ordinary-admission.ts';
 import {createIdentifiedOrdinaryGate,type IdentifiedOrdinarySubject} from './identified-ordinary-writer.ts';
-import {setupIdentifiedCarnets,readIdentifiedMenu,isCurrentOrdinaryMenuObservation,type OrdinaryMenuRow} from './identified-carnets-accueil.ts';
+import {setupIdentifiedCarnets,readIdentifiedMenu,isCurrentOrdinaryMenuObservation,createIdentifiedTitleHints,type OrdinaryMenuRow} from './identified-carnets-accueil.ts';
 import {createIdentifiedTitleUiGate} from './identified-title-ui.ts';
 import {resumeLabels} from './verified-resume-destination.ts';
 import type {AlpineSelection} from './identified-alpine-controller.ts';
@@ -431,13 +434,22 @@ const alpineLabEnabled=import.meta.env.DEV&&import.meta.env.MODE==='alpine-lab'&
 const alpineCandidateEnabled=import.meta.env.PROD&&(import.meta.env.MODE==='alpine-candidate'||import.meta.env.MODE==='duskvarn-union-candidate');
 const alpineReleaseEnabled=import.meta.env.PROD&&import.meta.env.MODE==='production';
 const alpineEnabled=alpineLabEnabled||alpineCandidateEnabled||alpineReleaseEnabled;
-// Compile-only LAB: ordinary and Alpine identified paths are never mixed with
-// a writable historical runtime. The public/default build stays unchanged.
-const identifiedAdventureLab=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'&&import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1';
+// The release supports a conservative, explicit opt-in from the title.
+// The root and ambiguous URLs remain historical; the LAB union keeps its
+// separate compile flag. No document switches a live writer in place.
+const identifiedUnionCandidate=import.meta.env.PROD&&import.meta.env.MODE==='duskvarn-union-candidate'&&import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1';
+const identifiedEntry=identifiedEntryMode(import.meta.env.PROD,import.meta.env.MODE,import.meta.env.VITE_DUSKVARN_IDENTIFIED_LAB==='1',location.search);
+const identifiedAdventureCandidate=identifiedEntry!=='unavailable';
+const identifiedHistoricalEntry=identifiedEntry==='historical';
+const identifiedAdventureLab=identifiedEntry==='independent';
 type QualifiedOrdinary=Extract<OrdinaryAdmissionResult,{kind:'qualified'}>;
 type MountedIdentified={subject:IdentifiedOrdinarySubject;gate:ReturnType<typeof createIdentifiedOrdinaryGate>;lastVerified:Readonly<SlotBytes>};
 let identifiedAlpineApp:ReturnType<typeof import('./identified-alpine-app.ts').createIdentifiedAlpineApp>|undefined;
-let identifiedBorrow:BorrowedIdentifiedMassifOwner|null=null,identifiedBorrowSave:Promise<boolean>|null=null;
+type BorrowedIdentifiedOrdinaryOwner=BorrowedIdentifiedDentOwner|BorrowedIdentifiedMassifOwner;
+const inspectIdentifiedBorrow=(owner:unknown)=>inspectBorrowedIdentifiedDent(owner)??inspectBorrowedIdentifiedMassif(owner);
+const selectedIdentifiedBorrowTravel=(owner:BorrowedIdentifiedOrdinaryOwner)=>owner.identity.stage==='dent'?selectedNativeDentTravel(owner.session):selectedNativeMassifTravel(owner.session);
+const borrowedStageName=(owner:BorrowedIdentifiedOrdinaryOwner)=>owner.identity.stage==='dent'?'Dent':'Massif';
+let identifiedBorrow:BorrowedIdentifiedOrdinaryOwner|null=null,identifiedBorrowSave:Promise<boolean>|null=null;
 let identifiedCtx:MountedIdentified|null=null,identifiedPageInvalid=false,identifiedClosing=false,identifiedRecovery=false,identifiedAbandonArmed=false,identifiedTitleBusy=false;
 let identifiedTitleEpoch=0,identifiedReadEpoch=0,identifiedReadyRow:OrdinaryMenuRow|null=null,identifiedReadyAlpine:AlpineSelection|null=null;
 const identifiedTitleUi=createIdentifiedTitleUiGate();
@@ -447,7 +459,7 @@ const alpineBorrowEnabled=alpineReleaseEnabled||import.meta.env.PROD&&import.met
 let borrowedOrdinary:OrdinaryCompositeLease|null=null,borrowedClosing=false,borrowedAbandonArmed=false;
 let historicalOrdinarySource:{slotId:string;session:ClochesSession;writer:ReturnType<typeof slotWriter>}|null=null;
 function identifiedOwnerLive(ctx=identifiedCtx){try{return !!ctx&&ctx.subject.session===session&&session.world===s&&ctx.subject.lease.current()&&ctx.subject.lease.slot()===ctx.subject.slotId&&ctx.subject.claim.matches(ctx.subject.identity.stageId,session,ctx.subject.writer)&&!ctx.gate.quarantined();}catch{return false;}}
-function identifiedBorrowLive(owner=identifiedBorrow){try{return !!owner&&owner.session.cloches===session&&session.world===s&&inspectBorrowedIdentifiedMassif(owner)===owner;}catch{return false;}}
+function identifiedBorrowLive(owner=identifiedBorrow){try{return !!owner&&owner.session.cloches===session&&session.world===s&&inspectIdentifiedBorrow(owner)===owner;}catch{return false;}}
 function identifiedBorrowBusy(){return !!identifiedBorrow&&(!!identifiedBorrowSave||identifiedBorrow.busy());}
 function ordinaryUiBlocked(ignoreAlpineReservation=false){
  if(identifiedAdventureLab&&identifiedBorrow)return identifiedPageInvalid||identifiedClosing||identifiedRecovery||alpineTitleLock||identifiedAlpineApp?.blocksOrdinary()===true||identifiedBorrowBusy()||!identifiedBorrowLive();
@@ -483,6 +495,16 @@ const storageKey=(n=slot)=>saveKey(n);
 
 const windowEntryOptions=()=>({guardedEntry:true,modelReady:canvas.dataset.fenetre==='blender',shuttersReady:canvas.dataset.fenetreII==='blender',...admittedJ6Codec()});
 const identifiedAdmission=identifiedAdventureLab?createOrdinaryAdmission({profile:'production',j6Enabled:j6FeatureEnabled,entryOptions:windowEntryOptions}):null;
+const titleEntryHints=createIdentifiedTitleHints(id=>identifiedAdmission?.observe('identified',id)??{kind:'unknown',reason:'shape'});
+function getTitleHints(id:string){
+ if(identifiedBorrow)return null;
+ const h=titleEntryHints(id,windowEntryOptions(),j6FeatureEnabled);
+ if(h?.windowModelBlocked&&canvas.dataset.fenetre==='attente')scene?.requestFenetre();
+ if(h?.shuttersModelBlocked&&canvas.dataset.fenetreII==='attente')scene?.requestFenetreII();
+ if(j6FeatureEnabled&&h?.j6ModelBlocked&&canvas.dataset.j6LabStatus==='waiting')void scene?.loadJ6Lab();
+ return h;
+}
+
 function getEntry(id=slot){
   // Borrowed Massif has no ordinary slot. Even title-model retries cannot observe one.
   if(identifiedBorrow)return null;
@@ -504,6 +526,20 @@ let writer=slotWriter(storageKey(),emptySlot());
 const transferInputs=['click','dblclick','pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','touchstart','touchmove','touchend','touchcancel','mousedown','mouseup','mousemove','contextmenu','wheel','keydown','keyup','beforeinput','input','change','submit','dragstart','dragover','drop','cancel'];
 const stopNativeTouchActions:ReturnType<typeof bindTouchAction>[]=[];
 const passiveTouchSaveGate=createPassiveTouchSaveGate();
+const passiveUiActivity=createPassiveUiActivity();
+// The native event capture is already the actual authority barrier. When the
+// borrowed ordinary game is free, remember an admitted real UI press and
+// nearby control activity, only as a timing hint for a periodic save. No
+// blocked event is buffered, replayed or allowed to mutate an in-flight save.
+function observeBorrowedUiActivity(event:Event){
+ if(!identifiedBorrow||!event.isTrusted)return;
+ const target=event.target instanceof Element?event.target:null;
+ const control=target?.closest('button,input,select,textarea');
+ const enabled=!!control&&!control.matches(':disabled')&&!control.closest('[hidden]');
+ const canvasInput=target===canvas&&event.type!=='pointermove';
+ const id=event instanceof PointerEvent?event.pointerId:event instanceof KeyboardEvent?event.code||event.key:null;
+ passiveUiActivity.observe(event.type,id,enabled||canvasInput,performance.now());
+}
 function stopTransferInput(event:Event){
   if(identifiedAdventureLab){
     // The top-layer title dialog may cancel its own pending alpine admission
@@ -511,7 +547,7 @@ function stopTransferInput(event:Event){
     // or other modal action is forwarded through this narrow branch.
     if(alpineTitleLock&&identifiedTitleUi.owned('alpine','manager')&&$<HTMLDialogElement>('carnets').open&&(event.type==='cancel'||event instanceof KeyboardEvent&&event.type==='keydown'&&!event.repeat&&event.key==='Escape'||event.type==='click'&&event.target instanceof Element&&!!event.target.closest('#close-carnets'))){closeIdentifiedTitleManager();if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();return;}
     if(identifiedAlpineApp?.blocksOrdinary()||alpineTitleLock){identifiedAlpineApp?.input(event);if(event.cancelable&&!identifiedAlpineApp?.nativeCommandDefault(event))event.preventDefault();event.stopImmediatePropagation();return;}
-    if(!ordinaryUiBlocked())return;
+    if(!ordinaryUiBlocked()){observeBorrowedUiActivity(event);return;}
     if(identifiedRecovery&&!identifiedClosing&&event.target instanceof Element&&event.target.closest('#pause,#return-title,#export'))return;
     if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();return;
   }
@@ -596,13 +632,13 @@ function save(visible=false,permit?:symbol,borrowedAck?:(job:Promise<boolean>)=>
     else if(!identifiedCtx||identifiedPageInvalid||identifiedRecovery||!identifiedOwnerLive()||identifiedClosing&&(!closeToken||closeToken!==identifiedCloseToken)||identifiedAlpineApp?.blocksOrdinary()&&permit===undefined||alpineTitleLock)return false;
   }else if(borrowedOrdinary){if(permit!==undefined||!borrowedOrdinary.active())return false;}else{if(alpineTitleLock)return false;if(!transferGate.authorizeSave(permit))return false;}
   if(!started)return false;
-  if(j6Blocked()){if(visible)feedback('Montage J6 en attente. Carnet conservé.',false);return false;}
+  if(j6Blocked()){if(visible)feedback('Mezzanine : montage non confirmé. Carnet conservé.',false);return false;}
   if(fenetreBlocked()){if(visible)feedback(windowGuardName()+' : montage en attente, carnet original conservé.',false);return false;}
   if(canotBlocked()||boatResumeOwed){if(visible)feedback('Canot indisponible : carnet original conservé.',false);return false;}
   if(carreletHeldBlocked()){if(visible)feedback('Contrepoids en attente : le carnet original reste intact.',false);return false;}
   if(cablePreserveEntry&&cableTransitBarrier()){if(visible)feedback('Carnet original conservé · attends le modèle avant la sauvegarde.',false);return false;}
-  if(j3Blocked()){if(visible)feedback('Terrasse J3 en attente : carnet original conservé.',false);return false;}
-  if(j2PreserveEntry&&j2Blocked()){if(visible)feedback('Palier J2 en attente : carnet original conservé.',false);return false;}
+  if(j3Blocked()){if(visible)feedback('Terrasse : montage non confirmé. Carnet original conservé.',false);return false;}
+  if(j2PreserveEntry&&j2Blocked()){if(visible)feedback('Palier sur pilotis : montage non confirmé. Carnet original conservé.',false);return false;}
   cablePreserveEntry=false;j2PreserveEntry=false;
   if(identifiedAdventureLab&&identifiedBorrow){const job=queueIdentifiedBorrowSave(visible);borrowedAck?.(job);return false;}
   if(identifiedAdventureLab){
@@ -688,8 +724,8 @@ function refreshAxeBook(){
 
 function heroEntry(){
   const ready=heroReady(),failed=canvas.dataset.hero==='indisponible';
-  const old=getEntry(),entries=ids.map(id=>getEntry(id)),needsWindowI=entries.some(e=>e?.windowModelBlocked),needsWindowII=entries.some(e=>e?.shuttersModelBlocked),needsWindow=needsWindowI||needsWindowII,failedWindowI=needsWindowI&&canvas.dataset.fenetre==='indisponible',failedWindowII=needsWindowII&&canvas.dataset.fenetreII==='indisponible',windowFailed=failedWindowI||failedWindowII,windowLabel=failedWindowII||!failedWindowI&&needsWindowII?'Mur à fenêtre II':'Mur à fenêtre I',needsAxe=ready&&!!old?.state?.axe&&!old.session?.excursion&&!atSea(old.state);
-  const entryAxe=old?.state?axeStatus(old.state):axeStatus();
+  const hints=identifiedAdmission&&!started?ids.map(getTitleHints):null,old=hints?null:getEntry(),oldHint=hints?.[ids.indexOf(slot)],entries=hints??ids.map(id=>getEntry(id)),needsWindowI=entries.some(e=>e?.windowModelBlocked),needsWindowII=entries.some(e=>e?.shuttersModelBlocked),needsWindow=needsWindowI||needsWindowII,failedWindowI=needsWindowI&&canvas.dataset.fenetre==='indisponible',failedWindowII=needsWindowII&&canvas.dataset.fenetreII==='indisponible',windowFailed=failedWindowI||failedWindowII,windowLabel=failedWindowII||!failedWindowI&&needsWindowII?'Mur à fenêtre II':'Mur à fenêtre I',needsAxe=ready&&(hints?!!oldHint?.needsAxe:!!old?.state?.axe&&!old.session?.excursion&&!atSea(old.state));
+  const entryAxe=hints&&oldHint?.hasWorld?effectiveAxeStatus(canvas.dataset.axeModel,canvas.dataset.heroUpgrades,oldHint.axeUpgrade):old?.state?axeStatus(old.state):axeStatus();
   const waitAxe=needsAxe&&['attente','chargement'].includes(entryAxe),failedAxe=needsAxe&&entryAxe==='indisponible';
   ($<HTMLButtonElement>('start')).disabled=!ready||identifiedAdventureLab&&(identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());($<HTMLButtonElement>('continue')).disabled=!ready||waitAxe&&!identifiedReadyAlpine||identifiedAdventureLab&&(!identifiedReadyRow&&!identifiedReadyAlpine||identifiedTitleBusy||identifiedPageInvalid||identifiedTitleUi.busy());
   const needsJ6=entries.some(e=>e?.j6ModelBlocked),failedJ6=needsJ6&&canvas.dataset.j6LabStatus==='error';
@@ -721,25 +757,31 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   document.body.classList.add('in-game');document.body.classList.remove('alpine-active');lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet alpin repris dans le jeu ordinaire.');return true;
  }
  /** The receiver is the actual private owner issued after retained cut, never a row or raw session. */
- function mountIdentifiedBorrow(owner:BorrowedIdentifiedMassifOwner){
-  if(!identifiedAdventureLab||identifiedPageInvalid||identifiedBorrow||inspectBorrowedIdentifiedMassif(owner)!==owner||owner.lease.slot()!==null||!owner.current()||!heroReady())return false;
-  passiveTouchSaveGate.reset();identifiedBorrow=owner;identifiedCtx=null;identifiedBorrowSave=null;identifiedClosing=false;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedReadEpoch++;
+ function mountIdentifiedBorrow(owner:BorrowedIdentifiedOrdinaryOwner){
+  if(!identifiedAdventureLab||identifiedPageInvalid||identifiedBorrow||inspectIdentifiedBorrow(owner)!==owner||owner.lease.slot()!==null||!owner.current()||!heroReady())return false;
+  passiveTouchSaveGate.reset();passiveUiActivity.reset();identifiedBorrow=owner;identifiedCtx=null;identifiedBorrowSave=null;identifiedClosing=false;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedReadEpoch++;
   s=owner.session.cloches.world;session=owner.session.cloches;started=true;lastFerrureKey='';watching=null;routeExpanded=false;followingColdHalt=false;windowPreserveRaw=null;
   localSupplyUI.clear();sawmillUI.clear();recentFeedback=[];recentPanel.open=false;drawRecentFeedback();scene.invalidateCableSnapshot(s);scene.invalidateJ2();scene.invalidateFenetre();
   j2PreserveEntry=j2Blocked();cablePreserveEntry=cableTransitBarrier();intro.hidden=true;menu.hidden=true;choices.hidden=true;map.hidden=true;closeSurvey();cancelBuild();
   boatResumeOwed=false;boatSavePending=canotAssetBarrier(session,canotReady());
-  slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet Massif';$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
-  document.body.classList.add('in-game');document.body.classList.remove('alpine-active');azimuth=scene.viewAngle();lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet Massif repris dans le monde ordinaire.');return identifiedBorrowLive(owner);
+  slots.disabled=true;slots.parentElement!.hidden=true;$<HTMLInputElement>('import').disabled=true;$('import').parentElement!.hidden=true;$('export').textContent='Exporter le carnet '+borrowedStageName(owner);$('save-conflict').hidden=true;$('return-title').textContent='Retour au titre';$<HTMLButtonElement>('resume').disabled=false;$<HTMLButtonElement>('save').disabled=false;
+  document.body.classList.add('in-game');document.body.classList.remove('alpine-active');azimuth=scene.viewAngle();lockControls();last=0;saveTime=hudTime=0;guardLisiere();hud();feedback('Carnet '+borrowedStageName(owner)+' repris dans le monde ordinaire.');return identifiedBorrowLive(owner);
  }
- const identifiedBorrowInputState=new Map<HTMLButtonElement,boolean>();
+ type BorrowInput=HTMLButtonElement|HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement;
+ const identifiedBorrowInputState=new Map<BorrowInput,boolean>();
+ // The capture barrier suppresses all these native UI inputs during a durable
+ // identified alpine write. Reflect that same state, including the liaison toggle and
+ // catalogue selectors, so a displayed enabled command is not silently lost.
+ const borrowedControlScopes='#tools,#hud,nav.cameras,#build-panel,#survey-panel,#workshop,#map-panel,#choice-panel,#finale-dialog,#forge-dialog,#voyage-bar,#cable-panel,#pause-panel';
  function syncIdentifiedBorrowButtons(){
   if(!identifiedBorrow)return;const busy=identifiedClosing||identifiedBorrowBusy();
-  // Native controls visibly lock during the durable write, not just at event dispatch.
-  if(busy){for(const id of ['gather','craft','build','pause','close-book','place','rotate','cancel-build']){const b=$<HTMLButtonElement>(id);if(!identifiedBorrowInputState.has(b))identifiedBorrowInputState.set(b,b.disabled);b.disabled=true;}}
-  else {for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();}
+  if(busy){
+   const controls=document.querySelectorAll<BorrowInput>(`:is(${borrowedControlScopes}) :is(button,input,select,textarea),#voyage-expand,#watch,#quay-sail,#quay-lift`);
+   for(const b of controls){if(['save','resume','return-title','export'].includes(b.id))continue;if(!identifiedBorrowInputState.has(b))identifiedBorrowInputState.set(b,b.disabled);b.disabled=true;}
+  }else {for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();}
   $<HTMLButtonElement>('save').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('resume').disabled=busy||identifiedRecovery;$<HTMLButtonElement>('return-title').disabled=busy;$<HTMLButtonElement>('export').disabled=busy;
  }
- function freezeIdentifiedBorrow(){discardOuvragePreview();passiveTouchSaveGate.reset();stopNativeTouchActions.forEach(stop=>stop());stopMovement();stopOrbit();stopBuildTap();localSupplyUI.clear();sawmillUI.clear();lag=0;previousMotion=undefined;watching=null;}
+ function freezeIdentifiedBorrow(){discardOuvragePreview();passiveTouchSaveGate.reset();passiveUiActivity.reset();stopNativeTouchActions.forEach(stop=>stop());stopMovement();stopOrbit();stopBuildTap();localSupplyUI.clear();sawmillUI.clear();lag=0;previousMotion=undefined;watching=null;}
  function queueIdentifiedBorrowSave(visible:boolean):Promise<boolean>{
   const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedRecovery||identifiedClosing||!identifiedBorrowLive(owner))return Promise.resolve(false);
   if(identifiedBorrowSave)return identifiedBorrowSave;
@@ -749,15 +791,15 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   // input and frame is blocked until the genuine asynchronous ACK.
   const job=Promise.resolve().then(async()=>{
    if(identifiedBorrow!==owner||identifiedPageInvalid||identifiedRecovery||!identifiedBorrowLive(owner))return false;
-   if(visible)feedback('Sauvegarde du carnet Massif en cours.');
+   if(visible)feedback('Sauvegarde du carnet '+borrowedStageName(owner)+' en cours.');
    const r=await owner.save();return (r.kind==='saved'||r.kind==='unchanged')&&owner.current()&&identifiedBorrow===owner&&!identifiedPageInvalid;
-  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet Massif conservé.',false);}else{if(watchBefore&&!document.hidden&&!identifiedClosing&&menu.hidden&&!blocked()){const can=watchAvailability(s);if(can.ok&&can.mode===watchBefore)watching=watchBefore;}if(visible)feedback('Carnet Massif sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
+  }).catch(()=>false).then(ok=>{if(identifiedBorrow===owner&&identifiedBorrowSave===job){identifiedBorrowSave=null;last=0;lag=0;previousMotion=undefined;if(!identifiedPageInvalid){syncIdentifiedBorrowButtons();if(!ok){enterIdentifiedRecovery();feedback('Sauvegarde non confirmée · carnet '+borrowedStageName(owner)+' conservé.',false);}else{if(watchBefore&&!document.hidden&&!identifiedClosing&&menu.hidden&&!blocked()){const can=watchAvailability(s);if(can.ok&&can.mode===watchBefore)watching=watchBefore;}if(visible)feedback('Carnet '+borrowedStageName(owner)+' sauvegardé.');hud();if(!menu.hidden)modelStatus();}}}return ok;});
   // Explicit native actions have just saved; don't schedule an unrelated periodic save in the next frame.
   identifiedBorrowSave=job;saveTime=0;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();return job;
  }
  async function closeIdentifiedBorrowToTitle(){
   const owner=identifiedBorrow;if(!owner||identifiedClosing||identifiedPageInvalid||menu.hidden||identifiedAlpineApp?.blocksOrdinary())return;
-  if(identifiedRecovery&&!identifiedAbandonArmed){identifiedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Exporte le dernier carnet Massif confirmé avant de quitter.',false);return;}
+  if(identifiedRecovery&&!identifiedAbandonArmed){identifiedAbandonArmed=true;$('return-title').textContent='Confirmer le retour sans progression non enregistrée';feedback('Exporte le dernier carnet '+borrowedStageName(owner)+' confirmé avant de quitter.',false);return;}
   if(!identifiedRecovery&&!borrowedModelSaveReady()){feedback('Montage incomplet · carnet intact. Réessaie ou exporte le carnet.',false);return;}
   identifiedClosing=true;freezeIdentifiedBorrow();syncIdentifiedBorrowButtons();const e=identifiedTitleEpoch;
   try{
@@ -765,11 +807,11 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
    if(identifiedBorrow!==owner||identifiedPageInvalid||e!==identifiedTitleEpoch)return;
    let released=false;if(identifiedRecovery)released=await owner.abandon();else{const r=await owner.close();released=r.kind==='closed';}
    if(identifiedBorrow!==owner||identifiedPageInvalid||e!==identifiedTitleEpoch)return;
-   if(!released||owner.lease.current()||owner.claim.current()||!identifiedAlpineApp?.finishBorrowed(owner)){enterIdentifiedRecovery();feedback('Fermeture non confirmée · carnet Massif conservé.',false);return;}
+   if(!released||owner.lease.current()||owner.claim.current()||!identifiedAlpineApp?.finishBorrowed(owner)){enterIdentifiedRecovery();feedback('Fermeture non confirmée · carnet '+borrowedStageName(owner)+' conservé.',false);return;}
   }catch{if(identifiedBorrow===owner&&!identifiedPageInvalid)enterIdentifiedRecovery();}
   finally{identifiedClosing=false;syncIdentifiedBorrowButtons();}
  }
- function leaveIdentifiedBorrow(owner:BorrowedIdentifiedMassifOwner){
+ function leaveIdentifiedBorrow(owner:BorrowedIdentifiedOrdinaryOwner){
   if(identifiedBorrow!==owner||identifiedPageInvalid||owner.claim.current()||!owner.lease.current()||identifiedBorrowSave)return false;
   // Target owner has already been installed under the retained lease. This old
   // handle must never step, save, close, or invalidate the replacement.
@@ -779,17 +821,17 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
   document.body.classList.add('alpine-active');return true;
  }
  async function returnIdentifiedBorrow(){
-  const o=identifiedBorrow,app=identifiedAlpineApp;if(!o||!app||blocked()||buildActive()||surveying||!borrowedModelSaveReady()||selectedNativeMassifTravel(o.session)!=='enter-dent')return;
+  const o=identifiedBorrow,app=identifiedAlpineApp;if(!o||!app||blocked()||buildActive()||surveying||!borrowedModelSaveReady()||selectedIdentifiedBorrowTravel(o)!=='enter-dent')return;
   freezeIdentifiedBorrow();
   const result=await app.returnBorrowed(o);
   if(!identifiedPageInvalid&&identifiedBorrow===o&&!app.blocksOrdinary()){last=0;saveTime=0;syncIdentifiedBorrowButtons();hud();if(!result)feedback('Passage indisponible · Réessaie.',false);}
  }
  async function exportIdentifiedBorrow(){
   const owner=identifiedBorrow;if(!owner||identifiedPageInvalid||identifiedClosing||identifiedBorrowBusy())return;
-  // Export the exact latest acknowledged Massif pair, even in recovery; do not
+  // Export the exact latest acknowledged alpine pair, even in recovery; do not
   // accidentally create a slot copy or claim a new write during export.
   const row=owner.row,raw=await owner.repo.exportExact(row);if(identifiedBorrow!==owner||identifiedPageInvalid||owner.row!==row)return;
-  if(raw)download(raw,'duskvarn-carnet-'+row.id);else feedback('Paire Massif indisponible · actualise le catalogue depuis le titre.',false);
+  if(raw)download(raw,'duskvarn-carnet-'+row.id);else feedback('Paire '+borrowedStageName(owner)+' indisponible · actualise le catalogue depuis le titre.',false);
  }
  function borrowedModelSaveReady(){return !j6Blocked()&&!fenetreBlocked()&&!canotBlocked()&&!boatResumeOwed&&!carreletHeldBlocked()&&!(cablePreserveEntry&&cableTransitBarrier())&&!j3Blocked()&&!(j2PreserveEntry&&j2Blocked());}
  async function closeBorrowedToTitle(){
@@ -811,7 +853,7 @@ function finishBoatRestore(){if(!ordinaryUiBlocked()&&boatSavePending&&!canotBlo
  async function exportBorrowed(){const lease=borrowedOrdinary;if(!lease||borrowedClosing)return;if(lease.active()&&(!borrowedModelSaveReady()||!await lease.save())){feedback('Sauvegarde non confirmée. Export de la dernière copie enregistrée.',false);}const raw=await lease.exportCopy();if(raw&&borrowedOrdinary===lease)download(raw,'duskvarn-carnet-alpin-'+lease.acknowledged().id);else feedback('Export de la paire indisponible.',false);}
 function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|null,canRotate=validSnapshot){
   if(identifiedAdventureLab)return false;
-  if(j6FeatureEnabled&&w.j6?.version===2&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){feedback('Attends les deux vrais packs J6. Carnet intact.',false);return false;}
+  if(j6FeatureEnabled&&w.j6?.version===2&&(canvas.dataset.j6LabStatus!=='ready'||scene.j6Controller()?.authenticated()!==true)){feedback('Attends que les deux modèles 3D de la mezzanine soient prêts. Carnet intact.',false);return false;}
   if(alpineTitleLock||borrowedOrdinary)return false;
   if(transferGate.locked())return false;
   if(!heroReady()){feedback('Attends le vrai modèle du Naufragé avant de reprendre.',false);return false;}
@@ -826,7 +868,7 @@ function begin(w:State,bytes:SlotBytes=emptySlot(),qualified?:ClochesSession|nul
   document.body.classList.add('in-game');lockControls();if(fenetreBlocked())guardLisiere();hud();if(!windowPreserveRaw)save();return true;
 }
 function identifiedResetTitle(){
-  passiveTouchSaveGate.reset();
+  passiveTouchSaveGate.reset();passiveUiActivity.reset();
   if(identifiedAdventureLab){for(const [b,wasDisabled] of identifiedBorrowInputState)b.disabled=wasDisabled;identifiedBorrowInputState.clear();slots.disabled=false;slots.parentElement!.hidden=false;$<HTMLInputElement>('import').disabled=false;$('import').parentElement!.hidden=false;$<HTMLButtonElement>('return-title').disabled=false;$<HTMLButtonElement>('export').disabled=false;$<HTMLButtonElement>('resume').disabled=false;}
   identifiedBorrow=null;identifiedBorrowSave=null;identifiedCtx=null;identifiedClosing=false;identifiedCloseToken=undefined;identifiedRecovery=false;identifiedAbandonArmed=false;identifiedTitleBusy=false;identifiedReadyRow=null;identifiedReadyAlpine=null;identifiedTitleEpoch++;identifiedReadEpoch++;
   localSupplyUI.clear();sawmillUI.clear();started=false;boatResumeOwed=false;boatSavePending=false;windowPreserveRaw=null;$('canot-loading-notice').hidden=true;
@@ -1002,7 +1044,7 @@ function guardLisiere(){
   constructionWarning.hidden=!constructionBarrier;
   const failedJ6=j6Blocked()&&canvas.dataset.j6LabStatus==='error';
   const failed=failedJ6||fenetreBlocked()&&windowGuardFailure()||j3Blocked()&&j3Failed()||j2Blocked()&&canvas.dataset.j2Model==='indisponible'||boisBlocked()&&(canvas.dataset.constructionBois==='indisponible'||canvas.dataset.mur==='indisponible')||ateliersBlocked(true)||productionBlocked(true)||roofsBlocked(true)||canopyBlocked(true)||(forgeModelBlocked()&&canvas.dataset.foursModele==='indisponible')||(metalBlocked()&&canvas.dataset.ferrureModele==='indisponible');
-    if(constructionBarrier)constructionWarning.textContent=j6Blocked()?(failedJ6?'Mezzanine : modèles indisponibles. Partie en pause, carnet conservé. Réessaie.':'Mezzanine : attends le montage réel. Partie en pause, carnet conservé.'):fenetreBlocked()?(windowGuardFailure()?windowGuardName()+' : modèle indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie.':windowGuardName()+' : attends le montage réel. Partie en pause. Carnet conservé.'):j3Blocked()?(j3Failed()?'Terrasse J3 : modèle ou assemblage indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie ou retourne à l’accueil.':'Terrasse J3 : chargement des deux dalles et huit pilotis. Partie en pause. Carnet conservé.') :j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier J2 : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier J2 : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
+    if(constructionBarrier)constructionWarning.textContent=j6Blocked()?(failedJ6?'Mezzanine : modèles indisponibles. Partie en pause, carnet conservé. Réessaie.':'Mezzanine : attends le montage réel. Partie en pause, carnet conservé.'):fenetreBlocked()?(windowGuardFailure()?windowGuardName()+' : modèle indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie.':windowGuardName()+' : attends le montage réel. Partie en pause. Carnet conservé.'):j3Blocked()?(j3Failed()?'Terrasse : modèle ou assemblage indisponible. Partie en pause pour éviter un ouvrage invisible. Carnet conservé. Réessaie ou retourne à l’accueil.':'Terrasse : chargement des deux dalles et huit pilotis. Partie en pause. Carnet conservé.') :j2Blocked()?(canvas.dataset.j2Model==='indisponible'?'Palier sur pilotis : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Palier sur pilotis : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):canopyBlocked()?(canopyBlocked(true)?'Auvent de travail : modèle indisponible. Partie en pause pour éviter des pieds invisibles. Réessaie ou retourne à l’accueil.':'Auvent de travail : chargement du modèle. Partie en pause avant les pieds de l’auvent.') : forgeModelBlocked()?(failed?'Fours : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.':'Fours : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.'):failed
     ?'Construction : modèle indisponible. Partie en pause pour éviter un obstacle invisible. Réessaie ou retourne à l’accueil.'
     :'Construction : chargement du modèle. Partie en pause. Reprends quand le modèle est prêt.';
   $('retry-construction').hidden=!failed;
@@ -1085,14 +1127,20 @@ function occupied(id:string){
   catch{return false;}
 }
 function clearIdentifiedTitleChoice(){identifiedReadEpoch++;identifiedReadyRow=null;identifiedReadyAlpine=null;$('continue').hidden=true;}
+let identifiedTitleReadInFlight=false,identifiedTitleReadOwed=false;
 function showSave(){
   if(identifiedAdmission){
     if(started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open)return;
     clearIdentifiedTitleChoice();const generation=identifiedReadEpoch;
+    // Coalesce asset/storage events while a title catalogue read is in flight.
+    // The epoch invalidates its old choice immediately; never apply stale rows.
+    if(identifiedTitleReadInFlight){identifiedTitleReadOwed=true;return;}
     // Actual model prerequisites and both catalogues, never a seed/date guess.
-    for(const id of ids)getEntry(id);
-    const app=identifiedAlpineApp;if(!app){heroEntry();return;}
-    void Promise.all([readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled),app.titleCatalogue.read()]).then(([result,alpineEntries])=>{
+    const app=identifiedAlpineApp;if(!app){for(const id of ids)getTitleHints(id);heroEntry();return;}
+    // Mark before requesting models: a synchronous asset callback can request
+    // another refresh. It must invalidate, not start a parallel catalogue job.
+    identifiedTitleReadInFlight=true;
+    void (async()=>{for(const id of ids)getTitleHints(id);return Promise.all([readIdentifiedMenu(identifiedAdmission,windowEntryOptions(),j6FeatureEnabled),app.titleCatalogue.read()]);})().then(([result,alpineEntries])=>{
       if(generation!==identifiedReadEpoch||started||identifiedTitleBusy||identifiedPageInvalid||alpineTitleLock||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||app!==identifiedAlpineApp||app.blocksOrdinary())return;
       let any=true;let choice=false;
       if(result.kind==='rows'&&alpineEntries!==null){
@@ -1104,7 +1152,7 @@ function showSave(){
       }
       $('continue').hidden=!choice;$('start').classList.toggle('primary',!any&&!choice);$('manage-saves').classList.toggle('primary',any&&!choice);
       intro.classList.toggle('has-carnets',any);heroEntry();
-    }).catch(()=>{if(generation===identifiedReadEpoch){$('start').classList.remove('primary');$('manage-saves').classList.add('primary');heroEntry();}});
+    }).catch(()=>{if(generation===identifiedReadEpoch){$('start').classList.remove('primary');$('manage-saves').classList.add('primary');heroEntry();}}).finally(()=>{identifiedTitleReadInFlight=false;if(identifiedTitleReadOwed){identifiedTitleReadOwed=false;showSave();}});
     return;
   }
   if(transferGate.locked())return;
@@ -1374,7 +1422,7 @@ function pontonBlocked(){return started&&!session.excursion&&!buildActive()&&pon
 function pontonMessage(){return canvas.dataset.ponton==='indisponible'?'Ponton du Goulet indisponible · Pause → Recharger les modèles 3D.':'Ponton du Goulet en chargement · attends avant la manœuvre.';}
 function action(){
   if(blocked())return;
-  if(identifiedBorrow&&!buildActive()&&!surveying&&selectedNativeMassifTravel(identifiedBorrow.session)==='enter-dent'){void returnIdentifiedBorrow();return;}
+  if(identifiedBorrow&&!buildActive()&&!surveying&&selectedIdentifiedBorrowTravel(identifiedBorrow)==='enter-dent'){void returnIdentifiedBorrow();return;}
   if(surveying){surveyAct('draw');return;}
   if(!buildActive()&&canotEmbarkBarrier(session,canotReady())){feedback(canvas.dataset.canot==='indisponible'?'Canot indisponible · réessaie depuis Pause.':'Canot en chargement · attends avant d’embarquer.',false);return;}
   if(session.excursion){
@@ -1418,15 +1466,23 @@ function action(){
   outcome(r,target?.kind==='production'||target?.kind==='carrelet'?'outil':r.why.includes('Caisse')?'caisse':r.why.startsWith('Stèle')?'silex':'bois','erreur',false,lift&&r.ok);
 }
 function blocked(ignoreAlpineReservation=false){return ordinaryUiBlocked(ignoreAlpineReservation)||!!(j6FeatureEnabled&&j6UI?.active())||canotBlocked()||carreletHeldBlocked()||lisiereBlocked()||constructionBlocked()||cableTransitBarrier()||book.open||finaleDialog.open||forgeDialog.open|| !started||!menu.hidden||!choices.hidden||!map.hidden;}
+function currentKnownNorth(){
+  if(session.world!==s)return false;
+  if(identifiedAdventureLab)return identifiedBorrowLive()&&identifiedBorrow!.session.dent?.seen===true;
+  return !!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true;
+}
 function openMap(trigger?:HTMLButtonElement){
-  if(session.excursion&&!session.seen)return;
+  const northSeen=currentKnownNorth(),knownAtlasOnly=!!session.excursion&&!session.seen;
+  if(knownAtlasOnly&&!northSeen)return;
   if(blocked())return;
   const active=document.activeElement;
   mapReturn=trigger??(active instanceof HTMLButtonElement&&cablePanel.contains(active)?active:mapButton);
   watching=null;
   if(buildActive())cancelBuild();closeSurvey();
-  drawMap(session,identifiedBorrowLive()?identifiedBorrow!.session.dent?.seen===true:!!borrowedOrdinary?.active()&&borrowedOrdinary.session.cloches===session&&borrowedOrdinary.session.dent?.seen===true);
-  map.hidden=false;lockControls();save();mapClose.focus();hud();
+  drawMap(session,northSeen);
+  // Consultation of the already known atlas before the first southern landing
+  // must not write a new checkpoint. All previously admitted map paths keep theirs.
+  map.hidden=false;lockControls();if(!knownAtlasOnly)save();mapClose.focus();hud();
 }
 function closeMap(){
   if(map.hidden)return;
@@ -1624,7 +1680,7 @@ function renderJ2Ghost(){
    const id=j2Target??'',check=currentJ2Preview(),d=canvas.dataset,loaded=d.j2Model==='blender'&&d.j3Model==='blender';
    const valid=check.ok&&loaded&&!blocked(),shown=j3ConfirmationReady(s,id,check,d,j2ChooserOpen());
    const prefix=(id?'Palier n° '+id.slice(5)+' · ':'')+j2CostText('kit')+' · ';
-   const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles 3D'):check.ok&&d.j3PreviewFrame==='obscured'?'Cadrage à dégager · vérifie l’aperçu visible.':check.ok&&!shown?'Attends l’aperçu exact des deux paliers.':check.why);
+   const label=prefix+(!check.ok?check.why:!loaded?(d.j2Model==='indisponible'||d.j3Model==='indisponible'?'Modèle indisponible · Pause pour réessayer':'Chargement des deux modèles 3D'):check.ok&&d.j3PreviewFrame==='obscured'?'Aperçu masqué.':check.ok&&!shown?'Aperçu en cours.':'4 pilotis.');
    const landmarks=j2Observation&&(!check.ok||loaded)?elevationClues(s,j2Observation):[];scene.setConstructionClues(s,landmarks);reflectStructureDetails(j2Observation&&(!check.ok||loaded)?elevationDetails(j2Observation):[],j2Mode+':'+(j2Target??''));
    const text=label+(check.ok&&loaded&&j2Observation?.ramp?' · Pied, haut et sortie repérés.':'');const status=$('build-placement-status');if(status.textContent!==text)status.textContent=text;status.dataset.valid=String(valid&&shown);
    $<HTMLButtonElement>('place').disabled=!valid||!shown;updatePlaceAppearance(valid&&shown);updateAnchorStatus(undefined,false,false);status.dataset.canopySocket='';
@@ -1650,7 +1706,7 @@ function applyJ2(){
    const r=attachJ3Extension(s,id);if(r.ok){cancelBuild();scene.presentJ3(s);}outcome(r,'poser','erreur',true);renderGhost();hud();return;
  }
  const check=currentJ2Preview(),ramp=j2Mode==='ramp';
- if(canvas.dataset.j2Model!=='blender'||!check.platform||canvas.dataset.j2PreviewKey!==j2PreviewKey(check.platform,ramp,ramp)||canvas.dataset.j2Preview!=='valide'||canvas.dataset.j2PreviewFrame!=='visible'||j2ChooserOpen()){feedback(check.ok?'Attends l’aperçu exact du kit J2 060.':check.why,false);return;}
+ if(canvas.dataset.j2Model!=='blender'||!check.platform||canvas.dataset.j2PreviewKey!==j2PreviewKey(check.platform,ramp,ramp)||canvas.dataset.j2Preview!=='valide'||canvas.dataset.j2PreviewFrame!=='visible'||j2ChooserOpen()){feedback(check.ok?(ramp?'Attends l’aperçu 3D de la rampe.':'Attends l’aperçu 3D du palier.'):check.why,false);return;}
  const r=j2Mode==='kit'?placeJ2Kit(s,j2Pose()):attachJ2Ramp(s,j2Target??'');
  if(r.ok){cancelBuild();scene.presentJ2(s);}
  outcome(r,'poser','erreur',true);renderGhost();hud();
@@ -1722,7 +1778,7 @@ function renderGhost(inFrame=false){
     if(!unavailable&&cableBuildBlocked(s,cableAssetsReady(),kind,p))
       shown=movePreview.show(s,movingId,raw,angle,!!liaisonActive(),cableModelMessage());
     ferrurePreviewValid=false;scene.setGhost?.(kind,p,p.a,shown.ok,undefined,{owner:s,id:b.id,plan:shown.plan});
-    const status=$('build-placement-status'),label=shown.ok?'0 matériaux · Déplacement possible':shown.why;
+    const status=$('build-placement-status'),label=shown.ok?readyMoveLabel(shown):shown.why;
     if(status.textContent!==label)status.textContent=label;status.dataset.valid=String(shown.ok);
     updateAnchorStatus(shown.anchor,shown.ok);updatePlaceAppearance(shown.ok);
     // A native valid plan is not itself a drawn saw preview. In the synchronous
@@ -1742,12 +1798,16 @@ function renderGhost(inFrame=false){
   scene.setGhost?.(isFloorMode()&&!selectedFloor?null:mode,p,p?.a??angle,ferrurePreviewValid,isFloorMode()?selectedFloor:undefined,undefined,manualTicket(),a6?.ticket?{key:a6.ticket,choice:a6.index<0?'primary':'alternative'}:undefined);
   if(a6&&!inFrame)syncA6Confirm();
 }
+function readyMoveLabel(shown:ReturnType<typeof movePreview.current>,crate=false){
+ const warning=shown?moveRegrowthNotice(shown):'';
+ return '0 matériaux · '+(crate?'Stock conservé · ':'')+'Déplacement possible'+(warning?' · '+warning:'');
+}
 function syncSawmillMoveUI(){
   if(!movingId||mode!=='scierie')return;
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.sawmillMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function syncBenchMoveUI(){
@@ -1755,7 +1815,7 @@ function syncBenchMoveUI(){
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.benchMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function syncCrateMoveUI(){
@@ -1763,7 +1823,7 @@ function syncCrateMoveUI(){
   const shown=movePreview.current(),plan=shown?.plan,ready=!!plan&&!blocked()&&!document.hidden&&scene.crateMoveReady(s,plan);
   $<HTMLButtonElement>('place').disabled=!ready;updatePlaceAppearance(ready);updateAnchorStatus(shown?.anchor,ready);
   const status=$('build-placement-status');status.dataset.valid=String(ready);
-  const label=ready?'0 matériaux · Stock conservé · Déplacement possible':shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
+  const label=ready?readyMoveLabel(shown,true):shown?.ok?'0 matériaux · Attends l’aperçu 3D exact.':shown?.why??'Aucun déplacement préparé.';
   if(status.textContent!==label)status.textContent=label;
 }
 function prepareBuild(selected?:Build){
@@ -1990,7 +2050,7 @@ function hud(){
     for(const id of ['craft','attack'])$<HTMLButtonElement>(id).disabled=true;
     const precise=!!session.arpentage&&!session.arpentage.basic;buildTool.disabled=trip.atSea||!precise;buildTool.querySelector('span')!.textContent=precise?'Arpenter':'Construire';
     buildTool.querySelector('use')!.setAttribute('href',precise?'#act-chalk':'#act-tent');
-    mapButton.disabled=!session.seen||canotBlocked();
+    mapButton.disabled=(!session.seen&&!currentKnownNorth())||canotBlocked();
     document.body.classList.toggle('aboard',trip.atSea);
     quayLift.hidden=true;quaySail.hidden=true;cablePanel.hidden=true;
     const work=!trip.atSea&&!trip.action?forgeAction(session):null,learn=!work&&!trip.atSea&&!trip.action&&chalkAvailable(session);
@@ -2103,7 +2163,7 @@ function hud(){
   const localCarrelet=$('carrelet-model-local');localCarrelet.hidden=!localModel;if(localModel&&localCarrelet.textContent!==localModel)localCarrelet.textContent=localModel;
   const localQuay=$('quay-model-local');
   // Un retour marin garde son repère natif et la vraie cale au sol, même si les bois sont indisponibles.
-  const modelHint=(foot?quayReason(foot.kind):'')||(sailAtQuay?quayReason('sailcloth'):'')||(nearReturnQuay(voyage)&&!quayReady()?(canvas.dataset.quaiRivage==='indisponible'?'Quai 3D indisponible · mouillage natif utilisable.':'Quai 3D en chargement · mouillage natif utilisable.'):'');
+  const modelHint=(foot?quayReason(foot.kind):'')||(sailAtQuay?quayReason('sailcloth'):'')||(nearReturnQuay(voyage)&&!quayReady()?(canvas.dataset.quaiRivage==='indisponible'?'Le quai ne s’affiche pas, mais tu peux accoster.':'Le quai se charge, mais tu peux accoster.'):'');
   localQuay.hidden=!modelHint;if(modelHint&&localQuay.textContent!==modelHint)localQuay.textContent=modelHint;
   if(leavingQuayAction&&!blocked()&&!buildActive())$('gather').focus({preventScroll:true});
   localCargo=!blocked()&&foot?.kind==='cargo';
@@ -2148,7 +2208,9 @@ function hud(){
       check.why+(manque?' · Manque au sac : '+manque:''));
     const status=$('build-placement-status');
     const onFloor=isFloorMode()&&selectedFloor?floorPreview(s,selectedFloor,site):null;
-    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),warning=native?.result.ok&&check.ok&&!cableUnavailable&&!a6?.stale?constructionNotice(native):'',visibleLabel=(cableUnavailable?label+' · '+cableModelMessage():label)+(warning?' · '+warning:'');
+    const cableUnavailable=cableBuildBlocked(s,cableAssetsReady(),mode,site),warning=native?.result.ok&&check.ok&&!cableUnavailable&&!a6?.stale?constructionNotice(native):'';
+    const ferrureAdvice=mode==='mur'&&!useMetalFeet&&!check.ok&&native&&!a6?.stale&&!cableUnavailable&&check.why===native.result.why&&canvas.dataset.ferrureModele!=='indisponible'?wallFerrureAdvice(session,native,site,site.a,allowCrate):'';
+    const visibleLabel=[cableUnavailable?label+' · '+cableModelMessage():label,warning,ferrureAdvice].filter(Boolean).join(' · ');
     const floorLabel=onFloor?'Caillebotis n° '+onFloor.id.slice(5)+' · +11,24 cm · ':'';
     status.dataset.planName=mode==='caillebotis'?activeDeckIdentity(mode,site.angleSol,false).name:buildPlanIdentity(mode,!!s.atelier?.bench2).name;
     if(status.textContent!==floorLabel+visibleLabel)status.textContent=floorLabel+visibleLabel;
@@ -2302,7 +2364,7 @@ function hud(){
     bearing(hint,resourceCycleHud(s,fieldText,cycleAllowed),refugeWaiting||passReady?null:direction);
   }
   const gatherButton=$<HTMLButtonElement>('gather'),gatherLabel=gatherButton.querySelector('span')!;
-  const dentPassReady=!!identifiedBorrow&&!buildActive()&&!surveying&&selectedNativeMassifTravel(identifiedBorrow.session)==='enter-dent';
+  const dentPassReady=!!identifiedBorrow&&!buildActive()&&!surveying&&selectedIdentifiedBorrowTravel(identifiedBorrow)==='enter-dent';
   const actionLabel=dentPassReady?'Vers la Dent Blanche':passReady?'Prendre la passe':voyage.atSea?(voyage.action==='return'?'Revenir au quai':voyage.action==='dock'?(voyage.pontonCite?'Accoster au ponton':'Accoster'):'À la barre'):foot?.label??'Agir';
   // L’indication distante aide à s’orienter ; le bouton reste le geste à portée.
   const namedHarvest=foot?.kind==='gather'&&otherHarvestGuide!==null&&objectivePoint===otherHarvestGuide&&direction!==null;
@@ -2396,7 +2458,15 @@ canvas.addEventListener('pointerdown',e=>{
 for(const event of ['pointercancel','lostpointercapture'] as const)canvas.addEventListener(event,e=>{if(e.pointerType==='mouse')seriesPressGuard.cancel(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{
   if(manualActive||deckSeries.active()||!buildActive()||blocked()||e.pointerType==='touch'||isFloorMode()||j2Mode==='extension')return;
-  aimBuild(e.clientX,e.clientY);
+  const aimed=aimBuild(e.clientX,e.clientY);
+  // A genuinely admitted, valid mouse construction aim is quiet activity,
+  // not a press. blocked() also checks the live borrowed owner and its ACK.
+  // The existing first-overdue deadline is never restarted by this hint.
+  if(aimed&&identifiedBorrow&&e.isTrusted&&e.isPrimary&&e.pointerType==='mouse'&&e.buttons===0&&e.target===canvas&&document.elementFromPoint(e.clientX,e.clientY)===canvas&&
+    mode&&!movingId&&!manualActive&&!deckSeries.active()&&!j2Mode&&!isFloorMode()&&!construction.hidden&&!catalogueBrowsing()&&s.cameraMode==='construction'&&!document.hidden&&!blocked()&&
+    $('build-placement-status').dataset.valid==='true'&&!$<HTMLButtonElement>('place').disabled&&buildModelStatus(mode,getPlace())==='blender'){
+    passiveUiActivity.observe('pointermove',e.pointerId,true,performance.now());
+  }
 });
 canvas.addEventListener('pointerup',e=>{
   const press=ordinaryPrimaryPress;ordinaryPrimaryPress=undefined;
@@ -3136,7 +3206,7 @@ slots.addEventListener('change',()=>{
   if(identifiedAdventureLab){slots.value=slot;feedback('Retourne au titre pour reprendre ou copier un autre carnet.',false);return;}
   if(borrowedOrdinary||transferGate.locked()){slots.value=slot;return;}
   localSupplyUI.clear();sawmillUI.clear();const selected=slots.value;
-  if((fenetreBlocked()||canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(fenetreBlocked()?windowGuardName()+' en attente : réessaie le modèle ou exporte le carnet avant de copier.':j3Blocked()?'Terrasse J3 en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier J2 en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
+  if((fenetreBlocked()||canotBlocked()||boatResumeOwed||carreletHeldBlocked()||cablePreserveEntry&&cableTransitBarrier()||j2PreserveEntry&&j2Blocked()||j3Blocked())&&!occupied(selected)){slots.value=slot;feedback(fenetreBlocked()?windowGuardName()+' en attente : réessaie le modèle ou exporte le carnet avant de copier.':j3Blocked()?'Terrasse en attente : réessaie le modèle ou exporte le carnet avant de copier.':j2PreserveEntry&&j2Blocked()?'Palier sur pilotis en attente : réessaie le modèle ou exporte le carnet avant de copier.':cablePreserveEntry&&cableTransitBarrier()?'Transit conservé : réessaie le modèle ou exporte le carnet avant de copier.':carreletHeldBlocked()?'Contrepoids en attente : réessaie son chargement ou exporte le carnet avant de copier.':'Canot indisponible : réessaie son chargement ou exporte le carnet avant de copier.',false);return;}
   if(selected===slot||!['1','2','3'].includes(selected))return;
   const existing=getEntry(selected);
   if(existing?.state){if(!canLeaveSlot()){slots.value=slot;return;}slot=selected;begin(existing.state,existing.bytes,existing.session,existing.canRotate);feedback('Emplacement '+slot+' repris.');}
@@ -3205,11 +3275,11 @@ window.addEventListener('keyup',e=>{
   if(k==='enter')closingBookWithEnter=false;
   keys.delete(k);
 });
-window.addEventListener('blur',()=>{clearA6Aid();discardOuvragePreview();if(identifiedBorrow)stopNativeTouchActions.forEach(stop=>stop());if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){identifiedAlpineApp.suspend();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId||deckSeries.active()||manualActive)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
+window.addEventListener('blur',()=>{clearA6Aid();discardOuvragePreview();if(identifiedBorrow){passiveUiActivity.reset();stopNativeTouchActions.forEach(stop=>stop());}if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){identifiedAlpineApp.suspend();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');if(movingId||deckSeries.active()||manualActive)cancelBuild();stopOrbit();stopBuildTap();stopMovement();});
 if(identifiedAdventureLab){for(const name of transferInputs)window.addEventListener(name,stopTransferInput,{capture:true,passive:false});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});}
 window.addEventListener('pagehide',()=>{clearA6Aid();discardOuvragePreview();sawmillUI.clear();if(identifiedAdmission){identifiedPageInvalid=true;identifiedTitleEpoch++;identifiedReadEpoch++;identifiedAlpineApp?.pagehide();identifiedAdmission.invalidatePage();stopNativeTouchActions.forEach(stop=>stop());stopMovement();return;}if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){alpineApp?.suspend();return;}if(deckSeries.active()||manualActive)cancelBuild();localSupplyUI.clear();save();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)discardOuvragePreview();if(document.hidden&&identifiedBorrow)stopNativeTouchActions.forEach(stop=>stop());if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){if(document.hidden)identifiedAlpineApp.suspend();return;}if(identifiedAdventureLab&&ordinaryUiBlocked())return;if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)discardOuvragePreview();if(document.hidden&&identifiedBorrow){passiveUiActivity.reset();stopNativeTouchActions.forEach(stop=>stop());}if(identifiedAdventureLab&&identifiedAlpineApp?.blocksOrdinary()){if(document.hidden)identifiedAlpineApp.suspend();return;}if(identifiedAdventureLab&&ordinaryUiBlocked())return;if(!borrowedOrdinary&&(transferGate.locked()||alpineTitleLock)){if(alpineApp&&document.hidden)alpineApp.suspend();return;}if(document.hidden)localSupplyUI.invalidate('Reprends l’aperçu après l’interruption.');watching=null;if(document.hidden&&movingId)cancelBuild();lockControls();if(document.hidden)save();});
 
 setOutline();
 try{scene=makeRenderer(canvas,{...(j6FeatureEnabled?{j6Lab:true as const}:{}),...(alpineEnabled?{alpineLab:true}:{})});}catch{
@@ -3238,8 +3308,19 @@ if(identifiedAdmission)void import('./identified-alpine-app.ts').then(({createId
   refreshIdentifiedTitleSurface();
 }).catch(()=>{feedback('Catalogue alpin identifié indisponible.',false);});
 else if(alpineEnabled)void import('./alpine-app.ts').then(({createAlpineApp})=>{
-  alpineApp=createAlpineApp({publicRelease:alpineReleaseEnabled,borrowEnabled:alpineBorrowEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
+  alpineApp=createAlpineApp({publicRelease:alpineReleaseEnabled||identifiedHistoricalEntry,borrowEnabled:alpineBorrowEnabled,codec:admittedJ6Codec,ordinaryEntryOptions:windowEntryOptions,j6Status:()=>j6FeatureEnabled?canvas.dataset.j6LabStatus:'disabled',requestJ6:()=>scene.loadJ6Lab(),mountOrdinary:mountBorrowedOrdinary,borrowed:()=>borrowedOrdinary,borrowedRouteAvailable:()=>!borrowedClosing&&!blocked()&&!buildActive(),detachBorrowedForRoute,mountain:()=>scene.labMountainView?.()??null,gate:transferGate,host:()=>scene.labAlpineHost?.()??Promise.resolve(null),ordinary:()=>started?session:null,title:()=>!started&&!intro.hidden,beginTitleLock:beginAlpineTitleLock,endTitleLock:endAlpineTitleLock,viewAngle:()=>scene.viewAngle(),turn:delta=>scene.turn(delta),zoom:delta=>scene.zoom(delta)});
 });
+if(identifiedAdventureCandidate){
+ const historicalSwitch=document.createElement('button');historicalSwitch.type='button';historicalSwitch.id='switch-carnet-mode';
+ historicalSwitch.textContent=identifiedHistoricalEntry?'Aventures indépendantes':'Jouer les anciens carnets';
+ historicalSwitch.title=identifiedHistoricalEntry?'Revenir au gestionnaire indépendant au titre.':'Reprendre séparément les sauvegardes historiques, sans les convertir.';
+ historicalSwitch.onclick=()=>{
+  if(started||intro.hidden||document.body.classList.contains('alpine-active')||alpineTitleLock||transferGate.locked()||identifiedTitleBusy||identifiedClosing||identifiedPageInvalid||identifiedTitleUi.busy()||$<HTMLDialogElement>('carnets').open||identifiedAlpineApp?.blocksOrdinary()||borrowedOrdinary||identifiedBorrow)return;
+  location.assign(switchCarnetHref(location.href,identifiedHistoricalEntry?'historical':'independent',identifiedUnionCandidate));
+ };
+ $('manage-saves').after(historicalSwitch);
+ if(identifiedHistoricalEntry){const modeNote=document.createElement('p');modeNote.className='history-play-note';modeNote.textContent=identifiedUnionCandidate?'Carnets historiques · jeu séparé':'Tes anciens carnets restent séparés.';historicalSwitch.after(modeNote);}
+}
 showSave();heroEntry();
 if(seedBox.value==='')seedBox.value=String(seedDefault);
 hud();
@@ -3326,9 +3407,11 @@ function frame(now:number){
     }
     if(tookHit||tookPatelle)hud();
     if(!canotBlocked()&&!carreletHeldBlocked()&&!lisiereBlocked()&&!constructionBlocked()&&!cableTransitBarrier()){saveTime+=dt;if(saveTime>4){
-      // Only a passive borrowed save may defer across a real touch action.
-      // The press remains owned by bindTouchAction; never replay a command.
-      if(!identifiedBorrow||passiveTouchSaveGate.due(true,stopNativeTouchActions.some(stop=>stop.held()),now)){saveTime=0;passiveTouchSaveGate.reset();save();}
+      // Quiet activity keeps its original bound; an admitted native press
+      // gets one absolute completion window across even an overdue deadline.
+      // No blocked command is buffered/replayed; explicit saves and ACK stay unchanged.
+      const activityNow=identifiedBorrow?performance.now():0,nativeHeld=!!identifiedBorrow&&stopNativeTouchActions.some(stop=>stop.held());
+      if(!identifiedBorrow||passiveTouchSaveGate.due(true,nativeHeld||passiveUiActivity.active(activityNow),activityNow,nativeHeld||passiveUiActivity.completing(activityNow))){saveTime=0;passiveTouchSaveGate.reset();save();}
     }else if(identifiedBorrow)passiveTouchSaveGate.due(false,false,now);}else active=false;
   }
   if(identifiedBorrowBusy()){lag=0;previousMotion=undefined;requestAnimationFrame(frame);return;}

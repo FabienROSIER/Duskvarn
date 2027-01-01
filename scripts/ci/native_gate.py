@@ -26,7 +26,7 @@ def exact_inventory():
     expected = sorted(f for f in git("ls-tree", "-r", "--name-only", "HEAD", "tests").splitlines()
                       if re.fullmatch(r"tests/[^/]+\.test\.ts", f))
     flat = [f for g in manifest["groups"] for f in g["files"]]
-    assert len(expected) == manifest["expectedFiles"] == 413
+    assert len(expected) == manifest["expectedFiles"] == 420
     assert len(flat) == len(set(flat)) and sorted(flat) == expected, "native inventory gap or duplicate"
     assert all(g["files"] and g["concurrency"] in (1, 2) for g in manifest["groups"])
     assert len({g["id"] for g in manifest["groups"]}) == len(manifest["groups"]) == 18
@@ -88,8 +88,8 @@ def aggregate():
         files.extend(p["files"])
         for k in keys:
             totals[k] += p["totals"][k]
-    assert sorted(files) == inventory and len(files) == len(set(files)) == 413
-    assert totals["tests"] == totals["pass"] == manifest["expectedTests"] == 2293, totals
+    assert sorted(files) == inventory and len(files) == len(set(files)) == 420
+    assert totals["tests"] == totals["pass"] == manifest["expectedTests"] == 2329, totals
     assert all(totals[k] == 0 for k in keys[2:]), totals
     print(json.dumps({"exactNativeGate":True,"files":len(files),"sourceTree":manifest["sourceTree"],
                       "testsTree":manifest["testsTree"],"manifestSHA":manifest_sha,"totals":totals},sort_keys=True))

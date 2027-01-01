@@ -1182,7 +1182,7 @@ export function place(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCr
 /** Short relocation: ordinary workbench, idle standalone sawmill or grounded Rivage crate. */
 type MovePose=P&{a:number};
 export type BuildingMovePlan=Readonly<{id:string;origin:Readonly<MovePose>;pose:Readonly<MovePose>;epoch:object}>;
-export type BuildingMovePreview=Result&{pose?:MovePose;plan?:BuildingMovePlan;anchor?:JointAnchor};
+export type BuildingMovePreview=Result&{pose?:MovePose;plan?:BuildingMovePlan;anchor?:JointAnchor;regrowth?:ConstructionRegrowthWarning[];releasedRegrowth?:ConstructionRegrowthWarning[]};
 const MOVE_REACH=3.5;
 // Ephemeral owner token, never serialized: an A→B→A move or a fresh loaded
 // world must not revive an old confirmation, even when coordinates match.
@@ -1275,7 +1275,16 @@ export function previewBuildingMove(s:State,id:string,p:P,a:number,linked=true):
   const plan=result.ok?Object.freeze({id,origin:Object.freeze(movePose(b)),pose:Object.freeze(movePose(pose)),epoch:moveEpoch(b)}):undefined;
   if(plan&&b.kind==='scierie')sawmillMovePlans.set(plan,{state:s,building:b});
   if(plan&&b.kind==='casier')crateMovePlans.set(plan,{state:s,building:b,crate:b.crate,stock:JSON.stringify(b.crate),nav:s.nav,died:s.died});
-  return {...result,pose,anchor:resolved.anchor,...(plan?{plan}:{})};
+  // Compare the actual original arrangement with the proposed destination.
+  // The source is removed only in the read-only view; existing other blockers
+  // and a move within the same exclusion radius must not promise a release.
+  const shore=legacyBuildingShore(pose),regrowth:ConstructionRegrowthWarning[]=[],releasedRegrowth:ConstructionRegrowthWarning[]=[];
+  if(result.ok&&(pose.x!==b.x||pose.z!==b.z))for(const n of nodesOn(s,shore)){
+    if(!regenerates(s,n))continue;const was=structureBlocksRegrowth(b,shore,n),next=structureBlocksRegrowth(pose,shore,n);
+    if(was===next||buildingBlocksRegrowth(view,shore,n))continue;
+    (next?regrowth:releasedRegrowth).push({id:n.id,kind:n.kind,point:{x:n.x,z:n.z}});
+  }
+  return {...result,pose,anchor:resolved.anchor,...(plan?{plan,regrowth,releasedRegrowth}:{})};
 }
 export function commitBuildingMove(s:State,plan:BuildingMovePlan):Result{
   invalidateLocalSupply(s);
@@ -2310,23 +2319,25 @@ function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
   const n=active?reach(s):nodesOn(s,s.region).filter(n=>n.left===0&&dist(n,s.player)<=HARVEST_RANGE)
     .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
   if(!n)return null;
-  const renewable=regenerates(s,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,staminaCost:null,gesturesToExhaust:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
+  const renewable=regenerates(s,n),building=renewable&&buildingBlocksRegrowth(s,s.region,n),base={id:n.id,resource:n.kind,remaining:n.left,renewable,amount:null,staminaCost:null,gesturesToExhaust:null,regrowth:null,seconds:null,blockedBy:null} satisfies Omit<ResourceCycleInfo,'label'>;
   if(active){
     const plan=gatherPlan(s),current='n' in plan&&plan.n===n?plan:null;
     const amount=current?.amount??null,staminaCost=current?.staminaCost??null;
     // Conditional count with this tool and the entire remainder fitting in the bag.
     // Future stamina/route are not predicted; the actual action keeps its own guard.
     const gesturesToExhaust=current&&current.amount>0&&MATERIAL_LIMIT-s.bag[n.kind]>=n.left?Math.ceil(n.left/current.amount):null;
-    const label=(renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
+    const label=(building?'repousse bloquée':renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
       (gesturesToExhaust===null?'':' · '+gesturesToExhaust+' geste'+(gesturesToExhaust===1?'':'s')):'');
-    return {...base,amount,staminaCost,gesturesToExhaust,label};
+    return {...base,amount,staminaCost,gesturesToExhaust,blockedBy:building?'building':null,label};
   }
   const name=names[n.kind][0].toUpperCase()+names[n.kind].slice(1);
   if(!renewable)return {...base,regrowth:'none',label:name+(n.kind==='bois'?' épuisé définitivement':' épuisée définitivement')};
-  if(n.regrowAt===undefined)return {...base,regrowth:'unstarted',label:name+' · repousse à venir'};
+  // A fixed obstruction already guarantees the resource cannot regrow here.
+  // Preserve the actual timer and only report transient player blockage once due.
+  if(n.regrowAt===undefined)return {...base,regrowth:'unstarted',blockedBy:building?'building':null,label:name+(building?' · ouvrage bloque la repousse':' · repousse à venir')};
   const seconds=Math.max(0,Math.ceil(n.regrowAt-s.t));
-  if(seconds>0)return {...base,regrowth:'waiting',seconds,label:name+' · repousse : '+Math.ceil(seconds/60)+' min jeu'};
-  const player=playerBlocksRegrowth(s,s.region,n),building=buildingBlocksRegrowth(s,s.region,n);
+  if(seconds>0)return {...base,regrowth:'waiting',seconds,blockedBy:building?'building':null,label:name+(building?' · ouvrage bloque la repousse':' · repousse : '+Math.ceil(seconds/60)+' min jeu')};
+  const player=playerBlocksRegrowth(s,s.region,n);
   return {...base,regrowth:'due',seconds,blockedBy:building?(player?'both':'building'):player?'player':null,
     label:name+(building?' · ouvrage bloque la repousse':player?' · repousse : éloigne-toi':' · repousse à venir')};
 }

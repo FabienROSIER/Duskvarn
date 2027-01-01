@@ -1,7 +1,7 @@
 import {assemblyDetails} from './construction-diagnostic-presentation.ts';
 import {materialQuantity} from './resource-gather.ts';
 import {assemblyRampMarkers,type AssemblyFailure} from './construction-mezzanine-assembly.ts';
-import {j6CatalogueCards} from './construction-j6-ui.ts';
+import {j6CatalogueCards,j6ReferenceLabel,j6RemovalLabel,j6LiveNotice} from './construction-j6-ui.ts';
 import {atSea,readJ6OccupiedSupport,type State,type J6LiveTicket} from './world.ts';
 import type {AuthorityIntent} from './construction-mezzanine-authority.ts';
 import type {createJ6LiveRenderLab} from './construction-j6-live-render-lab.ts';
@@ -62,15 +62,15 @@ export function createJ6LiveApp(p:Ports){
   const refs=s.j6?.version===2?s.j6.references:[];
   if(selectedRef&&!refs.some(v=>v.reference.id===selectedRef))selectedRef='';
   for(const [k,b] of cards){b.setAttribute('aria-pressed',String(k===kind&&!removeId));b.disabled=!!removeId||(!selectedRef&&(k==='B'||k==='H'));}
-  setOptions(ref,[{value:'',label:'Nouvel ouvrage'},...refs.map(v=>({value:v.reference.id,label:v.reference.id+' · '+v.members.map(m=>m.kind).join('/')}))],selectedRef);
+  setOptions(ref,[{value:'',label:'Nouvel ouvrage'},...refs.map(v=>({value:v.reference.id,label:j6ReferenceLabel(v.reference.id,v.members.map(m=>m.kind))}))],selectedRef);
   modeButton.hidden=perimeterButton.hidden=rotate.hidden=!!selectedRef||!!removeId;modeButton.textContent=mode==='toe'?'Pied':'Fixe';perimeterButton.textContent=perimeter==='left'?'Gauche':'Droite';rotate.textContent='Pivoter '+Math.round(angle*180/Math.PI)+'°';
   if(selectedRef&&!removeId&&kind==='L')perimeterButton.hidden=false;
-  setOptions(remove,[{value:'',label:'Pas de démontage'},...refs.flatMap(v=>v.members.map(m=>({value:m.id,label:'Démonter '+m.kind+' · '+v.reference.id})))],removeId);
+  setOptions(remove,[{value:'',label:'Pas de démontage'},...refs.flatMap(v=>v.members.map(m=>({value:m.id,label:j6RemovalLabel(v.reference.id,m.kind)})))],removeId);
   retry.hidden=modelsReady||modelStatus==='loading';quote.disabled=pendingSave||!modelsReady||(!removeId&&!selectedRef&&!point);
   confirm.textContent=ticket?.direction==='refund'?'Démonter':'Poser ici';confirm.disabled=pendingSave||!ticket||!controller?.presented(s,ticket);
-  const plan=ticket?.direction==='debit'?ticket.preview.plans.find(x=>x.refId===ticket!.refId)?.plan:undefined;const detail=assemblyDetails(plan,structureFailure).join('\n');details.hidden=!detail||pendingSave;if(details.hidden)details.open=false;if(detailText.textContent!==detail)detailText.textContent=detail;
+  const plan=ticket?.direction==='debit'?ticket.preview.plans.find(x=>x.refId===ticket!.refId)?.plan:undefined;const detail=assemblyDetails(plan,structureFailure).map(j6LiveNotice).join('\n');details.hidden=!detail||pendingSave;if(details.hidden)details.open=false;if(detailText.textContent!==detail)detailText.textContent=detail;
   if(pendingSave)status.textContent='Montage puis enregistrement…';else if(ticket){const cost=ticket.cost,plan=ticket.preview.plans.find(x=>x.refId===ticket!.refId)?.plan,ramp=plan&&ticket.direction==='debit'?assemblyRampMarkers(plan):undefined;status.textContent=(ticket.direction==='refund'?'Remboursés : ':'Coût : ')+(['bois','pierre','planche','corde'] as const).map(k=>materialQuantity(k,cost[k])).join(' · ')+' · '+(confirm.disabled?'rendu à attendre':'aperçu prêt')+(ramp?' · Pied, haut et sortie repérés.':'');}
-  else status.textContent=!modelsReady?(modelStatus==='error'?'Modèles 3D indisponibles · réessaie sans débit.':'Chargement des deux modèles 3D…'):notice||(!selectedRef&&!removeId?'Vise le terrain. Choisis l’orientation puis Préparer.':'Préparer le raccord ou le démontage, puis confirmer.');
+  else status.textContent=!modelsReady?(modelStatus==='error'?'Modèles 3D indisponibles · réessaie sans débit.':'Chargement des deux modèles 3D…'):j6LiveNotice(notice)||(!selectedRef&&!removeId?'Vise le terrain. Choisis l’orientation puis Préparer.':'Préparer le raccord ou le démontage, puis confirmer.');
  }
  function intent():AuthorityIntent|undefined{if(removeId)return {action:'remove',memberId:removeId};if(selectedRef)return {action:'add',refId:selectedRef,kind,...(kind==='L'?{perimeter}:{})};if(point&&(kind==='D'||kind==='L'))return {action:'new',kind,pose:{...point,a:angle},mode,...(kind==='L'?{perimeter}:{})};}
  function prepare(){if(!valid()||pendingSave||p.canvas.dataset.j6LabStatus!=='ready')return;invalidate();const i=intent(),controller=p.controller();if(!i||!controller)return;const q=controller.prepare(owner!,i);if(q.ok)ticket=q.ticket;else {const diagnostic='diagnostic'in q?q.diagnostic as AssemblyFailure|undefined:undefined;structureFailure=diagnostic;notice=diagnostic?.why??q.why;}refresh();}

@@ -64,3 +64,19 @@ test('Plans II appris : la nouvelle cible reste I, sans changer coût ni plan na
   assert.equal(p.kind,'etabli');assert.equal(p.cost,costText(costs.etabli));assert.equal(p.unlocked,true);
  }
 });
+
+test('la sélection reste lisible mais un bouton de construction réellement désactivé ne conserve pas la couleur active',()=>{
+ const css=readFileSync(new URL('../src/hud.css',import.meta.url),'utf8');
+ const active=css.match(/:is\(\.builder,\.voyage-bar\) button\[aria-pressed=true\],\.builder #place\.primary,\.cable-panel button:enabled\s*\{([^}]+)\}/);
+ assert.ok(active,'la sélection active garde sa couleur historique');
+ assert.match(active[1],/background:#efbe72/);
+ // The panel ID outweighs generic pressed selectors; #place.primary also
+ // carries an ID and two classes, so its disabled rule needs both IDs.
+ const disabled=css.match(/#build-panel button:disabled,#build-panel #place:disabled\s*\{([^}]+)\}/);
+ assert.ok(disabled,'la priorité visuelle du vrai disabled doit dépasser aria-pressed et #place.primary');
+ assert.match(disabled[1],/background:#344448/);
+ assert.match(disabled[1],/color:#e2d7bd/);
+ assert.match(disabled[1],/border-style:dashed/);
+ assert.match(disabled[1],/cursor:not-allowed/);
+ assert.ok(disabled.index!>active.index!,'la règle disabled suit la règle active');
+});

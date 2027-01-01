@@ -1,6 +1,6 @@
 import {waitRefugeReady} from './refuge-ready.ts';
 import {expect,test,type Page} from '@playwright/test';
-import {newWorld,restore,serialize,dist} from '../src/world.ts';
+import {newWorld,restore,serialize,dist,canPlace,resolveWallJoint} from '../src/world.ts';
 const key='duskvarn-v1-1',asset='**/mur-*.glb';
 // La partie complète, depuis une graine vide et la récolte, est également jouée séparément.
 // Cette fixture accélère uniquement l’essai de refus/retry ; les poses passent toutes par les contrôles.
@@ -33,9 +33,22 @@ test('pose clavier en mode Lié, repli sur Rivage puis retry du panneau après r
   await expect(view).toHaveAttribute('data-mur-preview','rivage');
   await expect.poll(()=>requests).toBe(1);
   await page.keyboard.press('r');
+  // A rotate invalidates the exact previous frame. Confirm only after the
+  // genuine authored Rivage ghost for the NEW pose has actually drawn.
+  const firstPose={x:-9,z:17,a:Math.PI/4};
+  const presented=async(pose:{x:number;z:number;a:number})=>{
+    await expect.poll(async()=>JSON.parse(await view.getAttribute('data-construction-assist-preview')??'null')).toEqual({kind:'mur',pose,choice:'primary',parts:1});
+    await expect(page.locator('#place')).toBeEnabled();
+  };
+  await presented(firstPose);
   await page.keyboard.press('e');
   const s1=await read(page);
   expect(s1.buildings).toMatchObject([{kind:'mur',x:-9,z:17,a:Math.PI/4}]);
+  // Native continuation chooses the next endpoint, not the old paid frame.
+  const extension=(i:number)=>({x:firstPose.x+i*2.6*Math.cos(firstPose.a),z:firstPose.z+i*2.6*Math.sin(firstPose.a)});
+  const candidate=canPlace(s1,'mur',extension(1),firstPose.a).ok?extension(1):extension(-1);
+  const secondPose=resolveWallJoint(s1,candidate,firstPose.a).pose;
+  await presented(secondPose);
   await page.keyboard.press('e');
   const saved=await read(page);
   expect(saved.buildings).toHaveLength(2);

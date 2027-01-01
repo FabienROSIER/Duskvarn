@@ -1,3 +1,4 @@
+import {captureFrozenNativeFacts} from './identified-native-facts.ts';
 import {parseIdentityEnvelope,OUTER_ORDINARY_MAX} from './adventure-identity.ts';
 import {readIdentifiedClochesSession,identityOf,sameIdentity} from './adventure-codec.ts';
 import {j6LabEnabled,j6FeatureEnabled} from './j6-lab-mode.ts';
@@ -54,10 +55,36 @@ export function readCarnet(id:string,withCloches=false,windowEntry:WindowEntry={
 }
 /** Pure byte selection; default and ordinary storage remain independent of admission. */
 export function readCarnetBytes(bytes:SlotBytes,withCloches=false,windowEntry:WindowEntry={},j6Enabled=false){
+  return readCarnetBytesCore(bytes,withCloches,windowEntry,j6Enabled);
+}
+// Private same-invocation optimization, never caller-supplied admission data.
+// Only already-successful native decodes from the exact input strings may be
+// used for eager classification. The public read and fresh rotation decoder
+// otherwise retain the historical path.
+type NativeRead=NonNullable<ReturnType<typeof readClochesSession>>;
+type InitialReads={raw:string|null;backup:string|null;j6Codec:boolean;current?:NativeRead;secondary?:NativeRead;entryCurrent:()=>boolean};
+const entryKeys=['guardedEntry','modelReady','shuttersReady','j6LiveLabCodec'] as const;
+function paidEntryWitness(entry:WindowEntry):(()=>boolean)|null{
+  try{
+    const prototype=Object.getPrototypeOf(entry);
+    if(prototype!==Object.prototype&&prototype!==null)return null;
+    // Do not evaluate an accessor or any inherited option. Unknown fields
+    // and unsupported graphs retain the original independent decoders.
+    if(Reflect.ownKeys(entry).some(k=>!entryKeys.includes(k as typeof entryKeys[number])))return null;
+    for(const key of entryKeys){
+      const d=Object.getOwnPropertyDescriptor(entry,key);
+      if(d&&(!('value'in d)||d.value!==undefined&&typeof d.value!=='boolean')||!d&&prototype!==null&&key in prototype)return null;
+    }
+    return captureFrozenNativeFacts(entry);
+  }catch{return null;}
+}
+function readCarnetBytesCore(bytes:SlotBytes,withCloches:boolean,windowEntry:WindowEntry,j6Enabled:boolean,initial?:InitialReads){
   const {raw,backup}=bytes;
   const codec=j6Enabled&&windowEntry.j6LiveLabCodec?{j6LiveLabCodec:true as const}:{};
   const qualified=(value:string|null)=>withCloches&&value?readClochesSession(value,codec):null;
-  const current=qualified(raw),secondary=qualified(backup);
+  const reuse=withCloches&&initial&&raw===initial.raw&&backup===initial.backup&&
+    (codec.j6LiveLabCodec===true)===initial.j6Codec&&initial.entryCurrent()?initial:undefined;
+  const current=reuse?.current??qualified(raw),secondary=reuse?.secondary??qualified(backup);
   const windowModelBlocked=windowEntry.guardedEntry
     ?!windowEntry.modelReady&&(windowIModelRequired(raw,current?.world??null)||windowIModelRequired(backup,secondary?.world??null))
     :windowWallModelUnavailable(raw)||windowWallModelUnavailable(backup);
@@ -275,6 +302,7 @@ export function setupCarnets(
 export function readIdentifiedCarnetBytes(bytes:SlotBytes,entry:WindowEntry={},j6=false){
  const observed={raw:bytes.raw,backup:bytes.backup};
  const codec=j6&&entry.j6LiveLabCodec?{j6LiveLabCodec:true as const}:{};
+ const entryCurrent=codec.j6LiveLabCodec===true?paidEntryWitness(entry):null;
  const parse=(raw:string|null)=>raw===null?null:parseIdentityEnvelope(raw,'ordinary');
  const first=parse(observed.raw),second=parse(observed.backup);
  const primary=first?.kind==='identified'?readIdentifiedClochesSession(observed.raw!,codec):null;
@@ -282,19 +310,31 @@ export function readIdentifiedCarnetBytes(bytes:SlotBytes,entry:WindowEntry={},j
  const id=primary?identityOf(primary):null;
  const secondaryId=backup?identityOf(backup):null;
  const bare={raw:first?.kind==='identified'?first.payload:null,backup:second?.kind==='identified'?second.payload:null};
- const qualified=readCarnetBytes(bare,true,entry,j6);
  const empty=observed.raw===null&&observed.backup===null;
  const invalid=!empty&&(!primary||!id||observed.backup!==null&&(!backup||!sameIdentity(id,secondaryId))||
   !!backup&&(primary.world.seed!==backup.world.seed||primary.world.t<backup.world.t));
+ const paid=primary?.world.j6?.version===2||backup?.world.j6?.version===2;
+ const qualified=entryCurrent&&!invalid&&paid&&primary&&(observed.backup===null||backup)
+  ?readCarnetBytesCore(bare,true,entry,j6,{...bare,j6Codec:codec.j6LiveLabCodec===true,current:primary,...(backup?{secondary:backup}:{}),entryCurrent})
+  :readCarnetBytes(bare,true,entry,j6);
  const preserve=invalid||qualified.future||qualified.divergent;
  const session=preserve?null:qualified.selectedRaw===bare.raw&&qualified.selectedRaw!==null?primary:qualified.selectedRaw!==null?backup:null;
  const selectedRaw=session===null?null:session===primary?observed.raw:observed.backup;
  const canRotate=(value:string)=>{
+  // This call may occur long after the initial menu read. Never retain a
+  // witness or a private decode from that earlier observation for rotation.
+  const rotationEntry=codec.j6LiveLabCodec===true?paidEntryWitness(entry):null;
   if(preserve||!id||!primary||!qualified.canRotate(bare.raw!))return false;
   const parsed=parseIdentityEnvelope(value,'ordinary');if(parsed.kind!=='identified'||!sameIdentity(id,parsed.identity))return false;
   const decoded=readIdentifiedClochesSession(value,codec);
   if(!decoded||decoded.world.seed!==primary.world.seed||decoded.world.t<primary.world.t)return false;
-  const next=readCarnetBytes({raw:parsed.payload,backup:bare.raw},true,entry,j6);
+  const nextBytes={raw:parsed.payload,backup:bare.raw};
+  // Only the newly decoded proposed value is private to this rotation.
+  // The earlier primary/backup may have escaped to the caller; the original
+  // raw backup and final canRotate native read must still be freshly decoded.
+  const next=rotationEntry&&decoded.world.j6?.version===2
+   ?readCarnetBytesCore(nextBytes,true,entry,j6,{...nextBytes,j6Codec:codec.j6LiveLabCodec===true,current:decoded,entryCurrent:rotationEntry})
+   :readCarnetBytes(nextBytes,true,entry,j6);
   return next.selectedRaw===parsed.payload&&next.canRotate(parsed.payload);
  };
  return {...qualified,bytes:observed,identity:session?identityOf(session):null,preserve,state:session?.world??null,session,selectedRaw,canRotate,

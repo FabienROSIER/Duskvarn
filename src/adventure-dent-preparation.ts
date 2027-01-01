@@ -14,12 +14,16 @@ import {deriveDentCopy} from './expedition-save.ts';
 import {expeditionSession,stepExpeditionSession,type ExpeditionSession} from './expedition-session.ts';
 import {nativeMassifPassage} from './expedition-massif.ts';
 import {nativeDentPassage,interactNativeDent} from './expedition-dent.ts';
+import {selectedNativeDentTravel,type NativeDentTravel} from './adventure-dent-travel-native.ts';
+import {replayIdentifiedDentTravel} from './adventure-dent-travel-revision.ts';
 import type {Helm} from './navigation.ts';
 import type {P} from './world.ts';
 import {legacyExpeditionCodec,type ExpeditionCodecProvider} from './expedition-j6-codec.ts';
 import {isCanonicalAlpineHost,identifiedDentPreparedModelCurrent,type CanonicalAlpineHost,type CanonicalCandidateSubject,type CanonicalAlpineClaim,type CanonicalRuntimeView,identifiedDentClaimedModelCurrent,presentedStageCurrent,identifiedDentPresentedMovementCurrent} from './canonical-alpine-host.ts';
 import {createIdentifiedDentStaticStage,identifiedDentStaticReceiptCurrent,identifiedDentLiveFrameCurrent,identifiedDentLiveMovementFrameCurrent,type AlpineLiveLease} from './alpine-static-stage.ts';
 import type {AlpineAssetKey} from './alpine-assets.ts';
+import {presentationNativeAlpineBorrowable} from './alpine-ordinary-projection.ts';
+import type {IdentifiedOrdinaryRenderBinding,IdentifiedOrdinaryRenderCheckpoint,IdentifiedOrdinaryRenderReceipt} from './render.ts';
 
 type Gate=ReturnType<typeof createIdentifiedOrdinaryGate>;
 type Stage=ReturnType<typeof createIdentifiedDentStaticStage>;
@@ -43,19 +47,24 @@ type ResumeAttempt={origin:'resume';dentRepo:IdentifiedDentRepository;massifRepo
 type TargetAttempt=Attempt|ResumeAttempt;
 type Handoff={phase:'preparing'|'claimed'|'cut'|'installing'|'active'|'recovery'|'closed'|'transferred';identity:Identity;row:SealedPair;lease:OwnerLease;writerRef:object;consumed:boolean;cut?:boolean;invalid?:boolean;release?:object;model?:CanonicalAlpineClaim;claim?:StageClaim;live?:AlpineLiveLease;runtime?:CanonicalRuntimeView;frame?:object;nonce?:object;native?:()=>boolean;busy?:object;saveJob?:Promise<DentMountedSaveOutcome>;closing?:object;closeJob?:Promise<DentMountedCloseOutcome>;retireJob?:Promise<boolean>;renderScope?:object;checking?:boolean};
 export type MountedIdentifiedDentOwner=Readonly<{identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;runtime:CanonicalRuntimeView;current():boolean;step(dt:number,helm:Helm,dir?:P,sprint?:boolean):boolean;interactDent():{ok:boolean;why:string};save():Promise<DentMountedSaveOutcome>;close():Promise<DentMountedCloseOutcome>;abandon():Promise<boolean>}>;
-export type DentMountOutcome=Readonly<{kind:'mounted';owner:MountedIdentifiedDentOwner}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
+export type DentMountOutcome=Readonly<{kind:'mounted';owner:MountedIdentifiedDentOwner}>|Readonly<{kind:'refused'|'recovery';reason:string;row?:SealedPair}>;
 export type DentMountedSaveOutcome=Readonly<{kind:'saved'|'unchanged';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
 export type DentMountedCloseOutcome=Readonly<{kind:'closed';row:SealedPair}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
-export type MountedDentSaveInspection=Readonly<{repo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;identity:Identity;row:SealedPair;raw:string;session:ExpeditionSession;claim:StageClaim;lease:OwnerLease;writerRef:object;current():boolean;codecCurrent():boolean}>;
-type MountedSaveState={view:MountedDentSaveInspection;begun:boolean;checking:boolean};
+type MountedDentRevisionBase=Readonly<{repo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;identity:Identity;row:SealedPair;raw:string;session:ExpeditionSession;sourceSession:ExpeditionSession;claim:StageClaim;lease:OwnerLease;writerRef:object;current():boolean;codecCurrent():boolean}>;
+export type MountedDentSaveInspection=MountedDentRevisionBase&Readonly<{kind:'save';owner?:BorrowedIdentifiedDentOwner}>;
+export type MountedDentTravelInspection=MountedDentRevisionBase&Readonly<{kind:'travel';sourceRaw:string;command:NativeDentTravel;owner:MountedIdentifiedDentOwner|BorrowedIdentifiedDentOwner}>;
+export type MountedDentRevisionInspection=MountedDentSaveInspection|MountedDentTravelInspection;
+export type BorrowedIdentifiedDentOwner=Readonly<{stage:'dent';identity:Identity;row:SealedPair;session:ExpeditionSession;lease:OwnerLease;claim:StageClaim;writerRef:object;repo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;current():boolean;busy():boolean;save():Promise<DentMountedSaveOutcome>;close():Promise<DentMountedCloseOutcome>;abandon():Promise<boolean>;invalidatePage():Promise<boolean>}>;
+type MountedSaveState={view:MountedDentRevisionInspection;begun:boolean;checking:boolean};
 const mountedSaves=new WeakMap<object,MountedSaveState>();
-function accessMountedSave(ticket:unknown,repo:unknown,begin:boolean):MountedDentSaveInspection|null{
+function accessMountedSave(ticket:unknown,repo:unknown,begin:boolean):MountedDentRevisionInspection|null{
  if(!reference(ticket))return null;const state=mountedSaves.get(ticket);if(!state||state.checking||(begin&&(state.begun||state.view.repo!==repo)))return null;state.checking=true;
  try{if(!state.view.current())return null;if(begin)state.begun=true;return state.view;}catch{return null;}finally{state.checking=false;}
 }
-export function inspectMountedDentSave(ticket:unknown):MountedDentSaveInspection|null{return accessMountedSave(ticket,null,false);}
-export function beginMountedDentSave(ticket:unknown,repo:unknown):MountedDentSaveInspection|null{return accessMountedSave(ticket,repo,true);}
+export function inspectMountedDentSave(ticket:unknown):MountedDentRevisionInspection|null{return accessMountedSave(ticket,null,false);}
+export function beginMountedDentSave(ticket:unknown,repo:unknown):MountedDentRevisionInspection|null{return accessMountedSave(ticket,repo,true);}
 const mountedOwners=new WeakMap<object,TargetAttempt>();
+const latestMountedDentByLease=new WeakMap<OwnerLease,MountedIdentifiedDentOwner>();
 const resumeReservations=new WeakMap<CanonicalAlpineHost,ResumeAttempt>(),resumeBindings=new WeakMap<object,ResumeAttempt>();
 const tickets=new WeakMap<object,Attempt>(),preparedReceipts=new WeakMap<object,Attempt>(),bindings=new WeakMap<object,Attempt>(),reservations=new WeakMap<object,Attempt>();
 const reference=(o:unknown):o is object=>!!o&&typeof o==='object';
@@ -299,12 +308,12 @@ function saveMounted(a:TargetAttempt,closeToken?:object):Promise<DentMountedSave
   // an actual ticket can be issued or the physical transaction be entered.
   const raw=saveIdentifiedExpedition(c.subject.session,()=>{if(!codecCurrent())throw Error('stale save');const opts=targetCodec(a,false);if(!codecCurrent())throw Error('stale save');return opts;});
   if(!current())return recovery('authority');
-  ticket=Object.freeze({});const view=Object.freeze({repo:a.dentRepo,massifRepo:a.massifRepo,identity:h.identity,row,raw,session:c.subject.session,claim,lease:h.lease,writerRef:h.writerRef,current,codecCurrent});mountedSaves.set(ticket,{view,begun:false,checking:false});
+  ticket=Object.freeze({});const view:MountedDentSaveInspection=Object.freeze({kind:'save',repo:a.dentRepo,massifRepo:a.massifRepo,identity:h.identity,row,raw,session:c.subject.session,sourceSession:c.subject.session,claim,lease:h.lease,writerRef:h.writerRef,current,codecCurrent});mountedSaves.set(ticket,{view,begun:false,checking:false});
   const result=await a.dentRepo.reviseMounted(ticket);
   if(result.kind!=='committed')return recovery(result.reason);
   if(!current())return recovery('authority');
   const ack=consumeCommittedDentRevision(result,ticket,a.dentRepo);
-  if(!ack||!sameIdentifiedPair(ack.previous,row)||!sameIdentity(ack.identity,h.identity)||!sameIdentifiedPair(ack.row,result.row)||ack.row.primary!==raw||!current())return recovery('ack');
+  if(!ack||ack.kind!=='save'||ack.session!==c.subject.session||ack.sourceSession!==c.subject.session||!sameIdentifiedPair(ack.previous,row)||!sameIdentity(ack.identity,h.identity)||!sameIdentifiedPair(ack.row,result.row)||ack.row.primary!==raw||!current())return recovery('ack');
   // The storage ACK has been consumed. The mounted owner is not playable
   // again until its actual renderer has presented this new revision.
   h.row=ack.row;
@@ -357,6 +366,11 @@ function retireMount(a:TargetAttempt,h:Handoff,terminal:'recovery'|'closed'='rec
   h.claim?.retire();if(a.origin==='transfer'&&!h.cut){a.owner.claim.retire();if(!await a.owner.claim.drain())done=false;}
   if(h.claim&&!await h.claim.drain())done=false;h.lease.retire();if(!await h.lease.releaseAfterRetire())done=false;clearTarget(a);return done;
  });h.retireJob=job;return job;
+}
+export function invalidateMountedIdentifiedDentPage(owner:unknown):Promise<boolean>{
+ const a=reference(owner)?mountedOwners.get(owner):undefined,h=a?.handoff;
+ if(!a||!h||latestMountedDentByLease.get(h.lease)!==owner||h.phase==='transferred'||h.phase==='closed')return Promise.resolve(false);
+ h.lease.retire();return retireMount(a,h);
 }
 function abandonMounted(a:TargetAttempt,h:Handoff){return h.closing||h.phase==='closed'||h.phase==='transferred'?Promise.resolve(false):retireMount(a,h);}
 export function inspectMountedIdentifiedDent(owner:unknown):MountedIdentifiedDentOwner|null{
@@ -426,8 +440,8 @@ async function installMountedTarget(a:TargetAttempt,h:Handoff):Promise<DentMount
    });
    if(mounted!==true||!h.runtime||!presentedMountCurrent(a))throw Error(reason);
    const native=captureFrozenNativeFacts(c.subject.session);if(!native)throw Error('native-graph');h.native=native;h.phase='active';if(!presentedMountCurrent(a))throw Error('native-graph');
-   const owner:MountedIdentifiedDentOwner=Object.freeze({identity:h.identity,get row(){return h.row;},session:c.subject.session,lease:h.lease,claim,writerRef:h.writerRef,repo:a.dentRepo,massifRepo:a.massifRepo,runtime:h.runtime,current:()=>h.phase==='active'&&!h.closing&&!h.busy&&presentedMountCurrent(a),step:(dt,helm,dir,sprint)=>stepMounted(a,dt,helm,dir,sprint),interactDent:()=>activeOperation(a,{ok:false,why:'Action indisponible.'},interactNativeDent),save:()=>saveMounted(a),close:()=>closeMounted(a),abandon:()=>abandonMounted(a,h)});
-   mountedOwners.set(owner,a);return Object.freeze({kind:'mounted',owner});
+   const owner:MountedIdentifiedDentOwner=Object.freeze({identity:h.identity,get row(){return h.row;},session:c.subject.session,lease:h.lease,claim,writerRef:h.writerRef,repo:a.dentRepo,massifRepo:a.massifRepo,runtime:h.runtime,current:()=>h.phase==='active'&&!h.closing&&!h.busy&&presentedMountCurrent(a),step:(dt,helm,dir,sprint)=>stepMounted(a,dt,helm,dir,sprint),interactDent:()=>activeOperation(a,{ok:false,why:'Action indisponible.'},s=>selectedNativeDentTravel(s)?{ok:false,why:'Passage structurel requis.'}:interactNativeDent(s)),save:()=>saveMounted(a),close:()=>closeMounted(a),abandon:()=>abandonMounted(a,h)});
+   mountedOwners.set(owner,a);latestMountedDentByLease.set(h.lease,owner);return Object.freeze({kind:'mounted',owner});
  }catch{return Object.freeze({kind:'recovery',reason});}
 }
 /** Commit receipt is private and one-shot. No target owner is issued before
@@ -480,6 +494,29 @@ function resumeCodec(a:ResumeAttempt){
 }
 function resumeCandidateCurrent(a:ResumeAttempt){try{return resumePreflightCurrent(a)&&!!resumeCodec(a)&&resumePreflightCurrent(a);}catch{if(a.candidate)a.candidate.invalid=true;return false;}}
 export function isCurrentIdentifiedDentResumeBinding(binding:IdentifiedDentResumeBinding,host:CanonicalAlpineHost){try{const a=resumeBindings.get(binding);return !!a&&a.host===host&&a.candidate?.binding===binding&&resumeCandidateCurrent(a);}catch{return false;}}
+/** Shared private installer for exact title observations and actual
+ * consumed retained travel commits. Requires an issued lease/claim and the
+ * real resume reservation; no caller raw/session can trigger it. */
+async function installFreshDent(a:ResumeAttempt,h:Handoff,stageOptions:Pick<Options,'urls'|'timeout'>):Promise<DentMountOutcome>{
+ let reason='target-claim';const candidate=a.candidate,claim=h.claim,host=a.host;if(!candidate||!claim)return Object.freeze({kind:'recovery',reason});
+ const subject=candidate.subject;
+ try{
+  const modelPrepared=await claim.run(async live=>{
+   const guard=()=>live()&&resumeCandidateCurrent(a);
+   reason='target-routes';if(!guard()||saveIdentifiedExpedition(subject.session,()=>resumeCodec(a))!==h.row.primary||!await exactRoutes(a,h,guard))return false;
+   reason='model-preparation';const binding:IdentifiedDentResumeBinding=Object.freeze({kind:'identified-dent-resume',subject,raw:h.row.primary});candidate.binding=binding;resumeBindings.set(binding,a);
+   const stage=candidate.stage??createIdentifiedDentStaticStage(host.scene,()=>((h.phase==='preparing'?resumeCandidateCurrent(a):renderCurrent(a))?subject:null),()=>h.phase==='preparing'?resumeCodec(a):targetCodec(a),stageOptions);candidate.stage=stage;
+   const [receipt,proof]=await Promise.all([candidate.stageReceipt??stage.prepare(),host.prepare(binding)]);
+   if(!receipt||!proof||!guard())return false;candidate.stageReceipt=receipt;candidate.modelReceipt=proof;
+   if(!await exactRoutes(a,h,guard)||!stage.valid(receipt)||!host.ready(proof,binding)||!guard()||!identifiedDentPreparedModelCurrent(host,proof,binding)||!identifiedDentStaticReceiptCurrent(stage,receipt))return false;
+   const model=host.claim(proof,binding);if(!model)return false;h.model=model;h.phase='installing';
+   return live()&&mountCurrent(a)&&identifiedDentStaticReceiptCurrent(stage,receipt)&&mountPrivateCurrent(a);
+  });
+  if(modelPrepared!==true||!mountCurrent(a))throw Error(reason);
+  const mounted=await installMountedTarget(a,h);if(mounted.kind!=='mounted')return mounted;
+  reason='post-install-authority';if(!mounted.owner.current()||a.cancelled)throw Error(reason);return mounted;
+ }catch{return Object.freeze({kind:'recovery',reason});}
+}
 export function createIdentifiedDentResume(dentRepo:IdentifiedDentRepository,massifRepo:IdentifiedMassifRepository,host:CanonicalAlpineHost,options:Pick<Options,'codec'|'urls'|'timeout'>={}){
  if(!isIdentifiedDentRepository(dentRepo)||!isIdentifiedMassifRepository(massifRepo)||!identifiedReposShareCatalogue(dentRepo,massifRepo)||!isCanonicalAlpineHost(host))throw Error('Reprise Dent identifiée non émise.');
  const ownership=createAdventureOwnership(),codec=options.codec??legacyExpeditionCodec,stageOptions={urls:options.urls,timeout:options.timeout};
@@ -510,21 +547,8 @@ export function createIdentifiedDentResume(dentRepo:IdentifiedDentRepository,mas
    const facts=captureFrozenNativeFacts(subject.session);if(!facts)throw Error('native-graph');
    const candidate:Candidate={subject,identity,raw:expected.primary,witness:Object.freeze({...candidateWitness(subject.session),facts}),invalid:false};a.candidate=candidate;h.row=observed.row;
    reason='target-claim';const claim=lease.claim(identity.stageId,subject.session,h.writerRef);if(!claim)throw Error(reason);h.claim=claim;
-   const modelPrepared=await claim.run(async live=>{
-    const guard=()=>live()&&resumeCandidateCurrent(a);
-    reason='target-routes';if(!guard()||saveIdentifiedExpedition(subject.session,()=>resumeCodec(a))!==h.row.primary||!await exactRoutes(a,h,guard))return false;
-    reason='model-preparation';const binding:IdentifiedDentResumeBinding=Object.freeze({kind:'identified-dent-resume',subject,raw:h.row.primary});candidate.binding=binding;resumeBindings.set(binding,a);
-    const stage=createIdentifiedDentStaticStage(host.scene,()=>((h.phase==='preparing'?resumeCandidateCurrent(a):renderCurrent(a))?subject:null),()=>h.phase==='preparing'?resumeCodec(a):targetCodec(a),stageOptions);candidate.stage=stage;
-    const [receipt,proof]=await Promise.all([stage.prepare(),host.prepare(binding)]);
-    if(!receipt||!proof||!guard())return false;candidate.stageReceipt=receipt;candidate.modelReceipt=proof;
-    if(!await exactRoutes(a,h,guard)||!stage.valid(receipt)||!host.ready(proof,binding)||!guard()||!identifiedDentPreparedModelCurrent(host,proof,binding)||!identifiedDentStaticReceiptCurrent(stage,receipt))return false;
-    const model=host.claim(proof,binding);if(!model)return false;h.model=model;h.phase='installing';
-    return live()&&mountCurrent(a)&&identifiedDentStaticReceiptCurrent(stage,receipt)&&mountPrivateCurrent(a);
-   });
-   if(modelPrepared!==true||!mountCurrent(a))throw Error(reason);
-   const r=await installMountedTarget(a,h);if(r.kind!=='mounted'){reason=r.reason;throw Error(reason);}
-   // Pending cancellation remains valid across the installer await. Recheck
-   // the actual active presentation and ownership before sealing publication.
+   const r=await installFreshDent(a,h,stageOptions);if(r.kind!=='mounted'){reason=r.reason;throw Error(reason);}
+   // Cancellation remains valid across the installer await.
    reason='post-install-authority';if(!r.owner.current()||a.cancelled)throw Error(reason);
    active={attempt:a,owner:r.owner};installed=true;return r;
   }catch{return Object.freeze({kind:'recovery',reason});}finally{
@@ -535,6 +559,268 @@ export function createIdentifiedDentResume(dentRepo:IdentifiedDentRepository,mas
  function cancel(){const a=pending;if(!a)return;a.cancelled=true;a.handoff?.claim?.retire();disposeCandidate(a);}
  function invalidatePage(){cancel();ownership.invalidatePage();if(active)void active.owner.abandon().catch(()=>{});}
  return Object.freeze({open,cancel,invalidatePage,current:()=>active&&retainedTarget(active.attempt)?inspectMountedIdentifiedDent(active.owner):null});
+}
+/** Dent-only return is a structural, retained native cut rather than a
+ * local interaction that would invalidate the source stage. No new Massif,
+ * slot, or mutable caller-issued persistence token is created. */
+export function createIdentifiedDentReturn(owner:unknown,options:Pick<Options,'urls'|'timeout'>={}){
+ if(!reference(owner))return null;const original=mountedOwners.get(owner),source=original?.handoff,oldCandidate=original?.candidate;
+ if(!original||!source||!oldCandidate||inspectMountedIdentifiedDent(owner)!==owner||latestMountedDentByLease.get(source.lease)!==owner||selectedNativeDentTravel(oldCandidate.subject.session)!=='return-goulet')return null;
+ const a=original,h=source,sourceOwner=owner as MountedIdentifiedDentOwner,session=oldCandidate.subject.session,claim=h.claim!,lease=h.lease,host=a.host;
+ let phase:'offered'|'held'|'cutting'|'published'|'ended'='offered',cancelled=false,pageDead=false,job:Promise<DentMountOutcome>|undefined,cleanup:Promise<boolean>|undefined;
+ let target:ResumeAttempt|undefined,targetHandoff:Handoff|undefined;
+ const refused=(reason:string):DentMountOutcome=>Object.freeze({kind:'refused',reason});
+ const recovery=(reason:string):DentMountOutcome=>Object.freeze({kind:'recovery',reason});
+ function confirm(explicit:boolean):Promise<DentMountOutcome>{
+  if(job&&phase!=='published'&&phase!=='ended')return job;
+  if(explicit!==true||phase!=='offered'||cancelled||inspectMountedIdentifiedDent(owner)!==owner||selectedNativeDentTravel(session)!=='return-goulet')return Promise.resolve(refused('not-current'));
+  const token=Object.freeze({}),row=h.row,frame=h.frame,nonce=h.nonce;h.closing=token;phase='held';
+  let checking=false,revoked=false,ticket:object|undefined,attempted=false,acknowledged:SealedPair|undefined;
+  const sourceExact=()=>!revoked&&!pageDead&&phase==='held'&&mountedOwners.get(sourceOwner)===a&&h.phase==='active'&&!h.invalid&&h.closing===token&&!h.busy&&h.claim===claim&&h.row===row&&h.frame===frame&&h.nonce===nonce&&mountNativeCurrent(a)&&selectedNativeDentTravel(session)==='return-goulet';
+  const held=(deep=true)=>{if(checking)return false;checking=true;try{if(sourceExact()&&presentedMountCurrent(a,deep)&&sourceExact())return true;}catch{}finally{checking=false;}revoked=true;return false;};
+  const sourceCodec:ExpeditionCodecProvider=()=>{if(!held(false))throw Error('Source Dent périmée');const opts=targetCodec(a,false);if(!held(false))throw Error('Source Dent périmée');return opts;};
+  const disposeTarget=()=>{if(target)disposeCandidate(target);};
+  async function fail(reason:string):Promise<DentMountOutcome>{
+   attempted=attempted||!!ticket&&mountedSaves.get(ticket)?.begun===true;
+   // An actually attempted or uncertain write can never thaw its old owner.
+   if(!attempted&&!pageDead&&phase==='held'&&held()&&await claim.run(live=>exactRoutes(a,h,()=>live()&&held()))===true&&held()){
+    disposeTarget();h.closing=undefined;revoked=true;phase='ended';return refused(reason);
+   }
+   phase='ended';revoked=true;h.invalid=true;
+   if(targetHandoff&&target)await retireMount(target,targetHandoff);
+   else {disposeTarget();if(h.phase!=='transferred')await retireMount(a,h);else {lease.retire();await lease.releaseAfterRetire();}}
+   return acknowledged?Object.freeze({kind:'recovery',reason,row:acknowledged}):recovery(reason);
+  }
+  async function execute():Promise<DentMountOutcome>{
+   let reason='source-authority';
+   try{
+    if(!held()||cancelled)return await fail(reason);
+    const raw=saveIdentifiedExpedition(session,sourceCodec);if(!held()||cancelled)return await fail(reason);
+    reason='native-replay';const targetRaw=replayIdentifiedDentTravel(raw,'return-goulet',sourceCodec);if(!targetRaw||!held()||cancelled)return await fail(reason);
+    const decoded=readIdentifiedDentSave(targetRaw,sourceCodec);if(decoded.kind!=='composite'||!held()||cancelled||!sameIdentity(identityOf(decoded.session),h.identity))return await fail(reason);
+    const subject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session:decoded.session});
+    const facts=captureFrozenNativeFacts(subject.session);if(!facts)return await fail('target-native-graph');
+    const candidate:Candidate={subject,identity:h.identity,raw:targetRaw,witness:Object.freeze({...candidateWitness(subject.session),facts}),invalid:false};
+    const next:ResumeAttempt={origin:'resume',dentRepo:a.dentRepo,massifRepo:a.massifRepo,host,codec:a.codec,active:true,cancelled:false,candidate};target=next;
+    const candidateExact=(deep=true)=>!cancelled&&held(deep)&&candidateNativeCurrent(candidate)&&held(deep);
+    const candidateOwner=()=>phase==='held'?candidateExact():phase==='cutting'||phase==='published'?(next.handoff?.phase==='preparing'?resumeCandidateCurrent(next):renderCurrent(next)):false;
+    const candidateCodec:ExpeditionCodecProvider=()=>{if(phase==='held'){if(!candidateExact(false))throw Error('Destination Dent périmée');return sourceCodec();}return next.handoff?.phase==='preparing'?resumeCodec(next):targetCodec(next);};
+    // Prepare the actual destination geometry offstage while the source
+    // renderer still has its genuine old frame. Shared owned gear is
+    // qualified by the real canonical host after its source is retired.
+    reason='target-static';const stage=createIdentifiedDentStaticStage(host.scene,()=>candidateOwner()?subject:null,candidateCodec,options);candidate.stage=stage;
+    const receipt=await stage.prepare();if(!receipt||!candidateExact()||!stage.valid(receipt)||!identifiedDentStaticReceiptCurrent(stage,receipt))return await fail(reason);candidate.stageReceipt=receipt;
+    const guard=(deep=true)=>candidateExact(deep)&&identifiedDentStaticReceiptCurrent(stage,receipt)&&candidateExact(deep);
+    if(!guard()||cancelled)return await fail(reason);
+    reason='travel-revision';ticket=Object.freeze({});const view:MountedDentTravelInspection=Object.freeze({kind:'travel',command:'return-goulet',owner:sourceOwner,repo:a.dentRepo,massifRepo:a.massifRepo,identity:h.identity,row,raw:targetRaw,sourceRaw:raw,session:subject.session,sourceSession:session,claim,lease,writerRef:h.writerRef,current:()=>guard(),codecCurrent:()=>guard(false)});mountedSaves.set(ticket,{view,begun:false,checking:false});
+    const committed=await a.dentRepo.reviseMounted(ticket);attempted=mountedSaves.get(ticket)?.begun===true;
+    if(committed.kind!=='committed')return await fail(committed.reason);
+    if(!attempted||!guard())return await fail('travel-authority');
+    const ack=consumeCommittedDentRevision(committed,ticket,a.dentRepo);
+    if(!ack||ack.kind!=='travel'||ack.command!==view.command||ack.owner!==sourceOwner||ack.session!==subject.session||ack.sourceSession!==session||!sameIdentity(ack.identity,h.identity)||!sameIdentifiedPair(ack.previous,row)||!sameIdentifiedPair(ack.row,committed.row)||ack.row.primary!==targetRaw||!guard())return await fail('travel-ack');
+    // Persistence committed exactly once. The old stage becomes terminal
+    // before acquiring a new stage claim under the very same adventure lease.
+    acknowledged=ack.row;reason='source-retirement';phase='cutting';h.phase='transferred';h.closing=undefined;revoked=true;
+    let retired=true;try{h.model?.retire();if(h.model?.modelCurrent())retired=false;}catch{retired=false;}
+    if(!disposeCandidate(a))retired=false;claim.retire();if(!await claim.drain())retired=false;
+    clearTarget(a);
+    if(!retired||cancelled||pageDead||!lease.current()||lease.slot()!==null||resumeReservations.has(host)||!candidateNativeCurrent(candidate))return await fail(reason);
+    const nextHand:Handoff={phase:'preparing',identity:h.identity,row:ack.row,lease,writerRef:Object.freeze({}),consumed:true};next.handoff=nextHand;targetHandoff=nextHand;resumeReservations.set(host,next);
+    const nextClaim=lease.claim(h.identity.stageId,subject.session,nextHand.writerRef);if(!nextClaim||!lease.current()||pageDead||cancelled)return await fail('target-claim');nextHand.claim=nextClaim;
+    const mounted=await installFreshDent(next,nextHand,options);
+    if(mounted.kind!=='mounted')return await fail(mounted.reason);
+    if(cancelled||pageDead||!mounted.owner.current())return await fail('post-install-authority');
+    phase='published';return mounted;
+   }catch{return await fail(reason);}finally{if(ticket)mountedSaves.delete(ticket);}
+  }
+  job=Promise.resolve().then(execute);return job;
+ }
+ async function cancel(){if(phase==='offered'){phase='ended';cancelled=true;return;}if(phase==='held'||phase==='cutting'){cancelled=true;await job;}}
+ function invalidatePage():Promise<boolean>{
+  // An old completed offer cannot invalidate the new owner. Only this
+  // actual held/cutting reservation can synchronously revoke its lease.
+  if(phase!=='held'&&phase!=='cutting')return Promise.resolve(false);
+  if(cleanup)return cleanup;pageDead=cancelled=true;lease.retire();
+  cleanup=(async()=>{if(target&&targetHandoff){target.cancelled=true;return retireMount(target,targetHandoff);}if(h.phase!=='transferred')return retireMount(a,h);return lease.releaseAfterRetire();})();
+  return cleanup;
+ }
+ return Object.freeze({confirm,cancel,invalidatePage});
+}
+/** Ordinary play belongs to the same Dent pair and UUID; no physical slot
+ * is acquired. Only the genuine mounted dormant stage and the actual
+ * renderer can issue a borrowed handle. */
+type BorrowedDentState={owner:BorrowedIdentifiedDentOwner;session:ExpeditionSession;core:ExpeditionSession['cloches'];world:ExpeditionSession['cloches']['world'];identity:Identity;lease:OwnerLease;claim:StageClaim;writerRef:object;row:SealedPair;repo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository;host:CanonicalAlpineHost;renderer:IdentifiedOrdinaryRenderCheckpoint;binding:IdentifiedOrdinaryRenderBinding;rendererCurrent:()=>boolean;pageCurrent:()=>boolean;provider:ExpeditionCodecProvider;retired:boolean;invalid:boolean;busy?:object;closing?:object;saveJob?:Promise<DentMountedSaveOutcome>;closingPrior?:Promise<DentMountedSaveOutcome>;closeJob?:Promise<DentMountedCloseOutcome>;retirement?:Promise<boolean>;returnCut?:{pending:boolean;cancel:()=>Promise<boolean>}};
+const borrowedDentOwners=new WeakMap<object,BorrowedDentState>(),latestBorrowedDentByLease=new WeakMap<OwnerLease,BorrowedIdentifiedDentOwner>();
+function borrowedDentCurrent(a:BorrowedDentState){try{
+ const exact=()=>!a.retired&&!a.invalid&&borrowedDentOwners.get(a.owner)===a&&latestBorrowedDentByLease.get(a.lease)===a.owner&&a.owner.session===a.session&&a.session.cloches===a.core&&a.core.world===a.world&&sameIdentity(identityOf(a.session),a.identity)&&a.identity.stage==='dent'&&a.lease.current()&&a.lease.slot()===null&&claimBelongsToLease(a.claim,a.lease)&&a.claim.matches(a.identity.stageId,a.session,a.writerRef)&&!!presentationNativeAlpineBorrowable(a.session)&&!a.session.massif;
+ return exact()&&a.pageCurrent()&&a.rendererCurrent()&&exact();
+ }catch{return false;}}
+export function inspectBorrowedIdentifiedDent(owner:unknown):BorrowedIdentifiedDentOwner|null{
+ const a=reference(owner)?borrowedDentOwners.get(owner):undefined;return a&&borrowedDentCurrent(a)?a.owner:null;
+}
+async function readExactDent(a:{identity:Identity;row:SealedPair;repo:IdentifiedDentRepository;massifRepo:IdentifiedMassifRepository},guard:()=>boolean){
+ try{if(!guard())return false;const d=await a.repo.lookup(a.identity.adventureId);if(d.kind!=='stable'||!sameIdentity(d.identity,a.identity)||!sameIdentifiedPair(d.row,a.row)||!guard())return false;const sister=await a.massifRepo.lookup(a.identity.adventureId);if(sister.kind!=='absent'||!guard())return false;const again=await a.repo.lookup(a.identity.adventureId);return again.kind==='stable'&&sameIdentity(again.identity,a.identity)&&sameIdentifiedPair(again.row,a.row)&&guard();}catch{return false;}
+}
+function retireBorrowedDent(a:BorrowedDentState):Promise<boolean>{
+ if(a.retired||latestBorrowedDentByLease.get(a.lease)!==a.owner||borrowedDentOwners.get(a.owner)!==a)return Promise.resolve(false);
+ a.retired=true;latestBorrowedDentByLease.delete(a.lease);borrowedDentOwners.delete(a.owner);a.claim.retire();a.lease.retire();
+ let display=true;try{a.renderer.retire(a.binding);}catch{display=false;}
+ a.retirement=(async()=>{try{return await a.lease.releaseAfterRetire()&&display;}catch{return false;}})();return a.retirement;
+}
+function invalidateBorrowedDentPage(a:BorrowedDentState):Promise<boolean>{
+ if(a.retired&&a.returnCut?.pending)return a.returnCut.cancel();
+ return retireBorrowedDent(a);
+}
+function saveBorrowedDent(a:BorrowedDentState,closeToken?:object):Promise<DentMountedSaveOutcome>{
+ const refused=(reason:string):DentMountedSaveOutcome=>Object.freeze({kind:'refused',reason});
+ if(a.retired||a.invalid||a.busy||a.closing!==closeToken||borrowedDentOwners.get(a.owner)!==a||latestBorrowedDentByLease.get(a.lease)!==a.owner)return Promise.resolve(refused('not-current'));
+ const token=Object.freeze({}),owner=a.owner,row=a.row,session=a.session;let ticket:object|undefined,proof:IdentifiedOrdinaryRenderReceipt|null=null;
+ a.busy=token;const facts=captureFrozenNativeFacts(session);
+ let settle!:(out:DentMountedSaveOutcome)=>void;const job=new Promise<DentMountedSaveOutcome>(resolve=>{settle=resolve;});a.saveJob=job;
+ let revoked=false,checking=false;
+ const owned=()=>!revoked&&a.busy===token&&a.saveJob===job&&a.owner===owner&&a.row===row&&a.session===session&&(a.closing===closeToken||closeToken===undefined&&a.closing!==undefined&&a.closingPrior===job)&&!!facts?.()&&borrowedDentCurrent(a)&&!!facts?.();
+ const admission=(frame:boolean)=>{if(checking)return null;checking=true;try{
+  const exact=()=>owned()&&(!frame||!!proof&&a.renderer.current(a.binding,proof))&&owned();
+  if(exact()){const e=a.provider(),ready=a.world.j6?.version!==2||e.j6LiveLabCodec===true;if(ready&&exact())return e;}
+ }catch{}finally{checking=false;}revoked=true;return null;};
+ const current=()=>!!admission(true),codec:ExpeditionCodecProvider=()=>{const e=admission(true);if(!e)throw Error('Carnet Dent périmé');return e;};
+ const recovery=(reason:string):DentMountedSaveOutcome=>Object.freeze({kind:'recovery',reason});
+ const execute=async():Promise<DentMountedSaveOutcome>=>{try{
+  if(!facts||!admission(false))return recovery('authority');proof=await a.renderer.prepare(a.binding);if(!proof||!current())return recovery('presentation');
+  const raw=saveIdentifiedExpedition(session,codec);if(!current())return recovery('authority');
+  ticket=Object.freeze({});const view:MountedDentSaveInspection=Object.freeze({kind:'save',owner,repo:a.repo,massifRepo:a.massifRepo,identity:a.identity,row,raw,session,sourceSession:session,claim:a.claim,lease:a.lease,writerRef:a.writerRef,current,codecCurrent:current});
+  mountedSaves.set(ticket,{view,begun:false,checking:false});const result=await a.repo.reviseMounted(ticket);if(result.kind!=='committed')return recovery(result.reason);
+  if(!current())return recovery('authority');const ack=consumeCommittedDentRevision(result,ticket,a.repo);
+  if(!ack||ack.kind!=='save'||ack.owner!==owner||ack.session!==session||ack.sourceSession!==session||!sameIdentifiedPair(ack.previous,row)||!sameIdentity(ack.identity,a.identity)||!sameIdentifiedPair(ack.row,result.row)||ack.row.primary!==raw||!current())return recovery('ack');
+  return Object.freeze({kind:ack.unchanged?'unchanged':'saved',row:ack.row});
+ }catch{return recovery('error');}};
+ const finish=(out:DentMountedSaveOutcome)=>{
+  try{if(out.kind==='saved'||out.kind==='unchanged'){if(!current())out=recovery('authority');else a.row=out.row;}}
+  catch{out=recovery('authority');}
+  finally{if(ticket)mountedSaves.delete(ticket);if(out.kind==='recovery'){a.invalid=true;if(!a.retired&&latestBorrowedDentByLease.get(a.lease)===owner)try{a.renderer.invalidate();}catch{}}if(a.busy===token)a.busy=undefined;if(a.saveJob===job)a.saveJob=undefined;}
+  settle(out);
+ };
+ void execute().then(finish,()=>finish(recovery('error')));return job;
+}
+function closeBorrowedDent(a:BorrowedDentState):Promise<DentMountedCloseOutcome>{
+ if(a.closeJob)return a.closeJob;if(a.invalid)return Promise.resolve(Object.freeze({kind:'recovery',reason:'authority'}));
+ if(a.retired||a.closing||a.busy&&!a.saveJob||borrowedDentOwners.get(a.owner)!==a||latestBorrowedDentByLease.get(a.lease)!==a.owner)return Promise.resolve(Object.freeze({kind:'refused',reason:'not-current'}));
+ const token=Object.freeze({}),pending=a.saveJob;a.closing=token;a.closingPrior=pending;
+ const recovery=(reason:string):DentMountedCloseOutcome=>{a.invalid=true;return Object.freeze({kind:'recovery',reason});};const current=()=>a.closing===token&&borrowedDentCurrent(a);
+ const execute=async():Promise<DentMountedCloseOutcome>=>{try{if(pending){const saved=await pending;if('reason'in saved)return recovery(saved.reason);}if(!current())return recovery('authority');const final=await saveBorrowedDent(a,token);if('reason'in final)return recovery(final.reason);if(!current()||a.row!==final.row)return recovery('ack');const row=final.row;if(!await retireBorrowedDent(a))return recovery('release');return Object.freeze({kind:'closed',row});}
+ catch{return recovery('error');}finally{if(a.closing===token){a.closing=undefined;a.closingPrior=undefined;}}};
+ const job=Promise.resolve().then(execute);a.closeJob=job;return job;
+}
+type DentOrdinaryBorrowOutcome=Readonly<{kind:'borrowed';owner:BorrowedIdentifiedDentOwner}>|Readonly<{kind:'refused'|'recovery';reason:string}>;
+export function createIdentifiedDentOrdinaryBorrow(owner:unknown,renderer:unknown){
+ if(!reference(owner))return null;const original=mountedOwners.get(owner),source=original?.handoff,c=original?.candidate;
+ if(!original||!source||!c||inspectMountedIdentifiedDent(owner)!==owner||latestMountedDentByLease.get(source.lease)!==owner||!presentationNativeAlpineBorrowable(c.subject.session)||c.subject.session.massif)return null;
+ const a=original,h=source,sourceOwner=owner as MountedIdentifiedDentOwner,session=c.subject.session,core=session.cloches,world=core.world,lease=h.lease,claim=h.claim!,host=a.host,identity=h.identity;
+ let phase:'offered'|'held'|'retiring'|'published'|'ended'='offered',cancelled=false,pageDead=false,job:Promise<DentOrdinaryBorrowOutcome>|undefined,newClaim:StageClaim|undefined,port:IdentifiedOrdinaryRenderCheckpoint|undefined,binding:IdentifiedOrdinaryRenderBinding|undefined;
+ const refused=(reason:string):DentOrdinaryBorrowOutcome=>Object.freeze({kind:'refused',reason});
+ function confirm(explicit:boolean):Promise<DentOrdinaryBorrowOutcome>{
+  if(job&&phase!=='published'&&phase!=='ended')return job;
+  if(explicit!==true||phase!=='offered'||cancelled||inspectMountedIdentifiedDent(owner)!==owner||!presentationNativeAlpineBorrowable(session))return Promise.resolve(refused('not-current'));
+  const token=Object.freeze({}),row=h.row;phase='held';h.closing=token;let revoked=false;
+  const sourceExact=()=>!revoked&&!pageDead&&phase==='held'&&!h.invalid&&h.phase==='active'&&h.closing===token&&!h.busy&&latestMountedDentByLease.get(lease)===sourceOwner&&h.row===row&&h.claim===claim&&mountNativeCurrent(a)&&session.cloches===core&&core.world===world&&!!presentationNativeAlpineBorrowable(session);
+  const held=(deep=true)=>{try{if(sourceExact()&&presentedMountCurrent(a,deep)&&sourceExact())return true;}catch{}revoked=true;return false;};
+  const sourceCodec:ExpeditionCodecProvider=()=>{if(!held(false))throw Error('Source Dent périmée');const e=targetCodec(a,false);if(!held(false))throw Error('Source Dent périmée');return e;};
+  async function recover(reason:string):Promise<DentOrdinaryBorrowOutcome>{
+   if(phase==='held'){h.invalid=true;await retireMount(a,h);}else{try{if(binding)port?.retire(binding);newClaim?.retire();lease.retire();await lease.releaseAfterRetire();}catch{}}
+   phase='ended';return Object.freeze({kind:'recovery',reason});
+  }
+  async function decline(reason:string):Promise<DentOrdinaryBorrowOutcome>{if(phase==='held'&&!pageDead&&held()&&await claim.run(live=>exactRoutes(a,h,()=>live()&&held()))===true&&held()){h.closing=undefined;revoked=true;phase='ended';return refused(reason);}return recover(reason);}
+  const execute=async():Promise<DentOrdinaryBorrowOutcome>=>{let reason='source-authority';try{
+   if(!held()||cancelled)return await decline(reason);
+   const {isIdentifiedOrdinaryCheckpointForHost}=await import('./render.ts');if(cancelled)return await decline('cancelled');if(!isIdentifiedOrdinaryCheckpointForHost(renderer,host))return await decline('renderer');port=renderer;
+   const exactRaw=saveIdentifiedExpedition(session,sourceCodec);if(!held()||cancelled)return await decline(reason);if(exactRaw!==row.primary)return await decline('source-dirty');
+   reason='source-routes';if(await claim.run(live=>exactRoutes(a,h,()=>live()&&held()))!==true||!held()||cancelled)return await decline(reason);
+   const facts=captureFrozenNativeFacts(session);if(!facts||!facts()||!held()||cancelled)return await decline('source-facts');
+   reason='source-retirement';phase='retiring';h.phase='transferred';h.closing=undefined;revoked=true;
+   let retired=true;try{h.model?.retire();if(h.model?.modelCurrent())retired=false;}catch{retired=false;}if(!disposeCandidate(a))retired=false;claim.retire();if(!await claim.drain())retired=false;clearTarget(a);
+   let targetRevoked=false;const retainedBase=()=>!targetRevoked&&phase==='retiring'&&!pageDead&&!cancelled&&lease.current()&&lease.slot()===null&&isIdentifiedOrdinaryCheckpointForHost(port,host)&&session.cloches===core&&core.world===world&&sameIdentity(identityOf(session),identity)&&facts()&&!!presentationNativeAlpineBorrowable(session);
+   const retained=()=>{try{if(retainedBase()){const e=a.codec(),ready=world.j6?.version!==2||e.j6LiveLabCodec===true;if(ready&&retainedBase())return true;}}catch{}targetRevoked=true;return false;};
+   if(!retired||claim.current()||!retained())return recover(reason);
+   const writerRef=Object.freeze({});newClaim=lease.claim(identity.stageId,session,writerRef)??undefined;if(!newClaim||!retained())return recover('target-claim');const targetClaim=newClaim;
+   const exactBinding:IdentifiedOrdinaryRenderBinding=Object.freeze({session,identity,lease,claim:targetClaim,writerRef});binding=exactBinding;
+   const target=()=>retained()&&claimBelongsToLease(targetClaim,lease)&&targetClaim.matches(identity.stageId,session,writerRef);
+   let proof:IdentifiedOrdinaryRenderReceipt|null=null;const routes={identity,row,repo:a.dentRepo,massifRepo:a.massifRepo};
+   reason='first-draw';const mounted=await targetClaim.run(async live=>{const current=()=>live()&&target();if(!current())return false;proof=await port!.prepare(exactBinding);if(!proof||!current()||!port!.current(exactBinding,proof)||!current())return false;reason='post-draw-routes';return readExactDent(routes,()=>current()&&!!proof&&port!.current(exactBinding,proof)&&current());});
+   if(mounted!==true||!proof||!target()||!port.current(exactBinding,proof)||!target())return recover(reason);
+   let state!:BorrowedDentState;const borrowed:BorrowedIdentifiedDentOwner=Object.freeze({stage:'dent',identity,get row(){return state.row;},session,lease,claim:targetClaim,writerRef,repo:a.dentRepo,massifRepo:a.massifRepo,current:()=>borrowedDentCurrent(state),busy:()=>!!state.busy||!!state.closing,save:()=>saveBorrowedDent(state),close:()=>closeBorrowedDent(state),abandon:()=>retireBorrowedDent(state),invalidatePage:()=>invalidateBorrowedDentPage(state)});
+   const actualRenderer=port;state={owner:borrowed,session,core,world,identity,lease,claim:targetClaim,writerRef,row,repo:a.dentRepo,massifRepo:a.massifRepo,host,renderer:actualRenderer,binding:exactBinding,rendererCurrent:()=>isIdentifiedOrdinaryCheckpointForHost(actualRenderer,host),pageCurrent:()=>!pageDead&&!a.cancelled,provider:a.codec,retired:false,invalid:false};
+   borrowedDentOwners.set(borrowed,state);latestBorrowedDentByLease.set(lease,borrowed);
+   if(!borrowedDentCurrent(state)||!port.current(exactBinding,proof)||!target()){await retireBorrowedDent(state);phase='ended';return Object.freeze({kind:'recovery',reason:'post-install-authority'});}
+   phase='published';return Object.freeze({kind:'borrowed',owner:borrowed});
+  }catch{return phase==='held'?await decline(reason):await recover(reason);}};
+  job=Promise.resolve().then(execute);return job;
+ }
+ async function cancel(){if(phase==='published'||phase==='ended')return false;if(phase==='offered'){phase='ended';cancelled=true;return true;}cancelled=true;return (await job)?.kind==='refused';}
+ async function invalidatePage(){if(phase!=='held'&&phase!=='retiring')return false;pageDead=cancelled=true;if(phase==='held'&&latestMountedDentByLease.get(lease)===sourceOwner){h.invalid=true;lease.retire();void retireMount(a,h).catch(()=>{});}else if(phase==='retiring'){try{if(binding)port?.retire(binding);newClaim?.retire();lease.retire();}catch{}}await job;return !lease.current();}
+ return Object.freeze({confirm,cancel,invalidatePage});
+}
+/** Genuine ordinary borrower takes the native passage on a detached clone,
+ * commits its exact successor into the same Dent pair, and cuts to the
+ * canonical Dent owner under the retained adventure lease. */
+export function createBorrowedIdentifiedDentReturn(owner:unknown,options:Pick<Options,'urls'|'timeout'>={}){
+ if(!reference(owner))return null;const original=borrowedDentOwners.get(owner);
+ if(!original||original.owner!==owner||!borrowedDentCurrent(original)||original.busy||original.closing||selectedNativeDentTravel(original.session)!=='enter-dent')return null;
+ const a=original,session=a.session,lease=a.lease,claim=a.claim,host=a.host;
+ let phase:'offered'|'held'|'cutting'|'published'|'ended'='offered',cancelled=false,pageDead=false,job:Promise<DentMountOutcome>|undefined,cleanup:Promise<boolean>|undefined,target:ResumeAttempt|undefined,targetHandoff:Handoff|undefined;
+ const refused=(reason:string):DentMountOutcome=>Object.freeze({kind:'refused',reason});
+ function confirm(explicit:boolean):Promise<DentMountOutcome>{
+  if(job&&phase!=='published'&&phase!=='ended')return job;
+  if(explicit!==true||phase!=='offered'||cancelled||!borrowedDentCurrent(a)||a.busy||a.closing||selectedNativeDentTravel(session)!=='enter-dent')return Promise.resolve(refused('not-current'));
+  const token=Object.freeze({}),row=a.row;a.busy=token;phase='held';const facts=captureFrozenNativeFacts(session);
+  let revoked=false,checking=false,proof:IdentifiedOrdinaryRenderReceipt|null=null,ticket:object|undefined,attempted=false,acknowledged:SealedPair|undefined;
+  const exact=()=>!revoked&&!pageDead&&phase==='held'&&a.busy===token&&!a.closing&&a.row===row&&a.claim===claim&&!!facts?.()&&borrowedDentCurrent(a)&&!!facts?.()&&selectedNativeDentTravel(session)==='enter-dent';
+  const admission=(frame:boolean)=>{if(checking)return null;checking=true;try{const held=()=>exact()&&(!frame||!!proof&&a.renderer.current(a.binding,proof))&&exact();if(held()){const e=a.provider(),ready=a.world.j6?.version!==2||e.j6LiveLabCodec===true;if(ready&&held())return e;}}catch{}finally{checking=false;}revoked=true;return null;};
+  const sourceCurrent=()=>!!admission(true),sourceCodec:ExpeditionCodecProvider=()=>{const e=admission(true);if(!e)throw Error('Source Dent périmée');return e;};
+  async function fail(reason:string):Promise<DentMountOutcome>{
+   attempted=attempted||!!ticket&&mountedSaves.get(ticket)?.begun===true;
+   if(!attempted&&!pageDead&&phase==='held'&&sourceCurrent()&&await claim.run(live=>readExactDent(a,()=>live()&&sourceCurrent()))===true&&sourceCurrent()){
+    if(target)disposeCandidate(target);a.busy=undefined;revoked=true;phase='ended';return refused(reason);
+   }
+   phase='ended';revoked=true;a.invalid=true;if(targetHandoff&&target)await retireMount(target,targetHandoff);else{if(target)disposeCandidate(target);if(!a.retired)await retireBorrowedDent(a);else{lease.retire();await lease.releaseAfterRetire();}}
+   if(a.returnCut)a.returnCut.pending=false;return Object.freeze({kind:'recovery',reason,...(acknowledged?{row:acknowledged}:{})});
+  }
+  async function execute():Promise<DentMountOutcome>{
+   let reason='source-authority';try{
+    if(!facts||!admission(false)||cancelled)return await fail(reason);
+    proof=await a.renderer.prepare(a.binding);if(!proof||!sourceCurrent()||cancelled)return await fail('source-presentation');
+    const raw=saveIdentifiedExpedition(session,sourceCodec);if(!sourceCurrent()||cancelled)return await fail(reason);
+    reason='native-replay';const targetRaw=replayIdentifiedDentTravel(raw,'enter-dent',sourceCodec);if(!targetRaw||!sourceCurrent()||cancelled)return await fail(reason);
+    const decoded=readIdentifiedDentSave(targetRaw,sourceCodec);if(decoded.kind!=='composite'||!sameIdentity(identityOf(decoded.session),a.identity)||!sourceCurrent()||cancelled)return await fail(reason);
+    const subject=Object.freeze({owner:Object.freeze({}),epoch:Object.freeze({}),session:decoded.session}),native=captureFrozenNativeFacts(subject.session);if(!native)return await fail('target-native-graph');
+    const candidate:Candidate={subject,identity:a.identity,raw:targetRaw,witness:Object.freeze({...candidateWitness(subject.session),facts:native}),invalid:false};
+    const next:ResumeAttempt={origin:'resume',dentRepo:a.repo,massifRepo:a.massifRepo,host,codec:a.provider,active:true,cancelled:false,candidate};target=next;
+    const candidateExact=()=>!cancelled&&sourceCurrent()&&candidateNativeCurrent(candidate)&&sourceCurrent();
+    const candidateOwner=()=>phase==='held'?candidateExact():phase==='cutting'||phase==='published'?(next.handoff?.phase==='preparing'?resumeCandidateCurrent(next):renderCurrent(next)):false;
+    const candidateCodec:ExpeditionCodecProvider=()=>{if(phase==='held'){if(!candidateExact())throw Error('Destination Dent périmée');return sourceCodec();}return next.handoff?.phase==='preparing'?resumeCodec(next):targetCodec(next);};
+    reason='target-static';const stage=createIdentifiedDentStaticStage(host.scene,()=>candidateOwner()?subject:null,candidateCodec,options);candidate.stage=stage;
+    const receipt=await stage.prepare();if(!receipt||!candidateExact()||!stage.valid(receipt)||!identifiedDentStaticReceiptCurrent(stage,receipt))return await fail(reason);candidate.stageReceipt=receipt;
+    const guard=()=>candidateExact()&&identifiedDentStaticReceiptCurrent(stage,receipt)&&candidateExact();
+    if(!guard()||cancelled)return await fail(reason);
+    reason='travel-revision';ticket=Object.freeze({});const view:MountedDentTravelInspection=Object.freeze({kind:'travel',command:'enter-dent',owner:a.owner,repo:a.repo,massifRepo:a.massifRepo,identity:a.identity,row,raw:targetRaw,sourceRaw:raw,session:subject.session,sourceSession:session,claim,lease,writerRef:a.writerRef,current:guard,codecCurrent:guard});mountedSaves.set(ticket,{view,begun:false,checking:false});
+    const committed=await a.repo.reviseMounted(ticket);attempted=mountedSaves.get(ticket)?.begun===true;if(committed.kind!=='committed')return await fail(committed.reason);if(!attempted||!guard())return await fail('travel-authority');
+    const ack=consumeCommittedDentRevision(committed,ticket,a.repo);if(!ack||ack.kind!=='travel'||ack.command!==view.command||ack.owner!==a.owner||ack.session!==subject.session||ack.sourceSession!==session||!sameIdentity(ack.identity,a.identity)||!sameIdentifiedPair(ack.previous,row)||!sameIdentifiedPair(ack.row,committed.row)||ack.row.primary!==targetRaw||!guard())return await fail('travel-ack');
+    acknowledged=ack.row;reason='source-retirement';phase='cutting';revoked=true;a.retired=true;latestBorrowedDentByLease.delete(lease);borrowedDentOwners.delete(a.owner);a.returnCut={pending:true,cancel:invalidatePage};
+    let retired=true;try{if(!a.renderer.retire(a.binding))retired=false;}catch{retired=false;}claim.retire();if(!await claim.drain())retired=false;
+    if(!retired||cancelled||pageDead||!lease.current()||lease.slot()!==null||resumeReservations.has(host)||!candidateNativeCurrent(candidate))return await fail(reason);
+    const h:Handoff={phase:'preparing',identity:a.identity,row:ack.row,lease,writerRef:Object.freeze({}),consumed:true};next.handoff=h;targetHandoff=h;resumeReservations.set(host,next);
+    const nextClaim=lease.claim(a.identity.stageId,subject.session,h.writerRef);if(!nextClaim||!lease.current()||pageDead||cancelled)return await fail('target-claim');h.claim=nextClaim;
+    const mounted=await installFreshDent(next,h,options);if(mounted.kind!=='mounted')return await fail(mounted.reason);if(cancelled||pageDead||!mounted.owner.current())return await fail('post-install-authority');
+    a.returnCut.pending=false;phase='published';return mounted;
+   }catch{return await fail(reason);}finally{if(ticket)mountedSaves.delete(ticket);}
+  }
+  job=Promise.resolve().then(execute);return job;
+ }
+ async function cancel(){if(phase==='offered'){phase='ended';cancelled=true;return;}if(phase==='held'||phase==='cutting'){cancelled=true;await job;}}
+ function invalidatePage():Promise<boolean>{
+  if(phase!=='held'&&phase!=='cutting')return Promise.resolve(false);if(cleanup)return cleanup;pageDead=cancelled=true;lease.retire();
+  cleanup=(async()=>{if(target&&targetHandoff){target.cancelled=true;return retireMount(target,targetHandoff);}if(!a.retired)return retireBorrowedDent(a);return lease.releaseAfterRetire();})();return cleanup;
+ }
+ return Object.freeze({confirm,cancel,invalidatePage});
 }
 function refused(a:Attempt,reason:string):Outcome{return Object.freeze({kind:'refused',reason,checkpointAttempted:a.checkpointAttempted,checkpointed:a.checkpointed,sourceFrozen:a.gate.locked()});}
 

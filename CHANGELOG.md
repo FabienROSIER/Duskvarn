@@ -1,5 +1,36 @@
 # Historique
 
+## 0.1.155 · Reprise, lisibilité et aides de construction (candidat LAB)
+
+- Reprise des carnets indépendants et des mezzanines accélérée, sans modifier la propriété des sauvegardes. Une visée réelle de construction ne devient pas un appui ni ne prolonge le plafond de sauvegarde passive.
+- Le carnet du nord déjà connu reste consultable au départ vers le sud, sans révéler de nouvelle côte. La pose refusée peut indiquer les sabots lorsque ceux-ci résolvent réellement le problème. Les noms des ouvrages et le retour au quai sont plus naturels.
+- Lisibilité du titre à 200 % et des textes du HUD à 12 px ; présentation du comparateur adaptée aux petits écrans.
+
+## 0.1.154 · Aventures indépendantes, un choix au titre (candidat LAB)
+
+- Le titre propose un accès explicite aux aventures indépendantes. Les anciens carnets restent accessibles séparément, sans conversion automatique ni confusion de propriétaire. Les nouveaux carnets utilisent la chaîne de sauvegarde identifiée ; les validations J6 payées évitent les comparaisons natives redondantes tout en préservant les vrais contrôles de paiement, de modèle et d’intégrité.
+
+## 0.1.153 · Carte et carnet côte à côte (candidat LAB)
+
+- En paysage sur smartphone, les repères choisis restent visibles pendant le défilement de la légende du carnet alpin. Le récit reste accessible, sans modification des coordonnées ni des sauvegardes.
+
+## 0.1.152 · Carte alpine lisible (candidat LAB)
+
+- Le nord et l’échelle du carnet alpin restent lisibles sur smartphone en portrait et paysage ; repères, coordonnées natives et sauvegardes inchangés.
+
+## 0.1.151 · Construction : messages compréhensibles (candidat LAB)
+
+- Lors du chargement ou du refus d’un palier sur pilotis, d’une terrasse ou d’une mezzanine, le jeu nomme l’ouvrage visible et l’action utile plutôt que son identifiant technique interne. L’aperçu à attendre distingue palier et rampe ; protections de paiement, modèles 3D, sauvegarde et diagnostic avancé inchangés.
+
+## 0.1.150 · Massif : comprendre l’ancien chantier (candidat LAB)
+
+- Le carnet du Massif explique pourquoi un plancher à réparer peut être utile : accéder à l’établi, pour fabriquer une cape facultative qui ralentit le refroidissement. Indication de coût et de stock réels, puis statut réparé ou cape équipée ; aucun nouvel objectif imposé.
+
+## 0.1.149 · Repousse : les obstacles sont visibles immédiatement (candidat LAB)
+
+- Au Rivage et au Goulet, une ressource encore récoltable indique si un ouvrage empêche son renouvellement. Après épuisement, le HUD ne promet plus une repousse à la fin du délai si un ouvrage la bloque déjà ; après démontage, le vrai état redevient visible. Le rendement et la priorité des actions ne changent pas.
+- Déplacer un établi, un casier ou une scierie annonce avant confirmation les ressources dont la repousse serait bloquée ou rendue possible par la nouvelle position ; aucun matériau consommé, mêmes ancrages et collisions.
+
 ## 0.1.148 · Combe : récolte et chaleur (candidat LAB)
 
 - Au Massif, le HUD indique le stock local renouvelable, le temps de repousse ou son blocage par un ouvrage ou le joueur. Rien ne change aux coûts, aux sauvegardes ni aux règles de récolte.
