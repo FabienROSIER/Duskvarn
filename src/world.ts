@@ -18,7 +18,7 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { generate,heightAt,radiusAt,WORLD_GENERATOR_VERSION } from './terrain.ts';
 import { shoalWorldHeight,shoalLandmarks,shoalRadius,SHOAL_GENERATOR_VERSION,type ShoalLandmarks } from './shoal.ts';
 import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationMap,navigationPose,
-  rivageGouletBuoys,rivageGouletLeg,rivageGouletLine,stepNavigation,tryDock,waterExposure,
+  rivageGouletBuoys,rivageGouletLeg,rivageGouletLine,stepNavigation,tryDock,waterExposure,BERTH_RANGE,
   type Dock,type Helm,type IslandId,type NavigationMap,type NavigationPorts,type NavigationState,type Passage,type Weather } from './navigation.ts';
 import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
   type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
@@ -1735,11 +1735,18 @@ export function voyageStatus(s:State):VoyageStatus{
   const atDock=sea?dockingAt(s):null,docking=atDock?.trip;
   const port=sea&&s.cite?.ouvrage==='ponton'&&s.player.x>s.chart.centers.shoal.x+35;
   const portTarget=atDock?.dock?.berth??(port?chartsCite(s).ponton.docks.shoal.berth:undefined);
-  const target=sea?(portTarget??nextBuoy??s.chart.docks[destination].berth):mooringChart(s).docks[s.region].land;
-  const targetKind=!sea?'quai':nextBuoy&&!portTarget?'balise':'mouillage';
+  // The actual docking guard also allows cancelling a departure at its
+  // origin. Warn only while moving towards that berth: normal outward
+  // acceleration inside the same capture radius must retain the buoy guide.
+  const originBerth=s.chart.docks[origin].berth;
+  const returningFast=s.nav.mode==='sailing'&&!atDock?.kind&&docking?.ok===false&&docking.reason==='too-fast'&&
+    dist(s.player,originBerth)<=BERTH_RANGE&&
+    ((originBerth.x-s.player.x)*Math.sin(s.nav.heading)+(originBerth.z-s.player.z)*Math.cos(s.nav.heading))*s.nav.speed>0;
+  const target=sea?(returningFast?originBerth:portTarget??nextBuoy??s.chart.docks[destination].berth):mooringChart(s).docks[s.region].land;
+  const targetKind=!sea?'quai':nextBuoy&&!portTarget&&!returningFast?'balise':'mouillage';
   const action=!sea?(nearMooring(s)&&navigationUnlocked(s)?'embark':'none')
     : docking?.ok?(atDock?.kind||docking.dock.island!==origin?'dock':'return')
-    : docking?.reason==='too-fast'&&dist(s.player,portTarget??s.chart.docks[destination].berth)<3?'slow':'none';
+    : docking?.reason==='too-fast'&&(returningFast||dist(s.player,portTarget??s.chart.docks[destination].berth)<3)?'slow':'none';
   return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
     ...(port?{pontonCite:true as const}:{}),...(sea&&action==='none'&&(shoreRockPress.get(s)??0)>=ROCK_HINT_DELAY?{rockAhead:true as const}:{}),exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
 }
