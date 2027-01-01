@@ -1,0 +1,78 @@
+name: Contrôle public réel .155 (PC et mobile simulé)
+on:
+  push:
+    branches: [dot/proofs-public-155-1jan]
+permissions:
+  contents: read
+jobs:
+  public-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Test du vrai site public, profils vierges isolés
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium,expect} from '@playwright/test';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          const origin='https://fabienrosier.github.io/Duskvarn/', sha='40d820d7150f8effca225b2725fb2cb566c669e0';
+          assert.equal((await (await fetch(origin+'build.txt?verify='+Date.now())).text()).trim(),sha);
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          await fs.mkdir('public-proof',{recursive:true});
+          let passed=0;
+          try {
+            for(const profile of [
+              {name:'pc',viewport:{width:1280,height:720},hasTouch:false,isMobile:false},
+              {name:'mobile',viewport:{width:390,height:844},hasTouch:true,isMobile:true}
+            ]){
+              const {name,...options}=profile; const context=await browser.newContext({...options,reducedMotion:'reduce'});const p=await context.newPage();const errors=[];const http=[];
+              p.on('pageerror',e=>errors.push(String(e)));
+              p.on('response',r=>{if(r.url().startsWith(origin+'assets/')&&r.status()>=400)http.push([r.status(),r.url()])});
+              const click=async selector=>options.hasTouch?await p.locator(selector).tap():await p.locator(selector).click();
+              const legacy=()=>p.evaluate(()=>[1,2,3].map(n=>localStorage.getItem('duskvarn-v1-'+n)));
+              const identity=()=>p.evaluate(()=>[1,2,3].map(n=>localStorage.getItem('duskvarn-identity-v1-'+n)));
+              const mount=async()=>{
+                await expect(p.locator('#intro')).toBeHidden({timeout:30000});await expect(p.locator('#hud')).toBeVisible({timeout:30000});
+                await expect(p.locator('#scene')).toHaveAttribute('data-refuge-transport','blender',{timeout:14000});
+                await expect(p.locator('#scene')).toHaveAttribute('data-refuge-roche','blender',{timeout:14000});
+              };
+              const saveTitle=async()=>{await click('#pause');await expect(p.locator('#pause-panel')).toBeVisible({timeout:30000});await click('#return-title');await expect(p.locator('#intro')).toBeVisible({timeout:60000})};
+              try{
+                await p.goto(origin+'?v='+sha.slice(0,8),{waitUntil:'domcontentloaded'});
+                await expect(p.locator('#switch-carnet-mode')).toHaveText('Aventures indépendantes',{timeout:30000});
+                await expect(p.locator('#start')).toBeEnabled({timeout:30000}); assert.equal(new URL(p.url()).searchParams.get('carnets'),null);
+                assert.deepEqual(await legacy(),[null,null,null]);assert.deepEqual(await identity(),[null,null,null]);
+                await p.locator('#seed').fill('42');await click('#start');await mount();await p.screenshot({path:'public-proof/'+name+'-historique.png'});await saveTitle();
+                const before=await legacy();assert.ok(before.some(Boolean));assert.deepEqual(await identity(),[null,null,null]);
+                await click('#switch-carnet-mode');await expect.poll(()=>new URL(p.url()).searchParams.get('carnets'),{timeout:30000}).toBe('independants');
+                await expect(p.locator('#switch-carnet-mode')).toHaveText('Jouer les anciens carnets',{timeout:30000});
+                assert.deepEqual(await legacy(),before);await expect(p.locator('#start')).toBeEnabled({timeout:30000});
+                await p.locator('#seed').fill('317');await click('#start');await mount();await p.screenshot({path:'public-proof/'+name+'-independant.png'});await saveTitle();
+                const saved=await identity();assert.ok(saved.some(Boolean));assert.deepEqual(await legacy(),before);
+                await expect(p.locator('#continue')).toBeEnabled({timeout:60000});await click('#continue');await mount();await saveTitle();
+                await click('#switch-carnet-mode');await expect.poll(()=>new URL(p.url()).searchParams.get('carnets'),{timeout:30000}).toBe('historiques');
+                await expect(p.locator('#switch-carnet-mode')).toHaveText('Aventures indépendantes',{timeout:30000});
+                assert.deepEqual(await legacy(),before);await expect(p.locator('#continue')).toBeEnabled({timeout:30000});
+                assert.ok((await identity()).some(Boolean));assert.deepEqual(errors,[]);assert.deepEqual(http,[]);
+                console.log('PUBLIC_SMOKE_GREEN',name,'legacy+independent, 3D models, save/resume, original bytes intact');passed++;
+              }catch(e){await p.screenshot({path:'public-proof/'+name+'-failure.png'}).catch(()=>{});console.error(name,errors,http);throw e;}finally{await context.close();}
+            }
+          }finally{await browser.close();}
+          assert.equal(passed,2);assert.equal((await (await fetch(origin+'build.txt?verify='+Date.now())).text()).trim(),sha);
+          console.log('PUBLIC_SMOKE_TOTAL=2/2');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: public-155-smoke
+          path: public-proof/
+          retention-days: 7
