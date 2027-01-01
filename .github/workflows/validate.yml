@@ -2,7 +2,7 @@ name: Vérifier et publier Duskvarn
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dot/lab-ci-history-155-1jan-proof]
 permissions:
   contents: read
 
