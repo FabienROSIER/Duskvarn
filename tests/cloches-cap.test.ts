@@ -5,7 +5,7 @@ import * as C from '../src/cloches-session.ts';
 import type {ClochesSession} from '../src/cloches-session.ts';
 const {readClochesSession,saveClochesSession,presentationCloches,poseClochesSession,stepClochesSession,interactClochesSession,chooseClochesCap,clochesBarHint}=C;
 import {dist} from '../src/world.ts';
-import {row,fixtureAvantVeine} from './arpenteur-fixture.ts';
+import {row,fixtureAvantVeine,fastClochesApproach,journey} from './arpenteur-fixture.ts';
 import {trace233} from './fixtures/cloches-rock.ts';
 const raw=readFileSync(new URL('./fixtures/cloches-retour-neutre.v8.json',import.meta.url),'utf8');
 export const actualReturn=()=>readClochesSession(raw)!;
@@ -56,4 +56,30 @@ test('la fin de la seconde visite neutre au Goulet permet le détour, pas le cap
  // A real, counterexample route from the second neutral export, not a relocation of the boat.
  for(const p of [{x:130,z:12},{x:124,z:8},{x:124,z:-1.4355},dock])row(s,p);
  assert.equal(presentationCloches(s)?.action,true);assert.match(interactClochesSession(s).why,/Goulet noir/);assert.equal(s.world.player.hp,100);assert.equal(s.world.player.temp,18);assert.equal(s.arpentage?.traits.length,2);
+});
+
+for(const seed of [42,233])for(const destination of ['cloches','goulet'] as const)test('approche réelle trop rapide : ralentir avant accoster '+seed+' '+destination,()=>{
+ let {session:s,target}=fastClochesApproach(seed,destination);
+ const before=saveClochesSession(s),bag={...s.world.bag};
+ assert.equal(presentationCloches(s)?.action,false);
+ assert.equal(interactClochesSession(s).ok,false);assert.equal(saveClochesSession(s),before);
+ s=readClochesSession(before)!;assert.equal(saveClochesSession(s),before);
+ assert.deepEqual(clochesBarHint(s,true),{text:'Ralentis pour accoster',bearing:false});
+ assert.deepEqual(clochesBarHint(s,false),{text:'Ralentis pour accoster',bearing:false});
+ if(destination==='cloches')assert.equal(s.seen,undefined);
+ for(let i=0;i<180&&!presentationCloches(s)?.action;i++)stepFor(s,1);
+ assert.ok(dist(poseClochesSession(s),target)<2.55);
+ assert.deepEqual(clochesBarHint(s,true),{text:'Accoster',bearing:false});
+ assert.ok(interactClochesSession(s).ok);
+ assert.deepEqual(s.world.bag,bag);assert.equal(s.world.died,0);
+ assert.equal(C.whereClochesSession(s).kind,'land');
+ assert.equal(saveClochesSession(readClochesSession(saveClochesSession(s))!),saveClochesSession(s));
+});
+
+test('à vitesse de départ, le cap reste actif près du quai des Cloches',()=>{
+ const s=journey(42).session;assert.ok(interactClochesSession(s).ok);
+ stepFor(s,22,0,1);const v=presentationCloches(s)!;
+ assert.ok(Math.abs(v.boat.speed)>.7&&dist(v.boat,v.site.dock.berth)<2.55);
+ assert.equal(v.action,false);
+ assert.doesNotMatch(clochesBarHint(s,true)!.text,/ralentis/i);
 });

@@ -65,3 +65,27 @@ export function fixtureProjetArpenteur(seed:number){
  const frontAfter=face(ready),apres=saveClochesSession(ready);assert.ok(canPlace(ready.world,'feu',point,orientation).ok);
  return {avant,apres,point,orientation,frontBefore,frontAfter};
 }
+
+/** Actual helm approach, without assigning a pose, speed, time or inventory. */
+export function fastClochesApproach(seed:number,destination:'cloches'|'goulet'){
+ let s:ClochesSession,target:P;
+ if(destination==='cloches'){
+  s=clochesSession(premierAccostage(seed));
+  const dock=s.world.chart.docks.shoal,x=110+(seed%2===0?0:4),side=seed%2===0?-1:1,bypass={x:dock.berth.x-12,z:dock.berth.z};
+  assert.ok(interactClochesSession(s).ok);
+  [bypass,{x:bypass.x,z:40},{x,z:40},{x,z:46}].forEach(p=>row(s,p));
+  assert.equal(interactClochesSession(s).why,'Tu prends la passe.');
+  [{x:x+side*4.1,z:48.2},{x:x+side*3.1,z:54.9}].forEach(p=>row(s,p));
+  target=presentationCloches(s)!.site.dock.berth;
+ }else{
+  const r=journey(seed);s=r.session;assert.ok(interactClochesSession(s).ok);
+  [r.cap,{x:r.x+r.side*4.1,z:52.35},{x:r.x,z:40},r.south,r.bypass].forEach(p=>row(s,p));
+  target=r.dock.berth;
+ }
+ for(let i=0;i<1000;i++){
+  const h=poseClochesSession(s),d=dist(h,target),a=Math.atan2(target.x-h.x,target.z-h.z)-h.heading,delta=Math.atan2(Math.sin(a),Math.cos(a));
+  if(d<=2.55&&Math.abs(h.speed)>1.9){assert.equal(presentationCloches(s)!.action,false);return {session:s,target};}
+  stepClochesSession(s,1/60,{steer:Math.max(-1,Math.min(1,delta*3.1)),throttle:Math.abs(delta)<.3?1:0});
+ }
+ assert.fail('Approche rapide non atteinte');
+}
