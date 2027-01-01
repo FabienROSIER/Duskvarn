@@ -48,3 +48,23 @@ test('jonction en angle et segment libre loin des murs',()=>{
   assert.ok(dist(joinWall(s,{x:1,z:1},Math.PI/2),{x:1.3,z:1.3})<1e-6);
   assert.deepEqual(joinWall(s,{x:8,z:8},0),{x:8,z:8});
 });
+
+import * as W from '../src/world.ts';
+import {marcher} from './premiere-nuit-fixture.ts';
+const berryRecipe=W.recipes.find(r=>r.id==='meal')!;
+for(const seed of [42,233])test('baie récoltée : aucun deuxième débit si souffle et bonus sont déjà au maximum '+seed,()=>{
+ const s=W.newWorld(seed),n=s.nodes.find(n=>n.id==='start-7')!;
+ marcher(s,n,2.1);assert.equal(W.reach(s)?.id,n.id);
+ for(let i=0;i<2;i++)assert.ok(W.gather(s).ok);assert.equal(s.bag.baies,2);
+ assert.equal(W.recipeState(s,berryRecipe).why,'');assert.ok(W.assemble(s,'meal').ok);
+ assert.equal(s.player.stamina,100);assert.equal(s.meal,55);assert.equal(s.bag.baies,1);
+ const before=W.serialize(s);
+ assert.equal(W.recipeState(s,berryRecipe).why,'Déjà rassasié et en forme');
+ assert.deepEqual(W.assemble(s,'meal'),{ok:false,why:'Déjà rassasié et en forme'});assert.equal(W.serialize(s),before);
+ assert.deepEqual(W.eat(s),{ok:false,why:'Déjà rassasié et en forme'});assert.equal(W.serialize(s),before);
+ const back=W.restore(before)!;assert.ok(back);assert.equal(W.recipeState(back,berryRecipe).why,'Déjà rassasié et en forme');
+ // A real elapsed tick makes refreshing the existing duration meaningful;
+ // this is not a new hunger meter or a prohibition on preventive food.
+ W.step(back,.25,{x:0,z:0});assert.ok(back.meal<55);assert.equal(W.recipeState(back,berryRecipe).why,'');
+ assert.ok(W.eat(back).ok);assert.equal(back.bag.baies,0);assert.equal(back.meal,55);
+});

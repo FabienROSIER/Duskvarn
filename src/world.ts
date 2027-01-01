@@ -628,10 +628,12 @@ export function craft(s:State):Result{
   if(!pay(s,toolsCost))return refused('Hache : '+costText(toolsCost));
   s.axe=true;return accepted('Hache de silex fabriquée. Les branches cèdent plus vite.');
 }
+const berryRecoveryFull=(s:State)=>s.player.stamina>=100&&s.meal>=55;
 export function eat(s:State,aboard=atSea(s)):Result{
   invalidateLocalSupply(s);
   if(aboard)return refused('Rejoins une grève pour te restaurer.');
   if(!s.bag.baies)return refused('Aucune baie dans le sac.');
+  if(berryRecoveryFull(s))return refused('Déjà rassasié et en forme');
   s.bag.baies--;s.meal=55;s.player.stamina=Math.min(100,s.player.stamina+22);
   return accepted('Baie mangée. Ton endurance revient plus vite pendant un moment.');
 }
@@ -2997,7 +2999,7 @@ export const recipes:Recipe[]=[
   {id:'lame',name:'Tranchant renforcé',bench:true,cost:{planche:1,corde:1,pierre:4},effect:'La hache inflige 34 dégâts au lieu de 23 et économise 1 souffle par coupe.'},
   {id:'bandage',name:'Pansement',cost:{fibre:2,baies:1},effect:'Soigne immédiatement 25 points de vie.'},
   {id:'soup',name:'Infusion chaude',cost:{baies:2,bois:1},effect:'Rend 40 de chaleur et 35 de souffle au feu.'},
-  {id:'meal',name:'Manger une baie',cost:{baies:1},effect:'Rend 22 de souffle et accélère sa récupération.'},
+  {id:'meal',name:'Manger une baie',cost:{baies:1},effect:'Rend jusqu’à 22 de souffle et accélère sa récupération pendant 55 s.'},
   {id:'bench2',name:'Établi II',bench:true,cost:{planche:4,corde:2,pierre:5},effect:'Rénove l’établi le plus proche et apprend les plans II, utilisables à chaque établi. Les anciennes recettes restent disponibles.'},
   {id:'axe2',name:'Hache II · Coin de fendage',bench:true,cost:{planche:2,corde:1,pierre:3},effect:'Jusqu’à 4 bois par geste sur les pins qui repoussent, 5 souffle par coupe ; combat inchangé.'},
   {id:'pick2',name:'Pic II · Pointe ajustée',bench:true,cost:{planche:2,corde:1,pierre:4},effect:'Jusqu’à 4 pierres et 3 souffle dans les gisements ordinaires renouvelables ; réserve de basalte inchangée.'},
@@ -3023,6 +3025,7 @@ export function recipeState(s:State,r:Recipe){
     id==='pick2'&&!a.pic?'Pic de carrier requis':
     id==='jacket2'&&!a.cape?'Cape doublée requise':
     id==='bandage'&&s.player.hp>=100?'Vie pleine':
+    id==='meal'&&s.bag.baies>0&&berryRecoveryFull(s)?'Déjà rassasié et en forme':
     id==='soup'&&!warmth(s).fire?'Feu allumé requis':
     id==='soup'&&s.player.temp>=100&&s.player.stamina>=100?'Déjà en forme':
     parts.some(p=>p.have<p.need)?'Matériaux manquants':'';
