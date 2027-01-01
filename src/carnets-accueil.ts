@@ -103,14 +103,18 @@ function readCarnetBytesCore(bytes:SlotBytes,withCloches:boolean,windowEntry:Win
   const surveyBackup=!!secondary?.arpentage&&(!current?.arpentage||current.arpentage.basic===true&&!secondary.arpentage.basic);
   const forgePrimary=!!current?.ferrage&&!secondary?.ferrage;
   const surveyPrimary=!!current?.arpentage&&(!secondary?.arpentage||secondary.arpentage.basic===true&&!current.arpentage.basic);
-  const j6Divergent=!!current&&!!secondary&&current.world.seed!==secondary.world.seed&&!!(current.world.j6||secondary.world.j6);
-  const divergent=!!current&&!!secondary&&((forgePrimary&&surveyBackup)||(forgeBackup&&surveyPrimary)||j6Divergent);
+  const plainCurrent=!withCloches&&raw?restore(raw):null,plainSecondary=!withCloches&&backup?restore(backup):null;
+  const firstWorld=current?.world??plainCurrent,secondWorld=secondary?.world??plainSecondary;
+  // Different seeds are distinct worlds, never ordered revisions of one save.
+  // Treat any two qualified worlds like the existing J6 conflict, even in old carnets.
+  const seedDivergent=!!firstWorld&&!!secondWorld&&firstWorld.seed!==secondWorld.seed;
+  const divergent=seedDivergent||!!current&&!!secondary&&((forgePrimary&&surveyBackup)||(forgeBackup&&surveyPrimary));
   const capabilitiesOf=(s:ReturnType<typeof readClochesSession>):('forge'|'craie'|'mezzanine')[]=>[
     ...(s?.ferrage?['forge' as const]:[]),...(s?.arpentage?['craie' as const]:[]),...(s?.world.j6?.version===2?['mezzanine' as const]:[])];
-  const description=(s:ReturnType<typeof readClochesSession>)=>j6Divergent?'graine '+s?.world.seed+(s?.world.j6?' · mezzanine':''):s?.ferrage?'ferrage':'craie';
+  const description=(s:ReturnType<typeof readClochesSession>,world:State|null)=>seedDivergent?'graine '+world?.seed+(world?.j6?' · mezzanine':''):s?.ferrage?'ferrage':'craie';
   const candidates: CarnetConflictCandidate[]=divergent&&raw!==null&&backup!==null?[
-    {source:'primary',raw,label:'Version principale · '+description(current),capabilities:capabilitiesOf(current)},
-    {source:'backup',raw:backup,label:'Copie de secours · '+description(secondary),capabilities:capabilitiesOf(secondary)},
+    {source:'primary',raw,label:'Version principale · '+description(current,firstWorld),capabilities:capabilitiesOf(current)},
+    {source:'backup',raw:backup,label:'Copie de secours · '+description(secondary,secondWorld),capabilities:capabilitiesOf(secondary)},
   ]:[];
   // A paid J6 backup with a strictly higher native serial is a newer history.
   // Equal serial may be the genuine result of reverse refunds; do NOT resurrect it.
@@ -118,8 +122,8 @@ function readCarnetBytesCore(bytes:SlotBytes,withCloches:boolean,windowEntry:Win
   const protectBackup=forgeBackup||surveyBackup||j6Backup||progressed(secondary)&&!progressed(current);
   const blocked=future||divergent;
   const session=blocked?null:protectBackup?secondary:current||secondary;
-  const state=blocked?null:withCloches?session?.world??null:(raw&&restore(raw))||(backup&&restore(backup))||null;
-  const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):raw&&restore(raw)?raw:state?backup:null;
+  const state=blocked?null:withCloches?session?.world??null:plainCurrent||plainSecondary;
+  const selectedRaw=blocked?null:withCloches?(session===current&&session?raw:session?backup:null):plainCurrent?raw:state?backup:null;
   // Do not rotate either branch of a conflict, or a readable obsolete primary over its only successor.
   const canRotate=(value:string)=>{
     if(blocked||protectBackup)return false;
@@ -186,7 +190,7 @@ export function setupCarnets(
       }
       if(divergent){
         const detail=document.createElement('p');
-        detail.textContent='Ces deux versions ont des acquis différents. Elles restent intactes : exporte-les ou copie-les dans des carnets libres pour jouer séparément.';
+        detail.textContent=(candidates.every(c=>c.label.includes('graine '))?'Ces deux copies correspondent à des mondes différents.':'Ces deux versions ont des acquis différents.')+' Elles restent intactes : exporte-les ou copie-les dans des carnets libres pour jouer séparément.';
         row.append(detail);
         if(!hasFree){const note=document.createElement('p');note.textContent='Aucun carnet libre. Exporte d’abord les deux versions avant de libérer une autre place.';row.append(note);}
         const unchanged=()=>{try{const current=slotBytes(localStorage,saveKey(id));return current.raw===raw&&current.backup===backup;}catch{return false;}};

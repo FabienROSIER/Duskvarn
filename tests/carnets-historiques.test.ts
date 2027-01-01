@@ -91,3 +91,20 @@ test('les trois exports ne tolèrent ni pose nautique, bilan de charge, ni ancra
   block.carrelet.state.seed++;
   for(const invalid of [sea,cable,block])assert.equal(restore(JSON.stringify(invalid)),null);
 });
+
+import {readCarnetBytes} from '../src/carnets-accueil.ts';
+test('deux vrais carnets de graines différentes dans une paire historique : aucune reprise ou rotation implicite',()=>{
+ const first=fixture('v2-mer'),second=fixture('v3-cable');
+ for(const [raw,backup] of [[first,second],[second,first]]){
+  const pair={raw,backup},q=readCarnetBytes(pair,true);
+  const plain=readCarnetBytes(pair);assert.equal(plain.divergent,true);assert.equal(plain.state,null);assert.equal(plain.canRotate(raw),false);assert.deepEqual(plain.candidates.map(c=>c.raw),[raw,backup]);
+  assert.equal(q.future,false);
+  assert.equal(q.divergent,true,'deux mondes natifs incompatibles ne sont pas deux révisions');
+  assert.equal(q.state,null);assert.equal(q.selectedRaw,null);assert.equal(q.canRotate(raw),false);assert.equal(q.canRotate(backup),false);
+  assert.deepEqual(q.bytes,pair);assert.deepEqual(q.candidates.map(c=>c.raw),[raw,backup]);
+  assert.match(q.candidates[0].label,new RegExp('graine '+JSON.parse(raw).seed,'i'));
+  assert.match(q.candidates[1].label,new RegExp('graine '+JSON.parse(backup).seed,'i'));
+  for(const copy of [raw,backup]){const separate=readCarnetBytes({raw:copy,backup:null},true);assert.equal(separate.selectedRaw,copy);assert.equal(serialize(separate.state!),copy);}
+ }
+ const same=readCarnetBytes({raw:first,backup:first},true);assert.equal(same.divergent,false);assert.equal(same.selectedRaw,first);assert.equal(same.canRotate(first),true);
+});
