@@ -1,0 +1,35 @@
+name: Audit .155 - tronc et construction
+on:
+  push:
+    branches:
+      - dot/proofs-audit-155-live-trunk
+permissions:
+  contents: read
+jobs:
+  trunk-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Collisions de construction et déplacement
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-155-trunk-results.json
+        run: npx playwright test tests/construction-rocher.spec.ts tests/deplacement-etabli.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: audit-155-trunk-proof-${{ github.run_attempt }}
+          path: |
+            audit-155-trunk-results.json
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
