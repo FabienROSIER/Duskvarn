@@ -486,9 +486,16 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   if(heavy){
     const site=counterweightSite(s);
     if(heldCounterweight(s)&&site)return carriedCarreletCap(s,site);
-    if(heavy.block.place==='descending'||heavy.block.place==='received')
+    if(heavy.block.place==='descending'||heavy.block.place==='received'){
+      if(heavy.block.place==='descending'&&heavy.block.braked)
+        return {...receiver,label:'Manivelle',objective:'Carrelet · desserre le frein'};
       return {...receiver,label:'Réception du contrepoids',objective:heavy.block.place==='received'?'Carrelet · récupère le contrepoids au quai':'Carrelet · le contrepoids descend'};
+    }
     if(heldCounterweight(s))return null;
+    // Un retour vide bloqué immobilise aussi le bac à pierres. Ne crée pas
+    // d’objectif supplémentaire lorsque la réserve a déjà été épuisée.
+    if(heavy.returning?.braked&&reserve.left>0)
+      return {...receiver,label:'Frein à la cale',objective:'Goulet noir · desserre le frein à la cale'};
   }
   if(!cable){
     // Leave the island open until the player reaches the actual harvest range.

@@ -186,7 +186,7 @@ function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
     haul?.action==='dispatch'?'Le bloc peut descendre sans les pierres.':
     carrelet?.phase==='received'?'Le contrepoids t’attend dans le bac.':
     carrelet?.phase==='descending'?(carrelet.braked?'Contrepoids au frein.':'Le contrepoids descend.'):
-    carrelet?.returning?'Le bac remonte à vide.':controls.message;
+    carrelet?.returning?(carrelet.braked?'Bac vide au frein.':'Le bac remonte à vide.'):controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
   const allText='Descendre '+controls.maxDispatch+' pierres';
   if(cableAll.textContent!==allText)cableAll.textContent=allText;

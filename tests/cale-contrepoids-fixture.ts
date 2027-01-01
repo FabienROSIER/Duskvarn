@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import {act,boatPose,choosePassage,dist,footInteraction,passagePreview,place,step,voyageStatus,worldCarreletStatus} from '../src/world.ts';
+import {assemble,gather,reach,useCable,useCarrelet,worldCableRoute,act,boatPose,choosePassage,dist,footInteraction,passagePreview,place,step,voyageStatus,worldCarreletStatus} from '../src/world.ts';
 import {hacheEtMateriaux,jusqua,marcher,sousRoche} from './premiere-nuit-fixture.ts';
 
-export function arriverAuGoulet(){
-  const s=hacheEtMateriaux();
+export function arriverAuGoulet(s=hacheEtMateriaux()){
   sousRoche(s);
   assert.ok(place(s,'feu',s.shelter,0).ok);
   jusqua(s,900.2);
@@ -38,5 +37,24 @@ export function blocPorteAuQuai(){
   assert.equal(worldCarreletStatus(s)?.phase,'held');
   marcher(s,s.shoal.lee,.72);marcher(s,s.chart.docks.shoal.land,.4);
   assert.equal(worldCarreletStatus(s)?.phase,'held');
+  return s;
+}
+
+// Parcours sans dotation : récolter la corde, passer la première nuit, naviguer,
+// soulever le bloc, monter le câble, le sangler puis marcher à la réception.
+export function contrepoidsDescendantAuQuai(){
+  const s=hacheEtMateriaux(),f=s.nodes.find(n=>n.id==='start-6')!;
+  marcher(s,f,2.1);
+  assert.equal(reach(s),f);
+  assert.ok(gather(s).ok);assert.ok(gather(s).ok);assert.ok(assemble(s,'corde').ok);
+  arriverAuGoulet(s);
+  const q=worldCarreletStatus(s)!.site,r=worldCableRoute(s);
+  marcher(s,s.shoal.lee,.7);marcher(s,q.block,1.05);
+  assert.ok(useCarrelet(s,'lift').ok);
+  marcher(s,r.source,.75);
+  assert.ok(useCable(s,{kind:'rig'}).ok);assert.ok(useCarrelet(s,'dispatch').ok);
+  marcher(s,s.shoal.lee,.72);marcher(s,r.receiver,2.1);
+  assert.equal(worldCarreletStatus(s)?.phase,'descending');
+  assert.equal(worldCarreletStatus(s)?.haul?.action,'brake');
   return s;
 }

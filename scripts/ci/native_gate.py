@@ -89,7 +89,7 @@ def aggregate():
         for k in keys:
             totals[k] += p["totals"][k]
     assert sorted(files) == inventory and len(files) == len(set(files)) == 420
-    assert totals["tests"] == totals["pass"] == manifest["expectedTests"] == 2347, totals
+    assert totals["tests"] == totals["pass"] == manifest["expectedTests"] == 2350, totals
     assert all(totals[k] == 0 for k in keys[2:]), totals
     print(json.dumps({"exactNativeGate":True,"files":len(files),"sourceTree":manifest["sourceTree"],
                       "testsTree":manifest["testsTree"],"manifestSHA":manifest_sha,"totals":totals},sort_keys=True))
