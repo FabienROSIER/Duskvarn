@@ -4,7 +4,7 @@ import {forgeAction,useForge,forgeWarmth,readFerrage,foursBlocked,METAL_CAPABILI
 export {manageClochesSession} from './fours.ts';
 import {BASIC_SURVEY_CAPABILITY,chalkAvailable,learnChalk,readArpentage,type Arpentage} from './arpenteur.ts';
 import {clochesApproaches} from './cloches-approaches-trial.ts';
-import {BERTH_RANGE,decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,reefBlocksDirectRoute,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
+import {approachingDockTooFast,decodeNavigation,launch,navigationPose,tryDock,landBlocksDirectRoute,reefBlocksDirectRoute,type Helm,type NavigationState,type NavPoint} from './navigation.ts';
 import {WORKBENCH_LOCAL_CAPABILITY,REFUGE_SAIL_CARRY_CAPABILITY,allowsJ6Capability,isJ6Capability,futureJ6Envelope,type J6CodecOptions,CONSTRUCTION_WINDOW_SHUTTERS_CAPABILITY,CONSTRUCTION_WINDOW_CAPABILITY,CONSTRUCTION_CANOPY_CAPABILITY,CONSTRUCTION_J2_CAPABILITY,CONSTRUCTION_J3_CAPABILITY,CANOPY_SAWING_CAPABILITY,CONSTRUCTION_FLOOR_CAPABILITY,CONSTRUCTION_ANGLE_CAPABILITY,isCoastalCapability,act,atSea,boatPose,futureCarnet,isWet,restore,serialize,setFloorBearing,step,stepOffshoreClock,stepSeaThermalVitals,applyLandEndurance,applyLandThermalVitals,recoverDeathVitals,voyageStatus,worldHeight,gather,place,type Build,type State,type PlacementSurface} from './world.ts';
 
 type ClochesWind='east'|'west';
@@ -75,10 +75,7 @@ export function clochesBarHint(s:ClochesSession,touch:boolean,trip=presentationC
   const docking=s.excursion&&tryDock(f.chart,f.ports,s.excursion.nav);
   // Respecte la décision native de vitesse, sur l’un ou l’autre quai.
   // Une accélération normale qui s’éloigne du quai n’est pas une approche.
-  if(docking&&!docking.ok&&docking.reason==='too-fast'&&[f.origin.berth,f.site.dock.berth].some(berth=>{
-    const dx=berth.x-p.x,dz=berth.z-p.z;
-    return Math.hypot(dx,dz)<=BERTH_RANGE&&p.speed*(dx*Math.sin(p.heading)+dz*Math.cos(p.heading))>0;
-  }))return {text:cold?'Froid · ralentis pour accoster':'Ralentis pour accoster',bearing:false};
+  if(docking&&s.excursion&&approachingDockTooFast(f.chart,s.excursion.nav,docking))return {text:cold?'Froid · ralentis pour accoster':'Ralentis pour accoster',bearing:false};
   const near=Math.min(Math.hypot(p.x-f.origin.berth.x,p.z-f.origin.berth.z),Math.hypot(p.x-f.site.dock.berth.x,p.z-f.site.dock.berth.z),Math.hypot(p.x-f.stack.x,p.z-f.stack.z))<=12;
   const local=s.seen&&near;
   const obstructed=local&&(landBlocksDirectRoute(f.ports,p,trip.target)||reefBlocksDirectRoute(f.chart,p,trip.target));

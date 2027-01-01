@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialBlockingCampRow,makeTrialResourceRow,makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
+import {makeTrialFastAlpineRow,makeTrialBlockingCampRow,makeTrialResourceRow,makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
 import {readNativeDentSave,readNativeMassifChantierSave} from '../src/expedition-save.ts';
@@ -237,5 +237,39 @@ for(const [width,height,touch] of [[320,480,true],[844,390,false]] as const)test
   const saved=await row(page,dbName,initial.id),after=readNativeMassifChantierSave(saved.primary);expect(after.kind).toBe('composite');if(after.kind!=='composite')throw Error('save');
   const bag=s.cloches.world.bag;expect(after.session.cloches.world.bag).toEqual({...bag,bois:bag.bois-4,fibre:bag.fibre-3});expect(after.session.massifCamp!.roof).toBeTruthy();expect(after.session.massifCamp!.nodes!.map(n=>n.left)).toEqual([0,0,0,0]);expect(saved.backup).toBe(initial.primary);
   expect(await page.evaluate(()=>localStorage.getItem('duskvarn-v1-1'))).toBeNull();expect(errors).toEqual([]);
+ }finally{await ctx.close();}
+});
+
+for(const v of [{stage:'dent',viewport:{width:320,height:480}},{stage:'massif',viewport:{width:844,height:390}}] as const)
+test('vrai mouillage alpin : ralentir puis accoster '+v.stage,async({browser})=>{
+ const initial=await makeTrialFastAlpineRow(v.stage),name=v.stage==='dent'?dentDb:dbName,ctx=await browser.newContext({viewport:v.viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'}),page=await ctx.newPage();
+ try{
+  await page.goto('/');
+  await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+    const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+    q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+  }),{name,initial});
+  await page.goto(entryUrl);
+  const resume=page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true});
+  await expect(resume).toBeEnabled();
+  const now=new Date('2027-01-01T21:00:00Z');await page.clock.install({time:now});await page.clock.pauseAt(new Date(now.getTime()+1000));
+  await resume.tap();
+  const scene=page.locator('#scene'),overlay=page.locator('#alpine-overlay'),readout=overlay.locator('[role=status]');
+  await expect.poll(async()=>{await page.clock.runFor(16);return scene.getAttribute('data-alpine-frame');},{timeout:45000}).toBe(v.stage);
+  await page.clock.runFor(32);
+  await expect(readout).toContainText('Ralentis pour accoster');
+  const action=overlay.getByRole('button',{name:'Accoster',exact:true});
+  await expect(action).toBeDisabled();
+  await page.clock.runFor(1250);
+  await expect(readout).not.toContainText('Ralentis pour accoster');await expect(action).toBeEnabled();
+  await action.tap();await page.clock.runFor(190);await expect(readout).toContainText('À pied');
+  await overlay.getByRole('button',{name:'Sauver',exact:true}).tap();
+  await expect.poll(async()=>(await row(page,name,initial.id))?.revision).toBeGreaterThan(initial.revision);
+  const saved=await row(page,name,initial.id),reader=v.stage==='dent'?readNativeDentSave:readNativeMassifChantierSave;
+  const before=reader(initial.primary),after=reader(saved.primary);
+  expect(before.kind).toBe('composite');expect(after.kind).toBe('composite');
+  if(before.kind!=='composite'||after.kind!=='composite')throw Error('Carnet alpin illisible');
+  expect(after.session.cloches.world.bag).toEqual(before.session.cloches.world.bag);expect(after.session.cloches.world.died).toBe(0);
+  expect(v.stage==='dent'?after.session.dent?.trip?.nav.mode:after.session.massif?.trip?.nav.mode).toBe('moored');
  }finally{await ctx.close();}
 });

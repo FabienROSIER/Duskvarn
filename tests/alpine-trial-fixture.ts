@@ -203,3 +203,18 @@ export async function makeTrialBorrowClochesRepo(){
  assert.ok(clochesPassageDisponible(s.cloches));assert.ok(interactClochesSession(s.cloches).ok);assert.ok(presentationCloches(s.cloches)?.atSea);assert.equal(w.died,0);row=await repo.save(row,saveExpedition(s));return {repo,row,close:()=>dB.close()};
  }catch(e){dB.close();throw e;}
 }
+
+/** Actual fast approach, sealed by the real repository before browser review. */
+export async function makeTrialFastAlpineRow(stage:'dent'|'massif'){
+ const {fastAlpineDock}=await import('./identified-massif-cape-gate.ts');
+ const {session,gate}=fastAlpineDock(stage),d=db();
+ const repo=makeDentLabRepository(d.driver);
+ try{
+  if(stage==='dent')return await importSource(repo,'dent-fast','legacy-1',saveExpedition(session));
+  const source=await importSource(repo,'dent-fast','legacy-1',gate.dentRaw),m=db();
+  try{
+   const mr=makeMassifChantierLabRepository(m.driver),row=await mr.deriveDent('massif-fast',source,repo.get,true,()=>true);
+   return structuredClone(await mr.save(row,saveExpedition(session)));
+  }finally{m.close();}
+ }finally{d.close();}
+}

@@ -241,6 +241,15 @@ export function tryDock(map: NavigationMap, ports: NavigationPorts, state: Navig
   return { ok: true, dock, state: { version: NAVIGATION_VERSION, mode: 'moored', dock: island } };
 }
 
+/** Presentation only: an actual native speed refusal during an approach.
+ * Do not warn during normal acceleration away from the previous dock. */
+export function approachingDockTooFast(map:NavigationMap,state:NavigationState,result:DockResult):boolean{
+  return state.mode==='sailing'&&!result.ok&&result.reason==='too-fast'&&ISLANDS.some(id=>{
+    const berth=map.docks[id].berth,dx=berth.x-state.x,dz=berth.z-state.z;
+    return Math.hypot(dx,dz)<=BERTH_RANGE&&state.speed*(dx*Math.sin(state.heading)+dz*Math.cos(state.heading))>0;
+  });
+}
+
 /** Local wind shadow of the reef; zero on the exposed side, regardless of selected buoys. */
 export function reefShelter(map:NavigationMap,point:NavPoint):number{
   if(!finitePoint(point))return 0;

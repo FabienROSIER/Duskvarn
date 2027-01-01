@@ -4,7 +4,7 @@ import {massifIsland,initialMassifProfile,type MassifProfile} from './massif-ter
 import {nativeCampSite,nativeCampExposure,enableNativeCombe} from './expedition-massif-camp.ts';
 import {dentLeg,interactNativeDent} from './expedition-dent.ts';
 import {worldHeight,stepOffshoreClock,stepSeaThermalVitals,seaWeather,recoverDeathVitals,isWet,isNight,type State} from './world.ts';
-import {decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
+import {approachingDockTooFast,decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
 export const MASSIF_NATIVE_TOKEN='massif-nav.v1';
 type Wind='east'|'west';
 type Trip={nav:NavigationState;foot?:NavPoint;facing?:number;wind:Wind};
@@ -66,8 +66,8 @@ export function massifThermalRate(w:State,e:{covered:boolean;leeward:boolean;sno
 export function presentationNativeMassif(s:ExpeditionSession){
  const e=s.massif?.trip;if(!e)return null;const f=route(s),boat=navigationPose(f.chart,e.nav),atSea=e.nav.mode==='sailing';
  const player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0},exposure=s.massifCamp?nativeCampExposure(s,f.site,player,e.wind):f.site.exposure(player,e.wind);
- const effective=nativeCampSite(s,f.site);
- return {site:effective,dent:f.dent,player,boat,atSea,exposure,action:atSea?tryDock(f.chart,f.ports,e.nav).ok:launch(f.chart,f.ports,e.nav,e.foot!).ok,
+ const effective=nativeCampSite(s,f.site),docking=atSea?tryDock(f.chart,f.ports,e.nav):null;
+ return {site:effective,dent:f.dent,player,boat,atSea,exposure,action:docking?docking.ok:launch(f.chart,f.ports,e.nav,e.foot!).ok,slowDock:!!docking&&approachingDockTooFast(f.chart,e.nav,docking),
   thermalRate:atSea?null:massifThermalRate(s.cloches.world,exposure),target:atSea?(e.nav.mode==='sailing'&&e.nav.lastDock==='home'?f.site.dock.berth:f.origin.berth):f.site.dock.land,height:(x:number,z:number)=>effective.height({x,z})};
 }
 const limit=(v:number)=>Math.max(0,Math.min(100,v));

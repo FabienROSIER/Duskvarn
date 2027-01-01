@@ -1,7 +1,7 @@
 /** LAB native Dent module: independent trip anchor over one public world, no private reader or UI. */
 import {dentIsland} from './dent-terrain.ts';import type {ExpeditionSession} from './expedition-session.ts';
 import {act,worldHeight,voyageStatus,stepOffshoreClock,stepSeaThermalVitals,applyLandThermalVitals,recoverDeathVitals,seaWeather,type State} from './world.ts';
-import {decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
+import {approachingDockTooFast,decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
 // Explicit stable-shaped v11 module token; v10 and old private envelopes remain unsupported.
 export const DENT_NATIVE_TOKEN='dent-nav.v1';type Wind='east'|'west';
 export type DentModule={seen:boolean;trip?:{nav:NavigationState;foot?:NavPoint;facing?:number;wind:Wind;rockPress?:number}};const wind=(w:State):Wind=>(w.seed+Math.max(0,Math.floor(w.t/900)-1))%2===0?'east':'west';
@@ -33,8 +33,8 @@ export function interactNativeDent(s:ExpeditionSession):{ok:boolean;why:string}{
  delete s.dent!.trip;return result;
 }
 export function poseNativeDent(s:ExpeditionSession){const e=s.dent?.trip;if(!e)throw Error('Aucun trajet Dent');return navigationPose(route(s.cloches.world).chart,e.nav);}
-export function presentationNativeDent(s:ExpeditionSession){const e=s.dent?.trip;if(s.massif?.trip||!e)return null;const f=route(s.cloches.world),boat=navigationPose(f.chart,e.nav),atSea=e.nav.mode==='sailing',player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0},action=atSea?tryDock(f.chart,f.ports,e.nav).ok:launch(f.chart,f.ports,e.nav,e.foot!).ok;
- return {player,boat,atSea,site:f.site,action,target:atSea?(e.nav.mode==='sailing'&&e.nav.lastDock==='home'?f.site.dock.berth:f.origin.berth):f.site.dock.land,exposure:f.site.exposure(player,wind(s.cloches.world)),rockAhead:atSea&&(e.rockPress??0)>=.35,height:(x:number,z:number)=>f.site.height({x,z})};
+export function presentationNativeDent(s:ExpeditionSession){const e=s.dent?.trip;if(s.massif?.trip||!e)return null;const f=route(s.cloches.world),boat=navigationPose(f.chart,e.nav),atSea=e.nav.mode==='sailing',player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0},docking=atSea?tryDock(f.chart,f.ports,e.nav):null,action=docking?docking.ok:launch(f.chart,f.ports,e.nav,e.foot!).ok;
+ return {player,boat,atSea,site:f.site,action,slowDock:!!docking&&approachingDockTooFast(f.chart,e.nav,docking),target:atSea?(e.nav.mode==='sailing'&&e.nav.lastDock==='home'?f.site.dock.berth:f.origin.berth):f.site.dock.land,exposure:f.site.exposure(player,wind(s.cloches.world)),rockAhead:atSea&&(e.rockPress??0)>=.35,height:(x:number,z:number)=>f.site.height({x,z})};
 }
 export function stepNativeDent(s:ExpeditionSession,dt:number,helm:Helm,dir:NavPoint={x:0,z:0}){const e=s.dent?.trip,w=s.cloches.world;if(s.massif?.trip||!e||!Number.isFinite(dt)||dt<=0)return s;const f=route(w);dt=Math.min(.25,dt);stepOffshoreClock(w,dt);
  if(e.nav.mode==='sailing'){const before=e.nav;let stopped=false;e.nav=stepNavigation(f.chart,f.ports,e.nav,dt,helm,seaWeather(w.t),f.chart.side,helm.throttle>.25?()=>{stopped=true;}:undefined);e.rockPress=stopped&&e.nav.mode==='sailing'&&e.nav.x===before.x&&e.nav.z===before.z?Math.min(.35,(e.rockPress??0)+dt):0;stepSeaThermalVitals(w,dt,f.chart,navigationPose(f.chart,e.nav));}

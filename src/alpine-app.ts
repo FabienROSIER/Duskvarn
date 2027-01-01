@@ -186,7 +186,7 @@ export function alpineReadout(s:ExpeditionSession,notice:string,v=canonicalAlpin
  const rate='thermalRate' in v?v.thermalRate:null,thermal=rate===null?'':rate>0&&w.player.temp<100?' ↑':rate<0&&w.player.temp>0?' ↓':' =';
  const exposure='thermalRate' in v&&rate!==null?v.exposure:null;
  const shelter=!exposure?'':'fire' in exposure&&exposure.fire?' · Au feu':exposure.covered?' · À couvert':exposure.leeward?' · Sous le vent':'';
- return zone+(v.atSea?' · Mer':' · À pied')+shelter+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+thermal+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+'\nMouillage : '+target+ ' m'+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape facultative : 2 cordes + 2 fibres.':'')+(resourceHint?'\n'+resourceHint:'')+(notice?'\n'+notice:'');
+ return zone+(v.atSea?' · Mer':' · À pied')+shelter+'\nVie '+Math.round(w.player.hp)+' · Chaleur '+Math.round(w.player.temp)+thermal+' · Souffle '+Math.round(w.player.stamina)+'\nBois '+w.bag.bois+' · Pierre '+w.bag.pierre+' · Fibres '+w.bag.fibre+' · Cordes '+a.corde+(a.cape?' · Cape équipée':'')+('slowDock' in v&&v.slowDock?'\nRalentis pour accoster':'\nMouillage : '+target+' m')+(nativeMassifPassage(s)&&alpinePreparation(s)?'\nCape facultative : 2 cordes + 2 fibres.':'')+(resourceHint?'\n'+resourceHint:'')+(notice?'\n'+notice:'');
 }
 export function alpineMovement(keys:ReadonlySet<string>,pointers:ReadonlyMap<number,string>,angle:number,touch={x:0,z:0}){
  const direction=(names:string[],action:string)=>names.some(k=>keys.has(k))||[...pointers.values()].includes(action)?1:0;
