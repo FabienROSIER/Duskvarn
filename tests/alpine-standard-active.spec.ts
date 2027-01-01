@@ -262,8 +262,23 @@ test('vrai mouillage alpin : ralentir puis accoster '+v.stage,async({browser})=>
   await expect(action).toBeDisabled();
   await page.clock.runFor(1250);
   await expect(readout).not.toContainText('Ralentis pour accoster');await expect(action).toBeEnabled();
-  await action.tap();await page.clock.runFor(190);await expect(readout).toContainText('À pied');
-  await overlay.getByRole('button',{name:'Sauver',exact:true}).tap();
+  await action.tap();
+  // Massif arrival is a durable transition: detached asset preparation,
+  // CAS and re-admission may each need future clock ticks after real I/O.
+  // Keep the controlled clock moving until the actual owner appears;
+  // never rely on a fixed 190 ms slice followed by a frozen fake clock.
+  await expect.poll(async()=>{await page.clock.runFor(100);return readout.textContent();},{timeout:45000}).toContain('À pied');
+  const saveButton=overlay.getByRole('button',{name:'Sauver',exact:true});
+  await expect.poll(async()=>{await page.clock.runFor(16);return saveButton.isEnabled();},{timeout:15000}).toBe(true);
+  if(v.stage==='massif'){
+    const arrived=await row(page,name,initial.id);
+    expect(arrived.revision).toBe(initial.revision+1);expect(arrived.backup).toBe(initial.primary);
+    const decoded=readNativeMassifChantierSave(arrived.primary);
+    expect(decoded.kind).toBe('composite');
+    if(decoded.kind!=='composite')throw Error('Arrivée Massif non qualifiée');
+    expect(decoded.session.massif?.trip?.nav.mode).toBe('moored');expect(decoded.session.massifCamp?.nodes).toBeTruthy();
+  }
+  await saveButton.tap();
   await expect.poll(async()=>(await row(page,name,initial.id))?.revision).toBeGreaterThan(initial.revision);
   const saved=await row(page,name,initial.id),reader=v.stage==='dent'?readNativeDentSave:readNativeMassifChantierSave;
   const before=reader(initial.primary),after=reader(saved.primary);
