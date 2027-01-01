@@ -53,7 +53,18 @@ for(const seed of seeds){let phase='aube';try{
  phase='amélioration';assert.ok(W.assemble(s,'corde').ok);assert.ok(W.assemble(s,'corde').ok);assert.ok(W.assemble(s,'bench2').ok);
  assert.ok(W.benchPhysicalII(s,s.buildings.find(b=>b.id===benchId)));assert.equal(W.stock(s).planche,2);assert.equal(W.stock(s).corde,0);assert.deepEqual(s.bag,{...bag,bois:bag.bois-6,pierre:bag.pierre-5});
  assert.equal(s.died,0);const final=W.serialize(s);assert.equal(W.serialize(W.restore(final)),final);
- successes.push({seed,gestures,secondsFromDawn:Math.round((s.t-start)*100)/100,bag:s.bag,planks:W.stock(s).planche,died:s.died});
+ const upgraded={seed,gestures,secondsFromDawn:Math.round((s.t-start)*100)/100,bag:{...s.bag},planks:W.stock(s).planche,died:s.died};
+ // Genuine local A3: store surplus wood, retain one in the bag, supply the
+ // two missing pieces from the specific accessible casier. Refuse replay.
+ phase='appoint scierie';const wood=s.bag.bois;assert.ok(wood>=3);
+ assert.ok(W.transferCrate(s,boxId,'bois','deposit',wood-1).ok);const a3=W.previewSawmill(s,sawId,'launch',boxId);
+ assert.ok(a3.ok&&a3.plan,a3.why);assert.equal(a3.plan.quote.fromBag,1);assert.equal(a3.plan.quote.fromCrate,2);
+ assert.ok(W.commitSawmill(s,a3.plan).ok);assert.equal(s.bag.bois,0);assert.equal(s.buildings.find(b=>b.id===boxId).crate?.bois??0,wood-3);
+ const batchRaw=W.serialize(s);assert.equal(W.commitSawmill(s,a3.plan).ok,false);assert.equal(W.serialize(s),batchRaw);
+ const fresh=W.restore(batchRaw);assert.ok(fresh);assert.equal(W.serialize(fresh),batchRaw);s=fresh;
+ avancer(s,45.05);assert.ok(W.manage(s,sawId,'collect').ok);assert.equal(W.stock(s).planche,5);const collected=W.serialize(s);
+ assert.equal(W.manage(s,sawId,'collect').ok,false);assert.equal(W.serialize(s),collected);assert.equal(s.died,0);
+ successes.push({...upgraded,localSawmillPaid:true,localSawmillPlanksAfter:W.stock(s).planche});
 }catch(e){failures.push({seed,phase,error:e.message});}}
 console.log(JSON.stringify({seeds:seeds.length,successes,failures},null,2));
 assert.equal(failures.length,0);assert.equal(successes.length,seeds.length);
