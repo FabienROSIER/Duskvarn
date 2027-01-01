@@ -1144,6 +1144,12 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
   // old overlapping saves readable and allows leaving that historic overlap.
   const rock=kind!=='auvent'&&footprint?nodesOn(s,s.region).find(n=>n.kind==='pierre'&&solidRadius(n)>0&&occupied(bodies[0],footprint.local(n),solidRadius(n))):undefined;
   if(rock)return no('collision','Rocher sur l’emplacement.',{nodeId:rock.id,point:{x:rock.x,z:rock.z}});
+  // New doors must reserve their actual open leaf, just as they already do
+  // against other construction. A clear closed hull is not sufficient.
+  // The old record/door action remains readable and operable; only new poses
+  // are checked. The existing 4 m regrowth blocker covers the full leaf.
+  const leafObstacle=kind==='porte'&&footprint?nodesOn(s,s.region).find(n=>solidRadius(n)>0&&occupied(OPEN_DOOR[2],footprint.local(n),solidRadius(n))):undefined;
+  if(leafObstacle)return no('access',leafObstacle.kind==='bois'?'Le battant rencontre un tronc.':'Le battant rencontre un rocher.',{nodeId:leafObstacle.id,point:{x:leafObstacle.x,z:leafObstacle.z}});
   return accepted('Emplacement valide');
 }
 function checkPlacement(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCrate:boolean,metalFeet:boolean,placementSurface:PlacementSurface,observation?:PlacementObservation):Result{

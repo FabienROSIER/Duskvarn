@@ -102,3 +102,37 @@ test('ancien carnet de vrai chevauchement de pin : entrée préservée et dépla
  assert.ok(move.ok&&move.plan,move.why);assert.ok(W.commitBuildingMove(back,move.plan).ok);
  assert.deepEqual(back.bag,s.bag);assert.equal(back.serial,1);const after=W.serialize(back);assert.equal(W.serialize(W.restore(after)!),after);
 });
+
+import {rectangle,frame,occupied,WALL} from '../src/solides.ts';
+// The door is made with actual harvested materials and the player really walks
+// to the site. The closed wall and open leaf have different native geometry.
+function doorAtNaturalObstacle(id:'wild-10'|'wild-2'){
+ const s=hacheEtMateriaux(true),extra=s.nodes.find(n=>n.id==='start-1')!,n=s.nodes.find(n=>n.id===id)!;
+ marcher(s,extra,2.1);assert.equal(W.reach(s)?.id,extra.id);assert.ok(W.gather(s).ok);assert.equal(s.bag.bois,9);
+ const d={x:n.x+1.125,z:n.z+2,a:0},p={x:d.x-.5,z:d.z+1.55};
+ marcher(s,p,.14);assert.ok(W.place(s,'etabli',{x:d.x+2.4,z:d.z+2.1},0).ok);
+ assert.deepEqual(s.bag,{bois:4,pierre:1,fibre:1,baies:0});
+ return {s,n,d};
+}
+for(const [id,radius] of [['wild-10',.64],['wild-2',1.15]] as const)test('porte : réserve du vrai battant auprès de '+id+' et tangence sans débit parasite',()=>{
+ const {s,n,d}=doorAtNaturalObstacle(id),leaf=rectangle(-1.22,-1.03,-2.14,.12),local=frame(d,d.a).local(n),raw=W.serialize(s);
+ assert.equal(occupied(WALL,local,radius),false);assert.equal(occupied(leaf,local,radius),true);
+ const refusal=W.inspectConstruction(s,'porte',d,d.a);assert.equal(refusal.result.ok,false,refusal.result.why);assert.match(refusal.result.why,/battant/);assert.equal(refusal.failure?.nodeId,n.id);
+ assert.equal(W.place(s,'porte',d,d.a).ok,false);assert.equal(W.serialize(s),raw);
+ // Move just far enough along the hinge axis for true circle/leaf contact.
+ const tangent={x:n.x+1.22+radius,z:d.z,a:d.a};
+ assert.equal(occupied(leaf,frame(tangent,tangent.a).local(n),radius),false);assert.ok(W.canPlace(s,'porte',tangent,tangent.a).ok);
+ assert.ok(W.place(s,'porte',tangent,tangent.a).ok);assert.deepEqual(s.bag,{bois:0,pierre:1,fibre:0,baies:0});assert.equal(n.left,n.max);
+ marcher(s,{x:tangent.x,z:tangent.z+1.45},.14);assert.equal(W.footInteraction(s).kind,'porte');
+ const action=W.act(s);assert.ok(typeof action!=='string'&&action.ok);assert.equal(s.buildings.at(-1)?.doorOpen,true);
+ const opened=W.serialize(s);assert.equal(W.serialize(W.restore(opened)!),opened);
+});
+
+test('ancien carnet de porte ouverte contre un tronc : sauvegarde et fermeture non bloquées',()=>{
+ const {s,n,d}=doorAtNaturalObstacle('wild-10');
+ // Historical paid/open arrangement reproduced before the new placement guard.
+ s.bag.bois-=4;s.bag.fibre--;s.serial++;s.buildings.push({id:'pose-2',kind:'porte',...d,doorOpen:true});
+ const raw=W.serialize(s),back=W.restore(raw)!;assert.ok(back);assert.equal(W.serialize(back),raw);
+ assert.equal(W.footInteraction(back).kind,'porte');let action=W.act(back);assert.ok(typeof action!=='string'&&action.ok);assert.equal(back.buildings.at(-1)?.doorOpen,undefined);
+ action=W.act(back);assert.ok(typeof action!=='string'&&action.ok);assert.equal(W.serialize(back),raw);
+});
