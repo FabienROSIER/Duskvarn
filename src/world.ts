@@ -2630,6 +2630,10 @@ export function objective(s:State){
     if(!naturallyCoveredAtRefuge(s))return 'Prépare un toit ou gagne le refuge sous roche';
     return isWet(s.t)&&!warmth(s).fire?'Au sec · pas de foyer allumé':'À l’abri sous roche · reprends des forces';
   }
+  // A separate roof is not a sheltered hearth: use the same rain rule as
+  // the actual fire, rather than counting unrelated buildings on the island.
+  if(!s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b)))
+    return 'Foyer exposé · protège-le de la pluie';
   return 'L’abri est prêt · explore ou prends des réserves';
 }
 export function serialize(s:State):string{

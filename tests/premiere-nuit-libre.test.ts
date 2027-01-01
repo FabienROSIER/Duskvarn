@@ -62,3 +62,16 @@ test('nuit et aube gardent leur priorité avec un foyer protégé et aucune toil
   jusqua(s,900.02);assert.equal(s.dawn,true);assert.equal(s.died,0);assert.equal(s.choice,null);
   assert.equal(objective(s),'Première aube · camp abrité');
 });
+
+test('la toile tendue loin du foyer ne fait pas déclarer la préparation achevée sous la pluie',()=>{
+ const s=hacheEtMateriaux(true);marcher(s,s.rack,2.2);assert.ok(choose(s,'toit').ok);
+ sousRoche(s);assert.ok(installSail(s).ok);
+ const site=bouche(s,4.6);marcher(s,site,.43);assert.ok(place(s,'feu',site,0).ok);
+ assert.deepEqual(warmth(s),{covered:false,fire:true});
+ assert.equal(objective(s),'Foyer exposé · protège-le de la pluie');
+ jusqua(s,610.025);assert.deepEqual(warmth(s),{covered:false,fire:false});
+ assert.equal(objective(s),'Foyer exposé · protège-le de la pluie');
+ // Paid roof actually covers the fire, not just another roof anywhere on the island.
+ assert.ok(place(s,'toit',site,0).ok);assert.deepEqual(warmth(s),{covered:true,fire:true});
+ assert.equal(objective(s),'Camp abrité · feu prêt pour la nuit');
+});
