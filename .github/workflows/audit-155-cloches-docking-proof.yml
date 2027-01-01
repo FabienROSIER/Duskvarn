@@ -1,0 +1,34 @@
+name: Audit .155 — accostage des Cloches
+on:
+  push:
+    branches: [dot/proofs-audit-155-cloches-docking]
+permissions:
+  contents: read
+jobs:
+  cloches-docking-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Accostage des Cloches sur smartphone
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-cloches-docking-results.json
+        run: npx playwright test tests/cloches-cap.spec.ts --workers=1 --retries=0 --forbid-only --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-cloches-docking-results
+          path: |
+            audit-cloches-docking-results.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 2
