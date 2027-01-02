@@ -1,3 +1,4 @@
+import {campFilterMatches,campFilterOptions,type CampFilter} from './camp-filter.ts';
 import {createConstructionAssistance,constructionAssistanceContext,type ConstructionAssistanceIntent} from './construction-assistance.ts';
 import {createConstructionPrimaryClick,type OrdinaryPrimaryClickFacts} from './construction-primary-click.ts';
 import {materialQuantity,materialName} from './resource-gather.ts';
@@ -2569,6 +2570,7 @@ $('attack').addEventListener('click',strike);
 const tabs=[...book.querySelectorAll<HTMLButtonElement>('nav button')];
 const benchPlan=$('book-bench-plan');
 let category=0;
+let campFilter:CampFilter='all';
 const benchOnShore=()=>benchOnCurrentShore(s);
 function benchBagShortfall(){
   const short={...costs.etabli};
@@ -2670,8 +2672,21 @@ function appendCrateMoveButton(card:HTMLElement,b:State['buildings'][number]){
 function drawCamp(list:HTMLElement,focus?:CampFocus){
   let nextFocus:HTMLElement|undefined;
   const nearby=s.buildings.filter(b=>legacyBuildingShore(b)===s.region).sort((a,b)=>dist(a,s.player)-dist(b,s.player));
-  if(!nearby.length&&!(s.region==='home'&&s.j2?.kits.length))list.textContent='Rien de construit sur cette rive. Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.';
+  const kits=s.region==='home'?s.j2?.kits??[]:[];
+  const filters=campFilterOptions([...nearby.map(b=>b.kind),...kits.map(()=>'pilotis' as const)],campFilter);
+  if(filters.length){
+    const group=document.createElement('label'),select=document.createElement('select');group.className='camp-filter';select.id='camp-filter';group.textContent='Filtrer les ouvrages';
+    for(const choice of filters){const option=document.createElement('option');option.value=choice.id;option.textContent=choice.label;select.append(option);}
+    select.value=campFilter;select.onchange=()=>{
+      const choice=filters.find(o=>o.id===select.value);if(!choice||!book.open||category!==3)return;
+      clearWindowUpgrade();campFilter=choice.id;drawBook();list.scrollTop=0;
+      (list.querySelector<HTMLSelectElement>('#camp-filter')??tabs[3]).focus({preventScroll:true});
+    };group.append(select);list.append(group);
+  }
+  if(!nearby.length&&!kits.length&&campFilter==='all')list.append('Rien de construit sur cette rive. Construis un potager pour cultiver des baies ou du lin, ou une scierie pour débiter du bois.');
+  if(filters.find(o=>o.id===campFilter)?.count===0){const empty=document.createElement('p');empty.className='camp-filter-empty';empty.textContent='Aucun ouvrage de cette famille sur cette rive.';list.append(empty);}
   for(const b of nearby){
+    if(!campFilterMatches(campFilter,b.kind))continue;
     const card=document.createElement('article'),title=document.createElement('strong');
     card.className='camp-card';card.dataset.campOwner=b.id;
     const samePost=focus?.id===b.id;
@@ -2898,7 +2913,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       recycle.append(card.lastElementChild!);
     }
   }
-  if(s.region==='home')for(const k of s.j2?.kits??[]){
+  if(campFilterMatches(campFilter,'pilotis'))for(const k of kits){
     const card=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('p'),distance=dist(k,s.player);
     const identity=j2CampIdentity(k);
     card.className='camp-card';title.append(planIcon(identity.icon),identity.title);
@@ -3066,6 +3081,7 @@ function drawBook(campFocus?:CampFocus){
   }
 }
 function selectTab(i:number){
+  campFilter='all';
   if(i!==3)clearWindowUpgrade();
   category=i;
   $('recipes').scrollTop=0;
