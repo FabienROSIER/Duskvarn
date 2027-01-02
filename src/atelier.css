@@ -60,6 +60,10 @@
   #workshop #book-bench-plan {margin:3px 8px 3px 0;flex:none}
 }
 #recipes article.camp-card {display:block}
+#recipes .camp-filter {display:flex;flex-direction:column;gap:3px;padding:4px 0 7px;font:650 .96em/1.2 var(--body,sans-serif);color:var(--night);border-bottom:1px solid var(--hairline)}
+#recipes .camp-filter select {width:100%;min-width:0;min-height:44px;font:inherit;color:var(--night);background:#fff4d6;border:1px solid #786041;border-radius:2px;padding:4px 6px}
+#recipes .camp-filter select:focus-visible {outline:3px solid #bc6e24;outline-offset:-3px}
+#recipes .camp-filter-empty {padding:8px 0}
 .camp-card strong span {float:right;font-family:var(--body,sans-serif)}
 .camp-card progress {display:block;width:100%;margin:12px 0 4px;accent-color:var(--verdigris)}
 /* Native nearest scrolling must clear a fractional list edge before a touch target is used. */
