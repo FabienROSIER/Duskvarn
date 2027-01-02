@@ -548,12 +548,23 @@ export function newWorld(seed:number):State{
 /** The direct gathering gesture cannot cross a constructed wall. Use the
  * actual current outlines, including the open door's posts and leaf, without
  * enlarging them to the movement radius or inventing a pathfinding rule. */
-function harvestLineClear(s:State,n:Node):boolean{
-  const max=dist(s.player,n)+3;
-  return !s.buildings.some(b=>paroi(b.kind)&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=max&&(()=>{
-    const f=buildingFrame(b,b.kind,b.a),a=f.local(s.player),z=f.local(n);
+function paroiLineClear(s:State,from:P,to:P):boolean{
+  const max=dist(from,to)+3;
+  return !s.buildings.some(b=>paroi(b.kind)&&legacyBuildingShore(b)===s.region&&dist(b,from)<=max&&(()=>{
+    const f=buildingFrame(b,b.kind,b.a),a=f.local(from),z=f.local(to);
     return buildingBodies(b).some(body=>lineBlocked(body,a,z));
   })());
+}
+function harvestLineClear(s:State,n:Node):boolean{return paroiLineClear(s,s.player,n);}
+// For the historical ground crate keep the short-distance gesture, but do not
+// let its contents pass through a built partition. A visible actual side of
+// the crate suffices; no extra terrain/walking restriction is introduced.
+function crateWallClear(s:State,b:Building):boolean{
+  if(paroiLineClear(s,s.player,b))return true;
+  const body=furnitureBody('casier')!,axis=buildingFrame(b,b.kind,b.a);
+  return [[body.minX,0],[body.maxX,0],[0,body.minZ],[0,body.maxZ]].some(([x,z])=>{
+    const d=axis.normal(x,z);return paroiLineClear(s,s.player,{x:b.x+d.x,z:b.z+d.z});
+  });
 }
 const nearHarvest=(s:State,n:Node)=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE;
 const obstructedHarvest=(s:State)=>!atSea(s)&&nodesOn(s,s.region).some(n=>nearHarvest(s,n)&&!harvestLineClear(s,n));
@@ -659,7 +670,7 @@ function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
   const fromBag={...costs[kind],pierre:costs[kind].pierre-fromCable};
   const fromCrate=empty();
   const site=allowCrate&&legacyBuildingShore(p)===s.region?s.buildings.find(b=>
-    b.kind==='casier'&&legacyBuildingShore(b)===s.region&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5&&(!b.support||crateAccess(s,b,true))):undefined;
+    b.kind==='casier'&&legacyBuildingShore(b)===s.region&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5&&(b.support?crateAccess(s,b,true):crateWallClear(s,b))):undefined;
   if(site?.crate)for(const k of crateResources){
     fromCrate[k]=Math.min(site.crate[k],Math.max(0,fromBag[k]-s.bag[k]));
     fromBag[k]-=fromCrate[k];
@@ -3224,15 +3235,19 @@ export function salvageText(s:State,b:Building){
 export function crateTotal(c?:Crate){
   return c?crateResources.reduce((sum,k)=>sum+c[k],0):0;
 }
-// Direct crate operations only: preserve the historical grounded crate path unless
-// an actual J6 record on the Rivage requires the qualified approach guard.
+// Supported and J6 crates retain their qualified approach; ordinary grounded
+// crates use their historical reach with the actual current partition check.
+function qualifiedCrateApproach(s:State,b:Building){return !!b.support||s.j6!==undefined&&s.region==='home'&&legacyBuildingShore(b)==='home';}
 function directCrateAccess(s:State,b:Building){
-  return !(b.support||s.j6!==undefined&&s.region==='home'&&legacyBuildingShore(b)==='home')||crateAccess(s,b,true);
+  return qualifiedCrateApproach(s,b)?crateAccess(s,b,true):crateWallClear(s,b);
+}
+export function cratePartitionReason(s:State,b:Building){
+  return b.kind==='casier'&&!qualifiedCrateApproach(s,b)&&!crateWallClear(s,b)?'Une paroi bloque le casier. Fais le tour ou ouvre la porte.':'';
 }
 export function transferCrate(s:State,id:string,resource:CrateResource,direction:'deposit'|'withdraw',amount=1):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
-  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused(b&&cratePartitionReason(s,b)||'Approche du casier par un accès libre à moins de 3,5 m.');
   if(amount>1&&legacyBuildingShore(b)!==s.region)return refused('Approche du casier de cette rive.');
   if(!crateResources.includes(resource)||!Number.isSafeInteger(amount)||amount<1||amount>CRATE_LIMIT)return refused('Ce matériau ou cette quantité ne se range pas ici.');
   const c=b.crate??{bois:0,pierre:0,fibre:0};
@@ -3252,7 +3267,7 @@ export function transferCrate(s:State,id:string,resource:CrateResource,direction
 export function withdrawCrate(s:State,id:string):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
-  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused(b&&cratePartitionReason(s,b)||'Approche du casier par un accès libre à moins de 3,5 m.');
   const c=b.crate;
   if(!c||!crateTotal(c))return refused('Le casier est vide.');
   if(crateResources.some(k=>s.bag[k]+c[k]>MATERIAL_LIMIT))return refused('Le sac ne peut pas prendre tout le contenu. Retire les matériaux séparément.');
@@ -3394,7 +3409,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
   }
   if(action==='remove'){
     if(b.floorBearing){const dependents=supportDependents(b.id,s.buildings);if(dependents.length)return refused('Casier '+dependents.join(', ')+' repose ici · démonte-le d’abord.');if(floorContains(b,s.player))return refused('Quitte le plancher avant de le démonter.');}
-    if((b.support||b.kind==='casier')&&!directCrateAccess(s,b))return refused('Approche du casier par un accès libre.');
+    if((b.support||b.kind==='casier')&&!directCrateAccess(s,b))return refused(cratePartitionReason(s,b)||'Approche du casier par un accès libre.');
     if(crateTotal(b.crate))return refused('Vide le casier avant de le démonter.');
     const refund=salvage(s,b),a=stock(s),description=salvageText(s,b);
     if(resources.some(k=>s.bag[k]+refund.materials[k]>MATERIAL_LIMIT)||
