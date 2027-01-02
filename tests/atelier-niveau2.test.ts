@@ -27,3 +27,34 @@ test('outils II spécialisés et veste utile sous la pluie sans annuler le refro
  step(s,.1,{x:0,z:0});step(better,.1,{x:0,z:0});
  assert.ok(s.player.temp<better.player.temp&&better.player.temp<68);
 });
+
+// A34 : budget/position synthétiques déclarés, ouvrages et achats natifs.
+import * as W from '../src/world.ts';
+import {marcher} from './premiere-nuit-fixture.ts';
+function parti(){
+ const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});s.bag={bois:50,pierre:20,fibre:20,baies:4};
+ s.atelier={...W.stock(s),planche:6,corde:4};s.axe=true;
+ assert.ok(W.place(s,'etabli',{x:-9,z:17},0).ok);const hidden=s.buildings.at(-1)!;
+ assert.ok(W.place(s,'mur',{x:-9,z:18.5},0).ok);return {s,hidden,wall:s.buildings.at(-1)!};
+}
+function blocked(s:W.State,act:()=>W.Result){const raw=W.serialize(s),r=act();assert.equal(r.ok,false,r.why);assert.match(r.why,/paroi/);assert.equal(W.serialize(s),raw);}
+test('établi seul derrière mur payé : recette locale et ouverture à fabriquer refusées, travail manuel préservé',()=>{
+ const {s,hidden,wall}=parti();
+ for(let i=0;i<60;i++)W.step(s,1/60,{x:0,z:-1});assert.ok(s.player.z>19);
+ assert.equal(W.workshopNear(s),false);assert.equal(W.trainingBench(s),undefined);
+ for(const id of ['pic','bench2'])blocked(s,()=>W.assemble(s,id));
+ blocked(s,()=>W.canPlace(s,'porte',{x:-11,z:21},Math.PI/2));
+ blocked(s,()=>W.manage(s,wall.id,'brace'));
+ assert.ok(W.assemble(s,'corde').ok);assert.ok(W.assemble(s,'planche').ok);
+ for(const p of [{x:-11.3,z:19.8},{x:-11.3,z:17},{x:-10.7,z:17}])marcher(s,p,.1);
+ assert.equal(W.trainingBench(s),hidden);assert.ok(W.assemble(s,'pic').ok);assert.ok(W.assemble(s,'bench2').ok);assert.equal(W.benchPhysicalII(s,hidden),true);
+ const raw=W.serialize(s);assert.equal(W.serialize(W.restore(raw)!),raw);
+});
+test('deux établis payés : le plus proche derrière mur ne reçoit pas la rénovation II',()=>{
+ const {s,hidden}=parti();assert.ok(W.place(s,'etabli',{x:-12.1,z:19.8},0).ok);
+ const visible=s.buildings.at(-1)!;assert.ok(W.dist(s.player,hidden)<W.dist(s.player,visible)&&W.dist(s.player,visible)<3.5);
+ assert.equal(W.trainingBench(s),visible);assert.ok(W.assemble(s,'bench2').ok);
+ assert.equal(W.benchPhysicalII(s,visible),true);assert.equal(W.benchPhysicalII(s,hidden),false);
+ assert.equal(W.stock(s).planche,2);assert.equal(W.stock(s).corde,2);
+ const raw=W.serialize(s);assert.equal(W.serialize(W.restore(raw)!),raw);assert.equal(W.assemble(s,'bench2').ok,false);
+});
