@@ -174,6 +174,11 @@ export function alpineNativeCommandDefault(event:{type:string;key?:string;repeat
 }
 // Permit native scrolling only within an actually overflowing HUD region.
 // Capture still prevents events reaching ordinary game input.
+// A visible alpine overlay is not a game-wide keyboard trap. Tab only
+// moves browser focus; the capture gate still consumes all game input.
+export function alpineTabDefault(event:Event,overlay:HTMLElement){
+ return !overlay.hidden&&event instanceof KeyboardEvent&&event.key==='Tab'&&!event.altKey&&!event.ctrlKey&&!event.metaKey;
+}
 export function alpineHudScrollDefault(event:Event,overlay:HTMLElement){
  if(overlay.hidden||!(event.target instanceof Element)||!['touchmove','pointermove','wheel','touchstart','touchend','pointerdown','pointerup'].includes(event.type))return false;
  const region=event.target.closest<HTMLElement>('.alpine-readout,.alpine-commands');
@@ -531,7 +536,7 @@ export function createAlpineApp(ports:Ports){
  entryButton.addEventListener('click',()=>dispatch('enter-dent'));
  resume.addEventListener('click',e=>{const b=(e.target as Element|null)?.closest<HTMLButtonElement>('button[data-alpine-action]');if(b&&!b.disabled)dispatch(b.dataset.alpineAction!);});
  function nativeCommandDefault(event:Event){
-  if(alpineHudScrollDefault(event,overlay))return true;
+  if(alpineTabDefault(event,overlay)||alpineHudScrollDefault(event,overlay))return true;
   if((crafting||journalOpen||citeConfirm)&&event.target instanceof Node&&(crafting?craftPanel:journalOpen?journalPanel:citePanel).contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
   const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
   if(journalOpen&&event instanceof KeyboardEvent&&event.key==='Tab'&&event.target instanceof Node&&journalPanel.contains(event.target))return true;
