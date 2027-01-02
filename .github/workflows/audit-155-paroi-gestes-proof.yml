@@ -22,7 +22,8 @@ jobs:
       - name: Gestes et propriétaires réels
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: audit-paroi-gestes-results.json
-        run: npx playwright test tests/paroi-gestes.spec.ts tests/porte.spec.ts tests/construction-window-ii-browser.spec.ts --grep 'une paroi masque la porte|volets : un autre mur|porte ouverte, reprise|vrai aperçu II' --workers=2 --retries=0 --forbid-only --reporter=list,json
+        run: >-
+          npx playwright test tests/paroi-gestes.spec.ts tests/porte.spec.ts tests/construction-window-ii-browser.spec.ts --grep 'une paroi masque la porte|volets : un autre mur|porte ouverte, reprise|vrai aperçu II' --workers=2 --retries=0 --forbid-only --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
