@@ -566,6 +566,18 @@ function crateWallClear(s:State,b:Building):boolean{
     const d=axis.normal(x,z);return paroiLineClear(s,s.player,{x:b.x+d.x,z:b.z+d.z});
   });
 }
+// Production stations keep their historic 3.5 m reach. A real accessible
+// face suffices, but a closed built partition cannot pass materials or goods.
+export function stationPartitionReason(s:State,b:Building):string{
+  if(b.kind!=='scierie'&&b.kind!=='jardin')return '';
+  if(paroiLineClear(s,s.player,b))return '';
+  const shape=furnitureBody(b.kind),axis=buildingFrame(b,b.kind,b.a);
+  const corners=contour(b);
+  const sides=shape?[[shape.minX,0],[shape.maxX,0],[0,shape.minZ],[0,shape.maxZ]].map(([x,z])=>{
+    const d=axis.normal(x,z);return {x:b.x+d.x,z:b.z+d.z};
+  }):corners.map((p,i)=>{const q=corners[(i+1)%corners.length];return {x:(p.x+q.x)/2,z:(p.z+q.z)/2};});
+  return sides.some(p=>paroiLineClear(s,s.player,p))?'':'Une paroi bloque '+(b.kind==='scierie'?'la scierie':'le potager')+'. Fais le tour ou ouvre la porte.';
+}
 const nearHarvest=(s:State,n:Node)=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE;
 const obstructedHarvest=(s:State)=>!atSea(s)&&nodesOn(s,s.region).some(n=>nearHarvest(s,n)&&!harvestLineClear(s,n));
 const harvestObstruction='Une paroi bloque la récolte. Fais le tour ou ouvre la porte.';
@@ -2276,7 +2288,7 @@ function readyStation(s:State):FootInteraction|undefined{
   for(const b of s.buildings){
     if(!b.batch||legacyBuildingShore(b)!==s.region)continue;
     const distance=dist(b,s.player);
-    if(distance>CAMP_REACH)continue;
+    if(distance>CAMP_REACH||stationPartitionReason(s,b))continue;
     const lot=production(b,s.t);
     if(!lot||lot.remaining>0)continue;
     const {amount,output}=lot.recipe;
@@ -2351,7 +2363,7 @@ export function footInteraction(s:State):FootInteraction{
   if(door){const label=door.doorOpen?'Fermer':'Ouvrir';return {kind:'porte',building:door,label,hint:label+' la porte'};}
   if(!n&&patelleOnLand(s)&&!s.shoalWindKnown&&dist(s.player,worldPatelleSite(s).relic)<1.65)
     return {kind:'vestige',label:'Étudier',hint:'Étudier le pare-vent de la crête'};
-  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:obstructedHarvest(s)?harvestObstruction:'Explore le littoral et les sous-bois.'});
+  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:obstructedHarvest(s)?harvestObstruction:s.buildings.filter(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=CAMP_REACH&&production(b,s.t)?.remaining===0).map(b=>stationPartitionReason(s,b)).find(Boolean)||'Explore le littoral et les sous-bois.'});
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
@@ -3287,6 +3299,7 @@ function sawmillPrice(s:State,id:string,action:SawmillAction,crateId?:string):Re
  const find=(key:string,kind:Build)=>{if(typeof key!=='string'||!/^pose-\d{1,7}$/.test(key)||Number(key.slice(5))<1||Number(key.slice(5))>s.serial)return;const a=s.buildings.filter(b=>b.id===key);return a.length===1&&a[0].kind===kind?a[0]:undefined;};
  const saw=find(id,'scierie');
  if(!saw||!Number.isFinite(s.player.x+s.player.z+saw.x+saw.z+saw.a)||atSea(s)||j6On(s)||s.player.hp<=0||legacyBuildingShore(saw)!==s.region||legacyBuildingShore(s.player)!==s.region||dist(s.player,saw)>CAMP_REACH)return refused('Approche la scierie de cette rive.');
+ const partition=stationPartitionReason(s,saw);if(partition)return refused(partition);
  const lot=saw.batch,collect=action==='collect-restart'?3:0;
  if(action!=='launch'&&action!=='collect-restart')return refused('Débit indisponible.');
  if(action==='launch'&&lot)return refused('Termine et récupère la production.');
@@ -3337,7 +3350,7 @@ function productionCollectionRejection(s:State,output:Resource|'planche',amount:
 export function readyPlanksNearby(s:State):number{
   if(atSea(s))return 0;
   for(const b of s.buildings){
-    if(b.kind!=='scierie'||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH)continue;
+    if(b.kind!=='scierie'||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH||stationPartitionReason(s,b))continue;
     const lot=production(b,s.t);
     if(lot&&lot.remaining===0&&!productionCollectionRejection(s,lot.recipe.output,lot.recipe.amount))return lot.recipe.amount;
   }
@@ -3365,6 +3378,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id);
   if(!b||j6On(s)||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
+  const partition=stationPartitionReason(s,b);if(partition)return refused(partition);
   if(action==='sciage-casier')return refused('Choisis un casier et confirme le devis.');
   if(b.kind==='scierie'&&(action==='sciage'||action==='collect-restart')){
     if(action==='collect-restart'&&(!expectedBatch||expectedBatch!==b.batch))return refused('Lot sélectionné périmé.');
