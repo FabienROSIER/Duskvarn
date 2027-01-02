@@ -548,12 +548,19 @@ export function newWorld(seed:number):State{
 /** The direct gathering gesture cannot cross a constructed wall. Use the
  * actual current outlines, including the open door's posts and leaf, without
  * enlarging them to the movement radius or inventing a pathfinding rule. */
-function paroiLineClear(s:State,from:P,to:P):boolean{
+function paroiLineClear(s:State,from:P,to:P,owner?:Building):boolean{
   const max=dist(from,to)+3;
-  return !s.buildings.some(b=>paroi(b.kind)&&legacyBuildingShore(b)===s.region&&dist(b,from)<=max&&(()=>{
+  return !s.buildings.some(b=>b!==owner&&paroi(b.kind)&&legacyBuildingShore(b)===s.region&&dist(b,from)<=max&&(()=>{
     const f=buildingFrame(b,b.kind,b.a),a=f.local(from),z=f.local(to);
     return buildingBodies(b).some(body=>lineBlocked(body,a,z));
   })());
+}
+// A construction itself is a legitimate target from either side. Only an
+// intervening distinct partition may intercept its centre-directed gesture.
+const doorPartitionHint='Une paroi bloque la porte. Fais le tour ou ouvre la porte devant toi.';
+export function paroiActionReason(s:State,b:Building):string{
+  if(!paroi(b.kind)||paroiLineClear(s,s.player,b,b))return '';
+  return b.kind==='porte'?doorPartitionHint:b.kind==='fenetre'?'Une paroi bloque la fenêtre. Fais le tour ou ouvre la porte.':'Une paroi bloque ce mur. Fais le tour ou ouvre la porte.';
 }
 function harvestLineClear(s:State,n:Node):boolean{return paroiLineClear(s,s.player,n);}
 // For the historical ground crate keep the short-distance gesture, but do not
@@ -2358,12 +2365,12 @@ export function footInteraction(s:State):FootInteraction{
       }
     }
   }
-  const door=s.buildings.filter(b=>b.kind==='porte'&&dist(b,s.player)<=1.85)
-    .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  const doors=s.buildings.filter(b=>b.kind==='porte'&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=1.85);
+  const door=doors.filter(b=>!paroiActionReason(s,b)).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
   if(door){const label=door.doorOpen?'Fermer':'Ouvrir';return {kind:'porte',building:door,label,hint:label+' la porte'};}
   if(!n&&patelleOnLand(s)&&!s.shoalWindKnown&&dist(s.player,worldPatelleSite(s).relic)<1.65)
     return {kind:'vestige',label:'Étudier',hint:'Étudier le pare-vent de la crête'};
-  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:obstructedHarvest(s)?harvestObstruction:s.buildings.filter(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=CAMP_REACH&&production(b,s.t)?.remaining===0).map(b=>stationPartitionReason(s,b)).find(Boolean)||'Explore le littoral et les sous-bois.'});
+  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:obstructedHarvest(s)?harvestObstruction:doors.length?doorPartitionHint:s.buildings.filter(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=CAMP_REACH&&production(b,s.t)?.remaining===0).map(b=>stationPartitionReason(s,b)).find(Boolean)||'Explore le littoral et les sous-bois.'});
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
@@ -2439,7 +2446,7 @@ export function footActionReady(s:State,target:FootInteraction):boolean{
     case 'cargo':return cargoCapacityReason(s)===null;
     case 'install-sail':return installSailBlocker(s)===null;
     case 'gather':return 'n' in gatherPlan(s);
-    case 'porte':return doorCanMove(s,target.building);
+    case 'porte':return !paroiActionReason(s,target.building)&&doorCanMove(s,target.building);
     case 'production':return target.canCollect;
     case 'veillemer-ponton':return !s.j2?.on; // Consultation remains possible even when the future landing is blocked.
     case 'boat':return s.nav.mode==='moored'&&!(s.carrelet&&!counterweightCanEmbark(s.carrelet.state))&&s.nav.dock===s.region&&
@@ -2604,6 +2611,7 @@ export function act(s:State):Result|'voile'|'fixer-caisson'|'fixer-claie'{
     s.shoalWindKnown=true;
     return accepted('Pare-vent : au Goulet, une palissade au nord de toi, en travers du vent, ralentit le froid. Elle ne remplace ni un toit ni un feu.');
   }
+  if(target.kind==='none'&&target.hint===doorPartitionHint)return refused(target.hint);
   return gather(s);
 }
 export function steleInscription(s:State){return 'Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'+(s.aiguillesCitySeen?' La stèle évoque les gardiens des îles. Leur lien avec Duskvarn reste incertain.':'');}
@@ -3366,6 +3374,7 @@ export function windowShuttersUpgradeBlocker(s:State,id:string):string|null{
   const b=s.buildings.find(o=>o.id===id);
   if(!b||b.kind!=='fenetre'||b.windowShutters!==undefined)return 'Cette fenêtre ne peut pas être améliorée.';
   if(atSea(s)||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH)return 'Approche-toi de la fenêtre.';
+  const partition=paroiActionReason(s,b);if(partition)return partition;
   if(!s.buildings.some(o=>benchAccessible(s,o)&&dist(o,b)<=CAMP_REACH))return workshopPartitionReason(s)||'Il faut un établi à proximité de la fenêtre et du joueur.';
   const a=stock(s);return a.planche<WINDOW_SHUTTERS_COST.planche||a.corde<WINDOW_SHUTTERS_COST.corde?'Il faut 2 planches et 1 corde.':null;
 }
@@ -3373,6 +3382,7 @@ export function wallBraceBlocker(s:State,id:string):string|null{
   const wall=s.buildings.find(b=>b.id===id);
   if(!wall||wall.kind!=='mur'||wall.braced)return 'Ce mur ne peut pas être renforcé.';
   if(atSea(s)||legacyBuildingShore(wall)!==s.region||dist(s.player,wall)>CAMP_REACH)return 'Approche-toi du mur.';
+  const partition=paroiActionReason(s,wall);if(partition)return partition;
   if(!s.buildings.some(b=>benchAccessible(s,b)&&dist(b,wall)<=CAMP_REACH))
     return workshopPartitionReason(s)||'Il faut un établi à proximité du mur et du joueur.';
   const a=stock(s);
@@ -3395,6 +3405,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
   }
   if(action==='open-window'||action==='close-window'){
     if(b.kind!=='fenetre'||b.windowShutters===undefined||legacyBuildingShore(b)!==s.region)return refused('Approche d’un mur à fenêtre II.');
+    const partition=paroiActionReason(s,b);if(partition)return refused(partition);
     const state=action==='open-window'?'open':'closed';
     if(b.windowShutters===state)return refused('Les volets sont déjà dans cette position.');
     b.windowShutters=state;return accepted(state==='open'?'Volets ouverts · pas de pare-vent.':'Volets fermés · pare-vent du Goulet selon la position.');
