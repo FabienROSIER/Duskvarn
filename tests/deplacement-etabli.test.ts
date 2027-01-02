@@ -167,3 +167,37 @@ test('aperçu de déplacement : source II réelle, source I avec savoir II, nouv
   const preview=W.previewBuildingMove(s,b.id,b,Math.PI/4,false);assert.ok(preview.ok&&preview.plan);assert.ok(W.commitBuildingMove(s,preview.plan).ok);assert.equal(benchPreviewII(s,b.id),upgraded);const restored=W.restore(W.serialize(s))!;assert.equal(benchPreviewII(restored,b.id),upgraded);
  }
 });
+
+function atelierParoi(kind:'etabli'|'scierie',hidden:boolean,wall=true){
+ const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});s.bag={bois:50,pierre:20,fibre:20,baies:0};s.atelier={...W.stock(s),bench2:true};
+ assert.ok(W.place(s,kind,hidden?{x:-9,z:17}:{x:-10.75,z:17.75},0).ok);
+ const station=s.buildings.at(-1)!;
+ if(wall)assert.ok(W.place(s,'mur',{x:-9,z:18.5},0).ok);
+ return {s,station};
+}
+for(const kind of ['etabli','scierie'] as const){
+ test(`${kind} déplacé : accès à la source derrière une paroi`,()=>{
+  const {s,station}=atelierParoi(kind,true),raw=W.serialize(s);
+  assert.match(W.stationPartitionReason(s,station),/Une paroi bloque/);
+  assert.match(W.buildingMoveEligibility(s,station.id).why,/Une paroi bloque/);
+  assert.equal(W.buildingMoveEligibility(s,station.id).ok,false);
+  const blocked=W.previewBuildingMove(s,station.id,station,Math.PI/4,false);
+  assert.equal(blocked.ok,false);assert.equal(blocked.plan,undefined);assert.equal(W.serialize(s),raw);
+  assert.ok(W.manage(s,s.buildings.at(-1)!.id,'remove').ok);
+  const before=W.serialize(s),bag={...s.bag},atelier=W.stock(s),serial=s.serial;
+  const q=W.previewBuildingMove(s,station.id,station,Math.PI/4,false);assert.ok(q.ok&&q.plan,q.why);assert.equal(W.serialize(s),before);
+  assert.ok(W.commitBuildingMove(s,q.plan).ok);assert.equal(station.a,Math.PI/4);assert.deepEqual(s.bag,bag);assert.deepEqual(W.stock(s),atelier);assert.equal(s.serial,serial);
+  const final=W.serialize(s);assert.equal(W.serialize(W.restore(final)!),final);
+ });
+ test(`${kind} déplacé : destination masquée et confirmation devenue inaccessible`,()=>{
+  const {s,station}=atelierParoi(kind,false,false),dest={x:-9,z:17},q=W.previewBuildingMove(s,station.id,dest,0,false);
+  assert.ok(q.ok&&q.plan,q.why);assert.ok(W.place(s,'mur',{x:-9,z:18.5},0).ok);
+  assert.equal(W.stationPartitionReason(s,station),'');assert.match(W.stationPartitionReason(s,{...station,...dest}),/Une paroi bloque/);
+  const raw=W.serialize(s);const blocked=W.previewBuildingMove(s,station.id,dest,0,false);
+  assert.equal(blocked.ok,false);assert.match(blocked.why,/paroi/);assert.equal(blocked.plan,undefined);assert.equal(W.serialize(s),raw);
+  assert.equal(W.commitBuildingMove(s,q.plan).ok,false);assert.equal(W.serialize(s),raw);
+  assert.ok(W.manage(s,s.buildings.at(-1)!.id,'remove').ok);
+  const before={...s.bag},serial=s.serial,next=W.previewBuildingMove(s,station.id,dest,0,false);
+  assert.ok(next.ok&&next.plan,next.why);assert.ok(W.commitBuildingMove(s,next.plan).ok);assert.equal(station.x,dest.x);assert.equal(station.z,dest.z);assert.equal(s.serial,serial);assert.deepEqual(s.bag,before);
+ });
+}

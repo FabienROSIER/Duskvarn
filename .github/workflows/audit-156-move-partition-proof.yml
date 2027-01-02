@@ -1,7 +1,7 @@
 name: Audit .156 — déplacement des ateliers et parois
 on:
   push:
-    branches: [dot/proofs-156-move-partition-red]
+    branches: [dot/proofs-156-move-partition-green]
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
       - name: Vrais gestes Camp
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: audit-move-partition-results.json
-        run: npx playwright test tests/deplacement-paroi.spec.ts --workers=2 --retries=0 --forbid-only --reporter=list,json
+        run: npx playwright test tests/deplacement-paroi.spec.ts tests/deplacement-etabli.spec.ts tests/deplacement-scierie.spec.ts tests/deplacement-casier.spec.ts tests/etabli-paroi.spec.ts tests/production-paroi.spec.ts --workers=2 --retries=0 --forbid-only --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
