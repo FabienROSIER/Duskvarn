@@ -1,5 +1,11 @@
 # Historique
 
+## 0.1.156 · Audit de cohérence et corrections (candidat LAB)
+
+- Construction plus cohérente : les parois interceptent récoltes, retraits, approvisionnement, fabrication et gestes sur un ouvrage distinct ; les portes et ouvrages respectent aussi les obstacles naturels. Un passage libre redonne accès aux mêmes actions.
+- Les carnets historiques de deux mondes différents ne sont plus écrasés par rotation ; navigation et frein du contrepoids donnent le bon conseil, les baies ne sont pas dépensées sans effet, un foyer du Massif soigne comme un foyer ordinaire.
+- Les commandes, menus et cartes sont adaptés aux petits écrans et au texte agrandi dans les limites vérifiées ; le clavier permet de naviguer dans les commandes ordinaires et alpines. Les 22 constats corrigés et les audits sans anomalie figurent dans `docs/audit-155-1jan`. Aucun changement de modèle, de coût de construction ou de format de sauvegarde.
+
 ## 0.1.155 · Reprise, lisibilité et aides de construction (candidat LAB)
 
 - Reprise des carnets indépendants et des mezzanines accélérée, sans modifier la propriété des sauvegardes. Une visée réelle de construction ne devient pas un appui ni ne prolonge le plafond de sauvegarde passive.
