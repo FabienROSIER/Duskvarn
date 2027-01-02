@@ -37,3 +37,21 @@ test('une porte ne perd pas le volet de voyage v5 et le carnet historique est ex
  assert.equal(v.version,6); assert.equal(v.baseVersion,5);
  assert.equal(serialize(restore(saved)!),saved);
 });
+
+test('porte réellement posée derrière une autre paroi : aucun geste à travers le mur, ouvre après accès',async()=>{
+ const W=await import('../src/world.ts');
+ // Budget et pose de départ déclarés; tous les ouvrages et gestes qui suivent sont natifs.
+ let s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});Object.assign(s.bag,{bois:50,pierre:20,fibre:20});s.axe=true;W.discover(s);
+ assert.ok(W.place(s,'etabli',{x:-11.6,z:19.1},0).ok);
+ assert.ok(W.place(s,'porte',{x:-9,z:17.4},0).ok);const door=s.buildings.at(-1)!;
+ assert.ok(W.place(s,'mur',{x:-9,z:18.5},0).ok);const wall=s.buildings.at(-1)!;
+ for(let i=0;i<60;i++)W.step(s,1/60,{x:0,z:-1});
+ assert.ok(s.player.z>19&&W.dist(s.player,door)<1.85);
+ const raw=W.serialize(s),f=W.footInteraction(s),r=W.act(s);
+ assert.equal(typeof r==='string'?r:r.ok,false,JSON.stringify(r));
+ assert.match(typeof r==='string'?r:r.why,/paroi/);assert.match(f.hint,/paroi/);assert.equal(W.footActionReady(s,f),false);
+ assert.equal(W.serialize(s),raw);assert.equal(door.doorOpen,undefined);
+ assert.ok(W.manage(s,wall.id,'remove').ok);assert.equal(W.footInteraction(s).kind,'porte');
+ assert.ok(W.act(s).ok);assert.equal(door.doorOpen,true);assert.ok(W.act(s).ok);assert.equal(door.doorOpen,undefined);
+ s=W.restore(W.serialize(s))!;assert.equal(W.serialize(W.restore(W.serialize(s))!),W.serialize(s));
+});

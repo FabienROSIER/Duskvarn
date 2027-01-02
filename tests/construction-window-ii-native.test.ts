@@ -431,3 +431,36 @@ test('II : vraie I dans une copie ou dans le monde, futur et malformé restent p
   }finally{Reflect.deleteProperty(globalThis,'localStorage');}
  }
 });
+
+function screenedParoi(kind:'fenetre'|'mur',upgradeFirst=false){
+ const s=g.newWorld(118);stand(s,{x:-9,z:19.8});materials(s);s.axe=true;
+ assert.ok(g.place(s,'etabli',{x:-11,z:19.5},0).ok);
+ assert.ok(g.place(s,kind,{x:-9,z:kind==='mur'?16.7:17},0).ok);
+ const b=s.buildings.at(-1)!;
+ if(upgradeFirst)upgrade(s,b.id);
+ assert.ok(g.place(s,'mur',{x:-9,z:18.5},0).ok);const wall=s.buildings.at(-1)!;
+ for(let i=0;i<60;i++)g.step(s,1/60,{x:0,z:-1});
+ assert.ok(s.player.z>19&&g.dist(s.player,b)<3.5);
+ return {s,b,wall};
+}
+test('fenêtre I réellement derrière mur distinct : amélioration refusée sans débit puis possible après accès',()=>{
+ const {s,b,wall}=screenedParoi('fenetre');const raw=g.serialize(s);
+ assert.match(g.windowShuttersUpgradeBlocker(s,b.id)??'',/paroi/);
+ unchanged(s,b.id,UPGRADE);assert.equal(g.serialize(s),raw);
+ assert.ok(g.manage(s,wall.id,'remove').ok);upgrade(s,b.id);
+ assert.equal(g.serialize(g.restore(g.serialize(s))!),g.serialize(s));
+});
+test('fenêtre II derrière mur distinct : volets ne se manipulent plus à travers, aucun coût ni changement',()=>{
+ const {s,b,wall}=screenedParoi('fenetre',true);const raw=g.serialize(s);
+ unchanged(s,b.id,CLOSE);assert.equal(g.serialize(s),raw);assert.equal(b.windowShutters,'open');
+ assert.ok(g.manage(s,wall.id,'remove').ok);toggle(s,b.id,CLOSE);toggle(s,b.id,OPEN);
+ assert.equal(g.serialize(g.restore(g.serialize(s))!),g.serialize(s));
+});
+test('mur derrière mur distinct : renfort payé refusé à travers, propriétaire exact après accès',()=>{
+ const {s,b,wall}=screenedParoi('mur');const raw=g.serialize(s);
+ assert.match(g.wallBraceBlocker(s,b.id)??'',/paroi/);
+ const result=g.manage(s,b.id,'brace');assert.equal(result.ok,false,result.why);assert.equal(g.serialize(s),raw);
+ assert.ok(g.manage(s,wall.id,'remove').ok);const stockBefore={...g.stock(s)};assert.ok(g.manage(s,b.id,'brace').ok);
+ assert.equal(b.braced,true);assert.deepEqual(g.stock(s),{...stockBefore,planche:stockBefore.planche-2,corde:stockBefore.corde-1});
+ assert.equal(g.serialize(g.restore(g.serialize(s))!),g.serialize(s));
+});
