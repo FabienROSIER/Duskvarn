@@ -3,7 +3,7 @@ import type {ExpeditionSession} from './expedition-session.ts';
 import {massifIsland,initialMassifProfile,type MassifProfile} from './massif-terrain.ts';
 import {nativeCampSite,nativeCampExposure,enableNativeCombe} from './expedition-massif-camp.ts';
 import {dentLeg,interactNativeDent} from './expedition-dent.ts';
-import {worldHeight,stepOffshoreClock,stepSeaThermalVitals,seaWeather,recoverDeathVitals,isWet,isNight,type State} from './world.ts';
+import {worldHeight,stepOffshoreClock,stepSeaThermalVitals,seaWeather,recoverDeathVitals,landHealthRate,isWet,isNight,type State} from './world.ts';
 import {approachingDockTooFast,decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
 export const MASSIF_NATIVE_TOKEN='massif-nav.v1';
 type Wind='east'|'west';
@@ -81,7 +81,7 @@ export function stepNativeMassif(s:ExpeditionSession,dt:number,helm:Helm,dir:Nav
   if(!e.foot)break;
   if(s.massifCamp?.nodes)w.player.stamina=limit(w.player.stamina+h*(w.meal>0?16:9));
   const L=Math.hypot(dir.x,dir.z);if(L>.025){const a=Math.atan2(dir.x,dir.z),len=4.7*h*Math.min(1,L),q={x:e.foot.x+Math.sin(a)*len,z:e.foot.z+Math.cos(a)*len};e.facing=a;if(site.walkable(e.foot,q))e.foot=q;}
-  const exposure=s.massifCamp?nativeCampExposure(s,f.site,e.foot,e.wind):site.exposure(e.foot,e.wind);w.player.temp=limit(w.player.temp+h*massifThermalRate(w,exposure));w.player.hp=limit(w.player.hp+h*(w.player.temp<=14?-2.8:0));
+  const exposure=s.massifCamp?nativeCampExposure(s,f.site,e.foot,e.wind):site.exposure(e.foot,e.wind);w.player.temp=limit(w.player.temp+h*massifThermalRate(w,exposure));w.player.hp=limit(w.player.hp+h*landHealthRate(w.player.temp,'fire' in exposure&&exposure.fire===true));
   if(w.player.hp<=0){e.foot={...site.dock.land};recoverDeathVitals(w);w.condition='Froid intense · '+w.condition;break;}
  }
  return s;

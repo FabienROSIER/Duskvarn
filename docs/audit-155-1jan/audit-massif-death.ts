@@ -12,7 +12,7 @@ import {nativeDentPassage,interactNativeDent,poseNativeDent,presentationNativeDe
 import {nativeMassifPassage,interactNativeMassif,poseNativeMassif,presentationNativeMassif} from '../../src/expedition-massif.ts';
 import {deriveDentCopy,deriveMassifChantierCopy,readNativeMassifChantierSave,saveExpedition} from '../../src/expedition-save.ts';
 import {dentIsland} from '../../src/dent-terrain.ts';
-const idle={steer:0,throttle:0};
+const idle={steer:0,throttle:0},verifyHealing=process.argv.includes('--heal');
 function take(w:ReturnType<typeof matinSansHache>,id:string,count:number){
  const n=w.nodes.find(n=>n.id===id)!;marcher(w,n,.65);
  for(let i=0;i<count;i++){assert.equal(reach(w)?.id,id);assert.ok(gather(w).ok);avancer(w,.1);}
@@ -77,12 +77,12 @@ function audit(seed:number){
    assert.ok(dist(pose(),f.dock.land)<1e-8);assert.equal(JSON.stringify(s.massif!.trip!.nav),nav);assert.equal(w().region,ordinaryRegion);assert.equal(JSON.stringify(w().nav),ordinaryNav);
    for(const k of Object.keys(bag) as Array<keyof typeof bag>)assert.equal(w().bag[k],bag[k]-Math.floor(bag[k]*.33));assert.deepEqual(stock(w()),atelier);
    assert.equal(JSON.stringify(s.massifCamp!.roof),camp.roof);assert.equal(JSON.stringify(s.massifCamp!.fire),camp.fire);
-   const deathT=w().t,afterDeath={...w().bag};reload();assert.equal(w().died,1);
+   const deathT=w().t,afterDeath={...w().bag};let healBefore:number|undefined,healAfter:number|undefined;reload();assert.equal(w().died,1);
    stage=name+' abri après reprise';walk(f.shelters[2].approach);walk(f.shelters[2].center);warm();reload();walk(f.shelters[2].approach);
    // The paid camp remains usable, not just serialized. Return physically and warm there.
    if(name==='camp-payé'){
     for(const q of [f.at(0,122),...f.west.slice(5).reverse(),{x:target.x+3.5,z:target.z+5},stand,{x:target.x+1.15,z:target.z}])walk(q);
-    assert.equal(v().thermalRate,14);assert.ok(nativeCampFireBurns(s));warm();reload();walk(stand);
+    assert.equal(v().thermalRate,14);assert.ok(nativeCampFireBurns(s));warm();if(verifyHealing){healBefore=w().player.hp;for(let i=0;i<120;i++)tick(.25);healAfter=w().player.hp;assert.equal(healAfter,100);assert.ok(healBefore<100);}reload();walk(stand);
     for(const q of [{x:target.x+3.5,z:target.z+5},f.west[5],f.west[6],f.at(0,122)])walk(q);
    }
    stage=name+' retour';walk(f.dock.land);assert.ok(interactNativeMassif(s).ok);
@@ -92,7 +92,7 @@ function audit(seed:number){
    assert.ok(interactNativeDent(s).ok);for(const q of [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z},dock.berth])row(q,()=>poseNativeDent(s));
    assert.ok(interactNativeDent(s).ok);assert.equal(s.dent?.trip,undefined);assert.equal(w().region,'shoal');assert.equal(w().nav.mode,'moored');reload();
    assert.deepEqual(w().bag,afterDeath);assert.deepEqual(stock(w()),atelier);assert.equal(w().died,1);
-   branches[name]={deathStart,deathT,frames,afterDeath,returnT:w().t,hp:w().player.hp,temp:w().player.temp,stock:stock(w()),camp:!!s.massifCamp!.roof};
+   branches[name]={deathStart,deathT,frames,afterDeath,returnT:w().t,hp:w().player.hp,temp:w().player.temp,stock:stock(w()),camp:!!s.massifCamp!.roof,...(verifyHealing&&name==='camp-payé'?{healBefore,healAfter}:{})};
   }
   return {seed,profile:f.profile,steps:steps+gate.steps,reads,branches};
  }catch(e){return {seed,profile:f.profile,stage,blocked:String(e),steps,reads,t:w().t,bag:w().bag,position:v()?.player,hp:w().player.hp,died:w().died,exposure:v()?.exposure};}

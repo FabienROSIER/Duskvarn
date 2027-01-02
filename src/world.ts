@@ -2091,6 +2091,8 @@ export function applyLandEndurance(s:State,dt:number,running=false){
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
 }
 type LandThermalSite={covered:boolean;fire:boolean;away:boolean;leeward:boolean;deck:boolean};
+// Same local health rule on every land route, including the alpine rates.
+export const landHealthRate=(temperature:number,fire:boolean)=>temperature<=14?-2.8:fire?.6:0;
 export function applyLandThermalVitals(s:State,dt:number,site:LandThermalSite){
   const {covered,fire,away,leeward,deck}=site,outside=!covered;
   const wet=isWet(s.t),night=isNight(s.t);
@@ -2098,7 +2100,7 @@ export function applyLandThermalVitals(s:State,dt:number,site:LandThermalSite){
     night&&outside?(away?(leeward?-.22:-1.6):-1.35):covered?2.8:.95);
   const coat=thermal<0&&s.atelier?.cape?(wet&&s.atelier.jacket2? .3 : .5):1;
   s.player.temp=range(s.player.temp+dt*thermal*coat*(thermal<0&&wet&&deck ? .75 : 1),0,100);
-  s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:fire?.6:0),0,100);
+  s.player.hp=range(s.player.hp+dt*landHealthRate(s.player.temp,fire),0,100);
 }
 function stepLandThermalVitals(s:State,dt:number){
   const w=warmth(s),leeward=shoalWindShelter(s,w)!==null;
