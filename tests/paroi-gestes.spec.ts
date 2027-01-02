@@ -5,12 +5,13 @@ const key='duskvarn-v1-1';
 // Only the initial pose and budget are synthetic. Every fixture building is
 // paid via the public native command; the obstructed approach is real movement.
 function fixture(kind:'porte'|'fenetre'|'mur',up=false){
- const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});s.bag={bois:50,pierre:20,fibre:20,baies:0};s.atelier={planche:6,corde:4};s.axe=true;W.discover(s);
+ const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});s.bag={bois:50,pierre:20,fibre:20,baies:0};s.atelier={...W.stock(s),planche:6,corde:4};s.axe=true;W.discover(s);
  expect(W.place(s,'etabli',kind==='porte'?{x:-11.6,z:19.1}:{x:-11,z:19.5},0).ok).toBe(true);
  expect(W.place(s,kind,{x:-9,z:kind==='porte'?17.4:kind==='mur'?16.7:17},0).ok).toBe(true);const target=s.buildings.at(-1)!;
  if(up)expect(W.manage(s,target.id,'upgrade-window').ok).toBe(true);
  expect(W.place(s,'mur',{x:-9,z:18.5},0).ok).toBe(true);const wall=s.buildings.at(-1)!;
  for(let i=0;i<60;i++)W.step(s,1/60,{x:0,z:-1});expect(s.player.z).toBeGreaterThan(19);
+ const raw=W.serialize(s);const restored=W.restore(raw);expect(restored).not.toBeNull();expect(W.serialize(restored!)).toBe(raw);
  return {s,target,wall};
 }
 const read=async(p:Page)=>W.restore((await p.evaluate(k=>localStorage.getItem(k),key))!)!;
@@ -21,7 +22,7 @@ async function tap(p:Page,l:Locator){
 }
 async function boot(p:Page,s:W.State){
  await p.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:W.serialize(s)});
- await p.goto('/');await expect(p.locator('#continue')).toBeEnabled({timeout:45000});await tap(p,p.locator('#continue'));
+ await p.goto('/');await expect(p.locator('#continue')).toBeVisible({timeout:45000});await expect(p.locator('#continue')).toBeEnabled({timeout:45000});await tap(p,p.locator('#continue'));
  await expect(p.locator('#scene')).toHaveAttribute('data-rivage','blender',{timeout:45000});
  await expect(p.locator('#scene')).toHaveAttribute('data-construction-bois','blender',{timeout:45000});
 }
