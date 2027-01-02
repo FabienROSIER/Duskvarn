@@ -445,3 +445,43 @@ body:has(.veil:not([hidden])) #ordinary-touch-group{visibility:hidden}
   body:has(#build-panel:not([hidden])[data-j2-active=true][data-catalogue=compact] #build-j2-extension[aria-pressed=true]) #hud {gap:3px}
   body:has(#build-panel:not([hidden])[data-j2-active=true][data-catalogue=compact] #build-j2-extension[aria-pressed=true]) #hud .readouts {padding-block:3px}
 }
+
+/* Le zoom du texte n'est pas le zoom de la scène. La largeur du conteneur
+   racine égale celle de la fenêtre; ce seuil ne s'active que si le rem
+   dépasse le corps normal (14px), y compris sur tablette. Une colonne
+   de commandes icône + texte laisse le manche accessible sur 320px. */
+@media (pointer:coarse),(max-width:900px),(max-height:450px) {
+  @container dusk-screen (width > calc(100vw + 16px - 1rem)) {
+    body:not(.alpine-active) #tools {
+      display:grid;grid-template-columns:minmax(0,1fr);
+      width:min(204px,calc(100% - var(--edge-x) - var(--edge-right) - 96px));
+      gap:4px;
+    }
+    body:not(.alpine-active) #tools .action,
+    body:not(.alpine-active).aboard #tools #gather {
+      width:100%;min-width:0;min-height:44px;
+      flex-direction:row;align-items:center;justify-content:start;gap:4px;
+    }
+    body:not(.alpine-active) #tools .action .icon {
+      width:34px;height:34px;padding:5px;
+    }
+    body:not(.alpine-active) #tools .action span {
+      font-size:.857142857rem;line-height:1.35;min-width:0;max-width:calc(100% - 38px);
+      flex:1;padding:4px;white-space:normal;overflow-wrap:anywhere;
+    }
+    body:not(.alpine-active) #axe-level-badge {left:0;right:auto}
+    body:not(.alpine-active):not(:has(#build-panel:not([hidden]),#survey-panel:not([hidden]),#cable-panel:not([hidden]))) .messages {
+      right:calc(var(--edge-right) + 210px);
+    }
+  }
+}
+@media (orientation:portrait) and (max-width:589px) and (min-height:451px) {
+  @container dusk-screen (width > calc(100vw + 16px - 1rem)) {
+    body:not(.alpine-active):not(:has(#build-panel:not([hidden]),#survey-panel:not([hidden]),#cable-panel:not([hidden]))) .cameras {
+      left:var(--edge-x);right:auto;bottom:calc(var(--edge-bottom) + 94px);
+    }
+    body:not(.alpine-active):not(.aboard):not(:has(#build-panel:not([hidden]),#survey-panel:not([hidden]),#cable-panel:not([hidden]))) .messages {
+      right:var(--edge-right);bottom:calc(var(--edge-bottom) + 235px);
+    }
+  }
+}
