@@ -113,11 +113,13 @@ const css=`
  #alpine-overlay .alpine-cameras button{padding:4px}
  #alpine-overlay .alpine-commands{top:calc(var(--alpine-readout-bottom,110px) + 48px);bottom:8px;right:8px;max-width:calc(100vw - 162px);overflow:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:4px}
  #alpine-overlay .alpine-commands button{max-width:100%;overflow-wrap:anywhere;flex-shrink:0}
+ #alpine-overlay .alpine-commands button:disabled{pointer-events:none}
 }
 @container dusk-screen (width > calc(100vw + 16px - 1rem)){
  #alpine-overlay .alpine-readout{overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere}
  #alpine-overlay .alpine-commands{overflow:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:4px}
  #alpine-overlay .alpine-commands button{max-width:100%;overflow-wrap:anywhere;flex-shrink:0}
+ #alpine-overlay .alpine-commands button:disabled{pointer-events:none}
  #alpine-overlay .alpine-craft,#alpine-overlay .alpine-craft:has(.alpine-chart-sheet),#alpine-overlay .alpine-craft:has(>div>.alpine-chart-sheet:only-child):not([hidden]){inset:8px;max-width:520px;display:block;overflow:auto}
  #alpine-overlay .alpine-craft[hidden]{display:none}
  #alpine-overlay .alpine-craft header{flex-wrap:wrap}
@@ -133,7 +135,7 @@ const css=`
   #alpine-overlay .alpine-readout{max-height:34dvh}
   #alpine-overlay .alpine-cameras{right:8px;top:var(--alpine-readout-bottom,110px);display:grid;grid-template-columns:repeat(4,44px)}
   #alpine-overlay .alpine-cameras button{padding:4px}
-  #alpine-overlay .alpine-commands{top:calc(var(--alpine-readout-bottom,110px) + 48px);bottom:8px;right:8px;max-width:calc(100vw - 162px)}
+  #alpine-overlay .alpine-commands{top:calc(var(--alpine-readout-bottom,110px) + 54px);bottom:8px;right:8px;max-width:calc(100vw - 162px)}
  }
 }
 @media (orientation:landscape) and (max-height:600px){

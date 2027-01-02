@@ -19,15 +19,15 @@ async function separated(overlay:Locator){
  for(const c of await overlay.locator('.alpine-cameras button:visible').all())expect.soft(await c.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);
 }
 async function swipeRegion(p:Page,l:Locator){
- const g=await l.evaluate(e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,h:r.height,max:e.scrollHeight-e.clientHeight,top:e.scrollTop}});
- if(g.max<=3)return;
+ const g=await l.evaluate(e=>{const r=e.getBoundingClientRect();const target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {x:r.x+r.width/2,y:r.y+r.height/2,h:r.height,max:e.scrollHeight-e.clientHeight,top:e.scrollTop,target:target?.tagName,targetText:target?.textContent?.slice(0,100),disabled:target instanceof HTMLButtonElement&&target.disabled,touchAction:target?getComputedStyle(target).touchAction:null}});
+ if(g.max<=3)return;console.log('alpine-swipe-before',JSON.stringify(g));
  const direction=g.top>=g.max/2?1:-1,delta=Math.min(80,g.h*.36)*direction;
  const c=await p.context().newCDPSession(p);
  try{
   await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:g.x,y:g.y}]});
   for(let i=1;i<=8;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:g.x,y:g.y+delta*i/8}]});await p.waitForTimeout(20);}
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await expect.poll(async()=>Math.abs(await l.evaluate(e=>e.scrollTop)-g.top),{timeout:3000}).toBeGreaterThan(5);
+  console.log('alpine-swipe-after',await l.evaluate(e=>e.scrollTop));await expect.poll(async()=>Math.abs(await l.evaluate(e=>e.scrollTop)-g.top),{timeout:3000}).toBeGreaterThan(5);
  }finally{await c.detach();}
 }
 for(const viewport of [{width:320,height:480},{width:640,height:360}]){

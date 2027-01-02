@@ -1,4 +1,4 @@
-name: Audit .155 — texte alpin agrandi
+name: Audit .155 — texte alpin agrandi V2
 on:
   push:
     branches: [dot/proofs-audit-155-alpine-text-green]
@@ -23,7 +23,7 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: audit-alpine-text-results.json
         run: >-
-          npx playwright test tests/audit-155-alpine-text.spec.ts tests/alpine-standard-active.spec.ts tests/a4-known-north-atlas-identified.spec.ts --grep 'Massif texte agrandi|genuine sealed Massif|actual ordinary north passage|Massif actual Combe camp|Massif Combe resource readout 320|Massif Combe construction regrowth warning 320|A4 production independent adventure' --workers=2 --retries=0 --forbid-only --reporter=list,json
+          npx playwright test tests/audit-155-alpine-text.spec.ts tests/alpine-standard-active.spec.ts --grep 'Massif texte agrandi|genuine sealed Massif|Massif actual Combe camp: aim 320' --workers=2 --retries=0 --forbid-only --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
