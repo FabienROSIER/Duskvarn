@@ -10,7 +10,7 @@ for(const [kind,viewport] of [['etabli',{width:320,height:568}],['scierie',{widt
   expect(W.place(s,kind,{x:-9,z:17},0).ok).toBe(true);const station=s.buildings.at(-1)!;expect(W.place(s,'mur',{x:-9,z:18.5},0).ok).toBe(true);const wall=s.buildings.at(-1)!;
   await page.addInitScript(({key,raw})=>{if(!localStorage.getItem(key))localStorage.setItem(key,raw);},{key,raw:W.serialize(s)});
   await page.goto('/');await expect(page.locator('#continue')).toBeEnabled({timeout:45000});await tap(page,page.locator('#continue'));
-  const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-rivage','blender',{timeout:45000});await expect(scene).toHaveAttribute(kind==='etabli'?'data-ateliers':'data-scierie','blender',{timeout:45000});
+  const scene=page.locator('#scene');await expect(scene).toHaveAttribute('data-rivage','blender',{timeout:45000});if(kind==='etabli')await expect(scene).toHaveAttribute('data-ateliers-rendus','1|0|0|0|0',{timeout:45000});else await expect(scene).toHaveAttribute('data-scierie','blender',{timeout:45000});
   await tap(page,page.locator('#craft'));await tap(page,page.getByRole('button',{name:'Camp',exact:true}));
   const card=page.locator('[data-camp-owner="'+station.id+'"]'),move=card.locator('[data-move-building]');await expect(card).toContainText('Une paroi bloque');await expect(move).toBeDisabled();await expect(card.locator('.move-reason')).toContainText('Une paroi bloque');
   expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).bag).toEqual(s.bag);await page.screenshot({path:info.outputPath('atelier-deplacement-bloque.png')});
