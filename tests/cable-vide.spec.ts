@@ -1,7 +1,9 @@
+import {contrepoidsDescendantAuQuai} from './cale-contrepoids-fixture.ts';
+import {avancer,marcher} from './premiere-nuit-fixture.ts';
 import {chargeBeforeReceiver} from './cable-source-fixture.ts';
 import {expect,test,type BrowserContext} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
-import {assemble,gather,newWorld,restore,serialize,stock,useCable,worldCableRoute,worldCableStatus,worldCarreletStatus} from '../src/world.ts';
+import {assemble,gather,useCarrelet,newWorld,restore,serialize,stock,useCable,worldCableRoute,worldCableStatus,worldCarreletStatus} from '../src/world.ts';
 import {waitInPlace} from './stationary-clock.ts';
 const key='duskvarn-v1-1';
 const portrait={viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:'reduce'} as const;
@@ -187,5 +189,52 @@ test('le bac sans pierres se réaffiche pour le contrepoids et prend une seule c
     expect(sent.bag.pierre).toBe(4);expect(stock(sent).corde).toBe(0);
     await expect(p.locator('#cable-status')).toHaveText('Le contrepoids descend.');
     await expect(heavy).toBeHidden();
+  }finally{await c.close();}
+});
+
+for(const viewport of [{width:320,height:568},{width:844,height:390}]){
+  test('le frein du contrepoids reste compréhensible après reprise '+viewport.width+'×'+viewport.height,async({browser})=>{
+    const c=await browser.newContext({...portrait,viewport});
+    try{
+      const s=contrepoidsDescendantAuQuai(),route=worldCableRoute(s);
+      expect(useCarrelet(s,'brake').ok).toBe(true);
+      const {p,tap,raw}=await boot(c,serialize(s));
+      await expect(p.locator('#scene')).toHaveAttribute('data-contrepoids-modele','blender',{timeout:14000});
+      const heavy=p.locator('#cable-heavy'),obj=p.locator('#objective');
+      await expect(obj).toHaveText('Carrelet · desserre le frein');
+      await expect(p.locator('#hint')).toContainText('Manivelle');
+      await expect(p.locator('#cable-status')).toHaveText('Contrepoids au frein.');
+      await expect(heavy).toHaveText('Desserrer le frein');await expect(heavy).toBeEnabled();
+      await waitInPlace(p,1500);
+      expect(restore(await raw())!.carrelet?.state.block).toEqual(s.carrelet?.state.block);
+      await tap('#cable-heavy');await waitInPlace(p,Math.ceil(route.downSeconds*1000)+600);
+      await expect(obj).toHaveText('Carrelet · récupère le contrepoids au quai');
+      await expect(heavy).toHaveText('Soulever le contrepoids');
+      await tap('#cable-heavy');await p.clock.runFor(190);
+      const after=restore(await raw())!;expect(after.carrelet?.state.block.place).toBe('held');
+      expect(after.bag).toEqual(s.bag);expect(stock(after).corde).toBe(stock(s).corde);
+    }finally{await c.close();}
+  });
+}
+
+test('le bac vide du contrepoids reste au frein, sans prétendre remonter',async({browser})=>{
+  const c=await browser.newContext({...portrait,viewport:{width:844,height:390}});
+  try{
+    const s=contrepoidsDescendantAuQuai(),route=worldCableRoute(s);
+    avancer(s,route.downSeconds);expect(useCarrelet(s,'lift').ok).toBe(true);expect(useCarrelet(s,'brake').ok).toBe(true);
+    marcher(s,worldCarreletStatus(s)!.site.lever,1.3);expect(useCarrelet(s,'install').ok).toBe(true);
+    marcher(s,route.receiver,1.6);
+    const {p,tap,raw}=await boot(c,serialize(s));
+    await expect(p.locator('#scene')).toHaveAttribute('data-contrepoids-modele','blender',{timeout:14000});
+    const heavy=p.locator('#cable-heavy'),obj=p.locator('#objective');
+    await expect(obj).toHaveText('Goulet noir · desserre le frein à la cale');
+    await expect(p.locator('#cable-status')).toHaveText('Bac vide au frein.');
+    await expect(heavy).toHaveText('Desserrer le frein');await expect(heavy).toBeEnabled();
+    await tap('#cable-heavy');await p.clock.runFor(190);
+    await expect(p.locator('#cable-status')).toHaveText('Le bac remonte à vide.');
+    await waitInPlace(p,Math.ceil(route.returnSeconds*1000)+800);
+    await expect(heavy).toBeHidden();
+    const after=restore(await p.evaluate(k=>{window.dispatchEvent(new Event('pagehide'));return localStorage.getItem(k)!;},key))!;
+    expect(worldCarreletStatus(after)?.ownsCable).toBe(false);expect(after.bag).toEqual(s.bag);expect(stock(after).corde).toBe(stock(s).corde);
   }finally{await c.close();}
 });

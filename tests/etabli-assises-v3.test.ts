@@ -35,9 +35,35 @@ test('authored 43 Blender parts, two real pad thicknesses, exact rigid axes, vis
  const stage=new T.Scene(),display=createBenchAssiseDisplay(stage);const first=display.mount('pose-1',loaded.pack,p,base,g);assert.ok(first.mounted);const root=stage.children[0];display.mount('pose-1',loaded.pack,p,base,g);assert.equal(stage.children[0],root);display.clear();assert.equal(stage.children.length,0);
  }finally{loaded.dispose();}
 });
-test('eight native seeds retain all 78,038 baseline admissible bench poses and seat 29,871 real downhill feet',()=>{
- let count=0,support=0,maxGap=0,short=0,tall=0;
+// Independent point-to-segment oracle for the authored chamfered bench.
+// It does not call the collision implementation under test. Outside the
+// historical 1.17 m centre guard the circle centre is outside the octagon.
+const benchOutline=[[-1.015,-.32],[-.92,-.415],[.92,-.415],[1.015,-.32],[1.015,.32],[.92,.415],[-.92,.415],[-1.015,.32]];
+function intersectsPine(n:W.Node,p:W.P,a:number){
+ const dx=n.x-p.x,dz=n.z-p.z,x=dx*Math.cos(a)-dz*Math.sin(a),z=dx*Math.sin(a)+dz*Math.cos(a);
+ return benchOutline.some(([u,v],i)=>{const [w,y]=benchOutline[(i+1)%benchOutline.length],du=w-u,dv=y-v,t=Math.max(0,Math.min(1,((x-u)*du+(z-v)*dv)/(du*du+dv*dv)));return Math.hypot(x-u-t*du,z-v-t*dv)<.64-1e-8;});
+}
+test('eight native seeds retain all clear legacy bench poses and verify every one of the original 29,871 downhill feet',()=>{
+ let count=0,support=0,maxGap=0,short=0,tall=0,excluded=0,excludedFeet=0,excludedShort=0,excludedTall=0;
  for(const seed of [0,1,7,42,77,118,233,317]){const s=W.newWorld(seed);s.bag={bois:1000,pierre:1000,fibre:1000,baies:0};const g=(x:number,z:number)=>W.constructionGround(s,x,z);
- for(let x=-38;x<=38;x+=2)for(let z=-38;z<=38;z+=2)for(let k=0;k<8;k++){const a=k*Math.PI/4,p={x,z,a};s.player.x=x+2.6;s.player.z=z;if(!W.canPlace(s,'etabli',p,a).ok)continue;count++;const q=planBenchAssises(p,g(x,z),g);assert.ok(q.ok);for(const f of q.feet){support++;maxGap=Math.max(maxGap,f.maxGap);if(f.padHeight===.056)short++;else tall++;}}}
- assert.equal(count,78038);assert.equal(support,29871);assert.equal(short,22755);assert.equal(tall,7116);assert.ok(maxGap<.001,'actual sampled native pad contact gaps below 1 mm');
+ for(let x=-38;x<=38;x+=2)for(let z=-38;z<=38;z+=2)for(let k=0;k<8;k++){
+  const a=k*Math.PI/4,p={x,z,a};s.player.x=x+2.6;s.player.z=z;
+  const live=s.nodes.filter(n=>n.left>0&&n.kind==='bois'&&n.max>=5);
+  const hits=live.some(n=>Math.hypot(n.x-x,n.z-z)<1.17)?[]:live.filter(n=>intersectsPine(n,p,a));
+  const result=W.canPlace(s,'etabli',p,a);
+  // Counterfactual removes only newly intersecting trees, leaving the old
+  // centre guard (including other trees), terrain, rock and all other guards.
+  // Never simulate a purchase: this is a read-only admissibility/feet test.
+  const legacy=hits.length?W.canPlace({...s,nodes:s.nodes.filter(n=>!hits.includes(n))},'etabli',p,a):result;
+  if(!legacy.ok){assert.equal(result.ok,false);continue;}
+  if(hits.length){assert.equal(result.ok,false,'live pine intersects authored footprint');assert.match(result.why,/Tronc/);excluded++;}
+  else{assert.ok(result.ok,result.why);count++;}
+  const q=planBenchAssises(p,g(x,z),g);assert.ok(q.ok);
+  for(const f of q.feet){maxGap=Math.max(maxGap,f.maxGap);if(hits.length){excludedFeet++;if(f.padHeight===.056)excludedShort++;else excludedTall++;}else{support++;if(f.padHeight===.056)short++;else tall++;}}
+ }}
+ // All original baseline counts are retained, with a separately verified
+ // partition of the 194 physically impossible legacy placements.
+ assert.equal(count+excluded,78038);assert.equal(support+excludedFeet,29871);assert.equal(short+excludedShort,22755);assert.equal(tall+excludedTall,7116);
+ assert.equal(excluded,194);assert.equal(excludedFeet,103);assert.equal(excludedShort,75);assert.equal(excludedTall,28);
+ assert.equal(count,77844);assert.equal(support,29768);assert.equal(short,22680);assert.equal(tall,7088);assert.ok(maxGap<.001,'actual sampled native pad contact gaps below 1 mm');
 });

@@ -7,7 +7,7 @@ const fixture=JSON.parse(readFileSync(new URL('./fixtures/recif-detour-v2.json',
   {state:string;marker:P;normal:string};
 const key='duskvarn-v1-1',refusal='Récif sur la route directe',coldWarning='Froid · récif à contourner';
 const arrow='#hint .direction-mark';
-async function ouvre(browser:Browser,raw:string,blockRivage=false,viewport={width:320,height:480}){
+async function ouvre(browser:Browser,raw:string,blockRivage=false,viewport={width:320,height:480},settleMs=580){
   const c=await browser.newContext({viewport,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const p=await c.newPage(),cdp=await c.newCDPSession(p),errors:string[]=[];
   p.on('pageerror',e=>errors.push(e.message));
@@ -25,7 +25,7 @@ async function ouvre(browser:Browser,raw:string,blockRivage=false,viewport={widt
   const bytes=()=>p.evaluate(k=>localStorage.getItem(k)!,key);
   const run=(ms:number)=>p.clock.runFor(ms);
   await expect(p.locator('#continue')).toBeEnabled();await tap('#continue');await run(16);
-  await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender');await run(580);await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
+  await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender');if(settleMs)await run(settleMs);await expect(p.locator('#scene')).toHaveAttribute('data-ponton','blender',{timeout:14000});
   return {c,p,cdp,tap,bytes,run,errors};
 }
 async function lisible(p:Page){
@@ -194,5 +194,19 @@ for(const viewport of [{width:320,height:480},{width:844,height:390}])test(`Réc
   await expect(p.locator('#scene')).toHaveAttribute('data-amers-optiques-triangles','380');
   expect(restore(await bytes())!.bag).toEqual(restore(fixture.state)!.bag);
   expect(errors).toEqual([]);
+ }finally{await c.close();}
+});
+
+import {fastReturnToOrigin} from './audit-155-return-fixture.ts';
+for(const [origin,viewport] of [['home',{width:320,height:568}],['shoal',{width:844,height:390}]] as const)test('annuler un départ trop vite : avis de ralentir puis vrai retour au quai '+origin,async({browser})=>{
+ const s=fastReturnToOrigin(42,origin),raw=serialize(s);
+ const {c,p,tap,run,bytes,errors}=await ouvre(browser,raw,false,viewport,0);
+ try{
+  await expect(p.locator('#hint')).toHaveText('Ralentis pour accoster');await expect(p.locator('#gather')).toBeDisabled();
+  await lisible(p);await run(710);
+  await expect(p.locator('#gather')).toHaveAccessibleName('Revenir au quai');await expect(p.locator('#gather')).toBeEnabled();
+  await tap('#gather');await run(145);const r=restore(await bytes())!;
+  expect(r.nav).toMatchObject({mode:'moored',dock:origin});expect(r.region).toBe(origin);
+  expect(r.bag).toEqual(s.bag);expect(r.died).toBe(s.died);expect(errors).toEqual([]);
  }finally{await c.close();}
 });

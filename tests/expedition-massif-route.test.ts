@@ -1,5 +1,7 @@
+import {fastAlpineDock} from './identified-massif-cape-gate.ts';
+import {alpineReadout} from '../src/alpine-app.ts';
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-import {readExpeditionSave,readNativeDentSave,readNativeMassifSave,saveExpedition,deriveDentCopy,deriveMoulinCopy,deriveMassifCopy} from '../src/expedition-save.ts';
+import {readExpeditionSave,readNativeDentSave,readNativeMassifSave,readNativeMassifChantierSave,saveExpedition,deriveDentCopy,deriveMoulinCopy,deriveMassifCopy} from '../src/expedition-save.ts';
 import {stepExpeditionSession,type ExpeditionSession} from '../src/expedition-session.ts';
 import {interactClochesSession,poseClochesSession} from '../src/cloches-session.ts';
 import {nativeDentPassage,interactNativeDent,poseNativeDent,presentationNativeDent,stepNativeDent} from '../src/expedition-dent.ts';
@@ -125,4 +127,26 @@ test('Massif strict capability, no old wrappers, forged active anchor, profile o
  const {readCarnet,saveKey}=await import('../src/carnets-accueil.ts'),k=saveKey('1'),old=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),legacy=fixtures.find((f:any)=>f.seed===317).backup;
  try{for(const pair of [[raw,legacy],[legacy,raw],[raw,raw]]){const mem=new Map([[k,pair[0]],[k+'-backup',pair[1]]]);Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(key:string)=>mem.get(key)??null}});const result=readCarnet('1',true);assert.ok(result.future);assert.equal(result.state,null);assert.equal(result.canRotate(legacy),false);assert.deepEqual([...mem.values()],pair);}}
  finally{if(old)Object.defineProperty(globalThis,'localStorage',old);else Reflect.deleteProperty(globalThis,'localStorage');}
+});
+
+for(const stage of ['dent','massif'] as const)for(const returning of [false,true])test('guide alpin : vraie approche rapide '+stage+' retour='+returning,()=>{
+ let {session:s,target}=fastAlpineDock(stage,returning);
+ const pose=()=>stage==='dent'?poseNativeDent(s):poseNativeMassif(s);
+ const view=()=>stage==='dent'?presentationNativeDent(s)!:presentationNativeMassif(s)!;
+ const interact=()=>stage==='dent'?interactNativeDent(s):interactNativeMassif(s);
+ const raw=saveExpedition(s),bag={...s.cloches.world.bag};
+ assert.ok(dist(pose(),target)<2.55&&Math.abs(pose().speed)>2);
+ assert.equal(view().action,false);assert.equal(interact().ok,false);assert.equal(saveExpedition(s),raw);
+ const copy=stage==='dent'?readNativeDentSave(raw):readNativeMassifChantierSave(raw);assert.equal(copy.kind,'composite');assert.ok('session'in copy);s=copy.session;
+ assert.equal(saveExpedition(s),raw);
+ assert.match(alpineReadout(s,''),/Ralentis pour accoster/);
+ assert.equal(saveExpedition(s),raw,'lecture seule');
+ for(let i=0;i<180&&!view().action;i++)stepExpeditionSession(s,1/60,idle);
+ assert.ok(view().action&&dist(pose(),target)<2.55);assert.doesNotMatch(alpineReadout(s,''),/Ralentis pour accoster/);
+ assert.ok(interact().ok);assert.deepEqual(s.cloches.world.bag,bag);assert.equal(s.cloches.world.died,0);
+ if(!returning){
+  assert.ok(interact().ok);for(let i=0;i<22;i++)stepExpeditionSession(s,1/60,{steer:0,throttle:1});
+  assert.equal(view().action,false);assert.ok(Math.abs(pose().speed)>.62&&dist(pose(),target)<2.55);
+  assert.doesNotMatch(alpineReadout(s,''),/Ralentis pour accoster/);
+ }
 });

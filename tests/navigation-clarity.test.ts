@@ -27,3 +27,16 @@ test('les textes sont reliés aux surfaces réelles et conservent le guidage nat
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),main=readFileSync(new URL('../src/main.ts',import.meta.url),'utf8'),map=readFileSync(new URL('../src/carte-ui.ts',import.meta.url),'utf8');
  assert.match(html,/Itinéraires conseillés/);assert.match(main,/maritimePassageDirection\(voyage\)/);assert.match(map,/maritimeChartCopy\(active,sea\)/);assert.match(main,/Roche · recule puis longe le bord/);assert.match(main,/direct\(voyage.target,tip\+targetLabel/);
 });
+
+import * as W from '../src/world.ts';
+import {fastReturnToOrigin} from './audit-155-return-fixture.ts';
+for(const seed of [42,233])for(const origin of ['home','shoal'] as const)test('annuler le départ en revenant trop vite vers la cale '+origin+' · graine '+seed,()=>{
+ const s=fastReturnToOrigin(seed,origin),raw=W.serialize(s),berth=s.chart.docks[origin].berth;
+ const denied=W.act(s);assert.deepEqual(denied,{ok:false,why:'Ralentis pour accoster.'});assert.equal(W.serialize(s),raw);
+ const v=W.voyageStatus(s);assert.equal(v.action,'slow');assert.equal(v.targetKind,'mouillage');assert.deepEqual(v.target,berth);assert.equal(W.context(s),'Ralentis pour accoster');
+ assert.equal(v.destination,origin==='home'?'shoal':'home','le trajet conseillé ne change pas');assert.equal(W.serialize(s),raw);
+ const r=W.restore(raw)!;assert.ok(r);assert.deepEqual(W.voyageStatus(r),v);assert.equal(W.serialize(r),raw);
+ for(let i=0;i<90&&W.voyageStatus(r).action!=='return';i++)W.step(r,1/60,{x:0,z:0},false,{steer:0,throttle:0});
+ assert.equal(W.voyageStatus(r).action,'return');const bag={...r.bag},died=r.died;const dock=W.act(r);assert.ok(typeof dock!=='string'&&dock.ok);
+ assert.equal(W.atSea(r),false);assert.equal(r.region,origin);assert.deepEqual(r.bag,bag);assert.equal(r.died,died);assert.equal(died,0);
+});

@@ -203,3 +203,42 @@ export async function makeTrialBorrowClochesRepo(){
  assert.ok(clochesPassageDisponible(s.cloches));assert.ok(interactClochesSession(s.cloches).ok);assert.ok(presentationCloches(s.cloches)?.atSea);assert.equal(w.died,0);row=await repo.save(row,saveExpedition(s));return {repo,row,close:()=>dB.close()};
  }catch(e){dB.close();throw e;}
 }
+
+/** Actual fast approach, sealed by the real repository before browser review. */
+export async function makeTrialFastAlpineRow(stage:'dent'|'massif'){
+ const {fastAlpineDock}=await import('./identified-massif-cape-gate.ts');
+ const {session,gate}=fastAlpineDock(stage),d=db();
+ const repo=makeDentLabRepository(d.driver);
+ try{
+  if(stage==='dent')return await importSource(repo,'dent-fast','legacy-1',saveExpedition(session));
+  const source=await importSource(repo,'dent-fast','legacy-1',gate.dentRaw),m=db();
+  try{
+   const mr=makeMassifChantierLabRepository(m.driver),row=await mr.deriveDent('massif-fast',source,repo.get,true,()=>true);
+   return structuredClone(await mr.save(row,saveExpedition(session)));
+  }finally{m.close();}
+ }finally{d.close();}
+}
+
+/** Actual paid camp, cold defeat, then real walk back from the quay.
+ * No vitals/stock/pose setters. The browser continues the healing itself. */
+export async function makeTrialRecoveringCampRow(){
+ const q=await setup('camp');
+ try{
+  const {placeNativeMassifCamp,nativeCampFireBurns}=await import('../src/expedition-massif-camp.ts');
+  const read=readNativeMassifChantierSave(q.row.primary);assert.ok(read.kind==='composite');const s=read.session,w=s.cloches.world,f=massifIsland(w.seed,s.massif!.profile),target=f.west[4],stand={x:target.x+2.7,z:target.z},pose=()=>presentationNativeMassif(s)!.player;
+  assert.ok(placeNativeMassifCamp(s,'toit',target).ok);assert.ok(placeNativeMassifCamp(s,'feu',target).ok);
+  let deaths=0;const walk=(point:{x:number;z:number})=>{for(let i=0;i<10000;i++){const p=pose(),gap=dist(p,point);if(gap<.045)return;const strength=Math.min(1,gap/(4.7*.25));stepExpeditionSession(s,.25,idle,{x:(point.x-p.x)/gap*strength,z:(point.z-p.z)/gap*strength});assert.equal(w.died,deaths);}assert.fail('native recovery walk');};
+  walk({x:target.x+3.5,z:target.z+5});assert.equal(presentationNativeMassif(s)!.exposure.fire,false);
+  for(let i=0;!w.died&&i<12000;i++)stepExpeditionSession(s,.25,idle);
+  assert.equal(w.died,1);deaths=1;assert.equal(w.player.hp,85);assert.equal(w.player.temp,62);
+  assert.deepEqual({x:pose().x,z:pose().z},f.dock.land);
+  walk(f.shelters[2].approach);walk(f.shelters[2].center);
+  for(let i=0;w.player.temp<96&&i<1600;i++)stepExpeditionSession(s,.25,idle);
+  assert.ok(w.player.temp>=96);assert.equal(w.player.hp,85);
+  walk(f.shelters[2].approach);
+  for(const p of [f.at(0,122),...f.west.slice(5).reverse(),{x:target.x+3.5,z:target.z+5},stand,{x:target.x+1.15,z:target.z}])walk(p);
+  assert.ok(nativeCampFireBurns(s));assert.equal(presentationNativeMassif(s)!.thermalRate,14);
+  assert.ok(w.player.hp>=85&&w.player.hp<90);assert.equal(w.died,1);
+  return structuredClone(await q.repo.save(q.row,saveExpedition(s)));
+ }finally{q.close();}
+}

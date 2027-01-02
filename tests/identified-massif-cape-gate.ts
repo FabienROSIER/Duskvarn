@@ -7,8 +7,8 @@ import {gather,reach,assemble,stock,choosePassage,act,atSea,boatPose,voyageStatu
 import {clochesSession,interactClochesSession,poseClochesSession} from '../src/cloches-session.ts';
 import {expeditionSession,stepExpeditionSession} from '../src/expedition-session.ts';
 import {nativeDentPassage,interactNativeDent,poseNativeDent,presentationNativeDent} from '../src/expedition-dent.ts';
-import {nativeMassifPassage} from '../src/expedition-massif.ts';
-import {deriveDentCopy,saveExpedition} from '../src/expedition-save.ts';
+import {nativeMassifPassage,interactNativeMassif,poseNativeMassif,presentationNativeMassif} from '../src/expedition-massif.ts';
+import {deriveDentCopy,deriveMassifChantierCopy,saveExpedition} from '../src/expedition-save.ts';
 import {dentIsland} from '../src/dent-terrain.ts';
 const idle={steer:0,throttle:0};
 function take(w:ReturnType<typeof matinSansHache>,id:string,count:number){
@@ -35,4 +35,34 @@ export function actualCapeDentGate() {
  for(const q of d.east)walk(q,()=>presentationNativeDent(s)!.player);assert.ok(interactNativeDent(s).ok);
  for(const q of [{x:d.center.x+26,z:d.dock.berth.z},{x:d.center.x+26,z:-126}])rowTo(q,()=>poseNativeDent(s));assert.ok(nativeMassifPassage(s));
  assert.equal(stock(w()).corde,2);assert.equal(stock(w()).cape,false);assert.deepEqual(w().bag,{bois:0,pierre:0,fibre:0,baies:0});return {dentRaw:saveExpedition(s),ordinaryRaw:ordinary,steps};
+}
+
+/** Actual helm movement from the qualified native gate, no pose or speed setter.
+ * For a return, first land and depart again, and skirt the island by its normal route. */
+export function fastAlpineDock(stage:'dent'|'massif',returning=false){
+ const gate=actualCapeDentGate(),copy=stage==='dent'?deriveDentCopy(gate.ordinaryRaw,true):deriveMassifChantierCopy(gate.dentRaw,true);
+ assert.ok(copy.ok);const s=copy.session,w=s.cloches.world;
+ const pose=()=>stage==='dent'?poseNativeDent(s):poseNativeMassif(s);
+ const view=()=>stage==='dent'?presentationNativeDent(s)!:presentationNativeMassif(s)!;
+ const interact=()=>stage==='dent'?interactNativeDent(s):interactNativeMassif(s);
+ const target=view().site.dock.berth;
+ const row=(q:{x:number;z:number},fast=false)=>{
+  for(let i=0;i<22000;i++){
+   const p=pose(),L=dist(p,q);
+   if(fast?L<=2.55&&Math.abs(p.speed)>2:L<.87&&Math.abs(p.speed)<.35)return;
+   const d=Math.atan2(Math.sin(Math.atan2(q.x-p.x,q.z-p.z)-p.heading),Math.cos(Math.atan2(q.x-p.x,q.z-p.z)-p.heading));
+   stepExpeditionSession(s,1/60,{steer:Math.max(-1,Math.min(1,d*3)),throttle:Math.abs(d)<.3?(fast?1:L>.74?Math.min(.75,L*.48):0):0});
+   assert.equal(w.died,0);
+  }
+  assert.fail('alpine helm endpoint '+JSON.stringify(q));
+ };
+ if(!returning){row(target,true);return {session:s,target,gate};}
+ row(target);assert.ok(interact().ok);assert.ok(interact().ok);
+ const d=dentIsland(w.seed),dock=w.chart.docks.shoal;
+ if(stage==='massif'){
+  [{x:d.center.x+26,z:-126},{x:d.center.x+26,z:d.dock.berth.z}].forEach(q=>row(q));
+  row(d.dock.berth,true);return {session:s,target:d.dock.berth,gate};
+ }
+ [{x:d.center.x,z:-30},{x:dock.berth.x-12,z:-30},{x:dock.berth.x-12,z:dock.berth.z}].forEach(q=>row(q));
+ row(dock.berth,true);return {session:s,target:dock.berth,gate};
 }

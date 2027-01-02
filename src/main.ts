@@ -93,7 +93,7 @@ import {ouvrageLabels,ouvrageOptions,paintOuvrageComparison,reflectOuvrageAdmiss
 import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,annulerClaie,apercuClaie,fixerClaie,ouvrageFacts,type OuvrageChoice,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishPreview,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,benchAccessible,workshopPartitionReason,crateResources,crateTotal,cratePartitionReason,stationPartitionReason,paroiActionReason,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishPreview,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -186,7 +186,7 @@ function drawCablePanel(carrelet:CarreletStatus,atEmbarkation:boolean){
     haul?.action==='dispatch'?'Le bloc peut descendre sans les pierres.':
     carrelet?.phase==='received'?'Le contrepoids t’attend dans le bac.':
     carrelet?.phase==='descending'?(carrelet.braked?'Contrepoids au frein.':'Le contrepoids descend.'):
-    carrelet?.returning?'Le bac remonte à vide.':controls.message;
+    carrelet?.returning?(carrelet.braked?'Bac vide au frein.':'Le bac remonte à vide.'):controls.message;
   if(cableStatusLabel.textContent!==message)cableStatusLabel.textContent=message;
   const allText='Descendre '+controls.maxDispatch+' pierres';
   if(cableAll.textContent!==allText)cableAll.textContent=allText;
@@ -2677,6 +2677,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const samePost=focus?.id===b.id;
     if(samePost){title.tabIndex=-1;nextFocus=title;}
     const distance=dist(b,s.player),close=distance<=3.5;
+    const cratePartition=close&&b.kind==='casier'?cratePartitionReason(s,b):'';
+    const stationPartition=close?stationPartitionReason(s,b):'';
     const square=b.kind==='caillebotis'&&b.angleSol===undefined;
     const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
     title.textContent=(square?floorCampTitle(!!b.floorBearing):deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||benchPhysicalII(s,b)?' II':'')))+' n° '+b.id.slice(5);
@@ -2686,6 +2688,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     range.textContent=distance.toFixed(1).replace('.',',')+' m';
     title.append(range);
     card.append(title);
+    if(stationPartition){const reason=document.createElement('p');reason.textContent=stationPartition;card.append(reason);}
     if(b.kind==='porte'){const state=document.createElement('p');state.dataset.doorState=b.id;state.textContent=doorCampIdentity(b).label;card.append(state);}
     if(['mur','etabli','scierie','jardin'].includes(b.kind)){
       const up=!!(b.braced||b.improved||benchPhysicalII(s,b)),visual=scene.stationVisual(s,b.id);
@@ -2751,6 +2754,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     list.append(card);
     function button(label:string,action:CampAction,disabled=false){
       const btn=document.createElement('button');
+      disabled=disabled||!!stationPartition;
       const upgrade=action==='brace'||action==='improve';
       const upgradeReason=upgrade?stationPurchaseReason(action,b.id):'';
       if(upgrade){btn.dataset.stationUpgradeAction=action;btn.dataset.stationOwner=b.id;btn.dataset.stationNativeDisabled=disabled?'oui':'non';btn.dataset.stationLabel=label;}
@@ -2791,13 +2795,13 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(b.kind==='casier'){
       const total=crateTotal(b.crate), description=document.createElement('p');
       description.className='crate-stock';
-      description.textContent=total+' / '+CRATE_LIMIT+' matériaux gardés'+(close?'':' · rapproche-toi pour y accéder.');
+      description.textContent=total+' / '+CRATE_LIMIT+' matériaux gardés'+(close?(cratePartition?' · '+cratePartition:''):' · rapproche-toi pour y accéder.');
       card.append(description);
       if(close){
         if(total>1){
           const take=document.createElement('button');
           take.type='button';take.id=b.id+'-crate-all';take.className='crate-all';
-          take.textContent='Tout récupérer · '+total;
+          take.textContent='Tout récupérer · '+total;take.disabled=!!cratePartition;
           take.onclick=()=>{
             const result=withdrawCrate(s,b.id);
             if(result.ok)scene.gesture(s,'pickup',b);
@@ -2820,7 +2824,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
             const id=b.id+'-'+k+'-'+direction, other=b.id+'-'+k+'-'+(direction==='deposit'?'withdraw':'deposit');
             btn.type='button';btn.id=id;btn.textContent=direction==='deposit'?'+ Déposer':'− Retirer';
             btn.setAttribute('aria-label',(direction==='deposit'?'Déposer':'Retirer')+' 1 '+k);
-            btn.disabled=direction==='deposit'?(total>=CRATE_LIMIT||s.bag[k]<1):count<1;
+            btn.disabled=!!cratePartition||(direction==='deposit'?(total>=CRATE_LIMIT||s.bag[k]<1):count<1);
             btn.onclick=()=>{
               const result=transferCrate(s,b.id,k,direction);
               if(result.ok)scene.gesture(s,'pickup',b);
@@ -2836,7 +2840,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         }
         card.append(actions);
         const grouped=document.createElement('div');grouped.className='crate-bulk';
-        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+materialQuantity(k,n);btn.dataset.crateBulk=k+'-'+direction;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
+        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+materialQuantity(k,n);btn.dataset.crateBulk=k+'-'+direction;btn.disabled=!!cratePartition;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
         card.append(grouped);
         appendCrateMoveButton(card,b);
         if(total){
@@ -2857,7 +2861,8 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         button('Abandonner le lot · '+materialQuantity(recipe.output,recipe.amount)+(recipe.amount>1?' perdues':' perdue'),'cancel-production');}
     }else if(close){
       if(b.kind==='fenetre'&&b.windowShutters!==undefined){
-        button(b.windowShutters==='open'?'Fermer les volets':'Ouvrir les volets',b.windowShutters==='open'?'close-window':'open-window',!scene.windowIIOwnedReady(s,b.id));
+        const why=paroiActionReason(s,b);if(why){const info=document.createElement('p');info.textContent=why;card.append(info);}
+        button(b.windowShutters==='open'?'Fermer les volets':'Ouvrir les volets',b.windowShutters==='open'?'close-window':'open-window',!!why||!scene.windowIIOwnedReady(s,b.id));
       }
       if(b.kind==='mur'&&!b.braced){
         const why=wallBraceBlocker(s,b.id);
@@ -2888,7 +2893,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       const recycle=document.createElement('details'),label=document.createElement('summary');
       label.textContent='Démontage';recycle.append(label);card.append(recycle);
       const materials=salvageText(s,b);
-      button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove',!!dependents.length||occupiedFloor);
+      button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove',!!dependents.length||occupiedFloor||!!cratePartition);
       recycle.append(card.lastElementChild!);
     }
   }
@@ -2934,7 +2939,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
 function drawBook(campFocus?:CampFocus){
   localSupplyUI.clear();sawmillUI.clear();const a=stock(s);
   if(category===1&&!a.bench2&&!atSea(s)&&workshopNear(s))scene.requestBenchUpgrade();
-  $('station').textContent=workshopNear(s)?(a.bench2?(s.buildings.some(b=>benchPhysicalII(s,b)&&dist(s.player,b)<=3.5)?'Établi II accessible':'Établi accessible · Plans II appris'):'Établi accessible'):'Travail à la main';
+  $('station').textContent=workshopNear(s)?(a.bench2?(s.buildings.some(b=>benchPhysicalII(s,b)&&benchAccessible(s,b))?'Établi II accessible':'Établi accessible · Plans II appris'):'Établi accessible'):(workshopPartitionReason(s)||'Travail à la main');
   const supplies=$('supplies');
   supplies.replaceChildren();
   const materials={bois:s.bag.bois,pierre:s.bag.pierre,fibre:s.bag.fibre,baies:s.bag.baies,corde:a.corde,planche:a.planche};
@@ -3232,6 +3237,12 @@ $<HTMLInputElement>('import').addEventListener('change',async e=>{
 });
 
 let closingBookWithEnter=false;
+// Tab expresses keyboard navigation of controls. A real pointer gesture
+// returns to play, even when the browser leaves focus on the clicked HUD
+// button (Space remains the combat shortcut after a mouse/touch action).
+let keyboardControlFocus=false;
+window.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Tab')keyboardControlFocus=true;},true);
+window.addEventListener('pointerdown',e=>{if(e.isTrusted)keyboardControlFocus=false;},true);
 window.addEventListener('keydown',e=>{
   if(ordinaryUiBlocked())return;
   const k=e.key.toLowerCase();
@@ -3258,8 +3269,9 @@ window.addEventListener('keydown',e=>{
   if(blocked())return;
   // Ces commandes au clavier doivent activer le bouton, sans lancer un coup.
   if(k===' '&&(e.target===quayLift||e.target===quaySail||e.target===mapButton||e.target===surveyOpen||e.target===surveyAlign||e.target===ferrureButton||
-    (e.target instanceof HTMLButtonElement&&(cablePanel.contains(e.target)||surveyPanel.contains(e.target)||construction.contains(e.target)))))return;
+    (e.target instanceof HTMLButtonElement&&(keyboardControlFocus||cablePanel.contains(e.target)||surveyPanel.contains(e.target)||construction.contains(e.target)))))return;
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  if(e.isTrusted&&['z','q','w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))keyboardControlFocus=false;
   keys.add(k);
   if(k==='e')action();
   else if(k===' ')strike();

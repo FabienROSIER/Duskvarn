@@ -1,0 +1,1064 @@
+{
+  "seeds": 16,
+  "success": 16,
+  "reads": 256,
+  "results": [
+    {
+      "seed": 42,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331492,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998157,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.583333333173,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 920.5533333331299,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.583333333173,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 920.5533333331299,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 233,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331461,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.019999999816,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331667,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 918.986666666465,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331667,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 918.986666666465,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 317,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331486,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998152,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331692,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.8199999997969,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331692,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.8199999997969,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 8,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331492,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998163,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331709,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.8533333331311,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331709,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.8533333331311,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 0,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331454,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998155,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.583333333166,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 918.719999999798,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.583333333166,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 918.719999999798,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 1,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331462,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998149,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331668,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 918.986666666464,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331668,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 918.986666666464,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 7,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331472,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998154,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331677,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.2866666664642,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331677,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.2866666664642,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 77,
+      "branches": {
+        "toile": {
+          "deathT": 725.583333333149,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998155,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331695,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.6533333331305,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331695,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.6533333331305,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 118,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331467,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998147,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331673,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.2199999997969,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331673,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.2199999997969,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 5,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331462,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998151,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331668,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 918.8866666664643,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331668,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 918.8866666664643,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 13,
+      "branches": {
+        "toile": {
+          "deathT": 725.5999999998131,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998152,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5999999998337,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.1866666664641,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5999999998337,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.1866666664641,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 34,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331464,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998151,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331668,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.0533333331308,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331668,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.0533333331308,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 89,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331492,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998157,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331713,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 920.019999999797,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331713,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 920.019999999797,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 144,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331459,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998156,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331665,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 918.6199999997982,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331665,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 918.6199999997982,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 377,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331487,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998155,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331692,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 919.4199999997975,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331692,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 919.4199999997975,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    },
+    {
+      "seed": 610,
+      "branches": {
+        "toile": {
+          "deathT": 725.5833333331474,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 900.0199999998151,
+          "finalBag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "choice": "toit",
+          "cargo": "absent",
+          "buildings": 2,
+          "hp": 100
+        },
+        "caisse-à-ouvrir": {
+          "deathT": 725.5833333331678,
+          "afterDeath": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "finalT": 918.8533333331308,
+          "finalBag": {
+            "bois": 5,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        },
+        "caisse-ouverte": {
+          "deathT": 725.5833333331678,
+          "afterDeath": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "finalT": 918.8533333331308,
+          "finalBag": {
+            "bois": 4,
+            "pierre": 3,
+            "fibre": 2,
+            "baies": 0
+          },
+          "choice": "treuil",
+          "cargo": "pris",
+          "buildings": 1,
+          "hp": 100
+        }
+      },
+      "reads": 16
+    }
+  ],
+  "failures": []
+}

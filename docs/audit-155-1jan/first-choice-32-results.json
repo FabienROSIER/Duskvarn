@@ -1,0 +1,989 @@
+{
+  "seeds": 32,
+  "success": 32,
+  "reads": 448,
+  "results": [
+    {
+      "seed": 0,
+      "quayT": 517.9666666666724,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 541.3666666666511,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 548.5866666666553,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 1,
+      "quayT": 517.9333333333391,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 541.2999999999845,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 548.8199999999885,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 7,
+      "quayT": 518.5000000000052,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 542.233333333317,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.653333333321,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 8,
+      "quayT": 519.5333333333376,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 545.1666666666476,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 551.2866666666529,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 42,
+      "quayT": 519.8666666666707,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 545.6333333333139,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 552.2199999999854,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 77,
+      "quayT": 518.9666666666715,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 543.5999999999824,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 550.4866666666536,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 118,
+      "quayT": 518.0666666666723,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 541.7666666666507,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.1866666666548,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 233,
+      "quayT": 518.5000000000052,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 542.6666666666499,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.3866666666546,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 317,
+      "quayT": 518.9666666666715,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 543.1666666666495,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 550.6866666666534,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 29039,
+      "quayT": 518.2000000000055,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 541.8666666666506,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.319999999988,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 2147483647,
+      "quayT": 518.6000000000051,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 542.6999999999832,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.9199999999875,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 2147483648,
+      "quayT": 519.133333333338,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 543.9333333333154,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 550.6533333333201,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 4294967294,
+      "quayT": 518.700000000005,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 542.4999999999834,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.7533333333209,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 4294967295,
+      "quayT": 519.133333333338,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 543.666666666649,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 551.0199999999865,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 2342167840,
+      "quayT": 535.6666666666563,
+      "detour": {
+        "waypoints": 14,
+        "metres": 14.845079348883234
+      },
+      "branches": {
+        "toit": {
+          "fireT": 568.7999999999595,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 575.9866666666304,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 837071309,
+      "quayT": 538.2666666666539,
+      "detour": {
+        "waypoints": 26,
+        "metres": 26.4333044482741
+      },
+      "branches": {
+        "toit": {
+          "fireT": 573.2333333332888,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 579.9199999999602,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 764765308,
+      "quayT": 520.0000000000039,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 544.7333333333147,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 551.6866666666525,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 2601077525,
+      "quayT": 534.6999999999905,
+      "detour": {
+        "waypoints": 8,
+        "metres": 7.725483399593905
+      },
+      "branches": {
+        "toit": {
+          "fireT": 567.9999999999602,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 574.5866666666317,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 1524504080,
+      "quayT": 519.3000000000045,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 543.0333333333162,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 550.5533333333202,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 2409795168,
+      "quayT": 542.4666666666501,
+      "detour": {
+        "waypoints": 46,
+        "metres": 43.75878784786797
+      },
+      "branches": {
+        "toit": {
+          "fireT": 581.0999999999483,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 587.6533333332865,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 868904511,
+      "quayT": 540.1666666666522,
+      "detour": {
+        "waypoints": 39,
+        "metres": 34.84507934888324
+      },
+      "branches": {
+        "toit": {
+          "fireT": 576.0999999999528,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 582.9533333332907,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 967555563,
+      "quayT": 539.4333333333195,
+      "detour": {
+        "waypoints": 35,
+        "metres": 33.633304448274096
+      },
+      "branches": {
+        "toit": {
+          "fireT": 574.9333333332872,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 582.3533333332913,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 436724637,
+      "quayT": 538.3999999999871,
+      "detour": {
+        "waypoints": 28,
+        "metres": 27.701933598375625
+      },
+      "branches": {
+        "toit": {
+          "fireT": 578.9333333332836,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 585.953333333288,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 3126301502,
+      "quayT": 518.700000000005,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 543.666666666649,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.7199999999876,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 4170850693,
+      "quayT": 518.4666666666719,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 542.8666666666497,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.5866666666544,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 288626175,
+      "quayT": 519.2000000000046,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 544.1333333333152,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 551.0199999999865,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 46050130,
+      "quayT": 518.0666666666723,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 540.9999999999848,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 548.7533333333218,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 325210761,
+      "quayT": 519.5333333333376,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 545.2333333333142,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 551.3866666666528,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 1957739092,
+      "quayT": 519.0000000000048,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 542.999999999983,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 550.6866666666534,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 3319390627,
+      "quayT": 518.6000000000051,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 542.9333333333163,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 549.6866666666543,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 558979750,
+      "quayT": 518.800000000005,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 543.0333333333162,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 550.086666666654,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    },
+    {
+      "seed": 1088989384,
+      "quayT": 518.9666666666715,
+      "detour": null,
+      "branches": {
+        "toit": {
+          "fireT": 544.1666666666486,
+          "temp": 100,
+          "bag": {
+            "bois": 0,
+            "pierre": 0,
+            "fibre": 0,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        },
+        "treuil": {
+          "fireT": 550.3533333333204,
+          "temp": 100,
+          "bag": {
+            "bois": 2,
+            "pierre": 0,
+            "fibre": 2,
+            "baies": 0
+          },
+          "objective": "Première aube · camp abrité"
+        }
+      },
+      "reads": 14
+    }
+  ],
+  "failures": []
+}

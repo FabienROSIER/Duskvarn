@@ -3,8 +3,8 @@ import type {ExpeditionSession} from './expedition-session.ts';
 import {massifIsland,initialMassifProfile,type MassifProfile} from './massif-terrain.ts';
 import {nativeCampSite,nativeCampExposure,enableNativeCombe} from './expedition-massif-camp.ts';
 import {dentLeg,interactNativeDent} from './expedition-dent.ts';
-import {worldHeight,stepOffshoreClock,stepSeaThermalVitals,seaWeather,recoverDeathVitals,isWet,isNight,type State} from './world.ts';
-import {decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
+import {worldHeight,stepOffshoreClock,stepSeaThermalVitals,seaWeather,recoverDeathVitals,landHealthRate,isWet,isNight,type State} from './world.ts';
+import {approachingDockTooFast,decodeNavigation,launch,tryDock,stepNavigation,navigationPose,type NavigationMap,type NavigationPorts,type NavigationState,type Dock,type Helm,type NavPoint} from './navigation.ts';
 export const MASSIF_NATIVE_TOKEN='massif-nav.v1';
 type Wind='east'|'west';
 type Trip={nav:NavigationState;foot?:NavPoint;facing?:number;wind:Wind};
@@ -66,8 +66,8 @@ export function massifThermalRate(w:State,e:{covered:boolean;leeward:boolean;sno
 export function presentationNativeMassif(s:ExpeditionSession){
  const e=s.massif?.trip;if(!e)return null;const f=route(s),boat=navigationPose(f.chart,e.nav),atSea=e.nav.mode==='sailing';
  const player=atSea?{x:boat.x,z:boat.z,a:boat.heading}:{...e.foot!,a:e.facing??0},exposure=s.massifCamp?nativeCampExposure(s,f.site,player,e.wind):f.site.exposure(player,e.wind);
- const effective=nativeCampSite(s,f.site);
- return {site:effective,dent:f.dent,player,boat,atSea,exposure,action:atSea?tryDock(f.chart,f.ports,e.nav).ok:launch(f.chart,f.ports,e.nav,e.foot!).ok,
+ const effective=nativeCampSite(s,f.site),docking=atSea?tryDock(f.chart,f.ports,e.nav):null;
+ return {site:effective,dent:f.dent,player,boat,atSea,exposure,action:docking?docking.ok:launch(f.chart,f.ports,e.nav,e.foot!).ok,slowDock:!!docking&&approachingDockTooFast(f.chart,e.nav,docking),
   thermalRate:atSea?null:massifThermalRate(s.cloches.world,exposure),target:atSea?(e.nav.mode==='sailing'&&e.nav.lastDock==='home'?f.site.dock.berth:f.origin.berth):f.site.dock.land,height:(x:number,z:number)=>effective.height({x,z})};
 }
 const limit=(v:number)=>Math.max(0,Math.min(100,v));
@@ -81,7 +81,7 @@ export function stepNativeMassif(s:ExpeditionSession,dt:number,helm:Helm,dir:Nav
   if(!e.foot)break;
   if(s.massifCamp?.nodes)w.player.stamina=limit(w.player.stamina+h*(w.meal>0?16:9));
   const L=Math.hypot(dir.x,dir.z);if(L>.025){const a=Math.atan2(dir.x,dir.z),len=4.7*h*Math.min(1,L),q={x:e.foot.x+Math.sin(a)*len,z:e.foot.z+Math.cos(a)*len};e.facing=a;if(site.walkable(e.foot,q))e.foot=q;}
-  const exposure=s.massifCamp?nativeCampExposure(s,f.site,e.foot,e.wind):site.exposure(e.foot,e.wind);w.player.temp=limit(w.player.temp+h*massifThermalRate(w,exposure));w.player.hp=limit(w.player.hp+h*(w.player.temp<=14?-2.8:0));
+  const exposure=s.massifCamp?nativeCampExposure(s,f.site,e.foot,e.wind):site.exposure(e.foot,e.wind);w.player.temp=limit(w.player.temp+h*massifThermalRate(w,exposure));w.player.hp=limit(w.player.hp+h*landHealthRate(w.player.temp,'fire' in exposure&&exposure.fire===true));
   if(w.player.hp<=0){e.foot={...site.dock.land};recoverDeathVitals(w);w.condition='Froid intense · '+w.condition;break;}
  }
  return s;

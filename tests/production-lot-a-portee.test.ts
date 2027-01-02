@@ -49,3 +49,52 @@ test('quand les deux lots sont retirables, le plus proche reste prioritaire',()=
   assert.deepEqual(act(s),{ok:true,why:'Récolte · +3 planches'});assert.ok(garden.batch);
   assert.deepEqual(act(s),{ok:true,why:'Récolte · +5 fibres'});
 });
+
+// A33 : pose et consommation effectives, budget/point de départ isolés
+// pour reproduire une partition native sans perturber la progression.
+import * as W from '../src/world.ts';
+import {marcher} from './premiere-nuit-fixture.ts';
+function partitionCamp(kind:'jardin'|'scierie',barrier:'mur'|'porte',ripe:boolean){
+  const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});
+  s.bag={bois:50,pierre:20,fibre:20,baies:4};
+  s.atelier={...W.stock(s),planche:3,corde:2};
+  if(barrier==='porte')assert.ok(W.place(s,'etabli',{x:-7.5,z:20},3*Math.PI/2).ok);
+  assert.ok(W.place(s,kind,{x:-9,z:17},0).ok);const b=s.buildings.at(-1)!;
+  const job=kind==='jardin'?'lin':'sciage';
+  if(ripe){assert.ok(W.manage(s,b.id,job).ok);avancer(s,76);assert.equal(W.production(b,s.t)?.remaining,0);}
+  assert.ok(W.place(s,barrier,{x:-9,z:18.5},0).ok);
+  return {s,b,job};
+}
+function blockedTransaction(s:W.State,act:()=>W.Result){
+  const raw=W.serialize(s),r=act();assert.equal(r.ok,false,r.why);assert.match(r.why,/paroi/);assert.equal(W.serialize(s),raw);
+}
+for(const kind of ['jardin','scierie'] as const){
+ test(kind+' : un mur payé interdit semis/débit et amélioration; détour réel puis paiement exact',()=>{
+  const {s,b,job}=partitionCamp(kind,'mur',false);
+  for(let i=0;i<60;i++)W.step(s,1/60,{x:0,z:-1});assert.ok(s.player.z>19);
+  blockedTransaction(s,()=>W.manage(s,b.id,job));blockedTransaction(s,()=>W.manage(s,b.id,'improve'));
+  if(kind==='scierie')blockedTransaction(s,()=>W.quoteSawmill(s,b.id,'launch'));
+  for(const p of [{x:-11.3,z:19.8},{x:-11.3,z:17},{x:-10.7,z:17}])marcher(s,p,.1);
+  const old={...s.bag};assert.ok(W.manage(s,b.id,job).ok);
+  assert.equal(s.bag[kind==='jardin'?'fibre':'bois'],old[kind==='jardin'?'fibre':'bois']-(kind==='jardin'?1:3));
+ });
+ test(kind+' : lot mûr derrière mur payé, geste de terrain et actions du carnet bloqués sans pertes',()=>{
+  const {s,b}=partitionCamp(kind,'mur',true);
+  assert.notEqual(W.footInteraction(s).kind,'production');
+  const raw=W.serialize(s);assert.equal((W.act(s) as W.Result).ok,false);assert.equal(W.serialize(s),raw);
+  for(const action of ['collect','collect-restart','cancel-production'] as const)blockedTransaction(s,()=>W.manage(s,b.id,action,b.batch));
+  for(const p of [{x:-11.3,z:19.8},{x:-11.3,z:17},{x:-10.7,z:17}])marcher(s,p,.1);
+  const output=kind==='jardin'?s.bag.fibre:W.stock(s).planche;
+  assert.ok(W.manage(s,b.id,'collect').ok);assert.equal(kind==='jardin'?s.bag.fibre:W.stock(s).planche,output+(kind==='jardin'?5:3));
+  assert.equal(W.manage(s,b.id,'collect').ok,false);
+  const end=W.serialize(s);assert.equal(W.serialize(W.restore(end)!),end);
+ });
+ if(kind==='jardin')test(kind+' : porte fermée puis ouverte par le vrai geste, aucune modification du lot',()=>{
+  const {s,b}=partitionCamp(kind,'porte',true);
+  blockedTransaction(s,()=>W.manage(s,b.id,'collect'));
+  assert.equal(W.footInteraction(s).kind,'porte');assert.ok((W.act(s) as W.Result).ok);
+  assert.equal(s.buildings.at(-1)?.doorOpen,true);
+  const before=kind==='jardin'?s.bag.fibre:W.stock(s).planche;
+  assert.ok(W.manage(s,b.id,'collect').ok);assert.equal(kind==='jardin'?s.bag.fibre:W.stock(s).planche,before+(kind==='jardin'?5:3));
+ });
+}

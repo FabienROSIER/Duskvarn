@@ -1,10 +1,11 @@
+import {fastClochesApproach} from './arpenteur-fixture.ts';
 import {holdNativeTouch} from './native-touch-hold.ts';
 import {expect,test} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {readClochesSession,presentationCloches} from '../src/cloches-session.ts';
 import {waitInPlace} from './stationary-clock.ts';
 import {trace233} from './fixtures/cloches-rock.ts';
-import {saveClochesSession} from '../src/cloches-session.ts';
+import {saveClochesSession,whereClochesSession} from '../src/cloches-session.ts';
 const key='duskvarn-v1-1';
 const raw=readFileSync(new URL('./fixtures/cloches-retour-neutre.v8.json',import.meta.url),'utf8');
 for(const viewport of [{width:320,height:480},{width:844,height:390}])test.describe(`Cap des Cloches tactile ${viewport.width}×${viewport.height}`,()=>{
@@ -52,4 +53,27 @@ test('les deux caps sont utilisables au clavier en 320, reprise rétablit le cap
   const page=await fresh.newPage(),unknown=saveClochesSession(trace233());await page.addInitScript(({key,unknown})=>{if(!localStorage.getItem(key))localStorage.setItem(key,unknown);},{key,unknown});
   await page.goto('/');await page.locator('#continue').tap();await expect(page.locator('#map-cloches-cap')).toBeHidden();await expect(page.locator('#hint')).not.toContainText('Cloches');
  }finally{await fresh.close();}
+});
+
+for(const v of [{seed:42,destination:'cloches',viewport:{width:320,height:480}},{seed:233,destination:'goulet',viewport:{width:844,height:390}}] as const)
+test('ralentir puis accoster au vrai mouillage '+v.destination+' '+v.viewport.width,async({browser})=>{
+ const c=await browser.newContext({viewport:v.viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ try{
+  const {session:s}=fastClochesApproach(v.seed,v.destination),initial=saveClochesSession(s),p=await c.newPage();
+  const now=new Date('2027-01-01T20:00:00Z');await p.clock.install({time:now});await p.clock.pauseAt(new Date(now.getTime()+1000));
+  await p.addInitScript(({key,initial})=>{if(!localStorage.getItem(key))localStorage.setItem(key,initial);},{key,initial});
+  await p.goto('/');await expect(p.locator('#continue')).toBeEnabled();await p.locator('#continue').tap();
+  await p.clock.runFor(16);await expect(p.locator('#scene')).toHaveAttribute('data-canot','blender');
+  const hint=p.locator('#hint'),action=p.locator('#gather');
+  await expect(hint).toContainText('Ralentis pour accoster');await expect(hint.locator('.direction-mark')).toHaveCount(0);
+  await expect(action).toBeDisabled();
+  if(v.destination==='cloches')await expect(p.locator('#objective')).toHaveText('En mer · au large du Goulet');
+  await waitInPlace(p,1150);
+  await expect(action).toHaveAccessibleName('Accoster');await expect(action).toBeEnabled();
+  await action.tap();await p.clock.runFor(190);
+  await p.locator('#pause').tap();
+  const end=readClochesSession(await p.evaluate(k=>localStorage.getItem(k)!,key))!;
+  expect(whereClochesSession(end)).toEqual(v.destination==='cloches'?{kind:'land',region:'cloches',dock:'cloches-anse'}:{kind:'land',region:'shoal',dock:'goulet-ouest'});
+  expect(end.world.bag).toEqual(s.world.bag);expect(end.world.died).toBe(0);
+ }finally{await c.close();}
 });

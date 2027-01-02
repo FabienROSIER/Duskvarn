@@ -20,7 +20,9 @@ function fixture(crate=false){
  s.atelier={...W.stock(s),bench2:true};s.serial=2;
  s.buildings=[{id:'pose-1',kind:'mur',x:-8.7,z:16,a:0},{id:'pose-2',kind:'mur',x:-10,z:17.3,a:Math.PI/2}];W.discover(s);
  if(crate){
-  expect(W.place(s,'casier',{x:-12,z:17.25},0).ok).toBe(true);const b=s.buildings.at(-1)!;
+  // Put the crate beside the corner, not behind the perpendicular wall.
+  expect(W.place(s,'casier',{x:-12,z:18},0).ok).toBe(true);const b=s.buildings.at(-1)!;
+  expect(W.cratePartitionReason(s,b)).toBe('');
   for(const [k,n] of [['bois',6],['pierre',2]] as const)for(let i=0;i<n;i++)expect(W.transferCrate(s,b.id,k,'deposit').ok).toBe(true);
   // The zero starter bag is declared, deposits above are genuine.
   s.bag={bois:0,pierre:0,fibre:0,baies:0};

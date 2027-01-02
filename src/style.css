@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  container: dusk-screen / size;
   --ink: #162a2d; --deep: #0e2024; --slate: #365153; --foam: #f0eedf; --salt: #cdcfc0;
   --muted: #a7bbb5; --line: #91a59951; --brass: #e4a64a; --light: #f5cf82;
   --edge-x: max(15px, env(safe-area-inset-left)); --edge-right: max(15px, env(safe-area-inset-right));
@@ -438,13 +439,13 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 .build-family[data-plan-count="1"] .build-card {grid-column:1/-1}
 .builder .blueprints .build-card button {width:100%;min-width:44px;min-height:44px;display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto auto;gap:3px 4px;align-content:center;align-items:center;text-align:left;padding:5px;font-size:max(12px,.86rem);line-height:max(16px,1.15em);overflow-wrap:anywhere;white-space:normal;scroll-margin-block:3px}
 .builder .blueprints .build-card button .icon {grid-row:1;grid-column:1;width:20px;height:20px;align-self:center;justify-self:center}
-.build-card-meta {grid-row:2;grid-column:1/-1;display:grid;gap:2px;color:#d9e3da;font-size:max(12px,.8rem);line-height:max(16px,1.2em);font-weight:500;overflow-wrap:anywhere}
+.build-card-meta {grid-row:2;grid-column:1/-1;display:grid;gap:2px;color:#d9e3da;font-size:max(.857142857rem,.8rem);line-height:max(16px,1.2em);font-weight:500;overflow-wrap:anywhere}
 .build-card-meta small {font-size:1em;color:#ffdda0}
 .builder .blueprints .build-card button[aria-pressed=true] .build-card-meta {color:#122531}
 .builder .blueprints .build-card button[aria-pressed=true] .build-card-meta small {color:#122531}
 #build-panel .placement button,#build-panel .builder-title button,#build-panel .floor-placement button,#build-panel .build-status-row button {min-width:44px;min-height:44px}
 @media (max-width:380px) and (orientation:portrait){
- .builder .blueprints .build-card button {font-size:12px;grid-template-columns:20px minmax(0,1fr);padding:3px 3px;gap:2px 3px}
+ .builder .blueprints .build-card button {font-size:.857142857rem;grid-template-columns:20px minmax(0,1fr);padding:3px 3px;gap:2px 3px}
  .build-card-meta {line-height:max(15px,1.2em)}
 }
 
@@ -574,3 +575,20 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 .structure-details summary{box-sizing:border-box;min-height:44px;min-width:44px;display:list-item;align-content:center;padding:4px 6px;border:1px solid #aeb995;border-radius:6px;cursor:pointer}
 .structure-details summary:focus-visible{outline:2px solid #fff3ae;outline-offset:-2px}
 .structure-details p{margin:3px 4px;white-space:pre-line}
+
+
+/* Preserve the ordinary compact aiming layout. When the available viewport
+   in text units becomes short, give the catalogue its own readable space. */
+@container dusk-screen (width < 18rem) or (height < 17rem){
+ #build-panel {width:min(440px,calc(100% - var(--edge-x) - var(--edge-right)));max-height:calc(100dvh - var(--edge-top) - var(--edge-bottom));overflow:auto}
+ /* Match the compact portrait rules so their 49/50dvh budget cannot win. */
+ #build-panel:is([data-catalogue=ouvert],[data-catalogue=compact]):not([data-moving=true]) {max-height:calc(100dvh - var(--edge-top) - var(--edge-bottom))}
+ #build-panel .builder-title h2 {min-width:0;overflow-wrap:anywhere}
+ #build-panel .builder-title button {flex:none;white-space:normal;overflow-wrap:anywhere}
+ #build-panel #build-compact-bar {flex-wrap:wrap}
+ #build-panel .build-family-grid {grid-template-columns:minmax(0,1fr)}
+ #build-panel[data-catalogue=ouvert]:not([data-moving=true]) :is(.build-status-row,.placement,#build-help,#floor-placement,#survey-open,#j2-placement) {display:none}
+ #build-panel .placement {flex-wrap:wrap}
+ #build-panel .placement button {flex:1 1 4.5rem;white-space:normal;overflow-wrap:anywhere}
+ #build-panel .build-status-row {flex-wrap:wrap}
+}

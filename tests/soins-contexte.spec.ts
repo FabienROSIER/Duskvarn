@@ -153,3 +153,26 @@ test('320×480 : à vie pleine, le foyer ne promet pas un soin en cours',async({
     expect(errors).toEqual([]);
   }finally{await c.close();}
 });
+
+import * as W from '../src/world.ts';
+import {marcher} from './premiere-nuit-fixture.ts';
+for(const [width,height] of [[320,480],[844,390]])test('une baie suffit quand souffle et bonus sont pleins '+width+'×'+height,async({browser},info)=>{
+ const s=W.newWorld(42),n=s.nodes.find(n=>n.id==='start-7')!;
+ marcher(s,n,2.1);expect(W.reach(s)?.id).toBe(n.id);expect(W.gather(s).ok).toBe(true);expect(W.gather(s).ok).toBe(true);expect(s.bag.baies).toBe(2);
+ const {c,p,book,note,carnet,shot,survie,errors}=await ouvrir(browser,info,width,height,serialize(s));
+ try{
+  const berry=book.locator('[data-recipe="meal"]');await berry.scrollIntoViewIfNeeded();
+  await expect(berry).toBeEnabled();await berry.tap();
+  await expect(berry).toHaveText('Déjà rassasié et en forme');await expect(berry).toBeDisabled();
+  await berry.scrollIntoViewIfNeeded();await expect(berry).toBeInViewport({ratio:1});
+  await expect(berry.locator('..').locator('[data-material="baies"]')).toContainText('baie 1/1');
+  const first=await carnet();expect(first.bag.baies).toBe(1);expect(first.player.stamina).toBe(100);expect(first.meal).toBe(55);
+  const position=await berry.boundingBox();expect(position).not.toBeNull();await p.touchscreen.tap(position!.x+position!.width/2,position!.y+position!.height/2);
+  expect(W.serialize(await carnet())).toBe(W.serialize(first));await shot('baie-bonus-plein');
+  await book.getByRole('button',{name:'Fermer',exact:true}).tap();await p.keyboard.press('g');
+  const refused=await carnet(true);expect(refused.bag.baies).toBe(1);expect(refused.meal).toBe(55);
+  await expect(p.locator('#notice')).toContainText('Déjà rassasié et en forme');
+  await waitInPlace(p,300);await survie();await berry.scrollIntoViewIfNeeded();await expect(berry).toBeEnabled();await berry.tap();
+  await expect(note).toContainText('Baie mangée');const after=await carnet();expect(after.bag.baies).toBe(0);expect(after.meal).toBe(55);expect(errors).toEqual([]);
+ }finally{await c.close();}
+});

@@ -71,6 +71,19 @@ for(const variant of ['autre-graine','meme-graine-avancee','secours-seul','seul-
     await expect(selected(a).getByRole('button',{name:'Exporter',exact:true})).toHaveCount(0);
     return;
   }
+  if(variant==='autre-graine'||variant==='seul-secours-modifie'){
+    // Distinct qualified worlds must not be collapsed into a single implicit export.
+    await expect(selected(a)).toContainText('Deux versions à préserver');
+    await expect(selected(a)).toContainText('mondes différents');
+    await expect(selected(a).getByRole('button',{name:'Exporter',exact:true})).toHaveCount(0);
+    for(const [role,expected] of [['principal',updated.raw],['secours',updated.backup]] as const){
+      const dl=a.waitForEvent('download');await selected(a).getByRole('button',{name:'Exporter '+role,exact:true}).click();
+      const exported=await readFile((await(await dl).path())!,'utf8');
+      expect(exported).toBe(expected);expect(restore(exported)).not.toBeNull();
+    }
+    expect(downloads).toHaveLength(2);expect(await values(a)).toEqual(updated);
+    return;
+  }
   const expected=variant==='secours-seul'?updated.backup:updated.raw;
   const dl=a.waitForEvent('download');await selected(a).getByRole('button',{name:'Exporter',exact:true}).click();
   const download=await dl,exported=await readFile((await download.path())!,'utf8');

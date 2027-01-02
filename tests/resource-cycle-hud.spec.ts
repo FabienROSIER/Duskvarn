@@ -48,7 +48,7 @@ async function layout(page:Page){
 
 for(const [seed,viewport,id,base,expected,resource,delta] of [
  [42,{width:320,height:480},'wild-7','Couper le bois','Couper le bois · 7 rest. · repousse · +4/geste · −5 de souffle · 2 gestes','bois',4],
- [233,{width:844,height:390},'wild-9','Miner la pierre','Miner la pierre · 5 rest. · stock fini · +3/geste · −4 de souffle · 2 gestes','pierre',3],
+ [233,{width:844,height:390},'wild-9','Miner la pierre','Miner la pierre · 5 rest. · non renouvelable · +3/geste · −4 de souffle · 2 gestes','pierre',3],
 ] as const)test.describe('Repousse cible réelle '+viewport.width+'×'+viewport.height,()=>{
  test.use({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  test('vrai rendement II, même nom et bouton Agir, paiement inchangé',async({page},info)=>{

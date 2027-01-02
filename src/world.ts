@@ -18,7 +18,7 @@ import {legacyBuildingShore} from './rive-ouvrages.ts';
 import { generate,heightAt,radiusAt,WORLD_GENERATOR_VERSION } from './terrain.ts';
 import { shoalWorldHeight,shoalLandmarks,shoalRadius,SHOAL_GENERATOR_VERSION,type ShoalLandmarks } from './shoal.ts';
 import { decodeNavigation,initialNavigation,islandCenters,launch,makeNavigationMap,navigationPose,
-  rivageGouletBuoys,rivageGouletLeg,rivageGouletLine,stepNavigation,tryDock,waterExposure,
+  rivageGouletBuoys,rivageGouletLeg,rivageGouletLine,stepNavigation,tryDock,waterExposure,BERTH_RANGE,
   type Dock,type Helm,type IslandId,type NavigationMap,type NavigationPorts,type NavigationState,type Passage,type Weather } from './navigation.ts';
 import { cablePose,cableStatus,cableStock,createCableRoute,initialCableState,operateCable,restoreCableLedger,stepCable,
   type CableAction,type CableLedger,type CableRoute,type CableState } from './cable.ts';
@@ -486,9 +486,16 @@ export function worldCableGuidance(s:State):{target:P;reach:number;label:string;
   if(heavy){
     const site=counterweightSite(s);
     if(heldCounterweight(s)&&site)return carriedCarreletCap(s,site);
-    if(heavy.block.place==='descending'||heavy.block.place==='received')
+    if(heavy.block.place==='descending'||heavy.block.place==='received'){
+      if(heavy.block.place==='descending'&&heavy.block.braked)
+        return {...receiver,label:'Manivelle',objective:'Carrelet · desserre le frein'};
       return {...receiver,label:'Réception du contrepoids',objective:heavy.block.place==='received'?'Carrelet · récupère le contrepoids au quai':'Carrelet · le contrepoids descend'};
+    }
     if(heldCounterweight(s))return null;
+    // Un retour vide bloqué immobilise aussi le bac à pierres. Ne crée pas
+    // d’objectif supplémentaire lorsque la réserve a déjà été épuisée.
+    if(heavy.returning?.braked&&reserve.left>0)
+      return {...receiver,label:'Frein à la cale',objective:'Goulet noir · desserre le frein à la cale'};
   }
   if(!cable){
     // Leave the island open until the player reaches the actual harvest range.
@@ -538,9 +545,52 @@ export function newWorld(seed:number):State{
     dawn:false,died:0,meal:0,fight:0,launchAt:0,enemySeen:false,serial:0,condition:'',seen:[],
     chart,nav:initialNavigation(),region:'home',shoal,passage:'large',shoalVisited:false};
 }
+/** The direct gathering gesture cannot cross a constructed wall. Use the
+ * actual current outlines, including the open door's posts and leaf, without
+ * enlarging them to the movement radius or inventing a pathfinding rule. */
+function paroiLineClear(s:State,from:P,to:P,owner?:Building):boolean{
+  const max=dist(from,to)+3;
+  return !s.buildings.some(b=>b!==owner&&paroi(b.kind)&&legacyBuildingShore(b)===s.region&&dist(b,from)<=max&&(()=>{
+    const f=buildingFrame(b,b.kind,b.a),a=f.local(from),z=f.local(to);
+    return buildingBodies(b).some(body=>lineBlocked(body,a,z));
+  })());
+}
+// A construction itself is a legitimate target from either side. Only an
+// intervening distinct partition may intercept its centre-directed gesture.
+const doorPartitionHint='Une paroi bloque la porte. Fais le tour ou ouvre la porte devant toi.';
+export function paroiActionReason(s:State,b:Building):string{
+  if(!paroi(b.kind)||paroiLineClear(s,s.player,b,b))return '';
+  return b.kind==='porte'?doorPartitionHint:b.kind==='fenetre'?'Une paroi bloque la fenêtre. Fais le tour ou ouvre la porte.':'Une paroi bloque ce mur. Fais le tour ou ouvre la porte.';
+}
+function harvestLineClear(s:State,n:Node):boolean{return paroiLineClear(s,s.player,n);}
+// For the historical ground crate keep the short-distance gesture, but do not
+// let its contents pass through a built partition. A visible actual side of
+// the crate suffices; no extra terrain/walking restriction is introduced.
+function crateWallClear(s:State,b:Building):boolean{
+  if(paroiLineClear(s,s.player,b))return true;
+  const body=furnitureBody('casier')!,axis=buildingFrame(b,b.kind,b.a);
+  return [[body.minX,0],[body.maxX,0],[0,body.minZ],[0,body.maxZ]].some(([x,z])=>{
+    const d=axis.normal(x,z);return paroiLineClear(s,s.player,{x:b.x+d.x,z:b.z+d.z});
+  });
+}
+// Production stations keep their historic 3.5 m reach. A real accessible
+// face suffices, but a closed built partition cannot pass materials or goods.
+export function stationPartitionReason(s:State,b:Building):string{
+  if(b.kind!=='scierie'&&b.kind!=='jardin'&&b.kind!=='etabli')return '';
+  if(paroiLineClear(s,s.player,b))return '';
+  const shape=furnitureBody(b.kind),axis=buildingFrame(b,b.kind,b.a);
+  const corners=contour(b);
+  const sides=shape?[[shape.minX,0],[shape.maxX,0],[0,shape.minZ],[0,shape.maxZ]].map(([x,z])=>{
+    const d=axis.normal(x,z);return {x:b.x+d.x,z:b.z+d.z};
+  }):corners.map((p,i)=>{const q=corners[(i+1)%corners.length];return {x:(p.x+q.x)/2,z:(p.z+q.z)/2};});
+  return sides.some(p=>paroiLineClear(s,s.player,p))?'':'Une paroi bloque '+(b.kind==='scierie'?'la scierie':b.kind==='jardin'?'le potager':'l’établi')+'. Fais le tour ou ouvre la porte.';
+}
+const nearHarvest=(s:State,n:Node)=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE;
+const obstructedHarvest=(s:State)=>!atSea(s)&&nodesOn(s,s.region).some(n=>nearHarvest(s,n)&&!harvestLineClear(s,n));
+const harvestObstruction='Une paroi bloque la récolte. Fais le tour ou ouvre la porte.';
 export function reach(s:State):Node|undefined{
   if(atSea(s))return undefined;
-  return nodesOn(s,s.region).filter(n=>n.left>0&&dist(n,s.player)<=HARVEST_RANGE).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  return nodesOn(s,s.region).filter(n=>nearHarvest(s,n)&&harvestLineClear(s,n)).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
 }
 export function discover(s:State){
   if(atSea(s))return;
@@ -601,7 +651,7 @@ function gatherPlan(s:State){
   if(j6On(s))return refused('Redescends au sol pour récolter.');
   if(atSea(s))return refused('Il faut être à terre pour récolter.');
   const n=reach(s);
-  if(!n)return refused('Approche une branche, un amas de pierre ou une touffe de fibres.');
+  if(!n)return refused(obstructedHarvest(s)?harvestObstruction:'Approche une branche, un amas de pierre ou une touffe de fibres.');
   return planSelectedResourceGather(s,n);
 }
 export function gather(s:State):Result{
@@ -615,10 +665,12 @@ export function craft(s:State):Result{
   if(!pay(s,toolsCost))return refused('Hache : '+costText(toolsCost));
   s.axe=true;return accepted('Hache de silex fabriquée. Les branches cèdent plus vite.');
 }
+const berryRecoveryFull=(s:State)=>s.player.stamina>=100&&s.meal>=55;
 export function eat(s:State,aboard=atSea(s)):Result{
   invalidateLocalSupply(s);
   if(aboard)return refused('Rejoins une grève pour te restaurer.');
   if(!s.bag.baies)return refused('Aucune baie dans le sac.');
+  if(berryRecoveryFull(s))return refused('Déjà rassasié et en forme');
   s.bag.baies--;s.meal=55;s.player.stamina=Math.min(100,s.player.stamina+22);
   return accepted('Baie mangée. Ton endurance revient plus vite pendant un moment.');
 }
@@ -637,7 +689,7 @@ function constructionPayment(s:State,kind:Build,p:P,allowCrate:boolean){
   const fromBag={...costs[kind],pierre:costs[kind].pierre-fromCable};
   const fromCrate=empty();
   const site=allowCrate&&legacyBuildingShore(p)===s.region?s.buildings.find(b=>
-    b.kind==='casier'&&legacyBuildingShore(b)===s.region&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5&&(!b.support||crateAccess(s,b,true))):undefined;
+    b.kind==='casier'&&legacyBuildingShore(b)===s.region&&b.crate&&dist(s.player,b)<=3.5&&dist(p,b)<=3.5&&(b.support?crateAccess(s,b,true):crateWallClear(s,b))):undefined;
   if(site?.crate)for(const k of crateResources){
     fromCrate[k]=Math.min(site.crate[k],Math.max(0,fromBag[k]-s.bag[k]));
     fromBag[k]-=fromCrate[k];
@@ -1064,7 +1116,7 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     const deck=s.buildings.find(b=>b.kind==='caillebotis'&&conflit(piece,b));if(deck)return no('collision','Laisse chaque caillebotis dégagé.',{buildingId:deck.id});
     if(deckRockConflict(s,piece))return no('collision','Rocher sur l’emplacement.');
   }
-  if((kind==='porte'||kind==='fenetre')&&!workshopNear(s))return no('capability','Établi à proximité requis.');
+  if((kind==='porte'||kind==='fenetre')&&!workshopNear(s))return no('capability',workshopPartitionReason(s)||'Établi à proximité requis.');
   if(paroi(kind)){
     let detail:FailureDetail|undefined;
     if(metalFeet){const supported=ferrureSupports(s,p,a,d=>{detail=d;});if(!supported.ok)return no('ferrure',supported.why,detail);if(observation)observation.feet=supported.feet;}
@@ -1120,12 +1172,23 @@ function canPlaceGeometry(s:State,kind:Build,p:P&{angleSol?:number},a:number,met
     const ponton=pontoonChart(s).docks.shoal;
     if(landingFoot(s,ponton)&&!landingFoot(s,ponton,q=>dist(p,q)<(kind==='auvent'?CANOPY_POST_RADIUS:2)&&blocks(q)))return no('access','Laisse un passage libre au ponton de l’Aulnaie.');
   }
-  const trunk=nodesOn(s,s.region).find(n=>n.left>0&&n.kind==='bois'&&n.max>=5&&(dist(n,p)<1.17||kind==='auvent'&&(()=>{const q=frame(p,-a).local(n);return Math.abs(q.x)<2.10+.64&&q.z>-1.90-.64&&q.z<2.10+.64;})()));if(trunk)return no('collision','Tronc sur l’emplacement',{nodeId:trunk.id,point:{x:trunk.x,z:trunk.z}});
+  // The centre clearance alone misses a live pine intersecting the end of
+  // a wall or the actual oriented furniture footprint. Keep the historical
+  // minimum and canopy envelope, and reuse the native trunk radius/body.
+  const trunk=nodesOn(s,s.region).find(n=>n.kind==='bois'&&solidRadius(n)>0&&(dist(n,p)<1.17||
+    kind==='auvent'&&(()=>{const q=frame(p,-a).local(n);return Math.abs(q.x)<2.10+.64&&q.z>-1.90-.64&&q.z<2.10+.64;})()||
+    !!footprint&&bodies.some(body=>occupied(body,footprint.local(n),solidRadius(n)))));if(trunk)return no('collision','Tronc sur l’emplacement',{nodeId:trunk.id,point:{x:trunk.x,z:trunk.z}});
   // Ordinary solid buildings must not occupy a still-active physical rock.
   // Reuse the walking footprint and radius; the destination-only check keeps
   // old overlapping saves readable and allows leaving that historic overlap.
   const rock=kind!=='auvent'&&footprint?nodesOn(s,s.region).find(n=>n.kind==='pierre'&&solidRadius(n)>0&&occupied(bodies[0],footprint.local(n),solidRadius(n))):undefined;
   if(rock)return no('collision','Rocher sur l’emplacement.',{nodeId:rock.id,point:{x:rock.x,z:rock.z}});
+  // New doors must reserve their actual open leaf, just as they already do
+  // against other construction. A clear closed hull is not sufficient.
+  // The old record/door action remains readable and operable; only new poses
+  // are checked. The existing 4 m regrowth blocker covers the full leaf.
+  const leafObstacle=kind==='porte'&&footprint?nodesOn(s,s.region).find(n=>solidRadius(n)>0&&occupied(OPEN_DOOR[2],footprint.local(n),solidRadius(n))):undefined;
+  if(leafObstacle)return no('access',leafObstacle.kind==='bois'?'Le battant rencontre un tronc.':'Le battant rencontre un rocher.',{nodeId:leafObstacle.id,point:{x:leafObstacle.x,z:leafObstacle.z}});
   return accepted('Emplacement valide');
 }
 function checkPlacement(s:State,kind:Build,p:P&{angleSol?:number},a:number,allowCrate:boolean,metalFeet:boolean,placementSurface:PlacementSurface,observation?:PlacementObservation):Result{
@@ -1711,11 +1774,18 @@ export function voyageStatus(s:State):VoyageStatus{
   const atDock=sea?dockingAt(s):null,docking=atDock?.trip;
   const port=sea&&s.cite?.ouvrage==='ponton'&&s.player.x>s.chart.centers.shoal.x+35;
   const portTarget=atDock?.dock?.berth??(port?chartsCite(s).ponton.docks.shoal.berth:undefined);
-  const target=sea?(portTarget??nextBuoy??s.chart.docks[destination].berth):mooringChart(s).docks[s.region].land;
-  const targetKind=!sea?'quai':nextBuoy&&!portTarget?'balise':'mouillage';
+  // The actual docking guard also allows cancelling a departure at its
+  // origin. Warn only while moving towards that berth: normal outward
+  // acceleration inside the same capture radius must retain the buoy guide.
+  const originBerth=s.chart.docks[origin].berth;
+  const returningFast=s.nav.mode==='sailing'&&!atDock?.kind&&docking?.ok===false&&docking.reason==='too-fast'&&
+    dist(s.player,originBerth)<=BERTH_RANGE&&
+    ((originBerth.x-s.player.x)*Math.sin(s.nav.heading)+(originBerth.z-s.player.z)*Math.cos(s.nav.heading))*s.nav.speed>0;
+  const target=sea?(returningFast?originBerth:portTarget??nextBuoy??s.chart.docks[destination].berth):mooringChart(s).docks[s.region].land;
+  const targetKind=!sea?'quai':nextBuoy&&!portTarget&&!returningFast?'balise':'mouillage';
   const action=!sea?(nearMooring(s)&&navigationUnlocked(s)?'embark':'none')
     : docking?.ok?(atDock?.kind||docking.dock.island!==origin?'dock':'return')
-    : docking?.reason==='too-fast'&&dist(s.player,portTarget??s.chart.docks[destination].berth)<3?'slow':'none';
+    : docking?.reason==='too-fast'&&(returningFast||dist(s.player,portTarget??s.chart.docks[destination].berth)<3)?'slow':'none';
   return {unlocked:navigationUnlocked(s),atSea:sea,passage:s.passage,target,targetKind,destination,action,
     ...(port?{pontonCite:true as const}:{}),...(sea&&action==='none'&&(shoreRockPress.get(s)??0)>=ROCK_HINT_DELAY?{rockAhead:true as const}:{}),exposure:sea?waterExposure(s.chart,s.player,seaWeather(s.t)):0,speed:boatPose(s).speed};
 }
@@ -2021,6 +2091,8 @@ export function applyLandEndurance(s:State,dt:number,running=false){
   s.player.stamina=range(s.player.stamina+dt*(running?-14:s.meal>0?16:9),0,100);
 }
 type LandThermalSite={covered:boolean;fire:boolean;away:boolean;leeward:boolean;deck:boolean};
+// Same local health rule on every land route, including the alpine rates.
+export const landHealthRate=(temperature:number,fire:boolean)=>temperature<=14?-2.8:fire?.6:0;
 export function applyLandThermalVitals(s:State,dt:number,site:LandThermalSite){
   const {covered,fire,away,leeward,deck}=site,outside=!covered;
   const wet=isWet(s.t),night=isNight(s.t);
@@ -2028,7 +2100,7 @@ export function applyLandThermalVitals(s:State,dt:number,site:LandThermalSite){
     night&&outside?(away?(leeward?-.22:-1.6):-1.35):covered?2.8:.95);
   const coat=thermal<0&&s.atelier?.cape?(wet&&s.atelier.jacket2? .3 : .5):1;
   s.player.temp=range(s.player.temp+dt*thermal*coat*(thermal<0&&wet&&deck ? .75 : 1),0,100);
-  s.player.hp=range(s.player.hp+dt*(s.player.temp<=14?-2.8:fire?.6:0),0,100);
+  s.player.hp=range(s.player.hp+dt*landHealthRate(s.player.temp,fire),0,100);
 }
 function stepLandThermalVitals(s:State,dt:number){
   const w=warmth(s),leeward=shoalWindShelter(s,w)!==null;
@@ -2225,7 +2297,7 @@ function readyStation(s:State):FootInteraction|undefined{
   for(const b of s.buildings){
     if(!b.batch||legacyBuildingShore(b)!==s.region)continue;
     const distance=dist(b,s.player);
-    if(distance>CAMP_REACH)continue;
+    if(distance>CAMP_REACH||stationPartitionReason(s,b))continue;
     const lot=production(b,s.t);
     if(!lot||lot.remaining>0)continue;
     const {amount,output}=lot.recipe;
@@ -2295,12 +2367,12 @@ export function footInteraction(s:State):FootInteraction{
       }
     }
   }
-  const door=s.buildings.filter(b=>b.kind==='porte'&&dist(b,s.player)<=1.85)
-    .sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
+  const doors=s.buildings.filter(b=>b.kind==='porte'&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=1.85);
+  const door=doors.filter(b=>!paroiActionReason(s,b)).sort((a,b)=>dist(a,s.player)-dist(b,s.player))[0];
   if(door){const label=door.doorOpen?'Fermer':'Ouvrir';return {kind:'porte',building:door,label,hint:label+' la porte'};}
   if(!n&&patelleOnLand(s)&&!s.shoalWindKnown&&dist(s.player,worldPatelleSite(s).relic)<1.65)
     return {kind:'vestige',label:'Étudier',hint:'Étudier le pare-vent de la crête'};
-  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:'Explore le littoral et les sous-bois.'});
+  if(!n)return readyStation(s)??(s.region==='home'&&s.visits.ruins&&dist(s.player,s.ruins)<3.3?{kind:'stele',label:'Relire',hint:'Relire la stèle brisée'}:{kind:'none',label:'Agir',hint:obstructedHarvest(s)?harvestObstruction:doors.length?doorPartitionHint:s.buildings.filter(b=>legacyBuildingShore(b)===s.region&&dist(b,s.player)<=CAMP_REACH&&production(b,s.t)?.remaining===0).map(b=>stationPartitionReason(s,b)).find(Boolean)||'Explore le littoral et les sous-bois.'});
   const [label,hint]=({
     bois:s.axe?['Couper','Couper le bois']:['Ramasser','Ramasser du bois'],
     pierre:usesPick(s,n)?['Miner','Miner la pierre']:['Ramasser','Ramasser des pierres'],fibre:['Cueillir','Cueillir des fibres'],baies:['Cueillir','Cueillir des baies'],
@@ -2326,7 +2398,7 @@ function resourceCycleFor(s:State,foot:FootInteraction):ResourceCycleInfo|null{
     // Conditional count with this tool and the entire remainder fitting in the bag.
     // Future stamina/route are not predicted; the actual action keeps its own guard.
     const gesturesToExhaust=current&&current.amount>0&&MATERIAL_LIMIT-s.bag[n.kind]>=n.left?Math.ceil(n.left/current.amount):null;
-    const label=(building?'repousse bloquée':renewable?'repousse':'stock fini')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
+    const label=(building?'repousse bloquée':renewable?'repousse':'non renouvelable')+(current?' · +'+amount+'/geste · −'+staminaCost+' de souffle'+
       (gesturesToExhaust===null?'':' · '+gesturesToExhaust+' geste'+(gesturesToExhaust===1?'':'s')):'');
     return {...base,amount,staminaCost,gesturesToExhaust,blockedBy:building?'building':null,label};
   }
@@ -2376,7 +2448,7 @@ export function footActionReady(s:State,target:FootInteraction):boolean{
     case 'cargo':return cargoCapacityReason(s)===null;
     case 'install-sail':return installSailBlocker(s)===null;
     case 'gather':return 'n' in gatherPlan(s);
-    case 'porte':return doorCanMove(s,target.building);
+    case 'porte':return !paroiActionReason(s,target.building)&&doorCanMove(s,target.building);
     case 'production':return target.canCollect;
     case 'veillemer-ponton':return !s.j2?.on; // Consultation remains possible even when the future landing is blocked.
     case 'boat':return s.nav.mode==='moored'&&!(s.carrelet&&!counterweightCanEmbark(s.carrelet.state))&&s.nav.dock===s.region&&
@@ -2541,6 +2613,7 @@ export function act(s:State):Result|'voile'|'fixer-caisson'|'fixer-claie'{
     s.shoalWindKnown=true;
     return accepted('Pare-vent : au Goulet, une palissade au nord de toi, en travers du vent, ralentit le froid. Elle ne remplace ni un toit ni un feu.');
   }
+  if(target.kind==='none'&&target.hint===doorPartitionHint)return refused(target.hint);
   return gather(s);
 }
 export function steleInscription(s:State){return 'Stèle : « Quand la ligne de sel pâlit, les îles envoient leurs gardiens. »'+(s.aiguillesCitySeen?' La stèle évoque les gardiens des îles. Leur lien avec Duskvarn reste incertain.':'');}
@@ -2617,6 +2690,10 @@ export function objective(s:State){
     if(!naturallyCoveredAtRefuge(s))return 'Prépare un toit ou gagne le refuge sous roche';
     return isWet(s.t)&&!warmth(s).fire?'Au sec · pas de foyer allumé':'À l’abri sous roche · reprends des forces';
   }
+  // A separate roof is not a sheltered hearth: use the same rain rule as
+  // the actual fire, rather than counting unrelated buildings on the island.
+  if(!s.buildings.some(b=>b.kind==='feu'&&legacyBuildingShore(b)==='home'&&hearthSheltered(s,b)))
+    return 'Foyer exposé · protège-le de la pluie';
   return 'L’abri est prêt · explore ou prends des réserves';
 }
 export function serialize(s:State):string{
@@ -2962,17 +3039,21 @@ export const recipes:Recipe[]=[
   {id:'lame',name:'Tranchant renforcé',bench:true,cost:{planche:1,corde:1,pierre:4},effect:'La hache inflige 34 dégâts au lieu de 23 et économise 1 souffle par coupe.'},
   {id:'bandage',name:'Pansement',cost:{fibre:2,baies:1},effect:'Soigne immédiatement 25 points de vie.'},
   {id:'soup',name:'Infusion chaude',cost:{baies:2,bois:1},effect:'Rend 40 de chaleur et 35 de souffle au feu.'},
-  {id:'meal',name:'Manger une baie',cost:{baies:1},effect:'Rend 22 de souffle et accélère sa récupération.'},
-  {id:'bench2',name:'Établi II',bench:true,cost:{planche:4,corde:2,pierre:5},effect:'Rénove l’établi le plus proche et apprend les plans II, utilisables à chaque établi. Les anciennes recettes restent disponibles.'},
+  {id:'meal',name:'Manger une baie',cost:{baies:1},effect:'Rend jusqu’à 22 de souffle et accélère sa récupération pendant 55 s.'},
+  {id:'bench2',name:'Établi II',bench:true,cost:{planche:4,corde:2,pierre:5},effect:'Rénove l’établi accessible le plus proche et apprend les plans II, utilisables à chaque établi. Les anciennes recettes restent disponibles.'},
   {id:'axe2',name:'Hache II · Coin de fendage',bench:true,cost:{planche:2,corde:1,pierre:3},effect:'Jusqu’à 4 bois par geste sur les pins qui repoussent, 5 souffle par coupe ; combat inchangé.'},
   {id:'pick2',name:'Pic II · Pointe ajustée',bench:true,cost:{planche:2,corde:1,pierre:4},effect:'Jusqu’à 4 pierres et 3 souffle dans les gisements ordinaires renouvelables ; réserve de basalte inchangée.'},
   {id:'jacket2',name:'Veste II · Surcape huilée',bench:true,cost:{planche:1,corde:2,fibre:4},effect:'Sous la pluie, réduit encore de 40 % le froid qui passe la cape. Ne réchauffe pas et n’arrête pas le froid.'}
 ];
 export function benchPhysicalII(s:State,b:Building){return b.kind==='etabli'&&!!s.atelier?.bench2&&!b.benchBasic;}
-export function trainingBench(s:State){return s.buildings.filter(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=3.5).sort((a,b)=>dist(a,s.player)-dist(b,s.player)||a.id.localeCompare(b.id))[0];}
-export function workshopNear(s:State){
-  return !j6On(s)&&s.buildings.some(b=>b.kind==='etabli'&&dist(b,s.player)<=3.5);
+function benchInReach(s:State,b:Building){return b.kind==='etabli'&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=CAMP_REACH;}
+export function benchAccessible(s:State,b:Building){return !j6On(s)&&benchInReach(s,b)&&!stationPartitionReason(s,b);}
+export function workshopPartitionReason(s:State){
+  if(j6On(s)||workshopNear(s))return '';
+  return s.buildings.filter(b=>benchInReach(s,b)).map(b=>stationPartitionReason(s,b)).find(Boolean)??'';
 }
+export function trainingBench(s:State){return s.buildings.filter(b=>benchAccessible(s,b)).sort((a,b)=>dist(a,s.player)-dist(b,s.player)||a.id.localeCompare(b.id))[0];}
+export function workshopNear(s:State){return s.buildings.some(b=>benchAccessible(s,b));}
 export function recipeState(s:State,r:Recipe){
   const a=stock(s),items={...s.bag,corde:a.corde,planche:a.planche};
   const parts=(Object.keys(r.cost) as Material[]).filter(k=>r.cost[k]).map(k=>({key:k,have:items[k],need:r.cost[k]!}));
@@ -2982,12 +3063,13 @@ export function recipeState(s:State,r:Recipe){
     (id==='axe'?s.axe:id==='pic'||id==='cape'||id==='lame'?a[id]:upgrade?a[upgrade]:false)?'Équipé':
     (id==='corde'||id==='planche')&&a[id]>=99?'Stock plein':
     (id==='planche'||id==='lame')&&!s.axe?'Hache requise':
-    r.bench&&!workshopNear(s)||id==='bench2'&&!trainingBench(s)?'Établi à proximité requis':
+    r.bench&&!workshopNear(s)||id==='bench2'&&!trainingBench(s)?(workshopPartitionReason(s)||'Établi à proximité requis'):
     upgrade&&upgrade!=='bench2'&&!a.bench2?'Établi II requis':
     id==='axe2'&&(!s.axe||!a.lame)?'Hache et tranchant renforcé requis':
     id==='pick2'&&!a.pic?'Pic de carrier requis':
     id==='jacket2'&&!a.cape?'Cape doublée requise':
     id==='bandage'&&s.player.hp>=100?'Vie pleine':
+    id==='meal'&&s.bag.baies>0&&berryRecoveryFull(s)?'Déjà rassasié et en forme':
     id==='soup'&&!warmth(s).fire?'Feu allumé requis':
     id==='soup'&&s.player.temp>=100&&s.player.stamina>=100?'Déjà en forme':
     parts.some(p=>p.have<p.need)?'Matériaux manquants':'';
@@ -3179,15 +3261,19 @@ export function salvageText(s:State,b:Building){
 export function crateTotal(c?:Crate){
   return c?crateResources.reduce((sum,k)=>sum+c[k],0):0;
 }
-// Direct crate operations only: preserve the historical grounded crate path unless
-// an actual J6 record on the Rivage requires the qualified approach guard.
+// Supported and J6 crates retain their qualified approach; ordinary grounded
+// crates use their historical reach with the actual current partition check.
+function qualifiedCrateApproach(s:State,b:Building){return !!b.support||s.j6!==undefined&&s.region==='home'&&legacyBuildingShore(b)==='home';}
 function directCrateAccess(s:State,b:Building){
-  return !(b.support||s.j6!==undefined&&s.region==='home'&&legacyBuildingShore(b)==='home')||crateAccess(s,b,true);
+  return qualifiedCrateApproach(s,b)?crateAccess(s,b,true):crateWallClear(s,b);
+}
+export function cratePartitionReason(s:State,b:Building){
+  return b.kind==='casier'&&!qualifiedCrateApproach(s,b)&&!crateWallClear(s,b)?'Une paroi bloque le casier. Fais le tour ou ouvre la porte.':'';
 }
 export function transferCrate(s:State,id:string,resource:CrateResource,direction:'deposit'|'withdraw',amount=1):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
-  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused(b&&cratePartitionReason(s,b)||'Approche du casier par un accès libre à moins de 3,5 m.');
   if(amount>1&&legacyBuildingShore(b)!==s.region)return refused('Approche du casier de cette rive.');
   if(!crateResources.includes(resource)||!Number.isSafeInteger(amount)||amount<1||amount>CRATE_LIMIT)return refused('Ce matériau ou cette quantité ne se range pas ici.');
   const c=b.crate??{bois:0,pierre:0,fibre:0};
@@ -3207,7 +3293,7 @@ export function transferCrate(s:State,id:string,resource:CrateResource,direction
 export function withdrawCrate(s:State,id:string):Result{
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id&&o.kind==='casier');
-  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused('Approche du casier par un accès libre à moins de 3,5 m.');
+  if(!b||atSea(s)||dist(s.player,b)>3.5||!directCrateAccess(s,b))return refused(b&&cratePartitionReason(s,b)||'Approche du casier par un accès libre à moins de 3,5 m.');
   const c=b.crate;
   if(!c||!crateTotal(c))return refused('Le casier est vide.');
   if(crateResources.some(k=>s.bag[k]+c[k]>MATERIAL_LIMIT))return refused('Le sac ne peut pas prendre tout le contenu. Retire les matériaux séparément.');
@@ -3227,6 +3313,7 @@ function sawmillPrice(s:State,id:string,action:SawmillAction,crateId?:string):Re
  const find=(key:string,kind:Build)=>{if(typeof key!=='string'||!/^pose-\d{1,7}$/.test(key)||Number(key.slice(5))<1||Number(key.slice(5))>s.serial)return;const a=s.buildings.filter(b=>b.id===key);return a.length===1&&a[0].kind===kind?a[0]:undefined;};
  const saw=find(id,'scierie');
  if(!saw||!Number.isFinite(s.player.x+s.player.z+saw.x+saw.z+saw.a)||atSea(s)||j6On(s)||s.player.hp<=0||legacyBuildingShore(saw)!==s.region||legacyBuildingShore(s.player)!==s.region||dist(s.player,saw)>CAMP_REACH)return refused('Approche la scierie de cette rive.');
+ const partition=stationPartitionReason(s,saw);if(partition)return refused(partition);
  const lot=saw.batch,collect=action==='collect-restart'?3:0;
  if(action!=='launch'&&action!=='collect-restart')return refused('Débit indisponible.');
  if(action==='launch'&&lot)return refused('Termine et récupère la production.');
@@ -3277,7 +3364,7 @@ function productionCollectionRejection(s:State,output:Resource|'planche',amount:
 export function readyPlanksNearby(s:State):number{
   if(atSea(s))return 0;
   for(const b of s.buildings){
-    if(b.kind!=='scierie'||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH)continue;
+    if(b.kind!=='scierie'||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH||stationPartitionReason(s,b))continue;
     const lot=production(b,s.t);
     if(lot&&lot.remaining===0&&!productionCollectionRejection(s,lot.recipe.output,lot.recipe.amount))return lot.recipe.amount;
   }
@@ -3289,15 +3376,17 @@ export function windowShuttersUpgradeBlocker(s:State,id:string):string|null{
   const b=s.buildings.find(o=>o.id===id);
   if(!b||b.kind!=='fenetre'||b.windowShutters!==undefined)return 'Cette fenêtre ne peut pas être améliorée.';
   if(atSea(s)||legacyBuildingShore(b)!==s.region||dist(s.player,b)>CAMP_REACH)return 'Approche-toi de la fenêtre.';
-  if(!s.buildings.some(o=>o.kind==='etabli'&&legacyBuildingShore(o)===s.region&&dist(o,s.player)<=CAMP_REACH&&dist(o,b)<=CAMP_REACH))return 'Il faut un établi à proximité de la fenêtre et du joueur.';
+  const partition=paroiActionReason(s,b);if(partition)return partition;
+  if(!s.buildings.some(o=>benchAccessible(s,o)&&dist(o,b)<=CAMP_REACH))return workshopPartitionReason(s)||'Il faut un établi à proximité de la fenêtre et du joueur.';
   const a=stock(s);return a.planche<WINDOW_SHUTTERS_COST.planche||a.corde<WINDOW_SHUTTERS_COST.corde?'Il faut 2 planches et 1 corde.':null;
 }
 export function wallBraceBlocker(s:State,id:string):string|null{
   const wall=s.buildings.find(b=>b.id===id);
   if(!wall||wall.kind!=='mur'||wall.braced)return 'Ce mur ne peut pas être renforcé.';
   if(atSea(s)||legacyBuildingShore(wall)!==s.region||dist(s.player,wall)>CAMP_REACH)return 'Approche-toi du mur.';
-  if(!s.buildings.some(b=>b.kind==='etabli'&&legacyBuildingShore(b)===s.region&&dist(b,s.player)<=CAMP_REACH&&dist(b,wall)<=CAMP_REACH))
-    return 'Il faut un établi à proximité du mur et du joueur.';
+  const partition=paroiActionReason(s,wall);if(partition)return partition;
+  if(!s.buildings.some(b=>benchAccessible(s,b)&&dist(b,wall)<=CAMP_REACH))
+    return workshopPartitionReason(s)||'Il faut un établi à proximité du mur et du joueur.';
   const a=stock(s);
   return a.planche<BRACE_COST.planche||a.corde<BRACE_COST.corde?'Il faut 2 planches et 1 corde.':null;
 }
@@ -3305,6 +3394,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
   invalidateLocalSupply(s);
   const b=s.buildings.find(o=>o.id===id);
   if(!b||j6On(s)||atSea(s)||dist(s.player,b)>CAMP_REACH)return refused('Approche-toi à moins de 3,5 m.');
+  const partition=stationPartitionReason(s,b);if(partition)return refused(partition);
   if(action==='sciage-casier')return refused('Choisis un casier et confirme le devis.');
   if(b.kind==='scierie'&&(action==='sciage'||action==='collect-restart')){
     if(action==='collect-restart'&&(!expectedBatch||expectedBatch!==b.batch))return refused('Lot sélectionné périmé.');
@@ -3317,6 +3407,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
   }
   if(action==='open-window'||action==='close-window'){
     if(b.kind!=='fenetre'||b.windowShutters===undefined||legacyBuildingShore(b)!==s.region)return refused('Approche d’un mur à fenêtre II.');
+    const partition=paroiActionReason(s,b);if(partition)return refused(partition);
     const state=action==='open-window'?'open':'closed';
     if(b.windowShutters===state)return refused('Les volets sont déjà dans cette position.');
     b.windowShutters=state;return accepted(state==='open'?'Volets ouverts · pas de pare-vent.':'Volets fermés · pare-vent du Goulet selon la position.');
@@ -3349,7 +3440,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
   }
   if(action==='remove'){
     if(b.floorBearing){const dependents=supportDependents(b.id,s.buildings);if(dependents.length)return refused('Casier '+dependents.join(', ')+' repose ici · démonte-le d’abord.');if(floorContains(b,s.player))return refused('Quitte le plancher avant de le démonter.');}
-    if((b.support||b.kind==='casier')&&!directCrateAccess(s,b))return refused('Approche du casier par un accès libre.');
+    if((b.support||b.kind==='casier')&&!directCrateAccess(s,b))return refused(cratePartitionReason(s,b)||'Approche du casier par un accès libre.');
     if(crateTotal(b.crate))return refused('Vide le casier avant de le démonter.');
     const refund=salvage(s,b),a=stock(s),description=salvageText(s,b);
     if(resources.some(k=>s.bag[k]+refund.materials[k]>MATERIAL_LIMIT)||

@@ -1,6 +1,8 @@
 
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {contrepoidsDescendantAuQuai} from "./cale-contrepoids-fixture.ts";
+import {marcher} from "./premiere-nuit-fixture.ts";
 import * as world from '../src/world.ts';
 import { COUNTERWEIGHT_CARRY_SPEED } from '../src/contrepoids.ts';
 import type { State, P } from '../src/world.ts';
@@ -247,4 +249,52 @@ test('relâcher la prise est un geste local, sans coût ni récupération artifi
  assert.equal(restored(s).carrelet?.caught,false);assert.equal(w.releaseCarreletFish(s).ok,false);
  passes(w.useCarrelet(s,'lower-net'));sample(s,4.2);passes(w.useCarrelet(s,'raise-net'));
  assert.equal(s.carrelet?.caught,true);
+});
+
+test('le vrai contrepoids freiné à la réception indique de desserrer le frein, même après reprise',()=>{
+  let s=contrepoidsDescendantAuQuai(),route=w.worldCableRoute(s);
+  assert.match(w.objective(s),/contrepoids descend/);
+  const bag={...s.bag},rope=w.stock(s).corde;
+  passes(w.useCarrelet(s,'brake'));
+  const raw=w.serialize(s);s=restored(s);
+  assert.equal(w.serialize(s),raw);
+  const stopped=w.worldCablePose(s).progress;
+  sample(s,3);assert.equal(w.worldCablePose(s).progress,stopped);
+  assert.equal(status(s).haul?.action,'resume');
+  assert.equal(w.objective(s),'Carrelet · desserre le frein');
+  assert.deepEqual(w.worldCableGuidance(s),{target:route.receiver,reach:2.45,label:'Manivelle',objective:'Carrelet · desserre le frein'});
+  passes(w.useCarrelet(s,'resume'));
+  assert.match(w.objective(s),/contrepoids descend/);
+  sample(s,route.downSeconds);assert.match(w.objective(s),/récupère le contrepoids/);
+  passes(w.useCarrelet(s,'lift'));
+  assert.deepEqual(s.bag,bag);assert.equal(w.stock(s).corde,rope);
+  assert.equal(s.died,0);
+});
+
+test('après le montage, le vrai bac vide au frein indique le retour utile à la cale',()=>{
+  let s=contrepoidsDescendantAuQuai(),route=w.worldCableRoute(s);
+  sample(s,route.downSeconds);passes(w.useCarrelet(s,'lift'));passes(w.useCarrelet(s,'brake'));
+  assert.equal(status(s).carrying,true);assert.match(w.objective(s),/Contrepoids ·/);
+  marcher(s,status(s).site.lever,1.3);passes(w.useCarrelet(s,'install'));
+  assert.equal(status(s).phase,'mounted');assert.equal(status(s).braked,true);
+  const bag={...s.bag},rope=w.stock(s).corde;
+  s=restored(s);
+  assert.equal(w.objective(s),'Goulet noir · desserre le frein à la cale');
+  assert.deepEqual(w.worldCableGuidance(s)?.target,route.receiver);
+  marcher(s,route.receiver,1.6);assert.equal(status(s).haul?.action,'resume');
+  passes(w.useCarrelet(s,'resume'));sample(s,route.returnSeconds+.1);
+  assert.equal(w.objective(s),'Goulet noir · exploration libre');
+  assert.equal(status(s).ownsCable,false);assert.deepEqual(s.bag,bag);assert.equal(w.stock(s).corde,rope);
+});
+
+test('bac vide du contrepoids freiné : aucune tâche si la réserve est réellement épuisée',()=>{
+  const s=contrepoidsDescendantAuQuai(),route=w.worldCableRoute(s);
+  sample(s,route.downSeconds);passes(w.useCarrelet(s,'lift'));passes(w.useCarrelet(s,'brake'));
+  marcher(s,status(s).site.lever,1.3);passes(w.useCarrelet(s,'install'));
+  marcher(s,s.shoal.lee,.7);marcher(s,s.shoal.reserve,2.1);
+  assert.equal(w.reach(s),s.shoal.reserve);
+  for(let i=0;i<4;i++)passes(w.gather(s));
+  assert.equal(s.shoal.reserve.left,0);assert.equal(status(s).braked,true);
+  assert.equal(w.worldCableGuidance(s),null);
+  assert.equal(w.objective(s),'Goulet noir · exploration libre');
 });
