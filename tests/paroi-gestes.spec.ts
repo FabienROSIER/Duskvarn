@@ -49,6 +49,8 @@ for(const up of [false,true])test.describe(up?'volets II cachés':'fenêtre I ca
   test.setTimeout(120000);const {s,target,wall}=fixture('fenetre',up);await boot(page,s);const canvas=page.locator('#scene');
   await expect(canvas).toHaveAttribute('data-fenetre-mounted',windowMountKey(s),{timeout:45000});
   if(up)await expect(canvas).toHaveAttribute('data-fenetre-i-i-rendus','1',{timeout:45000});
+  // The actual guarded window-model entry opens Pause on first resume.
+  if(await page.locator('#pause-panel').isVisible()){await expect(page.locator('#resume')).toBeEnabled({timeout:45000});await tap(page,page.locator('#resume'));}
   await openCamp(page);const card=owner(page,target.id),preview=card.locator('[data-window-upgrade-preview]'),close=card.getByRole('button',{name:'Fermer les volets',exact:true});
   await expect(card).toContainText('Une paroi bloque la fenêtre.');await expect(up?close:preview).toBeDisabled();
   expect((await read(page)).atelier).toEqual(s.atelier);

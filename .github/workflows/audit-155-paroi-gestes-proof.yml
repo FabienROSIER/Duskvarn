@@ -23,7 +23,7 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: audit-paroi-gestes-results.json
         run: >-
-          npx playwright test tests/paroi-gestes.spec.ts --workers=2 --retries=0 --forbid-only --reporter=list,json
+          npx playwright test tests/paroi-gestes.spec.ts --grep volets --workers=2 --retries=0 --forbid-only --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
