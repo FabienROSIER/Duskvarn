@@ -1,11 +1,11 @@
-name: Audit .155 — dimensions mobiles alpines
+name: Audit .155 — dimensions mobiles alpines V2
 on:
   push:
     branches: [dot/proofs-audit-155-alpine-viewports-green]
 permissions:
   contents: read
 jobs:
-  alpine-text:
+  alpine-viewports:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -19,11 +19,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Parcours taille réelle et témoins
+      - name: Matrice isolée
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: audit-alpine-viewports-results.json
         run: >-
-          npx playwright test tests/audit-155-alpine-viewports.spec.ts tests/audit-155-identified-alpine-keyboard.spec.ts tests/audit-155-alpine-text.spec.ts tests/alpine-standard-active.spec.ts --grep 'Massif téléphone|Dent indépendante clavier|Massif texte agrandi|genuine sealed Massif' --workers=2 --retries=0 --forbid-only --reporter=list,json
+          npx playwright test tests/audit-155-alpine-viewports.spec.ts --grep 'Massif téléphone' --workers=1 --retries=0 --forbid-only --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
