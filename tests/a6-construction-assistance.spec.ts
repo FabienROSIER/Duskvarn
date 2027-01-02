@@ -132,3 +132,24 @@ test('A9 actual 320×480 : détails de rampe natifs facultatifs, commandes toujo
   await p.locator('#cancel-build').tap();await expect(detail).toBeHidden();await expect(detail).not.toHaveAttribute('open','');
  }finally{await c.close();}
 });
+
+for(const [kind,width,height,touch] of [['mur',1280,720,false],['porte',390,844,true],['fenetre',1280,720,false]] as const)test.describe('ancrage de '+kind,()=>{test.use({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+ test('A6 vraie extrémité alternative après refus de la première',async({page},info)=>{
+  test.setTimeout(150000);const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});s.bag={bois:100,pierre:100,fibre:100,baies:0};expect(W.place(s,'etabli',{x:-7.5,z:20},0).ok).toBe(true);expect(W.place(s,'mur',{x:-12,z:15},0).ok).toBe(true);expect(W.place(s,'mur',{x:-15,z:kind==='porte'?18:17},0).ok).toBe(true);
+  const a=3*Math.PI/4,raw=kind==='porte'?{x:-12.141923881554252,z:16.44192388155425}:{x:-12.258076118445748,z:16.008076118445747},good=kind==='porte'?{x:-12.78076118445749,z:17.080761184457486}:{x:-11.619238815542511,z:15.919238815542512},bad=W.resolveWallJoint(s,raw,a);expect(W.canPlace(s,kind,bad.pose,a).ok).toBe(false);expect(W.canPlace(s,kind,good,a).ok).toBe(true);
+  const expected=W.restore(W.serialize(s))!,before=await (async()=>W.serialize(s))();await bootDiagnostic(page,s,touch);await activate(page.locator('#build'),touch);const plan=page.locator(`[data-build="${kind}"]`);await plan.scrollIntoViewIfNeeded();await activate(plan,touch);await expect(page.locator('#snap')).toHaveText('Lié');
+  for(let i=0;i<3;i++)await activate(page.locator('#rotate'),touch);
+  const status=page.locator('#build-placement-status'),next=page.locator('#build-assist-next'),place=page.locator('#place'),at=await projected(page,s,raw);let matched=false;
+  for(const [dx,dy] of [[0,0],[-2,0],[2,0],[0,-2],[0,2],[-4,0],[4,0],[0,-4],[0,4],[-6,0],[6,0],[0,-6],[0,6]]){
+    const x=at.x+dx,y=at.y+dy;if(!await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='scene',{x,y}))continue;
+    if(touch)await page.touchscreen.tap(x,y);else await page.mouse.move(x,y);await page.evaluate(()=>new Promise<void>(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+    const input=JSON.parse((await status.getAttribute('data-assist-intent'))!);if(input.angle!==a||W.dist(input.raw,good)>=.94)continue;const q=W.resolveWallJoint(s,input.raw,a);if(W.dist(q.pose,bad.pose)<1e-8){matched=true;console.log('[a6-paroi-aim]',JSON.stringify({kind,x,y,input,q,good}));break;}
+  }
+  expect(matched,'véritable visée dans les deux rayons de liaison').toBe(true);await expect(status).toHaveAttribute('data-valid','false');await expect(status).toContainText('Emplacement occupé');expect(W.serialize(s)).toBe(before);
+  await expect(next).toBeVisible();await next.scrollIntoViewIfNeeded();const box=(await next.boundingBox())!;expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
+  await activate(next,touch);await expect(page.locator('#scene')).toHaveAttribute('data-construction-assist-preview',/"choice":"alternative"/);await expect(status).toContainText('Ancrage alternatif');await expect(place).toBeEnabled();
+  const exact=JSON.parse((await page.locator('#scene').getAttribute('data-construction-assist-preview'))!);expect(exact.kind).toBe(kind);expect(W.dist(exact.pose,good)).toBeLessThan(1e-8);const saved=()=>page.evaluate(k=>localStorage.getItem(k)!,key).then(W.restore);expect((await saved())!.bag).toEqual(s.bag);await page.screenshot({path:info.outputPath('paroi-ancrage-alternatif.png')});
+  expect(W.place(expected,kind,exact.pose,exact.pose.a).ok).toBe(true);await activate(place,touch);await expect.poll(async()=>(await saved())!.serial).toBe(expected.serial);expect((await saved())!.bag).toEqual(expected.bag);expect((await saved())!.buildings).toEqual(expected.buildings);
+  if(await page.locator('#build-panel').isVisible())await activate(page.locator('#cancel-build'),touch);await page.reload();await activate(page.locator('#continue'),touch);expect((await saved())!.buildings).toEqual(expected.buildings);
+ });
+});
