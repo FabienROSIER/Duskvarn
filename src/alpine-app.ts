@@ -39,7 +39,7 @@ const css=`
 #alpine-entry{top:auto;bottom:104px}
 #alpine-resume button,#alpine-entry button,#alpine-overlay button{min-height:44px;min-width:44px;color:#f5ead6;background:#26383a;border:1px solid #9fa58d;border-radius:8px;padding:5px 9px;font:inherit;pointer-events:auto}
 #alpine-overlay button:disabled,#alpine-resume button:disabled{opacity:1;background:#344448;color:#e2d7bd;border-style:dashed;cursor:not-allowed}
-#alpine-overlay{position:fixed;inset:0;z-index:120;pointer-events:none;color:#f8ecd5;font:14px/1.35 'Source Sans 3',sans-serif}
+#alpine-overlay{position:fixed;inset:0;z-index:120;pointer-events:none;color:#f8ecd5;font:1rem/1.35 'Source Sans 3',sans-serif}
 #alpine-overlay[hidden],#alpine-entry[hidden],#alpine-resume[hidden]{display:none}
 #alpine-overlay .alpine-reticle{position:fixed;width:22px;height:22px;border:2px solid #90e7a5;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #172326a0;pointer-events:none}
 #alpine-overlay .alpine-reticle[data-valid=false]{border-color:#ff867f}
@@ -70,7 +70,7 @@ const css=`
 #alpine-overlay .alpine-journal-copy{white-space:pre-line;padding:8px 0;}
 #alpine-overlay .alpine-craft:has(.alpine-chart-sheet){inset:8px;max-width:520px;}
 #alpine-overlay .alpine-chart-sheet{min-width:0;}
-#alpine-overlay .alpine-chart-heading,#alpine-overlay .alpine-chart-selection{margin:4px 0 8px;font-size:14px;line-height:1.35;}
+#alpine-overlay .alpine-chart-heading,#alpine-overlay .alpine-chart-selection{margin:4px 0 8px;font-size:1rem;line-height:1.35;}
 #alpine-overlay .alpine-chart-readable{max-height:250px;overflow:hidden;-webkit-text-size-adjust:none;text-size-adjust:none;}
 #alpine-overlay .alpine-chart-readable text{font:700 12px/1 Source Sans 3,sans-serif;fill:#182b2c;-webkit-text-size-adjust:none;text-size-adjust:none;}
 #alpine-overlay .alpine-chart-readable .alpine-chart-inscription{font-size:14px;}
@@ -81,8 +81,8 @@ const css=`
 #alpine-overlay .alpine-chart-north,#alpine-overlay .alpine-chart-anchor{fill:#344c49;}
 #alpine-overlay .alpine-chart-leader{fill:none;stroke:#425d56;stroke-width:1.2;}
 #alpine-overlay .alpine-chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
-#alpine-overlay .alpine-chart-legend button{display:flex;align-items:center;text-align:left;gap:6px;min-width:0;min-height:44px;font-size:14px;overflow-wrap:anywhere;}
-#alpine-overlay .alpine-chart-legend button small{display:block;font-size:12px;color:#f1d8ad;}
+#alpine-overlay .alpine-chart-legend button{display:flex;align-items:center;text-align:left;gap:6px;min-width:0;min-height:44px;font-size:1rem;overflow-wrap:anywhere;}
+#alpine-overlay .alpine-chart-legend button small{display:block;font-size:.857142857rem;color:#f1d8ad;}
 #alpine-overlay .alpine-chart-legend button[aria-pressed=true]{outline:2px dashed #f6d79e;outline-offset:-4px;}
 #alpine-overlay .alpine-chart-legend button:focus-visible{outline:3px solid #fff4d2;outline-offset:-3px;}
 #alpine-overlay .alpine-chart-legend-badge{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#f5e7c6;color:#203b38;font-weight:700;}
@@ -103,6 +103,48 @@ const css=`
 }
 
 
+
+/* Narrow portrait: the entire command stack previously extended upward
+ * across the status and camera controls. Keep the two columns distinct.
+ * Enlarged text uses the same bounded, native-scroll regions. */
+@media (orientation:portrait) and (max-width:360px){
+ #alpine-overlay .alpine-readout{max-height:34dvh;overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere}
+ #alpine-overlay .alpine-cameras{right:8px;top:var(--alpine-readout-bottom,110px);display:grid;grid-template-columns:repeat(4,44px)}
+ #alpine-overlay .alpine-cameras button{padding:4px}
+ #alpine-overlay .alpine-commands{top:calc(var(--alpine-readout-bottom,110px) + 48px);bottom:8px;right:8px;max-width:calc(100vw - 162px);overflow:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:4px}
+ #alpine-overlay .alpine-commands button{max-width:100%;overflow-wrap:anywhere;flex-shrink:0}
+ #alpine-overlay .alpine-commands button:disabled{pointer-events:none}
+}
+@container dusk-screen (width > calc(100vw + 16px - 1rem)){
+ #alpine-overlay .alpine-readout{overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere}
+ #alpine-overlay .alpine-commands{overflow:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:4px}
+ #alpine-overlay .alpine-commands button{max-width:100%;overflow-wrap:anywhere;flex-shrink:0}
+ #alpine-overlay .alpine-commands button:disabled{pointer-events:none}
+ #alpine-overlay .alpine-craft,#alpine-overlay .alpine-craft:has(.alpine-chart-sheet),#alpine-overlay .alpine-craft:has(>div>.alpine-chart-sheet:only-child):not([hidden]){inset:8px;max-width:520px;display:block;overflow:auto}
+ #alpine-overlay .alpine-craft[hidden]{display:none}
+ #alpine-overlay .alpine-craft header{flex-wrap:wrap}
+ #alpine-overlay .alpine-craft:has(>div>.alpine-chart-sheet:only-child)>header{position:sticky}
+ #alpine-overlay .alpine-craft>div:has(>.alpine-chart-sheet:only-child),#alpine-overlay .alpine-chart-sheet:only-child{display:block}
+ #alpine-overlay .alpine-chart-sheet:only-child .alpine-chart-readable{height:auto;max-height:250px}
+ #alpine-overlay .alpine-chart-sheet:only-child .alpine-chart-legend{grid-template-columns:1fr;overflow:visible}
+ #alpine-overlay .alpine-chart-sheet:only-child .alpine-journal-copy{overflow:visible}
+ #alpine-overlay .alpine-chart-legend button{overflow-wrap:anywhere}
+}
+@media (orientation:portrait){
+ @container dusk-screen (width > calc(100vw + 16px - 1rem)){
+  #alpine-overlay .alpine-readout{max-height:34dvh}
+  #alpine-overlay .alpine-cameras{right:8px;top:var(--alpine-readout-bottom,110px);display:grid;grid-template-columns:repeat(4,44px)}
+  #alpine-overlay .alpine-cameras button{padding:4px}
+  #alpine-overlay .alpine-commands{top:calc(var(--alpine-readout-bottom,110px) + 54px);bottom:8px;right:8px;max-width:calc(100vw - 162px)}
+ }
+}
+@media (orientation:landscape) and (max-height:600px){
+ @container dusk-screen (width > calc(100vw + 16px - 1rem)){
+  #alpine-overlay .alpine-readout{max-width:calc(100vw - min(236px,40vw) - 124px);max-height:calc(100dvh - 112px)}
+  #alpine-overlay .alpine-cameras{top:8px}
+  #alpine-overlay .alpine-commands{top:8px;bottom:8px}
+ }
+}
 
 #alpine-resume{max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;}
 #alpine-resume .alpine-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
@@ -129,6 +171,13 @@ export function alpineNativeCommandDefault(event:{type:string;key?:string;repeat
  if(!action||!nativeCommands.has(action))return false;
  if(['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].includes(event.type))return true;
  return ['keydown','keyup'].includes(event.type)&&!event.repeat&&(event.key==='Enter'||event.key===' ');
+}
+// Permit native scrolling only within an actually overflowing HUD region.
+// Capture still prevents events reaching ordinary game input.
+export function alpineHudScrollDefault(event:Event,overlay:HTMLElement){
+ if(overlay.hidden||!(event.target instanceof Element)||!['touchmove','pointermove','wheel','touchstart','touchend','pointerdown','pointerup'].includes(event.type))return false;
+ const region=event.target.closest<HTMLElement>('.alpine-readout,.alpine-commands');
+ return !!region&&overlay.contains(region)&&region.scrollHeight>region.clientHeight+1&&['auto','scroll'].includes(getComputedStyle(region).overflowY);
 }
 // The confirmation panel covers the regular commands. If a guarded suspension
 // has to preserve the preview, its own cancel control must allow resumption.
@@ -482,6 +531,7 @@ export function createAlpineApp(ports:Ports){
  entryButton.addEventListener('click',()=>dispatch('enter-dent'));
  resume.addEventListener('click',e=>{const b=(e.target as Element|null)?.closest<HTMLButtonElement>('button[data-alpine-action]');if(b&&!b.disabled)dispatch(b.dataset.alpineAction!);});
  function nativeCommandDefault(event:Event){
+  if(alpineHudScrollDefault(event,overlay))return true;
   if((crafting||journalOpen||citeConfirm)&&event.target instanceof Node&&(crafting?craftPanel:journalOpen?journalPanel:citePanel).contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
   const button=event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;
   if(journalOpen&&event instanceof KeyboardEvent&&event.key==='Tab'&&event.target instanceof Node&&journalPanel.contains(event.target))return true;

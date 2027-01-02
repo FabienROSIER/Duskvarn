@@ -2,7 +2,7 @@
  * the sole RAF and the actual per-adventure ordinary admission ports. */
 import {createIdentifiedAlpineController,type IdentifiedAlpinePorts,type IdentifiedAlpineEntry,type AlpineSelection} from './identified-alpine-controller.ts';
 import {resumeLabels,destinationNames} from './verified-resume-destination.ts';
-import {createAlpineShell,alpineButton,alpineReadout,alpineMovement,drawAlpineJournal,alpineNativeCommandDefault,resetAlpineJournal,alpineJournalSelection,selectAlpineJournalMark} from './alpine-app.ts';
+import {createAlpineShell,alpineButton,alpineReadout,alpineMovement,drawAlpineJournal,alpineNativeCommandDefault,alpineHudScrollDefault,resetAlpineJournal,alpineJournalSelection,selectAlpineJournalMark} from './alpine-app.ts';
 import {nativeDentPassage} from './expedition-dent.ts';
 import {costs} from './world.ts';
 import {nativeCombeResourceHint,type CampKind} from './expedition-massif-camp.ts';
@@ -205,6 +205,7 @@ export function createIdentifiedAlpineApp(ports:IdentifiedAlpinePorts&{managedTi
  fileInput.addEventListener('change',()=>{if(managerReading){fileInput.value='';return;}pendingFile=fileInput.files?.[0]??null;uiNotice='';render();});archiveStage.addEventListener('change',render);
  function namedButton(event:Event){return event.target instanceof Element?event.target.closest<HTMLButtonElement>('button[data-alpine-action]'):null;}
  function nativeCommandDefault(event:Event){
+  if(alpineHudScrollDefault(event,overlay))return true;
   if(journalOpen&&event.target instanceof Node&&journalPanel.contains(event.target)&&['touchmove','pointermove','wheel','touchstart','touchend'].includes(event.type))return true;
   const b=namedButton(event);if(journalOpen&&event instanceof KeyboardEvent&&event.key==='Tab'&&event.target instanceof Node&&journalPanel.contains(event.target))return true;
   if(journalOpen&&alpineJournalSelection(journalMaps,b))return alpineNativeCommandDefault({type:event.type,...(event instanceof KeyboardEvent?{key:event.key,repeat:event.repeat}:{})},'field-journal-close');
