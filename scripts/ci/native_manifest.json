@@ -1,8 +1,8 @@
 {
-  "sourceTree": "11b695be913c468b63587d2da4a3eabc7ebb1dd6",
-  "testsTree": "c4a38cf73cdbc9273ac2a2947ca64c1feffc9ac8",
-  "expectedFiles": 420,
-  "expectedTests": 2359,
+  "sourceTree": "d1ac84a9fc03abdc264aa8e9ac3409153368e18c",
+  "testsTree": "283db04275a902dc1db979c4f150c1af37037403",
+  "expectedFiles": 421,
+  "expectedTests": 2363,
   "groups": [
     {
       "id": "paid-1",
@@ -331,7 +331,8 @@
         "tests/voile-refuge-modele.test.ts",
         "tests/world-voyage.test.ts",
         "tests/a6-construction-diagnostic-render.test.ts",
-        "tests/a9-visible-copy.test.ts"
+        "tests/a9-visible-copy.test.ts",
+        "tests/casier-acces-direct.test.ts"
       ]
     },
     {

@@ -93,7 +93,7 @@ import {ouvrageLabels,ouvrageOptions,paintOuvrageComparison,reflectOuvrageAdmiss
 import {footActionGesture} from './foot-action-gesture.ts';
 import {aiguillesService} from './aiguilles.ts';
 import {aideOuvrageGoulet,annulerFixation,fixerCaisson,annulerClaie,apercuClaie,fixerClaie,ouvrageFacts,type OuvrageChoice,islandToWorld,islandToLocal,surLeChantierCite,bifurcationHalle} from './world.ts';
-import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishPreview,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
+import {WINCH_HAUL,WINCH_SECONDS,WALL_CHARGE_CONFIRMED,CRATE_LIMIT,benchPhysicalII,crateResources,crateTotal,cratePartitionReason,transferCrate,withdrawCrate,manage,pontonModelBlocker,wallBraceBlocker,windowShuttersUpgradeBlocker,jobs,production,nextProductionDuration,salvageText,buildingNames,stock,recipes,assemble,recipeState,workshopNear,costs,costText,toolsCost,act,reach,attack,nearbyCharge,chargeWallCover,atSea,boatPose,choosePassage,passagePreview,navigationUnlocked,canotDisplayExpected,morningSteleNearby,sailclothNearby,voyageStatus,quayShelterAdvice,useCable,worldCableGuidance,worldCableStatus,worldCableRoute,worldCarreletStatus,useCarrelet,canLiftQuayCounterweight,carriedCounterweightPresentation,eatCarreletFish,releaseCarreletFish,carreletFishPreview,REFUGE_COVER_RADIUS,firstStormCold,firstNightPreparation,thermalCare,thermalForecast,homeColdRefuge,shoalColdHalt,worldHeight,worldPatelleSite,patelleNear,constructionFromCable,constructionCrateText,constructionShortfall,canPlace,setFloorBearing,type PlacementSurface,choose,sailRoofPreparation,sailRoofCoverage,settledCampContext,context,footInteraction,footActionReady,resourceCycleHud,craft,dist,eat,heightAt,isDarkening,isNight,isWet,newWorld,objective,OPEN_QUAY_CAP,readyPlanksNearby,place,futureCarnet,restore,serialize,step,underLee,shoalWindShelter,warmth,type Build,type P,type State} from './world.ts';
 
 import {chalkSite,basicSurveyAvailable,chalkAvailable,chalkVisible,canDrawChalk,canEraseChalk,drawChalk,eraseChalk,alignChalk} from './arpenteur.ts';
 import {buildingMoveEligibility,constructionGround,resolveWallJoint} from './world.ts';
@@ -2677,6 +2677,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     const samePost=focus?.id===b.id;
     if(samePost){title.tabIndex=-1;nextFocus=title;}
     const distance=dist(b,s.player),close=distance<=3.5;
+    const cratePartition=close&&b.kind==='casier'?cratePartitionReason(s,b):'';
     const square=b.kind==='caillebotis'&&b.angleSol===undefined;
     const deck=b.kind==='caillebotis'&&b.angleSol!==undefined?deckIdentity(b.angleSol):null;
     title.textContent=(square?floorCampTitle(!!b.floorBearing):deck?.name??(b.kind==='fenetre'&&b.windowShutters!==undefined?'Mur à fenêtre II':buildingNames[b.kind]+(b.improved||b.braced||benchPhysicalII(s,b)?' II':'')))+' n° '+b.id.slice(5);
@@ -2791,13 +2792,13 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
     if(b.kind==='casier'){
       const total=crateTotal(b.crate), description=document.createElement('p');
       description.className='crate-stock';
-      description.textContent=total+' / '+CRATE_LIMIT+' matériaux gardés'+(close?'':' · rapproche-toi pour y accéder.');
+      description.textContent=total+' / '+CRATE_LIMIT+' matériaux gardés'+(close?(cratePartition?' · '+cratePartition:''):' · rapproche-toi pour y accéder.');
       card.append(description);
       if(close){
         if(total>1){
           const take=document.createElement('button');
           take.type='button';take.id=b.id+'-crate-all';take.className='crate-all';
-          take.textContent='Tout récupérer · '+total;
+          take.textContent='Tout récupérer · '+total;take.disabled=!!cratePartition;
           take.onclick=()=>{
             const result=withdrawCrate(s,b.id);
             if(result.ok)scene.gesture(s,'pickup',b);
@@ -2820,7 +2821,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
             const id=b.id+'-'+k+'-'+direction, other=b.id+'-'+k+'-'+(direction==='deposit'?'withdraw':'deposit');
             btn.type='button';btn.id=id;btn.textContent=direction==='deposit'?'+ Déposer':'− Retirer';
             btn.setAttribute('aria-label',(direction==='deposit'?'Déposer':'Retirer')+' 1 '+k);
-            btn.disabled=direction==='deposit'?(total>=CRATE_LIMIT||s.bag[k]<1):count<1;
+            btn.disabled=!!cratePartition||(direction==='deposit'?(total>=CRATE_LIMIT||s.bag[k]<1):count<1);
             btn.onclick=()=>{
               const result=transferCrate(s,b.id,k,direction);
               if(result.ok)scene.gesture(s,'pickup',b);
@@ -2836,7 +2837,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
         }
         card.append(actions);
         const grouped=document.createElement('div');grouped.className='crate-bulk';
-        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+materialQuantity(k,n);btn.dataset.crateBulk=k+'-'+direction;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
+        for(const k of crateResources)for(const direction of ['deposit','withdraw'] as const){const n=direction==='deposit'?Math.min(CRATE_LIMIT-total,s.bag[k]):Math.min(b.crate?.[k]??0,1_000_000-s.bag[k]);if(n<2)continue;const btn=document.createElement('button');btn.type='button';btn.textContent=(direction==='deposit'?'Déposer ':'Retirer ')+materialQuantity(k,n);btn.dataset.crateBulk=k+'-'+direction;btn.disabled=!!cratePartition;btn.onclick=()=>{if(!book.open||!s.buildings.includes(b))return;const result=transferCrate(s,b.id,k,direction,n);if(result.ok)scene.gesture(s,'pickup',b);outcome(result,'outil');drawBook();$('book-note').textContent=result.why;(document.getElementById(b.id+'-'+k+'-'+direction)??$('close-book')).focus({preventScroll:true});};grouped.append(btn);}
         card.append(grouped);
         appendCrateMoveButton(card,b);
         if(total){
@@ -2888,7 +2889,7 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       const recycle=document.createElement('details'),label=document.createElement('summary');
       label.textContent='Démontage';recycle.append(label);card.append(recycle);
       const materials=salvageText(s,b);
-      button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove',!!dependents.length||occupiedFloor);
+      button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove',!!dependents.length||occupiedFloor||!!cratePartition);
       recycle.append(card.lastElementChild!);
     }
   }
