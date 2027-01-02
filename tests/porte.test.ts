@@ -55,3 +55,16 @@ test('porte réellement posée derrière une autre paroi : aucun geste à traver
  assert.ok(W.act(s).ok);assert.equal(door.doorOpen,true);assert.ok(W.act(s).ok);assert.equal(door.doorOpen,undefined);
  s=W.restore(W.serialize(s))!;assert.equal(W.serialize(W.restore(W.serialize(s))!),W.serialize(s));
 });
+
+for(const kind of ['porte','fenetre','mur'] as const)test(`démontage ${kind} : une autre paroi ne peut pas rendre ses matériaux`,async()=>{
+ const W=await import('../src/world.ts');const s=W.newWorld(118);Object.assign(s.player,{x:-9,z:19.8});s.bag={bois:50,pierre:20,fibre:20,baies:0};s.atelier={...W.stock(s),planche:6,corde:4};s.axe=true;W.discover(s);
+ assert.ok(W.place(s,'etabli',kind==='porte'?{x:-11.6,z:19.1}:{x:-11,z:19.5},0).ok);
+ assert.ok(W.place(s,kind,{x:-9,z:kind==='porte'?17.4:kind==='mur'?16.7:17},0).ok);const target=s.buildings.at(-1)!;
+ assert.ok(W.place(s,'mur',{x:-9,z:18.5},0).ok);const barrier=s.buildings.at(-1)!;
+ for(let i=0;i<60;i++)W.step(s,1/60,{x:0,z:-1});assert.ok(s.player.z>19&&W.dist(s.player,target)<3.5);
+ const raw=W.serialize(s);assert.match(W.paroiActionReason(s,target),/Une paroi bloque/);assert.equal(W.paroiActionReason(s,barrier),'');
+ const failure=W.manage(s,target.id,'remove');assert.equal(failure.ok,false);assert.match(failure.why,/Une paroi bloque/);assert.equal(W.serialize(s),raw);
+ assert.ok(W.manage(s,barrier.id,'remove').ok);const before={...s.bag},serial=s.serial;assert.equal(W.paroiActionReason(s,target),'');
+ assert.ok(W.manage(s,target.id,'remove').ok);assert.equal(s.bag.bois,before.bois+W.costs[kind].bois);assert.equal(s.bag.fibre,before.fibre+W.costs[kind].fibre);assert.equal(s.serial,serial);assert.equal(s.buildings.some(b=>b.id===target.id),false);
+ const saved=W.serialize(s);assert.equal(W.serialize(W.restore(saved)!),saved);assert.equal(W.manage(s,target.id,'remove').ok,false);assert.equal(W.serialize(s),saved);
+});
