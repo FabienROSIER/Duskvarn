@@ -1293,6 +1293,7 @@ function movableWorkshop(s:State,id:string):{check:Result;building?:Building}{
   }
   if(legacyBuildingShore(b)!==s.region||dist(s.player,b)>MOVE_REACH)
     return {check:refused(b.kind==='casier'?'Approche-toi du casier à moins de 3,5 m.':b.kind==='scierie'?'Approche-toi de ta scierie à moins de 3,5 m.':'Approche-toi de ton établi à moins de 3,5 m.')};
+  const partition=stationPartitionReason(s,b);if(partition)return {check:refused(partition)};
   // A built counterweight anchor depends on nearby building positions. Do not
   // relocate a workshop on the Goulet while this linked system is present.
   if(s.region==='shoal'&&s.carrelet)return {check:refused('Laisse les ouvrages du carrelet en place.')};
@@ -1323,6 +1324,7 @@ function checkBuildingMove(s:State,b:Building,view:State,q:MovePose):Result{
   // worsen a legacy inaccessible site; check only the finished arrangement.
   const relocated={...b,...q},placed:State={...view,buildings:[...view.buildings,relocated]};
   if(b.kind==='casier'&&!localSupplyApproach(placed,relocated,CRATE_MOVE_APPROACHES))return refused('Laisse un accès court libre au casier déplacé.');
+  const partition=stationPartitionReason(placed,relocated);if(partition)return refused(partition);
   if(!j6ProspectiveValid(placed))return refused('Laisse les ouvrages J6 et leurs accès dégagés.');
   if(lastCrateApproachLost(s,placed,q))return refused('Laisse un accès praticable au casier.');
   return geometry;

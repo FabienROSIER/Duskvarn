@@ -8,9 +8,11 @@ import {marcher} from './premiere-nuit-fixture.ts';
 
 function camp(side=-1,up=false){
  // Synthetic supply/actor start, every building and upgrade paid through native transactions.
- const s=g.newWorld(118);Object.assign(s.player,side<0?{x:-9,z:14.2}:{x:-7.3,z:17.8});
+ const s=g.newWorld(118);Object.assign(s.player,side<0?{x:-9,z:14.2}:{x:-8,z:19});
  s.bag={bois:50,pierre:50,fibre:50,baies:0};s.atelier={...g.stock(s),bench2:true,planche:3,corde:3};
- assert.ok(g.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);assert.ok(g.place(s,'scierie',{x:-7.5,z:15},0).ok);
+ assert.ok(g.place(s,'mur',{x:-9,z:17},Math.PI/4).ok);
+ // Keep the side +1 test on the actual accessible side of the wall.
+ assert.ok(g.place(s,'scierie',side<0?{x:-7.5,z:15}:{x:-7,z:17},0).ok);
  const [wall,b]=s.buildings;if(up)assert.ok(g.manage(s,b.id,'improve').ok);
  const f=frame(wall,wall.a),d=f.normal(0,side*.6);return {s,b,wall,aim:{x:wall.x+d.x,z:wall.z+d.z}};
 }
