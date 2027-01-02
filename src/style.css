@@ -579,7 +579,7 @@ body:has(#survey-panel:not([hidden])) .messages{bottom:calc(var(--edge-bottom) +
 
 /* Preserve the ordinary compact aiming layout. When the available viewport
    in text units becomes short, give the catalogue its own readable space. */
-@container dusk-screen (width < 21rem) or (height < 20rem){
+@container dusk-screen (width < 18rem) or (height < 17rem){
  #build-panel {width:min(440px,calc(100% - var(--edge-x) - var(--edge-right)));max-height:calc(100dvh - var(--edge-top) - var(--edge-bottom));overflow:auto}
  /* Match the compact portrait rules so their 49/50dvh budget cannot win. */
  #build-panel:is([data-catalogue=ouvert],[data-catalogue=compact]):not([data-moving=true]) {max-height:calc(100dvh - var(--edge-top) - var(--edge-bottom))}
