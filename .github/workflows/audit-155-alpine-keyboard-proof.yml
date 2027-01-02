@@ -1,0 +1,35 @@
+name: Audit .155 — clavier alpin
+on:
+  push:
+    branches: [dot/proofs-audit-155-alpine-keyboard-red]
+permissions:
+  contents: read
+jobs:
+  alpine-keyboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Parcours clavier réel
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-alpine-keyboard-results.json
+        run: >-
+          npx playwright test tests/audit-155-alpine-keyboard.spec.ts --grep 'Massif clavier' --workers=2 --retries=0 --forbid-only --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-alpine-keyboard-results
+          path: |
+            audit-alpine-keyboard-results.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 2
