@@ -107,11 +107,20 @@ const css=`
 /* Narrow portrait: the entire command stack previously extended upward
  * across the status and camera controls. Keep the two columns distinct.
  * Enlarged text uses the same bounded, native-scroll regions. */
-@media (orientation:portrait) and (max-width:360px){
+@media (orientation:portrait) and (max-width:360px), (orientation:portrait) and (max-width:480px) and (max-height:560px){
  #alpine-overlay .alpine-readout{max-height:34dvh;overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere}
  #alpine-overlay .alpine-cameras{right:8px;top:var(--alpine-readout-bottom,110px);display:grid;grid-template-columns:repeat(4,44px)}
  #alpine-overlay .alpine-cameras button{padding:4px}
  #alpine-overlay .alpine-commands{top:calc(var(--alpine-readout-bottom,110px) + 48px);bottom:8px;right:8px;max-width:calc(100vw - 162px);overflow:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:4px}
+ #alpine-overlay .alpine-commands button{max-width:100%;overflow-wrap:anywhere;flex-shrink:0}
+ #alpine-overlay .alpine-commands button:disabled{pointer-events:none}
+}
+/* Short landscape needs the same separate bounded columns even at the
+ * default text size: at 568×320 the natural command stack touched status. */
+@media (orientation:landscape) and (max-width:639px) and (max-height:600px){
+ #alpine-overlay .alpine-readout{max-width:calc(100vw - min(236px,40vw) - 124px);max-height:calc(100dvh - 112px);overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;overflow-wrap:anywhere}
+ #alpine-overlay .alpine-cameras{top:8px}
+ #alpine-overlay .alpine-commands{top:8px;bottom:8px;overflow:auto;align-content:start;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:4px}
  #alpine-overlay .alpine-commands button{max-width:100%;overflow-wrap:anywhere;flex-shrink:0}
  #alpine-overlay .alpine-commands button:disabled{pointer-events:none}
 }
