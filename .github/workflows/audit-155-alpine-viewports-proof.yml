@@ -1,0 +1,35 @@
+name: Audit .155 — dimensions mobiles alpines
+on:
+  push:
+    branches: [dot/proofs-audit-155-alpine-viewports-red]
+permissions:
+  contents: read
+jobs:
+  alpine-viewports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Parcours taille réelle
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-alpine-viewports-results.json
+        run: >-
+          npx playwright test tests/audit-155-alpine-viewports.spec.ts --grep 'Massif téléphone' --workers=2 --retries=0 --forbid-only --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-alpine-viewports-results
+          path: |
+            audit-alpine-viewports-results.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 2
