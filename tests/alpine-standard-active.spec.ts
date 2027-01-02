@@ -1,5 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
-import {makeTrialFastAlpineRow,makeTrialBlockingCampRow,makeTrialResourceRow,makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo} from './alpine-trial-fixture.ts';
+import {makeTrialFastAlpineRow,makeTrialBlockingCampRow,makeTrialResourceRow,makeTrialCampRow,makeTrialMassifRow,makeTrialOrdinaryGate,makeTrialGouletArrivalRow,makeTrialDentReturnRow,makeTrialOrdinaryFieldRow,makeTrialMassifOrdinaryFieldRepo,makeTrialOrdinaryHearthRepo,makeTrialCapeRow,makeTrialOrdinaryCiteRepo,makeTrialRecoveringCampRow} from './alpine-trial-fixture.ts';
 import {MASSIF_SURFACE_SHA} from '../src/massif-surface-baked.ts';
 import * as T from 'three';
 import {readNativeDentSave,readNativeMassifChantierSave} from '../src/expedition-save.ts';
@@ -286,5 +286,29 @@ test('vrai mouillage alpin : ralentir puis accoster '+v.stage,async({browser})=>
   if(before.kind!=='composite'||after.kind!=='composite')throw Error('Carnet alpin illisible');
   expect(after.session.cloches.world.bag).toEqual(before.session.cloches.world.bag);expect(after.session.cloches.world.died).toBe(0);
   expect(v.stage==='dent'?after.session.dent?.trip?.nav.mode:after.session.massif?.trip?.nav.mode).toBe('moored');
+ }finally{await ctx.close();}
+});
+
+test('Massif : vrai foyer payé après défaite, la vie remonte et la reprise conserve le soin',async({browser},info)=>{
+ const initial=await makeTrialRecoveringCampRow(),ctx=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'}),page=await ctx.newPage(),errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  const read=readNativeMassifChantierSave(initial.primary);expect(read.kind).toBe('composite');if(read.kind!=='composite')throw Error('fixture');
+  const w=read.session.cloches.world;expect(w.died).toBe(1);expect(w.player.hp).toBeLessThan(90);expect(presentationNativeMassif(read.session)!.thermalRate).toBe(14);
+  await page.goto('/');await page.evaluate(async({name,initial})=>new Promise<void>((resolve,reject)=>{
+   const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{const store=q.result.createObjectStore('carnets',{keyPath:'id'});store.createIndex('origine','origin',{unique:true});};
+   q.onerror=()=>reject(q.error);q.onsuccess=()=>{const db=q.result,tx=db.transaction('carnets','readwrite');tx.objectStore('carnets').put(initial);tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};};
+  }),{name:dbName,initial});await page.goto(entryUrl);
+  const overlay=page.locator('#alpine-overlay'),status=overlay.getByRole('status'),scene=page.locator('#scene'),resume=page.locator('#alpine-resume').getByRole('button',{name:'Reprendre',exact:true});
+  await expect(resume).toBeEnabled();await resume.tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(status).toContainText('À pied · Au feu');
+  const displayed=async()=>Number((await status.textContent())?.match(/Vie (\d+)/)?.[1]??0);
+  await expect.poll(displayed,{timeout:30000}).toBeGreaterThanOrEqual(Math.round(w.player.hp)+2);
+  await page.screenshot({path:info.outputPath('feu-soin-massif.png')});
+  await overlay.getByRole('button',{name:'Sauver',exact:true}).tap();await expect.poll(async()=>(await row(page,dbName,initial.id))?.revision).toBe(initial.revision+1);
+  const saved=await row(page,dbName,initial.id),stored=readNativeMassifChantierSave(saved.primary);expect(stored.kind).toBe('composite');if(stored.kind!=='composite')throw Error('save');
+  expect(saved.backup).toBe(initial.primary);expect(stored.session.cloches.world.player.hp).toBeGreaterThan(w.player.hp+1);
+  expect(stored.session.cloches.world.died).toBe(1);expect(stored.session.cloches.world.bag).toEqual(w.bag);expect(stored.session.massifCamp?.roof).toEqual(read.session.massifCamp?.roof);expect(stored.session.massifCamp?.fire).toEqual(read.session.massifCamp?.fire);
+  await page.reload();await expect(resume).toBeEnabled();await resume.tap();await expect(scene).toHaveAttribute('data-alpine-frame','massif');await expect(status).toContainText('À pied · Au feu');
+  await expect.poll(displayed).toBeGreaterThanOrEqual(Math.round(stored.session.cloches.world.player.hp));expect(errors).toEqual([]);
  }finally{await ctx.close();}
 });

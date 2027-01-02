@@ -1,0 +1,35 @@
+name: Audit .155 — récupération au foyer du Massif
+on:
+  push:
+    branches: [dot/proofs-audit-155-massif-heal]
+permissions:
+  contents: read
+jobs:
+  massif-heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Récupération réelle et témoins camp
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: audit-massif-heal-results.json
+        run: >-
+          npx playwright test tests/alpine-standard-active.spec.ts --grep 'Massif : vrai foyer payé|Massif actual Combe camp' --workers=2 --retries=0 --forbid-only --reporter=list,json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-massif-heal-results
+          path: |
+            audit-massif-heal-results.json
+            test-results
+          if-no-files-found: warn
+          retention-days: 2

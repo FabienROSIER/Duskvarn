@@ -12,7 +12,7 @@ type Point={x:number;z:number};
 const fixtures=JSON.parse(readFileSync(new URL('../experiments/dent-render-lab/fixtures.json',import.meta.url),'utf8'));
 const millFixture=JSON.parse(readFileSync(new URL('../experiments/expedition-v11-store-e2/fixture.json',import.meta.url),'utf8'));
 const idle={steer:0,throttle:0};
-function runner(initial:ExpeditionSession,paid:boolean){
+function runner(initial:ExpeditionSession,paid:boolean,expectedDeaths=0){
  let s=initial,ticks=0,total=0;
  const tick=(dt:number,helm=idle,dir:Point={x:0,z:0})=>{
   const w=s.cloches.world,before=w.t,v=moulinView(s),reserved=s.moulin?.job!==undefined;stepExpeditionSession(s,dt,helm,dir);
@@ -21,7 +21,7 @@ function runner(initial:ExpeditionSession,paid:boolean){
    const available=(reserved?v!.duration-v!.dose:0)+Math.min(Math.floor(v!.source/3),Math.floor((12-v!.rack)/3)-(reserved?1:0))*v!.duration;
    const expected=Math.min(available,elapsed*moulinWind(w,saw,before+elapsed/2).power);
    assert.ok(Math.abs(now.energy-v!.energy-expected)<1e-6,'exact single native service energy');}
-  assert.equal(w.died,0);ticks++;total+=elapsed;
+  assert.equal(w.died,expectedDeaths);ticks++;total+=elapsed;
  };
  const row=(q:Point,pose:()=>{x:number;z:number;heading:number;speed:number})=>{
   for(let i=0;i<22000;i++){const p=pose(),dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz);if(L<.87&&Math.abs(p.speed)<.35)return;
@@ -220,6 +220,28 @@ test('camp strict codec/geometry and timed regrowth from actually paid seed42, d
  for(const k of ['bois','pierre','fibre','baies'] as const)assert.equal(wx.bag[k],bag[k]-Math.floor(bag[k]*.33));
  assert.deepEqual(x.massifCamp?.roof,m.roof);assert.deepEqual(x.massifCamp?.fire,m.fire);assert.equal(readNativeMassifCampSave(saveExpedition(x)).kind,'composite');
  console.log('Combe natural regrowth and death',JSON.stringify({due,time:w.t,regen:m.nodes.map(n=>n.left),death:wx.t,bagBefore:bag,bagAfter:wx.bag}));
+});
+
+test('un vrai foyer de la Combe restaure la vie après une vraie défaite, comme au Rivage',()=>{
+ const raw=campFixtures.get(42)!;assert.ok(raw);const r=readNativeMassifCampSave(raw);assert.equal(r.kind,'composite');if(r.kind!=='composite')throw Error('fixture');
+ let s=r.session;const w=()=>s.cloches.world,f=massifIsland(42,initialMassifProfile(42)),target=f.west[4],stand={x:target.x+2.7,z:target.z},pose=()=>presentationNativeMassif(s)!.player;
+ const first=runner(s,true);first.walk({x:target.x+3.5,z:target.z+5},pose);
+ assert.equal(presentationNativeMassif(s)!.exposure.fire,false);
+ for(let i=0;!w().died&&i<12000;i++)stepExpeditionSession(s,.25,idle);
+ assert.equal(w().died,1);assert.equal(w().player.hp,85);assert.equal(w().player.temp,62);
+ const rawDeath=saveExpedition(s),restored=readNativeMassifCampSave(rawDeath);assert.equal(restored.kind,'composite');if(restored.kind!=='composite')throw Error('death');
+ s=restored.session;assert.equal(saveExpedition(s),rawDeath);
+ const after=runner(s,true,1);after.walk(f.shelters[2].approach,pose);after.walk(f.shelters[2].center,pose);after.warm();
+ assert.equal(w().player.hp,85,'abri naturel seul : chauffe sans soin');after.walk(f.shelters[2].approach,pose);
+ for(const q of [f.at(0,122),...f.west.slice(5).reverse(),{x:target.x+3.5,z:target.z+5},stand,{x:target.x+1.15,z:target.z}])after.walk(q,pose);
+ assert.equal(presentationNativeMassif(s)!.thermalRate,14);assert.ok(nativeCampFireBurns(s));assert.ok(w().player.temp>14&&w().player.hp<100);
+ const before=w().player.hp,bag={...w().bag},atelier={...stock(w())},clock=w().t;
+ for(let i=0;i<4;i++)after.tick(.25);
+ assert.ok(Math.abs(w().player.hp-before-.6)<1e-8,'le feu doit restituer exactement 0,6 PV/s');
+ assert.ok(Math.abs(w().t-clock-1)<1e-8);
+ for(let i=0;i<120;i++)after.tick(.25);
+ assert.equal(w().player.hp,100);assert.equal(w().died,1);assert.deepEqual(w().bag,bag);assert.deepEqual(stock(w()),atelier);
+ const end=saveExpedition(s),endRead=readNativeMassifCampSave(end);assert.equal(endRead.kind,'composite');if(endRead.kind==='composite')assert.equal(saveExpedition(endRead.session),end);
 });
 
 test('depleted forest cannot regrow through paid camp, even at the real elapsed deadline',()=>{
