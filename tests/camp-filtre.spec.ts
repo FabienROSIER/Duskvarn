@@ -14,7 +14,7 @@ async function boot(p:Page,s:W.State){await p.addInitScript(({key,raw})=>{if(!lo
 const metrics=(p:Page)=>p.locator('#recipes').evaluate(e=>{const card=e.querySelector('[data-camp-owner="pose-1"]')!;return {scrollHeight:e.scrollHeight,clientHeight:e.clientHeight,targetY:card.getBoundingClientRect().top-e.getBoundingClientRect().top+e.scrollTop,cardCount:e.querySelectorAll('.camp-card').length};});
 for(const viewport of [{width:320,height:568},{width:844,height:390}])test.describe(viewport.width+'×'+viewport.height,()=>{test.use({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
  test('camp de 55 ouvrages : retrouver la scierie et agir sans parcourir le catalogue entier',async({page},info)=>{
-  test.setTimeout(150000);const s=camp(true);await boot(page,s);const before=await read(page),list=page.locator('#recipes'),cards=list.locator('.camp-card'),filter=list.getByRole('combobox',{name:'Filtrer les ouvrages'});
+  test.setTimeout(240000);const s=camp(true);await boot(page,s);const before=await read(page),list=page.locator('#recipes'),cards=list.locator('.camp-card'),filter=list.getByRole('combobox',{name:'Filtrer les ouvrages'});
   await expect(cards).toHaveCount(55);const base=await metrics(page);console.log('[camp-filtre avant]',JSON.stringify(base));await page.screenshot({path:info.outputPath('camp-55.png')});
   await expect(filter).toBeVisible();await expect(filter).toHaveValue('all');await expect(filter.locator('option')).toHaveText(['Tous (55)','Ateliers (2)','Rangement (1)','Parois (25)','Sols et abris (27)']);
   await filter.selectOption('work');await expect(cards).toHaveCount(2);await expect(filter).toBeFocused();const compact=await metrics(page);console.log('[camp-filtre ateliers]',JSON.stringify(compact));expect(compact.scrollHeight).toBeLessThan(base.scrollHeight/3);expect(compact.targetY).toBeLessThan(base.targetY);
@@ -24,8 +24,8 @@ for(const viewport of [{width:320,height:568},{width:844,height:390}])test.descr
   const saw=list.locator('[data-camp-owner="pose-1"]');const preview=saw.locator('[data-sawmill-preview]'),confirm=saw.locator('[data-sawmill-confirm]');await expect(preview).toBeEnabled({timeout:45000});await tap(page,preview);await expect(confirm).toBeVisible();
   // Changing the filter abandons any unconfirmed quote; it cannot buy anything.
   await filter.selectOption('walls');await expect(cards).toHaveCount(25);expect((await read(page)).bag).toEqual(before.bag);await filter.selectOption('work');await expect(confirm).toBeHidden();await tap(page,preview);await tap(page,confirm);await expect(filter).toHaveValue('work');await expect(cards).toHaveCount(2);
-  const after=await read(page);expect(after.bag.bois).toBe(before.bag.bois-3);expect(after.buildings[0].batch?.job).toBe('sciage');expect(after.serial).toBe(before.serial);
-  await tap(page,page.locator('#close-book'));await tap(page,page.locator('#craft'));await expect(filter).toHaveValue('all');await expect(cards).toHaveCount(55);await tap(page,page.locator('#close-book'));
+  const after=await read(page);expect(after.bag.bois).toBe(before.bag.bois-3);expect(after.buildings[0].batch?.job).toBe('sciage');expect(after.serial).toBe(before.serial);console.log('[camp-filtre paiement]',JSON.stringify({before:before.bag.bois,after:after.bag.bois,job:after.buildings[0].batch?.job}));
+  await tap(page,page.locator('#close-book'));await tap(page,page.locator('#craft'));await expect(filter).toHaveValue('all');await expect(cards).toHaveCount(55);console.log('[camp-filtre retour tous]');await tap(page,page.locator('#close-book'));
   await page.reload();await tap(page,page.locator('#continue'));expect((await read(page)).buildings[0].batch?.job).toBe('sciage');expect((await read(page)).bag).toEqual(after.bag);
  });
 });

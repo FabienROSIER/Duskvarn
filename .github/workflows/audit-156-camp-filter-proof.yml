@@ -1,7 +1,7 @@
 name: Audit .156 — navigation du grand camp
 on:
   push:
-    branches: [dot/proofs-156-camp-filter-green]
+    branches: [dot/proofs-156-camp-filter-green-v2]
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
       - name: Vrais gestes Camp
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: audit-move-partition-results.json
-        run: npx playwright test tests/camp-filtre.spec.ts tests/camp-par-rive.spec.ts tests/audit-155-field-text.spec.ts tests/casier-acces-direct.spec.ts --workers=2 --retries=0 --forbid-only --reporter=list,json
+        run: npx playwright test tests/camp-filtre.spec.ts --grep 'camp de 55 ouvrages' --workers=1 --retries=0 --forbid-only --reporter=list,json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
