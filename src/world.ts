@@ -3441,6 +3441,7 @@ export function manage(s:State,id:string,action:Job|'collect'|'collect-restart'|
     return accepted('Récolte · +'+materialQuantity(output,amount)+(restart?' · Nouveau lot lancé.':''));
   }
   if(action==='remove'){
+    const partition=paroiActionReason(s,b);if(partition)return refused(partition);
     if(b.floorBearing){const dependents=supportDependents(b.id,s.buildings);if(dependents.length)return refused('Casier '+dependents.join(', ')+' repose ici · démonte-le d’abord.');if(floorContains(b,s.player))return refused('Quitte le plancher avant de le démonter.');}
     if((b.support||b.kind==='casier')&&!directCrateAccess(s,b))return refused(cratePartitionReason(s,b)||'Approche du casier par un accès libre.');
     if(crateTotal(b.crate))return refused('Vide le casier avant de le démonter.');

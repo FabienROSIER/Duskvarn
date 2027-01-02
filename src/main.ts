@@ -2892,8 +2892,9 @@ function drawCamp(list:HTMLElement,focus?:CampFocus){
       }
       const recycle=document.createElement('details'),label=document.createElement('summary');
       label.textContent='Démontage';recycle.append(label);card.append(recycle);
-      const materials=salvageText(s,b);
-      button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove',!!dependents.length||occupiedFloor||!!cratePartition);
+      const materials=salvageText(s,b),removePartition=paroiActionReason(s,b);
+      if(removePartition){const reason=document.createElement('p');reason.textContent=removePartition;recycle.append(reason);}
+      button(materials?'Démonter · récupérer '+materials:'Démonter · aucun matériau rendu','remove',!!dependents.length||occupiedFloor||!!cratePartition||!!removePartition);
       recycle.append(card.lastElementChild!);
     }
   }

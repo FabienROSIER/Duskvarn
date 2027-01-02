@@ -68,3 +68,18 @@ for(const up of [false,true])test.describe(up?'volets II cachés':'fenêtre I ca
   await page.screenshot({path:info.outputPath('volets-fermes.png')});
  });
 });
+
+for(const [kind,viewport] of [['porte',{width:320,height:568}],['fenetre',{width:844,height:390}],['mur',{width:320,height:568}]] as const){
+ test.describe('démontage '+kind,()=>{test.use({viewport,hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ test('démontage caché : refus explicite puis récupération exacte',async({page},info)=>{
+  test.setTimeout(120000);const {s,target,wall}=fixture(kind);await boot(page,s);const canvas=page.locator('#scene');
+  if(kind==='porte')await expect(canvas).toHaveAttribute('data-portes','1|0');if(kind==='fenetre')await expect(canvas).toHaveAttribute('data-fenetre-mounted',windowMountKey(s),{timeout:45000});
+  if(await page.locator('#pause-panel').isVisible()){await expect(page.locator('#resume')).toBeEnabled({timeout:45000});await tap(page,page.locator('#resume'));}
+  await openCamp(page);const card=owner(page,target.id),remove=card.getByRole('button',{name:/Démonter/});await tap(page,card.getByText('Démontage',{exact:true}));
+  await expect(remove).toBeDisabled();await expect(card.locator('details').filter({has:page.getByRole('button',{name:/Démonter/})}).getByText(/Une paroi bloque/)).toBeVisible();expect((await read(page)).buildings).toEqual(s.buildings);expect((await read(page)).bag).toEqual(s.bag);
+  await page.screenshot({path:info.outputPath('demontage-bloque.png')});await clearWall(page,wall);
+  await tap(page,card.getByText('Démontage',{exact:true}));await expect(remove).toBeEnabled();const before=await read(page);await tap(page,remove);await tap(page,card.getByRole('button',{name:/Confirmer/}));
+  await expect.poll(async()=>(await read(page)).buildings.some(b=>b.id===target.id)).toBe(false);const after=await read(page);expect(after.bag.bois).toBe(before.bag.bois+W.costs[kind].bois);expect(after.bag.fibre).toBe(before.bag.fibre+W.costs[kind].fibre);expect(after.serial).toBe(before.serial);expect(after.buildings).toEqual(before.buildings.filter(b=>b.id!==target.id));
+  await tap(page,page.locator('#close-book'));await page.reload();await tap(page,page.locator('#continue'));expect((await read(page)).buildings).toEqual(after.buildings);expect((await read(page)).bag).toEqual(after.bag);
+ });});
+}
